@@ -18,8 +18,9 @@ Aktionen. Eine Ameise könnte bei lokal wahrgenommener Nahrung und freier
 Transportkapazität Nahrung aufnehmen. In der ersten Version wählt der Spieler
 zwischen **Ausgewogen**, **Erkunden** und **Spur folgen**. Die Auswahl verändert
 sofort, wie oft Ameisen die Richtung wechseln und wie stark sie lokalen Spuren
-folgen. Eine frei kombinierbare Regelsprache und ein visueller Editor bleiben
-Perspektiven.
+folgen. Bei **Erkunden** verlassen sich zudem weniger Individuen auf bereits
+gelernte Wege. Eine frei kombinierbare Regelsprache und ein visueller Editor
+bleiben Perspektiven.
 
 Anatomische und physiologische Eigenschaften beeinflussen Fähigkeiten und
 Bedürfnisse. Größere Mandibeln können beispielsweise die Grableistung

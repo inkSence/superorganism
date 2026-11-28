@@ -121,12 +121,16 @@ func _run() -> void:
 func _test_formicarium_view(view: ColonyView, snapshot: Dictionary) -> void:
 	var board := view._board
 	view.show_paused(false)
+	snapshot["behavior"] = 1
+	snapshot["biology"] = {"exploration_choices": 1}
 	snapshot["tick"] = 40
 	snapshot["workers"][0].merge({
 		"id": 7, "position": Vector2(1.1, 2), "orientation": 0.0,
 		"speed": 0.25, "activity": "trail", "crop": 1,
 	}, true)
 	view.present(snapshot)
+	_expect(view._behavior_detail.text.contains("gelernte Wege"),
+		"The natural exploration setting explains its effect on route memory")
 	var pose = board._poses[7]
 	var first_phase: float = pose.phase
 	snapshot["tick"] = 41

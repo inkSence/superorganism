@@ -23,6 +23,7 @@ const BEHAVIOR_DETAILS := [
 	"Mehr Richtungswechsel, weniger Bindung an Spuren.",
 	"Stärkere Vorliebe für Pheromonspuren.",
 ]
+const NATURAL_EXPLORATION_DETAIL := "Mehr Richtungswechsel. Spuren und gelernte Wege zählen weniger."
 const MORPHOLOGY_DETAILS := [
 	"Neue Brut: 1 Futter pro Gang, schneller und sparsamer.",
 	"Neue Brut: 2 Futter pro Gang, langsamer und teurer.",
@@ -85,8 +86,8 @@ func present(snapshot: Dictionary) -> void:
 	var morphology := clampi(int(snapshot.get("morphology", 0)), 0, MORPHOLOGY_DETAILS.size() - 1)
 	_behavior.select(behavior)
 	_morphology.select(morphology)
-	_behavior_detail.text = BEHAVIOR_DETAILS[behavior]
 	var has_social_crop: bool = not snapshot.get("biology", {}).is_empty()
+	_behavior_detail.text = NATURAL_EXPLORATION_DETAIL if has_social_crop and behavior == 1 else BEHAVIOR_DETAILS[behavior]
 	_morphology_detail.text = SOCIAL_MORPHOLOGY_DETAILS[morphology] if has_social_crop else MORPHOLOGY_DETAILS[morphology]
 	_deliveries_caption.text = "Heimgebracht" if has_social_crop else "Geliefert"
 

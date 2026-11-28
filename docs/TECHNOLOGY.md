@@ -50,6 +50,11 @@ godot --headless --path . --script res://tests/colony_domain_test.gd
 godot --headless --path . --script res://tests/colony_view_test.gd
 godot --headless --path . --script res://tests/colony_save_test.gd
 godot --headless --path . --script res://tests/colony_game_test.gd
+godot --headless --path . --script res://tests/natural_worker_test.gd
+godot --headless --path . --script res://tests/p1_individuals_test.gd
+godot --headless --path . --script res://tests/excavation_test.gd
+godot --headless --path . --script res://tests/nest_life_test.gd
+godot --headless --path . --script res://tests/biological_experiments.gd -- --ticks=2400 --strict
 godot --headless --path . --script res://tests/simulation_benchmark.gd
 ```
 

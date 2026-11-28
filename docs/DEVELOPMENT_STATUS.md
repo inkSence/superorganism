@@ -29,18 +29,31 @@ Simulationszustand. Altspielstände behalten ihre bisherigen Szenarien.
   Migration eines Spielstands aus der vorherigen Naturversion. Ein
   Altspielstand aus der Zeit vor der Versorgungskrise lieferte nach
   120 weiteren Ticks die unveränderten Vergleichswerte.
+- Neue Naturspielstände kennzeichnen ihre Nestdaten mit einer internen
+  Version. Fehlende Nestdaten bei Grabung, Pflege oder Transport werden
+  abgewiesen. Für die Migration wurde ein echter Spielstand aus der
+  Naturversion vor Königin und Nestbau erneut geladen. Die Larve behielt
+  Identität und Alter.
 - Der Linux-Release wurde mit der normalen Spielszene grafisch gestartet.
-  Der Web-Release startete in lokalem Chromium ohne gemeldeten
-  Skript- oder Laufzeitfehler. Der ursprüngliche Linux-Techniktest
+  Im lokalen Chromium ließen sich Zwei-Finger-Zoom, simulierte
+  Hintergrundwechsel, IndexedDB-Speicherung und Laden nach dem Neuladen
+  der Seite bis zum sichtbaren Kolonieziel prüfen. Der ursprüngliche Linux-Techniktest
   erreichte 59,2 FPS bei 1.000 Ameisen im Kurzlauf.
   [Benchmark-Protokoll](ROADMAP.md#messprotokoll)
 
+## Vergleich der Spielereingriffe
+
+Ein Wechsel von **Ausgewogen** zu **Spur folgen** direkt nach dem Versiegen
+erhöhte im Vergleich bei Tick 2.400 die Zahl der Arbeiterinnen von
+30/26/21 auf 31/28/24. **Heimgebracht** stieg von 121/106/91 auf
+129/113/100 (Seeds 17, 42 und 73). Ein dauerhafter Wechsel zu
+**Erkunden** oder ein Wechsel zur **Trägerin** zum selben Zeitpunkt
+verbesserte in diesen Läufen die Zahl der Arbeiterinnen nicht. Der
+Vergleich prüft drei feste Seeds mit denselben Startbedingungen je
+Intervention. Ob Spielende die Signale intuitiv deuten, bleibt offen.
+
 ## Offene Prüfungen
 
-- Der früher wirksame Wechsel zu **Erkunden** nach dem Versiegen hat für die
-  aktuelle Simulation keinen nachgewiesenen Vorteil. Ein Spieltest soll
-  zeigen, welche Eingriffe aus dem Formicarium heraus verständlich und
-  nützlich sind.
 - Auf dem physischen iPhone SE 2020 fehlen Safari-Start, Touch,
   Hintergrundwechsel, lokale Persistenz und der Techniktest mit 1.000 Ameisen
   bei mindestens 30 FPS.
