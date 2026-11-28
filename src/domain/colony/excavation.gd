@@ -76,7 +76,8 @@ func read_view() -> Dictionary:
 	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or (a.y == b.y and a.x < b.x))
 	for cell: Vector2i in cells:
 		piles.append({"cell": cell, "units": _piles[cell]})
-	return {"opened": _opened.size(), "carried": _loads.size(), "deposited": _deposited, "piles": piles}
+	return {"opened": _opened.size(), "carried": _loads.size(), "carried_by": carriers(),
+		"deposited": _deposited, "piles": piles}
 
 
 func capture() -> Dictionary:

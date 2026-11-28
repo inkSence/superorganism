@@ -23,8 +23,16 @@ Wenn eine Arbeiterin Honigtau aufnimmt, richtet die Darstellung ihre
 Mundpartie zum Tropfen aus. Die Quelle leuchtet kurz auf. Beim
 Spielstandwechsel werden frühere Markierungen zurückgesetzt.
 
+Die Darstellung ordnet Brutstadien und Erdlast ihrer tatsächlichen
+Trägerin zu. Brut, Erdkrümel und Insektenstücke bleiben beim Laufen
+vor den Mandibeln sichtbar und drehen sich mit der Arbeiterin.
+
 ## Verifikation
 
+- Im Linux-Spielfenster wurden echte Transporte von Ei, Erdkrümel und
+  Insektenstück in der Gesamtansicht und im Nahzoom geprüft. Ansichts-
+  und Grabungstests prüfen die Zuordnung der Last und ihren Wechsel beim
+  Ablegen. Der Spielstandtest prüft die wiederaufgenommene Simulation.
 - In den Seeds 17, 42 und 73 wurde Honigtau erstmals bei Tick 155, 384 und
   149 aufgenommen. Die erste Rückkehr mit Honigtau im Sozialmagen folgte
   bei Tick 336, 661 und 316. Der Linux-Renderer zeigte die Trinkpose in

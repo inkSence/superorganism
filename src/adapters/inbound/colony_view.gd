@@ -398,12 +398,14 @@ class ColonyBoard extends Control:
 	var _poses: Dictionary[int, AntPose] = {}
 	var _queen: AntPose
 	var _brood_items: Array = []
+	var _carried_brood: Dictionary[int, String] = {}
 	var _shown_tick := -1
 	var _snapshot_age := STEP_SECONDS
 	var _paused := false
 	var _analysis := 0
 	var _walkable := PackedByteArray()
 	var _soil_piles: Array = []
+	var _soil_carriers: Array = []
 	var _passages: Array[Rect2] = []
 	var _fine_terrain := false
 	var _fine_passages: ImageTexture
@@ -487,7 +489,14 @@ class ColonyBoard extends Control:
 			_food_canvas.queue_redraw()
 		_workers = snapshot.get("workers", [])
 		_brood_items = snapshot.get("brood_items", [])
-		_soil_piles = snapshot.get("excavation", {}).get("piles", [])
+		_carried_brood.clear()
+		for brood: Dictionary in _brood_items:
+			var carrier_id: int = brood.get("carrier_id", -1)
+			if carrier_id >= 0:
+				_carried_brood[carrier_id] = brood.get("stage", "egg")
+		var excavation: Dictionary = snapshot.get("excavation", {})
+		_soil_piles = excavation.get("piles", [])
+		_soil_carriers = excavation.get("carried_by", [])
 		var walkable: PackedByteArray = snapshot.get("walkable", PackedByteArray())
 		var fine: bool = snapshot.get("fine_terrain", false)
 		var geometry_changed := _world_size != world_size or walkable != _walkable or fine != _fine_terrain or surface != _surface
@@ -804,6 +813,10 @@ class ColonyBoard extends Control:
 		var visual_time := (float(_shown_tick - 1) + blend) * STEP_SECONDS
 		var visible_bounds := Rect2(Vector2.ZERO, size).grow(maxf(cell_size, 12.0))
 		_draw_food_transfers(rect, cell_size, blend)
+		if _queen != null:
+			var location := _cell_center(_queen.sample_position(blend), rect, cell_size)
+			if visible_bounds.has_point(location):
+				_queen.draw(_canvas, location, cell_size, _queen.facing_at(blend), blend, visual_time, _analysis)
 		for worker: Dictionary in _workers:
 			var pose: AntPose = _poses.get(int(worker.get("id", -1)))
 			if pose != null:
@@ -820,7 +833,8 @@ class ColonyBoard extends Control:
 						location = location.lerp(contact, reach)
 						facing = lerp_angle(facing, towards.angle(), reach)
 				if visible_bounds.has_point(location):
-					pose.draw(_canvas, location, ant_cell_size, facing, blend, visual_time, _analysis)
+					pose.draw(_canvas, location, ant_cell_size, facing, blend, visual_time, _analysis,
+						_carried_brood.get(pose.worker_id, ""), _soil_carriers.has(pose.worker_id))
 				continue
 			var center := _cell_center(worker.get("cell", Vector2i.ZERO), rect, cell_size)
 			if not visible_bounds.has_point(center):
@@ -838,10 +852,6 @@ class ColonyBoard extends Control:
 		for center: Vector2 in empty_returns:
 			_canvas.draw_circle(center, empty_radius + 1.0, TUNNEL, true, -1.0, true)
 			_canvas.draw_arc(center, empty_radius, 0, TAU, 16, EMPTY_RETURN, 1.7, true)
-		if _queen != null:
-			var location := _cell_center(_queen.sample_position(blend), rect, cell_size)
-			if visible_bounds.has_point(location):
-				_queen.draw(_canvas, location, cell_size, _queen.facing_at(blend), blend, visual_time, _analysis)
 
 	func _sharing_partner(pose: AntPose) -> AntPose:
 		if pose.activity != "share" or pose.partner_id < 0:
@@ -886,13 +896,9 @@ class ColonyBoard extends Control:
 			var position := Vector2(brood.get("position", brood.get("cell", _nest)))
 			var center := _cell_center(position, rect, cell_size)
 			var stage := str(brood.get("stage", "egg"))
-			var radius := clampf(cell_size * (0.11 if stage == "egg" else 0.16), 1.25, 21.0)
-			var fill := Color("#f3deb9") if stage == "egg" else Color("#d6b283")
-			if stage == "larva":
-				_canvas.draw_arc(center, radius, 0.6, TAU - 0.6, 12, fill, maxf(1.5, radius * 0.7), true)
-			else:
-				_canvas.draw_circle(center, radius + 0.8, TUNNEL, true, -1.0, true)
-				_canvas.draw_circle(center, radius, fill, true, -1.0, true)
+			var display_size := maxf(cell_size, 8.0) if _fine_terrain else cell_size
+			var radius := AntPose.brood_radius(display_size, stage)
+			AntPose.draw_brood_item(_canvas, center, radius, stage)
 			if brood.get("status") == "feeding":
 				_canvas.draw_arc(center, radius * 1.45, 0, TAU, 14, MINT, 1.0, true)
 			elif _fine_terrain and _analysis == 2 and brood.get("status") == "hungry":

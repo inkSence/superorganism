@@ -17,6 +17,14 @@ const UNIT_CIRCLE := [
 	Vector2(-0.5, 0.866), Vector2(-0.866, 0.5), Vector2(-1, 0), Vector2(-0.866, -0.5),
 	Vector2(-0.5, -0.866), Vector2(0, -1), Vector2(0.5, -0.866), Vector2(0.866, -0.5),
 ]
+const SOIL_CONTOUR := [
+	Vector2(-1.0, -0.15), Vector2(-0.65, -0.75), Vector2(0.30, -0.86), Vector2(0.95, -0.35),
+	Vector2(0.85, 0.48), Vector2(0.20, 0.80), Vector2(-0.65, 0.58),
+]
+const INSECT_CONTOUR := [
+	Vector2(-1.0, -0.25), Vector2(-0.45, -0.62), Vector2(0.35, -0.52), Vector2(1.35, -0.18),
+	Vector2(1.10, 0.13), Vector2(0.45, 0.55), Vector2(-0.45, 0.48),
+]
 
 var worker_id: int
 var previous := Vector2.ZERO
@@ -83,7 +91,7 @@ func facing_at(blend: float) -> float:
 	return lerp_angle(previous_angle, angle, blend)
 
 
-func draw(canvas: Node2D, center: Vector2, cell_size: float, facing: float, blend: float, sim_time: float, overlay: int) -> void:
+func draw(canvas: Node2D, center: Vector2, cell_size: float, facing: float, blend: float, sim_time: float, overlay: int, brood_stage: String = "", has_soil: bool = false) -> void:
 	var scale := body_scale(cell_size)
 	var transform := Transform2D(facing, Vector2.ONE * scale, 0.0, center)
 	var gait := lerpf(previous_phase, phase, blend)
@@ -113,20 +121,15 @@ func draw(canvas: Node2D, center: Vector2, cell_size: float, facing: float, blen
 		_ellipse(canvas, transform, Vector2(0.18, -0.048), Vector2(0.046, 0.009), REFLECTION)
 		for side: float in [-1.0, 1.0]:
 			canvas.draw_circle(transform * Vector2(0.23, 0.072 * side), scale * 0.021, OUTLINE)
-		_draw_head_parts(canvas, transform, scale, sim_time)
-	if activity == "carry_soil":
-		canvas.draw_colored_polygon(PackedVector2Array([
-			transform * Vector2(0.338, -0.05), transform * Vector2(0.416, -0.034),
-			transform * Vector2(0.392, 0.051), transform * Vector2(0.329, 0.03),
-		]), REFLECTION)
-	elif protein > 0:
-		canvas.draw_colored_polygon(PackedVector2Array([
-			transform * Vector2(0.32, -0.035), transform * Vector2(0.415, -0.044),
-			transform * Vector2(0.439, 0.007), transform * Vector2(0.37, 0.066),
-			transform * Vector2(0.328, 0.037),
-		]), INSECT_FRAGMENT)
+		_draw_antennae(canvas, transform, scale, sim_time)
+	var has_brood := brood_stage in ["egg", "larva", "pupa"]
+	var has_load := has_brood or has_soil or protein > 0
+	if has_load:
+		_draw_load(canvas, center, cell_size, facing, brood_stage if has_brood else "", has_soil)
 	elif carrying:
 		_ellipse(canvas, transform, Vector2(0.355, 0), Vector2(0.06, 0.05), PALE)
+	if scale >= 9.0 or has_load:
+		_draw_mandibles(canvas, transform, sim_time)
 	if activity == "drink":
 		var pulse := 0.035 + 0.009 * sin(sim_time * 15.0)
 		canvas.draw_circle(transform * Vector2(MOUTH_OFFSET, 0), maxf(0.6, scale * pulse),
@@ -161,8 +164,7 @@ func _draw_legs(canvas: Node2D, transform: Transform2D, scale: float, gait: floa
 			canvas.draw_line(transform * ankle, transform * foot, FOOT, width * 0.7, true)
 
 
-func _draw_head_parts(canvas: Node2D, transform: Transform2D, scale: float, sim_time: float) -> void:
-	var feeding := activity in ["drink", "share", "nurse", "care"]
+func _draw_antennae(canvas: Node2D, transform: Transform2D, scale: float, sim_time: float) -> void:
 	var feeler_motion := 1.0
 	match activity:
 		"trail", "drink", "share", "nurse", "care":
@@ -177,9 +179,13 @@ func _draw_head_parts(canvas: Node2D, transform: Transform2D, scale: float, sim_
 		var width := maxf(0.6, scale * 0.017)
 		canvas.draw_line(transform * root, transform * joint, LEG, width, true)
 		canvas.draw_line(transform * joint, transform * tip, FOOT, width * 0.83, true)
-		var gape := 0.021 if feeding else 0.046
-		if activity == "dig":
-			gape += sin(sim_time * 25.0) * 0.032
+
+
+func _draw_mandibles(canvas: Node2D, transform: Transform2D, sim_time: float) -> void:
+	var gape := 0.021 if activity in ["drink", "share", "nurse", "care"] else 0.046
+	if activity == "dig":
+		gape += sin(sim_time * 25.0) * 0.032
+	for side: float in [-1.0, 1.0]:
 		var outside := Vector2(0.326, 0.072 * side)
 		canvas.draw_colored_polygon(PackedVector2Array([
 			transform * Vector2(0.267, 0.057 * side), transform * outside,
@@ -187,7 +193,55 @@ func _draw_head_parts(canvas: Node2D, transform: Transform2D, scale: float, sim_
 		]), LEG)
 
 
-func _ellipse(canvas: Node2D, transform: Transform2D, center: Vector2, radii: Vector2, color: Color) -> void:
+func _draw_load(canvas: Node2D, center: Vector2, cell_size: float, facing: float, brood_stage: String, has_soil: bool) -> void:
+	var radius := brood_radius(maxf(cell_size, 8.0), brood_stage)
+	var reach := body_scale(cell_size) * 0.34 + radius * 0.75
+	var cargo_center := center + Vector2(reach, 0.0).rotated(facing)
+	if brood_stage != "":
+		draw_brood_item(canvas, cargo_center, radius, brood_stage, facing)
+	elif has_soil:
+		_draw_solid_cargo(canvas, cargo_center, radius, facing, true)
+	if protein > 0:
+		var alongside := brood_stage != "" or has_soil
+		var offset := Vector2(-0.38, 0.81).rotated(facing) * radius if alongside else Vector2.ZERO
+		_draw_solid_cargo(canvas, cargo_center + offset, radius * (0.65 if alongside else 1.0), facing, false)
+
+
+static func brood_radius(cell_size: float, stage: String) -> float:
+	return clampf(cell_size * (0.13 if stage == "egg" else 0.16), 3.0, 26.0)
+
+
+static func draw_brood_item(canvas: Node2D, center: Vector2, radius: float, stage: String, angle: float = 0.0) -> void:
+	var transform := Transform2D(angle, Vector2.ONE * radius, 0.0, center)
+	match stage:
+		"egg":
+			_ellipse(canvas, transform, Vector2.ZERO, Vector2(1.0, 0.66), OUTLINE)
+			_ellipse(canvas, transform, Vector2.ZERO, Vector2(0.83, 0.50), Color("#fff0d3"))
+		"larva":
+			_ellipse(canvas, transform, Vector2.ZERO, Vector2(1.0, 0.76), OUTLINE)
+			_ellipse(canvas, transform, Vector2.ZERO, Vector2(0.83, 0.59), Color("#f1d3a0"))
+			for x: float in [-0.35, 0.0, 0.35]:
+				canvas.draw_line(transform * Vector2(x, -0.43), transform * Vector2(x + 0.12, 0.43), Color("#b88f67"), maxf(0.7, radius * 0.10), true)
+		"pupa":
+			_ellipse(canvas, transform, Vector2.ZERO, Vector2(1.0, 0.65), OUTLINE)
+			_ellipse(canvas, transform, Vector2.ZERO, Vector2(0.84, 0.48), Color("#d9b788"))
+			canvas.draw_line(transform * Vector2(-0.20, -0.45), transform * Vector2(-0.20, 0.45), Color("#8d694e"), maxf(0.8, radius * 0.14), true)
+
+
+static func _draw_solid_cargo(canvas: Node2D, center: Vector2, radius: float, angle: float, soil: bool) -> void:
+	var transform := Transform2D(angle, Vector2.ONE * radius, 0.0, center)
+	var points := PackedVector2Array()
+	var shape_points := SOIL_CONTOUR if soil else INSECT_CONTOUR
+	for point: Vector2 in shape_points:
+		points.append(transform * point)
+	canvas.draw_colored_polygon(points, Color("#e8c698") if soil else Color("#f3d3a3"))
+	canvas.draw_polyline(points + PackedVector2Array([points[0]]), OUTLINE, maxf(0.8, radius * 0.15), true)
+	_ellipse(canvas, transform, Vector2(0.05, -0.05), Vector2(0.52, 0.37), Color("#9e6747") if soil else INSECT_FRAGMENT)
+	if not soil:
+		canvas.draw_line(transform * Vector2(-0.10, -0.53), transform * Vector2(0.22, 0.56), OUTLINE, maxf(0.7, radius * 0.12), true)
+
+
+static func _ellipse(canvas: Node2D, transform: Transform2D, center: Vector2, radii: Vector2, color: Color) -> void:
 	var points := PackedVector2Array()
 	points.resize(UNIT_CIRCLE.size())
 	for index in range(UNIT_CIRCLE.size()):
@@ -202,9 +256,7 @@ func _read_activity(record: Dictionary) -> void:
 	speed = maxf(0.0, float(record.get("speed", 0.0)))
 	crop = int(record.get("crop", 0))
 	protein = int(record.get("protein", 0))
-	carrying = activity in ["carry_brood", "carry_soil"] or (
-		not record.has("crop") and int(record.get("cargo", 0)) > 0
-	)
+	carrying = activity not in ["carry_brood", "carry_soil"] and not record.has("crop") and int(record.get("cargo", 0)) > 0
 	empty_return = bool(record.get("empty_return", false))
 	shape = _queen_scale * (1.20 if record.get("morphology", 0) == 1 else 1.0)
 

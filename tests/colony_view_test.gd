@@ -112,7 +112,7 @@ func _run() -> void:
 		overview.pressed.emit()
 	_expect(board._world_rect().is_equal_approx(original), "Overview restores the original frame")
 	_test_formicarium_view(view, snapshot)
-	_test_fine_view(view)
+	await _test_fine_view(view)
 
 	if _failures == 0:
 		print("Colony view tests passed.")
@@ -231,6 +231,27 @@ func _test_fine_view(view: ColonyView) -> void:
 	snapshot["workers"] = []
 	view.present(snapshot)
 	_expect(board._last_honeydew_drink.is_empty(), "Switching saves at the same tick clears old feeding highlights")
+
+	snapshot["tick"] = 13
+	snapshot["workers"] = [
+		{"id": 25, "position": Vector2(11, 10), "activity": "carry_brood"},
+		{"id": 26, "position": Vector2(11, 11), "activity": "carry_soil"},
+		{"id": 27, "position": Vector2(10, 10), "activity": "carry_insect", "protein": 1},
+	]
+	snapshot["brood_items"] = [{"id": 30, "cell": Vector2i(11, 10), "stage": "pupa", "carrier_id": 25}]
+	snapshot["excavation"] = {"piles": [], "carried_by": [26]}
+	view.present(snapshot)
+	await process_frame
+	await process_frame
+	_expect(board._carried_brood == {25: "pupa"} and board._soil_carriers == [26] and board._poses[27].protein == 1,
+		"The actual stage and matching carriers reach the ant renderer")
+	snapshot["tick"] = 14
+	snapshot["brood_items"][0]["carrier_id"] = -1
+	snapshot["excavation"]["carried_by"] = []
+	snapshot["excavation"]["piles"] = [{"cell": Vector2i(11, 11), "units": 1}]
+	view.present(snapshot)
+	_expect(board._carried_brood.is_empty() and board._soil_carriers.is_empty() and board._soil_piles.size() == 1,
+		"After placement, the payload leaves the jaws and returns to the ground")
 
 
 func _snapshot() -> Dictionary:

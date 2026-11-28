@@ -42,9 +42,10 @@ die sechs animierten Beine, die geknickten Fühler und die Mandibeln.
 Die größere Königin hat eine kräftigere Brustpartie. Die Naturansicht zeigt
 bei der Futterübergabe einen kleinen Tropfen. In den Analyseansichten
 für Aktivitäten und Sozialmägen hebt eine Linie den Austausch hervor.
-Form und Markierung unterscheiden Ei, Larve und Puppe. Arbeiterinnen tragen
-Brut sichtbar zur nächsten Kammerzelle. Gelöstes Erdmaterial wird mit den
-Mandibeln getragen und bleibt am Ablageort sichtbar.
+Form und Markierung unterscheiden Ei, Larve und Puppe. Getragene Brut
+behält in den Mandibeln ihre Form und erscheint nach der Ablage wieder
+am Boden. Kantige Erdkrümel und längliche Insektenstücke ragen beim
+Transport sichtbar vor die Mundwerkzeuge.
 
 Zwei geschwungene Tunnel führen zur Oberfläche und treffen sich über der
 Nestkammer. Neue Kolonien nutzen 96 × 48 begehbare und feste Zellen. Der
