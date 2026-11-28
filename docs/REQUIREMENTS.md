@@ -4,7 +4,7 @@
 
 | ID | Anforderung |
 | --- | --- |
-| R1 | Das Projekt heißt Superorganism. Im aktuellen Auftrag entsteht ausschließlich Konzeption und Dokumentation. Grundlegende Änderungen und der Beginn der Implementierung bedürfen der Zustimmung des Benutzers. |
+| R1 | Das Projekt heißt Superorganism. Die Umsetzung des ersten technischen Prototyps ist freigegeben. Grundlegende Änderungen und der Übergang zur Umsetzung des spielbaren Prototyps bedürfen der Zustimmung des Benutzers. |
 | R2 | Entwicklung auf Linux mit Godot 4 und typisiertem GDScript. Das iPhone SE der zweiten Generation dient als Referenz für Kompatibilitäts- und Leistungstests. |
 | R3 | Simulation und Darstellung sind strikt getrennt. Die Domain besitzt den autoritativen Simulationszustand und ist unabhängig vom Godot-Szenenbaum. |
 | R4 | Entwicklung erfolgt inkrementell. YAGNI, KISS, DRY und SOLID dienen der Wartbarkeit. Zusätzliche Abhängigkeiten brauchen konkreten Nutzen. |

@@ -5,7 +5,8 @@ Superorganism ist ein biologisch inspiriertes Simulations- und Strategiespiel
 und verändert Körpermerkmale oder Verhaltensregeln. Die Ameisen handeln
 selbstständig. [Spielvision](docs/VISION.md)
 
-**Projektstand** · Konzeption. Der technische Prototyp ist zur Freigabe beschrieben.
+**Projektstand** · Der technische Prototyp läuft unter Linux. Die Abnahme in
+Safari auf dem iPhone SE 2020 steht aus. [Entwicklungsstand](docs/ROADMAP.md#entwicklungsstand)
 
 Entwickelt wird auf Linux mit Godot 4 und typisiertem GDScript. Der technische
 Prototyp soll auf Linux und als Webexport in Safari auf dem iPhone SE 2020
@@ -42,4 +43,5 @@ Kolonie wächst und ihre Versorgung sichert. [Roadmap und Abnahme](docs/ROADMAP.
 | [ADR](docs/adr/) | Wesentliche Architekturentscheidungen und ihre Begründung |
 
 Die [AGENTS.md](AGENTS.md) enthält die Arbeitsregeln für Codex. Projektstart,
-Build und Testbefehle werden dokumentiert, sobald sie am Projekt geprüft wurden.
+Build und Tests sind unter [Prototyp starten und prüfen](docs/TECHNOLOGY.md#prototyp-starten-und-prüfen)
+beschrieben.

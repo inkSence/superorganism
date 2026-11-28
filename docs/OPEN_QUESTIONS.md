@@ -4,13 +4,12 @@ Für grundlegende Architektur- und Designentscheidungen gilt die Freigabe durch
 den Benutzer. Die [Anforderungen](REQUIREMENTS.md) halten die bereits geltenden
 Vorgaben fest.
 
-## Vor dem technischen Prototyp
+## Geräteabnahme des technischen Prototyps
 
 | Offener Punkt | Nächster Schritt |
 | --- | --- |
-| Freigabe | Den [minimalen Plan](ROADMAP.md#minimaler-technischer-prototyp) zur Umsetzung freigeben. |
-| Testumgebung | Konkrete Godot-Patchversion und Exportvorlagen, Git-Einbindung, erreichbare Testadresse und iOS-Version des Referenzgeräts klären. |
-| Web-Einstellungen | Single-Thread-Export und Compatibility-Renderer sind die vorgeschlagene Konfiguration für den vereinbarten Webpfad. [ADR 0002](adr/0002-iphone-test-path.md) |
+| Testumgebung | Erreichbare Testadresse und iOS-Version des Referenzgeräts erfassen. Der Web-Build liegt lokal unter `build/web/`. |
+| Geräteprüfung | Start, Touch, Vordergrundwechsel und die drei Messfenster für 100 und 1.000 Ameisen in Safari prüfen. [Messprotokoll](ROADMAP.md#messprotokoll) |
 
 ## Vor dem spielbaren Prototyp
 

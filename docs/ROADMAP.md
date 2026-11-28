@@ -4,6 +4,22 @@
 2. Architektur, Browser-Kompatibilität und Performance am technischen Prototyp prüfen.
 3. Auf Basis der Ergebnisse den ersten spielbaren Prototyp ausarbeiten.
 
+## Entwicklungsstand
+
+- Die Umsetzung ist freigegeben. Domänenkern, fester Takt, getrennte Lesedaten,
+  Godot-Ansicht, Touch-Gesten und Messprotokoll sind implementiert. Das
+  unabhängige Review ist nach Behebung der blockierenden Befunde abgeschlossen.
+- Unter Godot 4.7.2 sind die Headless-Tests für Simulation, Takt und Ansicht
+  bestanden. Linux- und Web-Release wurden gebaut. Der Linux-Release ist mit dem
+  Compatibility-Renderer grafisch gestartet. Der Web-Release startete auf einem
+  lokalen Testserver in Chromium. Die Geräteabnahme erfolgt separat in Safari.
+- Der isolierte Linux-Benchmark für 1.000 Ameisen mit Seed 42 und 128 × 128 Zellen
+  ergab über drei Fenster 3,50–3,55 ms mittlere Tickzeit und 3,92–4,22 ms am
+  95. Perzentil. Das ist die Messung des Kerns ohne Rendering.
+- Die physische iPhone-Abnahme für Touch, Safari-Lebenszyklus und das
+  Leistungsziel ist offen. Der Workflow für den Nachweis steht im
+  [Messprotokoll](#messprotokoll).
+
 ## Minimaler technischer Prototyp
 
 Der Prototyp prüft die technische Tragfähigkeit. Die folgenden Arbeitsannahmen
