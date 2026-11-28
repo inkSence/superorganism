@@ -1,0 +1,43 @@
+# Technologie und Entwicklungsumgebung
+
+## Plattformpfad
+
+Godot 4 mit typisiertem GDScript ist die Basis für den Linux-Build und den
+vereinbarten iPhone-Test per Webexport. Die vorgeschlagene Startkonfiguration
+verwendet einen Export ohne Threads und den Compatibility-Renderer. Godot
+dokumentiert Single-Thread-Webexport ab 4.3. Der
+Webexport benötigt WebAssembly und WebGL 2.0. Die dokumentierten WebGL-Abweichungen
+in Safari machen den Test am Referenzgerät erforderlich. Ein Desktop-Browser dient
+als zusätzlicher Vergleich. [Godot: Webexport](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html)
+
+Für Safari ist eine direkt aufrufbare statische HTTPS-Testadresse vorgesehen.
+Ein Hintergrundwechsel kann den Webexport pausieren. Der Messlauf findet im
+Vordergrund statt. Rückkehr und Touch werden separat geprüft. [Godot: Webexport](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html#limitations)
+
+Das iPhone SE (2. Generation) ist das Referenzgerät mit A13 Bionic und einem
+4,7-Zoll-Display. Für das Touch-Layout zählt der tatsächlich verfügbare
+Safari-Viewport im Querformat. Native iOS-Exporte erfordern laut Godot macOS,
+Xcode und passende Exportvorlagen. Der native Build ist eine mögliche spätere
+Etappe. [Apple: iPhone SE](https://www.apple.com/de/newsroom/2020/04/iphone-se-a-powerful-new-smartphone-in-a-popular-design/) · [Godot: iOS-Export](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_ios.html)
+
+## Prüfung im Workspace
+
+Stand der lokalen Prüfung ist der 28. November 2026. Die Ergebnisse beziehen sich
+auf die verfügbare Codex-Shell.
+
+| Bereich | Befund | Bedeutung |
+| --- | --- | --- |
+| Host | Ubuntu 26.04.1 LTS, x86-64, Core i5-8350U, 8 logische CPUs, 14 GiB RAM sichtbar | Linux-Entwicklung und Vergleichsmessungen |
+| Godot | `godot` und `godot4` fehlen im `PATH`. Im Standardpfad wurden keine Exportvorlagen gefunden. | Vor dem Prototyp Godot-Patchversion festlegen, Editor und exakt passende Vorlagen bereitstellen. |
+| Git | Git 2.53.0 läuft. `.git` erscheint leer und schreibgeschützt, `git status` erkennt kein Repository. | Repository beziehungsweise Einbindung klären. GitHub-Remote und GitHub Actions konnten hier nicht validiert werden. |
+| Browser | Launcher für Chromium und Firefox sind sichtbar. Chromium scheitert in der Sandbox an schreibgeschützten Snap-Pfaden, Firefox an Snap-Konfinierung. | Desktop-Webtest in einer geeigneten Sitzung erneut prüfen. |
+| iPhone | `idevice_id` ist vorhanden. In der Shell wurde kein Gerät aufgelistet. | Für den Webtest genügt ein iPhone, das die Testadresse erreicht. iOS-Version und Safari-Lauf sind vor Ort zu erfassen. |
+| Native iOS-Toolchain | `xcodebuild` und `xcrun` fehlen auf dem Linux-Host. | macOS-Zugang für einen nativen Build ist später zu klären. |
+| Weitere Werkzeuge | Python 3.14.4 und Docker-CLI 29.8.2 laufen. Node.js, npm und Playwright fehlen im `PATH`. | Sie sind für den beschriebenen Godot-Prototyp keine Voraussetzung. |
+
+## Reihenfolge nach Freigabe
+
+1. Git-Einbindung klären und die Godot-Patchversion samt Exportvorlagen festlegen.
+2. Eine minimale Szene unter Linux und per Webexport auf dem iPhone prüfen.
+3. Automatisierte Simulationstests mit Godots Headless-Modus ausführen.
+   Eine CI-Einbindung kann bei Bedarf folgen. [Godot: Kommandozeile](https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html)

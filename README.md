@@ -1,0 +1,45 @@
+# Superorganism
+
+Superorganism ist ein biologisch inspiriertes Simulations- und Strategiespiel
+über Ameisenkolonien. Der Spieler beobachtet seine Kolonie, erkennt Probleme
+und verändert Körpermerkmale oder Verhaltensregeln. Die Ameisen handeln
+selbstständig. [Spielvision](docs/VISION.md)
+
+**Projektstand** · Konzeption. Der technische Prototyp ist zur Freigabe beschrieben.
+
+Entwickelt wird auf Linux mit Godot 4 und typisiertem GDScript. Der technische
+Prototyp soll auf Linux und als Webexport in Safari auf dem iPhone SE 2020
+laufen. Vorläufiges Leistungsziel sind 1.000 individuell simulierte Ameisen bei
+mindestens 30 FPS. Danach soll der spielbare Prototyp zeigen, wie eine kleine
+Kolonie wächst und ihre Versorgung sichert. [Roadmap und Abnahme](docs/ROADMAP.md)
+
+## Architektur im Überblick
+
+- **Hexagonale Architektur.** Abhängigkeiten zeigen von den technischen
+  Adaptern über die Anwendung zur Domäne. Die Composition Root verdrahtet
+  die konkreten Adapter über Ports. [ADR 0003](docs/adr/0003-hexagonal-architecture.md)
+- **Rich Domain Model.** Domänenobjekte führen biologische Regeln aus und
+  schützen ihre Invarianten unabhängig vom Godot-Szenenbaum. Application
+  Services koordinieren die Anwendungsfälle. [ADR 0004](docs/adr/0004-rich-domain-model.md)
+- **Modelltrennung.** Die Domäne besitzt den Simulationszustand. Speicherstände,
+  Abfragen und Darstellung haben eigene Repräsentationen. [ADR 0005](docs/adr/0005-model-boundaries.md)
+- **Simulation und Performance.** Das Domänenmodell ermöglicht individuelle
+  Entwicklung und hat zunächst Vorrang vor einem generischen ECS. Datenorientierte
+  Optimierungen werden mit reproduzierbaren Benchmarks geprüft. [ADR 0006](docs/adr/0006-simulation-performance.md)
+
+## Projektdokumentation
+
+| Dokument | Inhalt |
+| --- | --- |
+| [Vision](docs/VISION.md) | Spielerlebnis, Alleinstellungsmerkmal und Designprioritäten |
+| [Spieldesign](docs/GAME_DESIGN.md) | Spielschleife, Verhaltensregeln, Körpergestaltung und Bedienung |
+| [Architektur](docs/ARCHITECTURE.md) | Schichten, Zustandsbesitz, Datenmodell und technische Risiken |
+| [Biologie](docs/BIOLOGY.md) | Abstraktion von Körper, Entwicklung und Umwelt |
+| [Technologie](docs/TECHNOLOGY.md) | Plattformen, Toolchain und lokale Umgebungsprüfung |
+| [Anforderungen](docs/REQUIREMENTS.md) | Verbindliche Vorgaben, Zielwerte und Abnahmegrundlagen |
+| [Roadmap](docs/ROADMAP.md) | Entwicklungsschritte und minimaler technischer Prototyp |
+| [Offene Fragen](docs/OPEN_QUESTIONS.md) | Freigaben und offene Architektur- und Designentscheidungen |
+| [ADR](docs/adr/) | Wesentliche Architekturentscheidungen und ihre Begründung |
+
+Die [AGENTS.md](AGENTS.md) enthält die Arbeitsregeln für Codex. Projektstart,
+Build und Testbefehle werden dokumentiert, sobald sie am Projekt geprüft wurden.

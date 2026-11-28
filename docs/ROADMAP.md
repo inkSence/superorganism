@@ -1,0 +1,76 @@
+# Roadmap
+
+1. Die Konzeption abschließen und die Umsetzung des technischen Prototyps freigeben.
+2. Architektur, Browser-Kompatibilität und Performance am technischen Prototyp prüfen.
+3. Auf Basis der Ergebnisse den ersten spielbaren Prototyp ausarbeiten.
+
+## Minimaler technischer Prototyp
+
+Der Prototyp prüft die technische Tragfähigkeit. Die folgenden Arbeitsannahmen
+dienen einem reproduzierbaren Messaufbau und legen keine Spielregeln für das
+Produkt fest.
+
+### Implementierungsplan nach Freigabe
+
+| Schritt | Konkretes Ergebnis |
+| --- | --- |
+| 1. Toolchain prüfen | Godot-4-Patchversion und passende Exportvorlagen festlegen. Eine leere Compatibility-Szene unter Linux starten und als Webexport im Querformat auf dem iPhone SE 2020 laden. Der Single-Thread-Export ist die vorgeschlagene Startkonfiguration. |
+| 2. Kleinen Domänenkern bauen | Eine feste 2D-Testfläche mit einem Pheromonraster von 128 × 128 Zellen als Messvorschlag. Jede Ameise hat eine stabile ID, eine Position und eine eigene Bewegungsrichtung als minimalen Zustand. Sie tastet ihre aktuelle Rasterzelle und deren unmittelbare Nachbarn ab und bevorzugt eine stärkere Spur in ihrer Nähe. Ohne stärkere Spur bewegt sie sich nach einer einfachen, mit Seed reproduzierbaren Regel weiter. Am Kartenrand ändert sie ihre Richtung innerhalb der Karte. |
+| 3. Feld und Zeitschritte ergänzen | Pro Tick nehmen alle Ameisen den Feldzustand zu Beginn des Schritts wahr. Nach der Bewegung baut das Feld einen festgelegten Anteil seiner bisherigen Konzentration ab und nimmt die neuen Spuren auf. Derselbe Takt läuft zunächst mit 20 Schritten pro Sekunde. Diffusion bleibt eine spätere Option. |
+| 4. Architektur durchgängig prüfen | Ein Application Service startet das Szenario mit Seed und Population, steuert den Takt und liefert Lesedaten. Eine explizite Composition Root verdrahtet Headless-Treiber und Godot-Adapter für den jeweiligen Lauf. Prüfe lokale Wahrnehmung, Bewegung am Kartenrand, Pheromonabbau, Reproduzierbarkeit und Isolation der Lesedaten automatisiert. |
+| 5. Minimale Anzeige anschließen | Zeige Weltbegrenzung, Ameisenmarker und eine einfache Feldansicht. Die Kamera lässt sich per Touch verschieben und mit einer Zwei-Finger-Geste zoomen. Seed und Populationsgröße sind vor dem Lauf konfigurierbar. Dieselbe Anzeige dient dem Linux- und dem Webexport. |
+| 6. Messen und auswerten | Miss die isolierte Simulation, die Darstellung und den integrierten Release-Build. Ein Lauf mit 100 Ameisen prüft den Grundbetrieb. Für 1.000 Ameisen gilt das vorläufige Geräteziel unten. Halte Ergebnisse und Engpässe fest, bevor du optimierst. |
+
+Zum folgenden spielbaren Prototyp gehören Versorgung, Entwicklung,
+Fortpflanzung und vom Spieler veränderbare Regeln und Körpermerkmale.
+Speicherstände, ein Verhaltenseditor und eine native iOS-App sind
+[unverbindliche Perspektiven](#unverbindliche-perspektiven).
+
+### Messprotokoll
+
+- Verwende je Laststufe auf Linux und dem iPhone dieselbe Karte, denselben Seed,
+  dieselben Einstellungen und die gleiche Feldansicht. Zeige in der
+  Standardansicht die gesamte Karte mit allen aktiven Ameisen. Protokolliere
+  Geräte- und iOS-Version, Buildstand, Raster, aktive sowie sichtbare Ameisen.
+- **Simulation:** Miss die Laufzeit pro Tick headless auf Linux. Erfasse in
+  beiden integrierten Builds zusätzlich die Zeit des Simulationsschritts, die
+  abgeschlossenen Ticks und ausstehende oder verworfene Schritte.
+- **Darstellung:** Miss die Framezeiten bei angehaltener Simulation mit derselben
+  Anzahl sichtbarer Marker und derselben Feldansicht. Miss anschließend die
+  Framezeiten des integrierten Laufs. Die Differenz ist ein Vergleichswert und
+  keine direkte Messung der GPU-Zeit.
+- **Wiederholung:** Nach 30 Sekunden Aufwärmen drei Messfenster zu je 60 Sekunden
+  im Vordergrund erfassen. Mittlere FPS aus Framezahl und Laufzeit berechnen
+  und das 95. Perzentil der Frame- und Tickzeiten berichten. Touch und Rückkehr
+  aus dem Hintergrund separat prüfen, damit Pausen die Vergleichswerte nicht
+  verfälschen.
+
+### Akzeptanzkriterien
+
+| Kriterium | Nachweis |
+| --- | --- |
+| Individuelle Simulation | Zwei Ameisen mit verschiedenen Anfangszuständen liefern unabhängige Positions- und Richtungswerte. Ein Reiz in einer benachbarten Zelle beeinflusst die Richtung. Ein Reiz außerhalb des Wahrnehmungsbereichs ändert die nächste Entscheidung bei gleichem Zustand nicht. |
+| Fachliche Regeln | Ein Test am Kartenrand hält die Position innerhalb der Fläche. Ein kontrollierter Feldtest weist positiven Eintrag nach und zeigt sinkende Konzentration, wenn am Testpunkt keine weitere Ablagerung stattfindet. |
+| Reproduzierbarkeit und Grenzen | Zwei Headless-Läufe desselben Builds mit gleicher Konfiguration erzeugen nach 200 Ticks identische kanonische Ameisen- und Feldwerte. Tests benötigen keine Godot-Szene für die Domänenlogik. Veränderungen an ausgegebenen Lesedaten lassen den Kernzustand unverändert. |
+| Start und Bedienung | Die Startkonfigurationen mit 100 und 1.000 Ameisen laufen als Linux-Build und als Godot-Webexport in Safari auf dem iPhone SE 2020. Im Querformat sind Szene und Steuerelemente sichtbar. Verschieben und Zoomen verändern die Ansicht, während die Population weiter simuliert wird. |
+| Vorläufiges Leistungsziel | Safari erreicht mit 1.000 gleichzeitig aktiven, sichtbaren und individuell simulierten Ameisen im integrierten Lauf in jedem Messfenster durchschnittlich mindestens 30 FPS. Bei der Arbeitsannahme von 20 Hz liegen die abgeschlossenen Ticks höchstens einen Tick vom Soll des Messfensters entfernt. Es werden keine Schritte verworfen und der Tick-Rückstand wächst über die Messfenster nicht. |
+| Auswertung | Für beide Laststufen gibt es Messwerte für Simulation und Darstellung. Wird das Geräteziel verfehlt, dokumentieren wir die erreichte Last und den gemessenen Engpass. Das Ergebnis bleibt Grundlage für die Entscheidung über die nächste Etappe. |
+
+## Erster spielbarer Prototyp
+
+Diese Etappe folgt nach der technischen Validierung. Ein kleines Szenario
+verbindet lokale Nahrungssuche, Transport, individuelle Energieversorgung,
+Pheromonkommunikation, Fortpflanzung und individuelle Entwicklung. Der Spieler
+kann ein Körpermerkmal und eine Verhaltensregel ändern. Die erste Abnahme zeigt
+Wachstum durch entwickelten Nachwuchs, fortlaufende Versorgung über ein
+vereinbartes Szenario und eine beobachtbare Folge der Spieleränderungen. Die
+dafür nötigen Regeln und das Beobachtungsfenster werden vorher spezifiziert.
+[Spieldesign](GAME_DESIGN.md#erster-spielbarer-prototyp)
+
+## Unverbindliche Perspektiven
+
+Ein visueller Verhaltenseditor, genetische Modelle, dynamisches Graben,
+zusätzliche Umweltfelder oder Kolonien, detaillierte 2.5D-Körper, größere
+Populationen, persistente Spielstände und ein nativer iOS-Build kommen bei
+konkretem Bedarf infrage. Ihr Umfang ergibt sich aus dem Spielerlebnis und
+den gemessenen Grenzen. [Offene Fragen](OPEN_QUESTIONS.md)

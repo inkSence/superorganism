@@ -1,0 +1,140 @@
+# Architektur
+
+Verbindlich sind [hexagonale Architektur](adr/0003-hexagonal-architecture.md),
+ein [Rich Domain Model mit taktischem DDD](adr/0004-rich-domain-model.md),
+[getrennte Modellrepräsentationen](adr/0005-model-boundaries.md) und
+[gekapselte datenorientierte Verfahren](adr/0006-simulation-performance.md).
+Der modulare Monolith bleibt der Vorschlag für die Auslieferung als einzelner
+Prozess. Die [Plattformbasis](adr/0001-godot-and-gdscript.md) bleibt Godot 4 mit
+typisiertem GDScript.
+
+## Zuständigkeiten und Datenfluss
+
+| Bereich | Zuständigkeit |
+| --- | --- |
+| Domain | Autoritative Weltregeln und Zustand. Entitäten, Value Objects und Aggregate schützen fachliche Invarianten. Fachliche Simulationsschritte verarbeiten Individuen, Raster und Felder. |
+| Application | Application Services koordinieren Anwendungsfälle. Die Anwendung steuert die Sitzung, ordnet Eingaben und Schritte zeitlich ein und stellt Abfragen bereit. Laden und Speichern kommen bei Bedarf über Ports hinzu. |
+| Eingangsadapter | Godot-Szenen, UI, Renderer, Touch und Engine-Lebenszyklus übersetzen Eingaben in Anwendungsaufrufe oder stellen freigegebene Daten dar. Ein Headless-Treiber kann dieselben Anwendungsfälle aufrufen. |
+| Ausgangsadapter | Technische Dienste implementieren bei Bedarf die dafür definierten Ports. Dateiformat, Migration und Plattformzugriffe liegen außerhalb der Domäne. |
+| Composition Root | Der Einstieg stellt Domain, Application und konkrete Adapter zusammen, injiziert die Port-Implementierungen und startet den jeweiligen Lauf. |
+
+Quellcodeabhängigkeiten zeigen nach innen. Eingangsadapter rufen die von der
+Anwendung angebotenen Anwendungsfälle auf. Ein Ausgangsport gehört in die
+innere Schicht, die ihn benötigt. Der Adapter implementiert diesen Vertrag.
+Die Composition Root kennt die konkreten Implementierungen und verdrahtet sie
+am Rand. Der Simulationskern ist Teil der Domain und bleibt vom Szenenbaum,
+seinem Lebenszyklus sowie konkreten technischen Diensten unabhängig.
+
+Die Anwendung startet im technischen Prototyp das Szenario und stößt feste
+Simulationsschritte an. Spielverändernde Eingaben können bei Bedarf später in
+stabiler Reihenfolge einem Tick zugeordnet werden. Nach einem abgeschlossenen
+Schritt liefert die Anwendung die benötigten Positionen und Feldwerte über
+einen Lesezugriff. Der Darstellungsadapter formt diese Daten für die Ansicht.
+GDScript übergibt gepackte Arrays per Referenz. Gibt eine Abfrage
+ein Array aus, braucht sie daher einen isolierten Puffer oder eine Kopie, sofern
+ein Aufrufer damit den Kernzustand ändern könnte. Kopierkosten sind zu messen.
+[Godot: PackedFloat32Array](https://docs.godotengine.org/en/stable/classes/class_packedfloat32array.html)
+
+Ein einfacher Schreib- und Lesepfad genügt für Commands und Queries. Ereignisse
+eignen sich für fachlich relevante Änderungen und zusammengefasste UI-Signale.
+Strategy und State Machines können konkrete Varianten und Zustände abbilden.
+Ein Event-Bus, vollständiges CQRS und generische Frameworks bringen für den
+Prototyp zusätzliche Kopplung und Aufwand. Ein einzelner Prozess genügt. Statisches
+Hosting für Safari liefert lediglich Exportdateien aus.
+
+## Fachliches Modell und Modellgrenzen
+
+- Eine **Entity** hat eine stabile Identität und fachliche Operationen. Ein
+  **Value Object** beschreibt einen Wert und prüft bei der Erzeugung dessen
+  Gültigkeit. Fachliche Methoden bringen die Absicht des Aufrufers zum Ausdruck,
+  etwa einen Lebensstadienwechsel auslösen. Prüfungen auf erlaubte Übergänge
+  und abhängige Zustandsänderungen liegen beim fachlichen Besitzer.
+- Ein **Aggregate** schützt gemeinsame Invarianten über seine Wurzel.
+  Grenzen ergeben sich aus den Regeln, die gemeinsam gültig bleiben müssen.
+  Ein **Domain Service** ist nur für Regeln ohne passenden fachlichen Besitzer
+  vorgesehen. Eine **Factory** bündelt bei Bedarf komplexe, gültige Erzeugung.
+  **Domain Events** beschreiben eingetretene fachliche Änderungen.
+  Ein **Repository** abstrahiert bei Bedarf den Zugriff auf Aggregate. Seine
+  konkrete Speicherung und etwaige Formate liegen in Ausgangsadaptern.
+- Das **Domain Model** trägt Verhalten und autoritativen Zustand. Das
+  **Persistence Model** bildet das versionierte Speicherformat ab. Der Adapter
+  übersetzt zwischen Repräsentationen, während der fachliche Wiederaufbau die
+  Invarianten prüft. Ein **Read Model** projiziert gezielt Daten für Abfragen.
+  Das **Presentation Model** gehört zur Darstellung und enthält etwa
+  interpolierte Positionen oder formatierte Anzeigewerte. Die Trennung kann
+  über kleine Übergabetypen ausgedrückt werden, wenn sie gebraucht werden.
+
+## Zustand, Zeit und Verhalten
+
+- **Individuen.** Jeder Organismus kann einen eigenen biologischen Zustand und
+  Entwicklungsverlauf haben. Stabile fachliche IDs sind unabhängig von einem
+  Speicherindex. Kompakte Felder eignen sich für räumliche Daten wie Pheromone.
+  Stapelverarbeitung oder Spalten für häufig verarbeitete Individualdaten sind
+  Kandidaten, wenn ein Benchmark den Bedarf zeigt. Änderungen laufen dabei
+  weiterhin über den fachlich zuständigen Besitzer und seine Regeln.
+- **Simulationsschritte.** Für den technischen Prototyp ist ein gemeinsamer
+  fester Takt von 20 Hz vorgesehen. Alle Ameisen nehmen den zu Tickbeginn
+  vorliegenden Feldzustand wahr. Die Feldänderungen folgen danach. Weitere
+  Intervalle kommen bei fachlichem oder gemessenem Bedarf hinzu.
+- **Zeitsteuerung.** Die Anwendung lässt pro Darstellungsframe nur begrenzt viele
+  Schritte nachholen und misst den Tick-Rückstand. Eine dauerhaft zu hohe Last
+  oder ein längerer Browser-Hintergrundaufenthalt braucht eine ausdrückliche
+  Fortsetzungsregel. Unter Last sind tatsächliche Tickrate und Framezeiten
+  gemeinsam auszuwerten. Eine gute Bildrate kann sonst Simulationsverzug verdecken.
+- **Verhalten.** Eine feste Testregel entscheidet anhand lokaler Messwerte
+  und individuellen Zustands. Sie soll den Zugriff auf die Umgebung bewusst
+  begrenzen, auch wenn die Domain die gesamte Welt hält. Bei programmierbaren
+  Regeln bestimmen die Fähigkeiten des Individuums, welche Sensoren und
+  Aktionen es nutzen kann. Sprache, Repräsentation und Ausführung bleiben offen.
+- **Reproduzierbarkeit.** Version, Szenario, Seed, Tick-Indizes, Eingabereihenfolge
+  und Systemreihenfolge explizit erfassen. Gleichstand, Entitätsiteration und
+  Zufallsaufrufe müssen stabil sein. Headless-Läufe vergleichen kanonische
+  Zustandswerte an definierten Ticks. Plattformspezifische Fließkomma- oder
+  Runtime-Unterschiede getrennt prüfen. Plattformübergreifende Bitgleichheit ist offen.
+
+## Korrekturen gegenüber der ersten Konzeption
+
+| Früherer Vorschlag | Konsequenz der Entscheidung |
+| --- | --- |
+| ECS-artige Komponenten als Ausgangspunkt für Individuen und Systeme als Besitzer der Regeln | Entitäten und Aggregate sind Ausgangspunkt. Ein Array kann die interne Speicherung verbessern. Generische Systeme mit freiem Zugriff auf veränderbare Komponenten würden die Invarianten umgehen. |
+| Game Rules in der Anwendung und biologische Prozesse in einem separaten Simulationskern | Biologische Fachlogik gehört vollständig in die Domain. Application Services orchestrieren ihre Aufrufe und koordinieren Ein- und Ausgabe. |
+| Darstellung liest den Weltzustand unmittelbar | Darstellung erhält gezielte Abfragedaten. Persistenz verwendet ihre eigene Repräsentation. Die unterschiedlichen Zwecke bestimmen das Mapping. |
+| Vorab festgelegte Systemfrequenzen und mehrere Feldprozesse | Der technische Prototyp beginnt mit einem gemeinsamen Takt, lokaler Bewegung, Ablagerung und Abbau. Diffusion und getrennte Frequenzen können bei Bedarf folgen. |
+| Visuelle DSL, Utility AI und Behavior Trees als konkrete technische Richtung | Sprache, Repräsentation und Ausführung bleiben offen. Der technische Prototyp verwendet eine feste lokale Regel. Der visuelle Editor ist eine spätere Perspektive. |
+| Körpergestaltung, Versorgung und Entwicklung auf mehrere spätere Etappen verteilt | Der erste spielbare Prototyp verknüpft diese Elemente in einem kleinen Szenario. Der technische Prototyp liefert dafür die Messgrundlage. |
+| 60 FPS, 10.000 oder 100.000 Individuen, Speicherprüfung und nativer Export als Planungsziele | Der technische Leistungsnachweis bezieht sich auf 1.000 Ameisen und mindestens 30 FPS im Webexport auf dem Referenzgerät. Höhere Last, Speicherstände und native Builds sind Perspektiven. |
+
+## Vorgeschlagene Quellstruktur
+
+Die vorhandene Dokumentationsstruktur eignet sich weiterhin. Als Ausgangspunkt
+für die spätere Umsetzung bietet sich folgende Quellstruktur an. Unterordner
+entstehen mit den dazugehörigen Anwendungsfällen.
+
+```text
+src/
+├── domain/
+├── application/
+├── adapters/
+│   ├── inbound/
+│   └── outbound/   # bei technischem Bedarf
+└── bootstrap/
+tests/
+```
+
+`bootstrap/` beherbergt die Composition Root. Godot-Szenen für die Darstellung
+gehören zum entsprechenden Eingangsadapter. Tests können Domäne und Anwendung
+ohne eine Darstellungsinstanz aufrufen. Architekturgrenzen gelten unabhängig vom
+endgültigen Ordnerlayout.
+
+## Risiken und Verbesserungsmöglichkeiten
+
+| Risiko oder Zielkonflikt | Prüfung und mögliche Reaktion |
+| --- | --- |
+| Individuelle Schritte, Feldpflege, Lesedaten und Rendering konkurrieren im vorgeschlagenen Single-Thread-Webexport um Zeit. | Simulation und Darstellung isoliert und gemeinsam messen. Tickzeit, Umfang der Lesedaten und Framezeit unterscheiden. Zuerst den gemessenen Engpass optimieren. |
+| Aktive Individuen und Lebensstadien werden in Populationszielen vermischt. | Aktive, gesamte und sichtbare Individuen getrennt ausweisen. Ein Ei verursacht andere Last als eine Nahrung suchende Arbeiterin. |
+| Ein sequenziell verändertes Feld kann Entscheidungen von der Ameisen-Reihenfolge abhängig machen. | Wahrnehmung und Feldänderung phasenweise trennen. Stabile Reihenfolge und Seed verwenden. Lokale Reize und reproduzierbare Zustände testen. |
+| Ein hoher FPS-Wert kann fehlende Simulationsschritte verdecken. | Abgeschlossene, offene und verworfene Ticks gemeinsam mit den Framezeiten erfassen. |
+| iPhone-Touch, Safari-Viewport und Browser-Lebenszyklus können sich vom Desktop unterscheiden. | Webexport früh auf dem Referenzgerät starten. Touch und Hintergrundwechsel separat am Gerät prüfen. |
+| Marker und ein Feld erlauben nur eine begrenzte Aussage über spätere Spielsysteme. | Das Ergebnis mit Szenario und Lastprofil dokumentieren. Energie, Entwicklung und aufwendigere Grafik nach ihrer Einführung einzeln messen. |
+
+Messung und Abnahmekriterien stehen in der [Roadmap](ROADMAP.md#minimaler-technischer-prototyp).

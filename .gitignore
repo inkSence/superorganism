@@ -1,0 +1,14 @@
+# Godot-Importe und Editor-Caches
+/.godot/
+
+# Lokale Exportartefakte und Export-Zugangsdaten
+/build/
+/exports/
+/export_credentials.cfg
+
+# Lokale Einstellungen und temporäre Dateien
+/.env
+/.idea/
+/.vscode/
+*~
+.DS_Store
