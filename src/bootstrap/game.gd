@@ -75,6 +75,7 @@ func _new_colony() -> void:
 	_session.start()
 	_clock = SimulationClock.new()
 	_paused = false
+	_view.reset_observation()
 	_refresh()
 	_view.show_message("Neue Kolonie gestartet.")
 
@@ -94,6 +95,7 @@ func _load() -> void:
 	match result:
 		OK:
 			_clock = SimulationClock.new()
+			_view.reset_observation()
 			_refresh()
 			_view.show_message("Kolonie geladen.")
 		ERR_FILE_NOT_FOUND:

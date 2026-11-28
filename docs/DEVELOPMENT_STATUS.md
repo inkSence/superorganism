@@ -19,8 +19,17 @@ Unterboden und verwittertes Gesteinsmaterial. Eine unregelmäßige Bodentextur
 und schattierte Gangränder geben dem Querschnitt Tiefe. Die sichtbaren
 Öffnungen folgen der Simulationsmaske.
 
+Wenn eine Arbeiterin Honigtau aufnimmt, richtet die Darstellung ihre
+Mundpartie zum Tropfen aus. Die Quelle leuchtet kurz auf. Beim
+Spielstandwechsel werden frühere Markierungen zurückgesetzt.
+
 ## Verifikation
 
+- In den Seeds 17, 42 und 73 wurde Honigtau erstmals bei Tick 155, 384 und
+  149 aufgenommen. Die erste Rückkehr mit Honigtau im Sozialmagen folgte
+  bei Tick 336, 661 und 316. Der Linux-Renderer zeigte die Trinkpose in
+  der Standardkolonie bei Tick 387. Sechs Headless-Suiten zu Arbeiterinnen,
+  Ansicht, Spielablauf, Spielständen, Ernährung und feiner Kolonie bestanden.
 - Der Kamera- und Ansichtstest prüft die Verankerung des Erdprofils und die
   Wiederverwendung der Gangmaske beim Zoomen und Verschieben. Die Tests für
   Spielintegration, feines Gelände, Grabung und Kolonie bestanden. Die

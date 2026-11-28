@@ -140,6 +140,10 @@ func cancel_gestures() -> void:
 	_board.cancel_gestures()
 
 
+func reset_observation() -> void:
+	_board.reset_observation()
+
+
 func show_message(message: String) -> void:
 	_message.text = message
 	_message.visible = not message.is_empty()
@@ -373,6 +377,7 @@ class ColonyBoard extends Control:
 	const STEP_SECONDS := 0.05
 	const TUNNEL := Color("#261e18")
 	const FOOD := Color("#f1bd76")
+	const HONEYDEW_FEEDBACK_TICKS := 22
 	const EXHAUSTED := Color("#efaa92")
 	const NEST := Color("#dbb477")
 	const TIRED := Color("#d6906c")
@@ -387,6 +392,8 @@ class ColonyBoard extends Control:
 	var _surface := 0
 	var _nest := Vector2i.ZERO
 	var _sources: Array = []
+	var _honeydew_cells: Dictionary[Vector2i, bool] = {}
+	var _last_honeydew_drink: Dictionary[Vector2i, int] = {}
 	var _workers: Array = []
 	var _poses: Dictionary[int, AntPose] = {}
 	var _queen: AntPose
@@ -473,6 +480,10 @@ class ColonyBoard extends Control:
 		var sources: Array = snapshot.get("sources", [])
 		if _sources != sources:
 			_sources = sources.duplicate(true)
+			_honeydew_cells.clear()
+			for source: Dictionary in _sources:
+				if source.get("kind") == "honeydew":
+					_honeydew_cells[source.cell] = true
 			_food_canvas.queue_redraw()
 		_workers = snapshot.get("workers", [])
 		_brood_items = snapshot.get("brood_items", [])
@@ -493,7 +504,9 @@ class ColonyBoard extends Control:
 
 	func _update_poses(snapshot: Dictionary, geometry_changed: bool) -> void:
 		var tick: int = snapshot.get("tick", 0)
-		if geometry_changed or tick < _shown_tick:
+		if tick < _shown_tick:
+			reset_observation()
+		if geometry_changed:
 			_poses.clear()
 			_queen = null
 		var new_tick := tick > _shown_tick
@@ -511,6 +524,9 @@ class ColonyBoard extends Control:
 			else:
 				pose.advance(worker, new_tick)
 			current[id] = pose
+			var cell := Vector2i(pose.position.round())
+			if pose.activity == "drink" and _honeydew_cells.has(cell):
+				_last_honeydew_drink[cell] = tick
 		_poses = current
 		var queen: Variant = snapshot.get("queen")
 		if queen is Dictionary and (queen.has("position") or queen.has("cell")):
@@ -522,6 +538,12 @@ class ColonyBoard extends Control:
 				_queen.advance(visual, new_tick)
 		else:
 			_queen = null
+
+	func reset_observation() -> void:
+		_last_honeydew_drink.clear()
+		_poses.clear()
+		_queen = null
+		_shown_tick = -1
 
 	func _cache_passages() -> void:
 		_passages.clear()
@@ -684,6 +706,7 @@ class ColonyBoard extends Control:
 			_canvas.draw_texture_rect(_trail_texture, rect, false, tint)
 		_draw_resources(rect, cell_size)
 		_draw_brood(rect, cell_size)
+		_draw_honeydew_feedback(rect, cell_size)
 		_draw_workers(rect, cell_size)
 
 	func _draw_resources(rect: Rect2, cell_size: float) -> void:
@@ -716,16 +739,36 @@ class ColonyBoard extends Control:
 		for source: Dictionary in _sources:
 			_draw_source(source, rect, cell_size)
 
+	func _source_scale(cell_size: float) -> float:
+		return clampf(cell_size * (0.096 if _fine_terrain else 0.078), 0.80, 4.2)
+
+	func _source_ground(cell: Vector2i, rect: Rect2, cell_size: float) -> Vector2:
+		return _cell_center(cell, rect, cell_size) - Vector2(0, cell_size * 0.45)
+
+	func _honeydew_droplet(cell: Vector2i, rect: Rect2, cell_size: float) -> Vector2:
+		return _source_ground(cell, rect, cell_size) + FoodSourceArt.HONEYDEW_DROPLET * _source_scale(cell_size)
+
+	func _draw_honeydew_feedback(rect: Rect2, cell_size: float) -> void:
+		for cell: Vector2i in _honeydew_cells:
+			var age: int = _shown_tick - _last_honeydew_drink.get(cell, -HONEYDEW_FEEDBACK_TICKS)
+			if age >= HONEYDEW_FEEDBACK_TICKS:
+				continue
+			var fade := 1.0 - float(age) / HONEYDEW_FEEDBACK_TICKS
+			var highlight := HONEYDEW
+			highlight.a = fade * 0.78
+			var radius := maxf(3.7, _source_scale(cell_size) * 2.9) + (1.0 - fade) * 2.4
+			var target := _honeydew_droplet(cell, rect, cell_size)
+			_canvas.draw_arc(target, radius, 0.0, TAU, 20, highlight, 1.3, true)
+
 	func _draw_source(source: Dictionary, rect: Rect2, cell_size: float) -> void:
-		var center := _cell_center(source.get("cell", Vector2i.ZERO), rect, cell_size)
 		var kind := str(source.get("kind", ""))
 		var stock: int = source.get("stock", 0)
 		var finite: bool = source.get("finite", false)
 		var initial_stock: int = source.get("initial_stock", stock)
 		var exhausted := finite and stock == 0
 		var fullness := clampf(float(stock) / maxi(1, initial_stock), 0.0, 1.0)
-		var art_scale := clampf(cell_size * (0.096 if _fine_terrain else 0.078), 0.80, 4.2)
-		var ground := center - Vector2(0, cell_size * 0.45)
+		var art_scale := _source_scale(cell_size)
+		var ground := _source_ground(source.get("cell", Vector2i.ZERO), rect, cell_size)
 		if not Rect2(Vector2.ZERO, size).grow(art_scale * 24.0).has_point(ground):
 			return
 		FoodSourceArt.draw(_food_canvas, ground, art_scale, kind, fullness)
@@ -747,7 +790,7 @@ class ColonyBoard extends Control:
 		var label_top := ground - Vector2(text_width * 0.5, art_scale * art_height + 19.0)
 		label_top.x = clampf(label_top.x, 5.0, maxf(5.0, size.x - text_width - 5.0))
 		if label_top.y < 3.0:
-			label_top.y = minf(ground.y + 6.0, size.y - 18.0)
+			label_top.y = minf(ground.y + maxf(9.0, cell_size * 0.43), size.y - 18.0)
 		if Rect2(Vector2.ZERO, size).has_point(ground):
 			_food_canvas.draw_rect(Rect2(label_top - Vector2(3, 1), Vector2(text_width + 6, 18)), TUNNEL)
 			_food_canvas.draw_string(font, label_top + Vector2(0, 12), caption, HORIZONTAL_ALIGNMENT_LEFT,
@@ -755,6 +798,7 @@ class ColonyBoard extends Control:
 
 	func _draw_workers(rect: Rect2, cell_size: float) -> void:
 		var radius := clampf(cell_size * 0.18, 2.1, 6.5)
+		var ant_cell_size := maxf(cell_size, 8.0) if _fine_terrain else cell_size
 		var empty_returns := PackedVector2Array()
 		var blend := clampf(_snapshot_age / STEP_SECONDS, 0.0, 1.0)
 		var visual_time := (float(_shown_tick - 1) + blend) * STEP_SECONDS
@@ -764,8 +808,19 @@ class ColonyBoard extends Control:
 			var pose: AntPose = _poses.get(int(worker.get("id", -1)))
 			if pose != null:
 				var location := _display_center(pose, rect, cell_size, blend)
+				var facing := pose.facing_at(blend)
+				if pose.activity == "drink":
+					var cell := Vector2i(pose.position.round())
+					if _honeydew_cells.has(cell):
+						var droplet := _honeydew_droplet(cell, rect, cell_size)
+						var towards := location.direction_to(droplet)
+						var contact := droplet - towards * pose.body_scale(ant_cell_size) * AntPose.MOUTH_OFFSET
+						var progress := lerpf(pose.previous_drink_progress, pose.drink_progress, blend)
+						var reach := smoothstep(0.0, 0.24, progress) * (1.0 - smoothstep(0.76, 1.0, progress))
+						location = location.lerp(contact, reach)
+						facing = lerp_angle(facing, towards.angle(), reach)
 				if visible_bounds.has_point(location):
-					pose.draw(_canvas, location, maxf(cell_size, 8.0) if _fine_terrain else cell_size, blend, visual_time, _analysis)
+					pose.draw(_canvas, location, ant_cell_size, facing, blend, visual_time, _analysis)
 				continue
 			var center := _cell_center(worker.get("cell", Vector2i.ZERO), rect, cell_size)
 			if not visible_bounds.has_point(center):
@@ -786,7 +841,7 @@ class ColonyBoard extends Control:
 		if _queen != null:
 			var location := _cell_center(_queen.sample_position(blend), rect, cell_size)
 			if visible_bounds.has_point(location):
-				_queen.draw(_canvas, location, cell_size, blend, visual_time, _analysis)
+				_queen.draw(_canvas, location, cell_size, _queen.facing_at(blend), blend, visual_time, _analysis)
 
 	func _sharing_partner(pose: AntPose) -> AntPose:
 		if pose.activity != "share" or pose.partner_id < 0:

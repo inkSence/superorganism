@@ -320,6 +320,8 @@ func read_view() -> Dictionary:
 		"foraging_returns": _foraging_returns, "failed_trips": _failed_trips,
 		"consumed_units": _consumed_units, "decision": _decision,
 	}, true)
+	if _activity == "drink":
+		projection["drink_progress"] = 1.0 - float(_busy_ticks) / FOOD_CONTACT_TICKS
 	return projection
 
 

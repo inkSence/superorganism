@@ -11,6 +11,7 @@ const PALE := Color("#f3d6a5")
 const EMPTY_RETURN := Color("#9ec9ed")
 const CHARGING := Color("#75c9b1")
 const OUTLINE := Color("#201916")
+const MOUTH_OFFSET := 0.36
 const UNIT_CIRCLE := [
 	Vector2(1, 0), Vector2(0.866, 0.5), Vector2(0.5, 0.866), Vector2(0, 1),
 	Vector2(-0.5, 0.866), Vector2(-0.866, 0.5), Vector2(-1, 0), Vector2(-0.866, -0.5),
@@ -26,6 +27,8 @@ var previous_phase := 0.0
 var phase := 0.0
 var speed := 0.0
 var activity := "rest"
+var drink_progress := 0.0
+var previous_drink_progress := 0.0
 var partner_id := -1
 var crop := 0
 var carrying := false
@@ -45,6 +48,7 @@ func _init(id: int, record: Dictionary, queen: bool = false) -> void:
 	previous_phase = phase
 	_queen_scale = 1.62 if queen else 1.0
 	_read_activity(record)
+	previous_drink_progress = drink_progress
 
 
 func advance(record: Dictionary, new_tick: bool) -> void:
@@ -56,6 +60,7 @@ func advance(record: Dictionary, new_tick: bool) -> void:
 	previous = position
 	previous_angle = angle
 	previous_phase = phase
+	previous_drink_progress = drink_progress
 	position = next_position
 	angle = next_angle
 	_read_activity(record)
@@ -70,9 +75,16 @@ func sample_position(blend: float) -> Vector2:
 	return previous.lerp(position, blend)
 
 
-func draw(canvas: Node2D, center: Vector2, cell_size: float, blend: float, sim_time: float, overlay: int) -> void:
-	var scale := clampf(cell_size, 3.0, 260.0) * shape
-	var facing := lerp_angle(previous_angle, angle, blend)
+func body_scale(cell_size: float) -> float:
+	return clampf(cell_size, 3.0, 260.0) * shape
+
+
+func facing_at(blend: float) -> float:
+	return lerp_angle(previous_angle, angle, blend)
+
+
+func draw(canvas: Node2D, center: Vector2, cell_size: float, facing: float, blend: float, sim_time: float, overlay: int) -> void:
+	var scale := body_scale(cell_size)
 	var transform := Transform2D(facing, Vector2.ONE * scale, 0.0, center)
 	var gait := lerpf(previous_phase, phase, blend)
 	if empty_return:
@@ -117,7 +129,8 @@ func draw(canvas: Node2D, center: Vector2, cell_size: float, blend: float, sim_t
 		_ellipse(canvas, transform, Vector2(0.355, 0), Vector2(0.06, 0.05), PALE)
 	if activity == "drink":
 		var pulse := 0.035 + 0.009 * sin(sim_time * 15.0)
-		canvas.draw_circle(transform * Vector2(0.36, 0), maxf(0.6, scale * pulse), CROP if overlay < 2 else CHARGING)
+		canvas.draw_circle(transform * Vector2(MOUTH_OFFSET, 0), maxf(0.6, scale * pulse),
+			CROP if overlay < 2 else CHARGING)
 	elif activity == "lay":
 		_ellipse(canvas, transform, Vector2(-0.435, 0), Vector2(0.051, 0.035), PALE)
 	elif activity in ["nurse", "care"]:
@@ -184,6 +197,7 @@ func _ellipse(canvas: Node2D, transform: Transform2D, center: Vector2, radii: Ve
 
 func _read_activity(record: Dictionary) -> void:
 	activity = str(record.get("activity", "rest"))
+	drink_progress = float(record.get("drink_progress", 0.0))
 	partner_id = int(record.get("interaction_partner", -1))
 	speed = maxf(0.0, float(record.get("speed", 0.0)))
 	crop = int(record.get("crop", 0))

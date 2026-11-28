@@ -9,6 +9,7 @@ const BLOOM_SHADE := Color("#cda675")
 const POLLEN := Color("#af782b")
 const SAP := Color("#d8e4a8")
 const INSECT_SHELL := Color("#54372b")
+const HONEYDEW_DROPLET := Vector2(5.8, -7.3)
 
 
 static func draw(canvas: Node2D, ground: Vector2, scale_factor: float, kind: String, fraction: float) -> void:
@@ -53,7 +54,7 @@ static func _draw_honeydew(canvas: Node2D, fraction: float) -> void:
 		ellipse(canvas, aphid, Vector2(1.35, 0.84), Color("#403c22"), -0.35)
 		ellipse(canvas, aphid - Vector2(0.22, 0.35), Vector2(0.94, 0.64), Color("#b7b363"), -0.35)
 	if fraction > 0.0:
-		var droplet := Vector2(5.8, -7.3)
+		var droplet := HONEYDEW_DROPLET
 		var radius := lerpf(0.55, 1.45, fraction)
 		ellipse(canvas, droplet, Vector2(radius, radius * 1.25), SAP)
 		ellipse(canvas, droplet - Vector2(radius * 0.22, radius * 0.45),

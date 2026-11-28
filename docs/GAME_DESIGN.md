@@ -69,7 +69,11 @@ Fluginsekt zeigt tierische Nahrung. Der sichtbare Tropfen und die Reste am
 Insekt richten sich nach dem Vorrat. Leere endliche Quellen sind beschriftet.
 Bestandszahlen stehen in den Analyseansichten und bei Nahansicht bereit,
 bei Nahansicht zusammen mit dem Namen der Quelle.
-**Zucker heim** und **Eiweiß an Larven** zeigen getrennte Futterflüsse.
+Beim Honigtautrinken richtet sich die Arbeiterin auf den Tropfen aus.
+Ein hellgrüner Ring markiert den Kontakt und klingt kurz danach ab.
+Auf dem Rückweg kann die Arbeiterin Zucker selbst verbrauchen oder durch
+Trophallaxis weitergeben. **Zucker heim** zählt die bei Ankunft im Nest
+verbliebene Menge. **Eiweiß an Larven** zählt die Fütterung der Brut.
 Arbeiterinnen können einer verblassenden Spur zur leeren Quelle folgen
 und kehren mit einem sichtbaren blauen Ring zurück. Erfahrene Tiere nutzen gelernte Wege. Die
 Ansichten **Pheromonspuren**, **Aktivitäten** und **Sozialmagen** helfen dabei,

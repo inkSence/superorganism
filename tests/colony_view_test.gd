@@ -215,6 +215,22 @@ func _test_fine_view(view: ColonyView) -> void:
 	var new_mask := board._fine_passages.get_image()
 	_expect(new_mask.get_pixel(46, 50).a == 0.0 and old_mask.get_pixel(46, 50).a > 0.0,
 		"Changed terrain invalidates the cache and closes the solid cell center")
+	var honeydew := Vector2i(14, 5)
+	var nectar := Vector2i(16, 5)
+	snapshot["tick"] = 12
+	snapshot["sources"].append_array([{"cell": honeydew, "kind": "honeydew", "stock": 26},
+		{"cell": nectar, "kind": "nectar", "stock": 16}])
+	snapshot["workers"] = [
+		{"id": 23, "position": Vector2(honeydew), "activity": "drink", "drink_progress": 0.5, "crop": 2},
+		{"id": 24, "position": Vector2(nectar), "activity": "drink", "drink_progress": 0.5, "crop": 2},
+	]
+	view.present(snapshot)
+	_expect(board._last_honeydew_drink.size() == 1 and board._last_honeydew_drink.get(honeydew) == 12
+		and board._poses[23].drink_progress == 0.5, "Only a real drink on a honeydew cell highlights the plant")
+	view.reset_observation()
+	snapshot["workers"] = []
+	view.present(snapshot)
+	_expect(board._last_honeydew_drink.is_empty(), "Switching saves at the same tick clears old feeding highlights")
 
 
 func _snapshot() -> Dictionary:
