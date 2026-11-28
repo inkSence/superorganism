@@ -112,6 +112,7 @@ func _run() -> void:
 		overview.pressed.emit()
 	_expect(board._world_rect().is_equal_approx(original), "Overview restores the original frame")
 	_test_formicarium_view(view, snapshot)
+	_test_fine_view(view)
 
 	if _failures == 0:
 		print("Colony view tests passed.")
@@ -174,6 +175,38 @@ func _test_formicarium_view(view: ColonyView, snapshot: Dictionary) -> void:
 	view.show_paused(true)
 	_expect(board._paused and is_equal_approx(board._snapshot_age, board.STEP_SECONDS),
 		"Pause freezes the displayed simulation state")
+
+
+func _test_fine_view(view: ColonyView) -> void:
+	var mask := PackedByteArray()
+	mask.resize(96 * 48)
+	for cell: Vector2i in [Vector2i(10, 10), Vector2i(11, 10), Vector2i(11, 11), Vector2i(11, 12)]:
+		mask[cell.y * 96 + cell.x] = 1
+	var snapshot := _snapshot()
+	snapshot.merge({
+		"fine_terrain": true, "world_size": Vector2i(96, 48), "surface_y": 5,
+		"walkable": mask, "protein_fed": 4,
+		"sources": [{"cell": Vector2i(12, 5), "kind": "insect", "stock": 3}],
+		"workers": [{"id": 12, "position": Vector2(11, 11), "activity": "carry_insect", "protein": 1, "crop": 2}],
+	}, true)
+	view.present(snapshot)
+	var board := view._board
+	var old_mask := board._fine_passages.get_image()
+	_expect(old_mask.get_size() == Vector2i(384, 192) and old_mask.get_pixel(46, 46).a > 0.4,
+		"Fine geometry paints a smooth mask around the walkable bend")
+	_expect(board._passages.is_empty(), "Fine terrain does not use rectangular passage strips")
+	_expect(board._poses[12].protein == 1 and board._poses[12].crop == 2,
+		"Solid protein and liquid crop remain separate")
+	_expect(view._nutrition.visible and view._nutrition.text.contains("4"),
+		"Protein deliveries appear when provided")
+	board.fit_world()
+	_expect(Rect2(Vector2.ZERO, board.size).encloses(board._world_rect()), "Fine world fits the board")
+	mask[12 * 96 + 11] = 0
+	snapshot["walkable"] = mask
+	view.present(snapshot)
+	var new_mask := board._fine_passages.get_image()
+	_expect(new_mask.get_pixel(46, 50).a == 0.0 and old_mask.get_pixel(46, 50).a > 0.0,
+		"Changed terrain invalidates the cache and closes the solid cell center")
 
 
 func _snapshot() -> Dictionary:

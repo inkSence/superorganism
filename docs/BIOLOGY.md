@@ -18,12 +18,32 @@ vereinfachten Regeln.
 | Pheromonrückkopplung | Erfolgreiche Rückkehrerinnen legen beim Laufen eine Spur. Das Feld verblasst je Tick. Hohe Konzentration und lokale Dichte hemmen die Ablagerung. Überfüllte Quellen werden seltener angesteuert und können bis zur Entlastung kein weiteres Individuum aufnehmen. Feldstärke und Zeiten sind Spielwerte. [Versuche zur negativen Rückkopplung bei L. niger](https://pmc.ncbi.nlm.nih.gov/articles/PMC3627113/) |
 | Sozialer Stoffwechsel | Persönliche Energie und Futter im Sozialmagen haben eigene Zustände. Im direkten Kontakt können Arbeiterinnen eine Einheit weitergeben. Die Buchung erfolgt beim Kontaktbeginn, anschließend bleiben beide Tiere sieben Ticks in derselben Interaktion. Sättigung und persönliche Reaktionsschwellen beeinflussen Ruhe und Abgabe. [Messungen der Kontaktnetzwerke bei L. niger](https://www.nature.com/articles/s41598-019-52019-6) · [Sättigungsabhängige Futterabgabe bei C. sanctus](https://elifesciences.org/articles/31730) |
 
+## Zucker und Eiweiß
+
+Die Schwarze Wegameise (*Lasius niger*) nutzt Honigtau von Blattläusen und
+Blütennektar als Zuckerquellen. Sie frisst auch lebende oder tote Insekten.
+Studien mit Zucker- und Eiweißangeboten zeigen, dass die Kolonie die
+Nahrungsarten unterschiedlich nutzt und der Brutbedarf die Sammelaktivität
+beeinflusst.
+[Honigtau und Nektar bei L. niger](https://pmc.ncbi.nlm.nih.gov/articles/PMC3440389/#s2) ·
+[Insekten als Nahrung bei L. niger](https://pmc.ncbi.nlm.nih.gov/articles/PMC2773997/#s3) ·
+[Nahrungstyp und Brutbedarf bei L. niger](https://academic.oup.com/beheco/article-abstract/13/6/776/196385)
+
+In der feineren Spielwelt trinken Arbeiterinnen Nektar oder Honigtau. Zucker
+füllt den Sozialmagen und liefert Energie. Insektenstücke tragen sie separat
+in den Mandibeln. Der Zuckerbestand und die Eiweißmenge, die Larven vor Ort
+erhalten haben, erscheinen getrennt. Larven benötigen hier Eiweiß für das
+weitere Wachstum. Zucker allein reicht im Modell dafür nicht aus.
+Die Einteilung in zwei Nährstoffgruppen vereinfacht eine in der Natur gemischte
+Ernährung. Nektar und Honigtau verwenden dasselbe Energiemodell und unterscheiden
+sich im Szenario durch Vorrat und Erneuerung.
+
 Arbeiterinnen geben Nahrung direkt weiter. Überschuss kann in einem kleinen
 Nestvorrat gesammelt werden. Die Königin besitzt einen eigenen Sozialmagen,
 einen Energiehaushalt und einen Legerhythmus. Arbeiterinnen versorgen die
 Königin sowie hungrige Larven vor Ort. Die Brut durchläuft Ei, Larve und Puppe
 und behält beim Schlüpfen ihre Identität. Larvenwachstum pausiert ohne neue
-Fütterung. Arbeiterinnen tragen neu gelegte Eier in benachbarte Kammerzellen.
+Fütterung. Frühere Spielstände behalten die vereinfachte Ernährung. Arbeiterinnen tragen neu gelegte Eier in benachbarte Kammerzellen.
 Die Nahrungsart, Entwicklungsdauer und Brutkammern sind Spielabstraktionen.
 [Versuche zu Königin und Brutpflege bei L. niger](https://pmc.ncbi.nlm.nih.gov/articles/PMC6238135/)
 
@@ -41,6 +61,7 @@ Materialparameter und Baustoffpheromone werden dabei abstrahiert.
 ```sh
 godot --headless --path . --script res://tests/biological_experiments.gd -- --ticks=2400 --strict
 godot --headless --path . --script res://tests/nest_life_test.gd
+godot --headless --path . --script res://tests/fine_colony_test.gd
 ```
 
 Die Läufe protokollieren Zeitpunkt der Entdeckung und Erschöpfung, spätere

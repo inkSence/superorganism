@@ -54,6 +54,9 @@ godot --headless --path . --script res://tests/natural_worker_test.gd
 godot --headless --path . --script res://tests/p1_individuals_test.gd
 godot --headless --path . --script res://tests/excavation_test.gd
 godot --headless --path . --script res://tests/nest_life_test.gd
+godot --headless --path . --script res://tests/terrain_fine_test.gd
+godot --headless --path . --script res://tests/nutrition_test.gd
+godot --headless --path . --script res://tests/fine_colony_test.gd
 godot --headless --path . --script res://tests/biological_experiments.gd -- --ticks=2400 --strict
 godot --headless --path . --script res://tests/simulation_benchmark.gd
 ```

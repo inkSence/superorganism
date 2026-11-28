@@ -2,20 +2,30 @@
 
 ## Aktuell
 
-Neue Kolonien verbinden lokale Nahrungssuche, individuelles Weggedächtnis und
-Trophallaxis mit Königin, Brutpflege und begrenztem Nestbau. Im Formicarium sieht
-man Larvenfütterung, Bruttransport, Graben und Erdablagerung aus dem
-Simulationszustand. Altspielstände behalten ihre bisherigen Szenarien.
+Neue Kolonien starten auf einer Karte mit 96 × 48 Zellen und zwei
+geschwungenen, begehbaren Tunneln. Nektar und Honigtau liefern Zucker.
+Arbeiterinnen tragen Insektenstücke getrennt vom Zucker im Sozialmagen.
+Larven wachsen nach lokaler Eiweißfütterung weiter. Altspielstände behalten
+ihre Karte und ursprünglichen Spielregeln.
 [Spielregeln](GAME_DESIGN.md) · [Biologiemodell](BIOLOGY.md)
 
 ## Verifikation
 
-- Zehn Headless-Suiten unter Godot 4.7.2 prüfen Simulation, Ansichten, lokale
+- Dreizehn Headless-Suiten unter Godot 4.7.2 prüfen Simulation, Ansichten, lokale
   Biologie, Geometrie, Spielstand und Hauptszene. Der Integrationstest prüft
   die Erdbilanz je Tick und speichert während Bruttransport, Graben und
   Erdtransport. Nach dem Laden läuft der Zustand wie im Original weiter.
-- Strenge biologische Experimente über 2.400 Ticks mit den Seeds 17, 42 und
-  73 bestanden. Erste Futteraufnahme bei Tick 78, 75 und 75. Nach Erschöpfung
+- In der feinen Kolonie erreichten die Seeds 17, 42 und 73 das Ziel bei
+  Tick 3.903, 2.919 und 3.748. Nach dem Versiegen des Nektars sank der
+  Honigtauvorrat an 57, 71 und 55 Ticks. Bis Tick 4.200 erhielten Larven
+  5, 10 und 5 Eiweißeinheiten. Speichern während des Insektentransports
+  bewahrte Karte, Futterbestand und Simulationsverlauf.
+- Die geglätteten Gangkonturen werden nach Geländeänderungen neu berechnet.
+  Der Headless-Kurzlauf maß etwa 17 ms pro Neuberechnung. Der Ansichtstest
+  prüft, dass geschlossene Zellen auch nach dem Glätten sichtbar geschlossen bleiben.
+- Strenge biologische Experimente des vorherigen Szenarios über 2.400 Ticks
+  mit den Seeds 17, 42 und 73 bestanden. Erste Futteraufnahme bei Tick 78, 75
+  und 75. Nach Erschöpfung
   der nahen Quelle wurde an der entfernten Quelle an 106, 97 und 79 Ticks ein
   Bestandsrückgang gemessen. Die Läufe zählten 122, 107 und 96
   Futterübergaben und erreichten das Versorgungsziel.
@@ -34,17 +44,17 @@ Simulationszustand. Altspielstände behalten ihre bisherigen Szenarien.
   abgewiesen. Für die Migration wurde ein echter Spielstand aus der
   Naturversion vor Königin und Nestbau erneut geladen. Die Larve behielt
   Identität und Alter.
-- Der Linux-Release wurde mit der normalen Spielszene grafisch gestartet.
-  Im lokalen Chromium ließen sich Zwei-Finger-Zoom, simulierte
-  Hintergrundwechsel, IndexedDB-Speicherung und Laden nach dem Neuladen
-  der Seite bis zum sichtbaren Kolonieziel prüfen. Der ursprüngliche Linux-Techniktest
-  erreichte 59,2 FPS bei 1.000 Ameisen im Kurzlauf.
+- Die feine Karte wurde im Linux-Release und in Chromium geöffnet. Im
+  lokalen Webexport wurden Zwei-Finger-Zoom, simulierte Hintergrundwechsel,
+  IndexedDB-Speicherung und Laden nach dem Neuladen der Seite geprüft.
+  Der ursprüngliche Linux-Techniktest erreichte 59,2 FPS bei 1.000 Ameisen
+  im Kurzlauf.
   [Benchmark-Protokoll](ROADMAP.md#messprotokoll)
 
 ## Vergleich der Spielereingriffe
 
-Ein Wechsel von **Ausgewogen** zu **Spur folgen** direkt nach dem Versiegen
-erhöhte im Vergleich bei Tick 2.400 die Zahl der Arbeiterinnen von
+Auf der früheren Karte erhöhte ein Wechsel von **Ausgewogen** zu
+**Spur folgen** direkt nach dem Versiegen bei Tick 2.400 die Zahl der Arbeiterinnen von
 30/26/21 auf 31/28/24. **Heimgebracht** stieg von 121/106/91 auf
 129/113/100 (Seeds 17, 42 und 73). Ein dauerhafter Wechsel zu
 **Erkunden** oder ein Wechsel zur **Trägerin** zum selben Zeitpunkt

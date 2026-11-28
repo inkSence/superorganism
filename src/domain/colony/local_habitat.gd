@@ -28,7 +28,7 @@ func index_workers(workers: Array[Worker]) -> void:
 		_occupancy[tile].append(worker)
 
 
-func sense(worker: NaturalWorker) -> Dictionary:
+func sense(worker: NaturalWorker, tick: int = 0) -> Dictionary:
 	var options := _terrain.neighbors_from(worker.cell)
 	var left := PackedFloat32Array()
 	var right := PackedFloat32Array()
@@ -44,7 +44,10 @@ func sense(worker: NaturalWorker) -> Dictionary:
 		var nearby := density(next)
 		crowd.append(nearby)
 		var food := food_at(next)
-		if food != null and food.stock() > 0 and nearby < CROWD_LIMIT:
+		if (
+			food != null and food.stock() > 0 and nearby < CROWD_LIMIT
+			and (food.kind != FoodPatch.Kind.INSECT or worker.responds_to_protein(tick))
+		):
 			food_direction = option
 	return {
 		"directions": options, "left": left, "right": right, "crowd": crowd,
@@ -80,8 +83,9 @@ func contacts(worker: NaturalWorker) -> Array[NaturalWorker]:
 	return found
 
 
-static func in_chamber(cell: Vector2i) -> bool:
-	return cell.y >= Terrain.NEST.y and absi(cell.x - Terrain.NEST.x) <= 4
+func in_chamber(cell: Vector2i) -> bool:
+	var chamber_width := 8 if _terrain.fine else 4
+	return cell.y >= _terrain.nest.y and absi(cell.x - _terrain.nest.x) <= chamber_width
 
 
 func _sample(point: Vector2) -> float:

@@ -15,7 +15,7 @@ func _init(saves: ColonySavePort, seed: int = DEFAULT_SEED) -> void:
 
 
 func start(seed: int = DEFAULT_SEED) -> void:
-	_world = ColonyWorld.new(seed, ColonyWorld.Scenario.NATURAL)
+	_world = ColonyWorld.new(seed, ColonyWorld.Scenario.FINE)
 
 
 func step() -> void:

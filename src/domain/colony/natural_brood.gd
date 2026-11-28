@@ -64,11 +64,25 @@ func feed_from(worker: NaturalWorker) -> int:
 	return intake
 
 
+func feed_protein_from(worker: NaturalWorker) -> int:
+	if not wants_food() or not _is_near(worker):
+		return 0
+	var intake := worker.use_protein_for_brood(1)
+	if intake == 0:
+		return 0
+	_growth_ticks = GROWTH_PER_FEED
+	_care_ticks = CARE_TICKS
+	_status = "feeding"
+	worker.begin_service("care", CARE_TICKS)
+	worker.face_contact(Vector2(cell))
+	return intake
+
+
 func carry_toward(destination: Vector2i, worker: NaturalWorker, terrain: RefCounted) -> bool:
 	if (
 		_carrier_id >= 0 or _care_ticks > 0 or not worker.is_available()
 		or worker.cell != cell or worker.position != Vector2(cell)
-		or destination.y != Terrain.NEST.y
+		or destination.y != terrain.nest.y
 		or absi(destination.x - cell.x) != 1 or not terrain.contains(destination)
 	):
 		return false
@@ -126,7 +140,7 @@ static func accepts(snapshot: Dictionary, terrain: RefCounted) -> bool:
 	var carrier_id: Variant = snapshot.get("carrier_id", -1)
 	var target: Variant = snapshot.get("target_cell", Vector2i(-1, -1))
 	if (
-		not location is Vector2i or location.y != Terrain.NEST.y or not terrain.contains(location)
+		not location is Vector2i or location.y != terrain.nest.y or not terrain.contains(location)
 		or not individual_id is int or individual_id < 0 or not BodyDesign.accepts(design)
 		or not developmental_age is int or developmental_age < 0
 		or not growth is int or growth < 0 or growth > GROWTH_PER_FEED
@@ -134,7 +148,7 @@ static func accepts(snapshot: Dictionary, terrain: RefCounted) -> bool:
 		or not carrier_id is int or carrier_id < -1
 		or not target is Vector2i
 		or (carrier_id == -1 and target != Vector2i(-1, -1))
-		or (carrier_id >= 0 and (target.y != Terrain.NEST.y or not terrain.contains(target)
+		or (carrier_id >= 0 and (target.y != terrain.nest.y or not terrain.contains(target)
 			or absi(target.x - location.x) != 1))
 		or (status != "carried" if carrier_id >= 0 else
 			(status != "still" if care == 0 else status != "feeding"))

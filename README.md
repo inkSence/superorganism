@@ -6,8 +6,8 @@ und verändert Körpermerkmale oder Verhaltensregeln. Die Ameisen handeln
 selbstständig. [Spielvision](docs/VISION.md)
 
 **Projektstand** · Im Formicarium suchen Ameisen selbstständig nach Futter,
-versorgen Königin und Brut und erweitern die Nestkammer. Nach dem Versiegen
-der nahen Quelle gilt es, die Versorgung zu sichern. Die physische
+tragen Insektenstücke zur Brut und erweitern die Nestkammer. Zwei geschwungene
+Tunnel verbinden das Nest mit Nektar, Honigtau und Insekten an der Oberfläche. Die physische
 Safari-Abnahme steht aus. [Entwicklungsstand](docs/DEVELOPMENT_STATUS.md)
 
 Entwickelt wird auf Linux mit Godot 4 und typisiertem GDScript. Der technische

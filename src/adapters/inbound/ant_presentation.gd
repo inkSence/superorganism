@@ -28,6 +28,7 @@ var activity := "rest"
 var partner_id := -1
 var crop := 0
 var carrying := false
+var protein := 0
 var empty_return := false
 var shape := 1.0
 var _queen_scale := 1.0
@@ -100,6 +101,8 @@ func draw(canvas: Node2D, center: Vector2, cell_size: float, blend: float, sim_t
 			transform * Vector2(0.338, -0.05), transform * Vector2(0.416, -0.034),
 			transform * Vector2(0.392, 0.051), transform * Vector2(0.329, 0.03),
 		]), REFLECTION)
+	elif protein > 0:
+		_ellipse(canvas, transform, Vector2(0.355, 0), Vector2(0.08, 0.06), Color("#d98c77"))
 	elif carrying:
 		_ellipse(canvas, transform, Vector2(0.355, 0), Vector2(0.06, 0.05), PALE)
 	elif crop > 0:
@@ -170,6 +173,7 @@ func _read_activity(record: Dictionary) -> void:
 	partner_id = int(record.get("interaction_partner", -1))
 	speed = maxf(0.0, float(record.get("speed", 0.0)))
 	crop = int(record.get("crop", 0))
+	protein = int(record.get("protein", 0))
 	carrying = activity in ["carry_brood", "carry_soil"] or (
 		not record.has("crop") and int(record.get("cargo", 0)) > 0
 	)
@@ -178,16 +182,16 @@ func _read_activity(record: Dictionary) -> void:
 
 
 func _is_walking() -> bool:
-	return activity in ["search", "trail", "return", "carry", "carry_brood", "carry_soil"]
+	return activity in ["search", "trail", "return", "carry", "carry_brood", "carry_soil", "carry_insect"]
 
 
 func _state_color() -> Color:
 	match activity:
-		"drink", "share", "nurse", "care":
+		"drink", "share", "nurse", "care", "gather_insect":
 			return CHARGING
 		"rest":
 			return OUTLINE.lightened(0.45)
-		"return", "carry", "carry_brood", "carry_soil":
+		"return", "carry", "carry_brood", "carry_soil", "carry_insect":
 			return CROP
 		_:
 			return PALE

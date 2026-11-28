@@ -43,22 +43,30 @@ Markierung unterscheiden Ei, Larve und Puppe. Arbeiterinnen tragen Brut
 sichtbar zur nächsten Kammerzelle. Gelöstes Erdmaterial wird mit den Mandibeln
 getragen und bleibt am Ablageort sichtbar.
 
+Zwei geschwungene Tunnel führen zur Oberfläche und treffen sich über der
+Nestkammer. Neue Kolonien nutzen 96 × 48 begehbare und feste Zellen. Der
+Kammerausbau verändert dieses Raster. Die gerundeten Gangränder folgen
+den tatsächlich offenen Zellen. Frühere Spielstände behalten ihre Karte.
+
 ## Versiegende Quelle
 
-Die Kolonie startet mit 12 Arbeiterinnen, einer Königin und 8 Futtereinheiten im Nest. Die
-nahe Futterquelle erschöpft sich, die entfernte wächst nach. Arbeiterinnen
-können einer verblassenden Spur zur leeren Quelle folgen und kehren mit einem
-sichtbaren blauen Ring zurück. Erfahrene Tiere nutzen gelernte Wege. Die
+Die Kolonie startet mit 12 Arbeiterinnen, einer Königin und 8 Einheiten Zucker
+im Nest. Die nahe Nektarquelle versiegt. Zwei Honigtauquellen an den
+Wegausgängen erneuern sich.
+Insekten finden sich an zwei Stellen und gehen zur Neige. Die Legende zeigt
+ihre Farben. Beim Hineinzoomen erscheinen die Namen an den Fundstellen.
+**Zucker heim** und **Eiweiß an Larven** zeigen getrennte Futterflüsse.
+Arbeiterinnen können einer verblassenden Spur zur leeren Quelle folgen
+und kehren mit einem sichtbaren blauen Ring zurück. Erfahrene Tiere nutzen gelernte Wege. Die
 Ansichten **Pheromonspuren**, **Aktivitäten** und **Sozialmagen** helfen dabei,
 diese Entscheidungen zu verfolgen.
 
-Die Vorratsbilanz zeigt Zufluss und Aufwand für die Nestversorgung sowie leere
-Rückwege der vergangenen sechs Sekunden. Lokale Abgaben an Königin und
-Brut zählen als unmittelbarer Zufluss und Verbrauch. **Heimgebracht** erfasst die bei
-der Rückkehr vorhandenen Futtereinheiten. Arbeiterinnen können Nahrung schon
-unterwegs oder im Nest direkt weitergeben. Nur gefütterte Larven entwickeln
-sich zur Puppe weiter. Ein neuer Körperentwurf gilt für Eier, die die Königin
-nach der Änderung legt.
+Die Bilanz zeigt Zuckerzufluss und -verbrauch im Nest sowie leere Rückwege
+der vergangenen sechs Sekunden. **Zucker heim** zählt die bei der Rückkehr
+von einer Zuckersammelfahrt vorhandenen Einheiten. Arbeiterinnen können
+Zucker unterwegs oder im Nest direkt weitergeben. Larven wachsen weiter,
+wenn Arbeiterinnen ihnen vor Ort Eiweiß bringen. Ein neuer Körperentwurf
+gilt für Eier, die die Königin nach der Änderung legt.
 
 Nach dem Versiegen zählen mindestens 14 Arbeiterinnen und 6 Vorratseinheiten
 bei positivem Zufluss, der den Verbrauch deckt. Sind die Bedingungen sechs

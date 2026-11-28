@@ -25,7 +25,7 @@ func target_from(origin: Vector2i) -> Vector2i:
 	var best_score := -1
 	for direction: Vector2i in Terrain.DIRECTIONS:
 		var cell: Vector2i = origin + direction
-		if not is_earth_cell(cell) or _terrain.contains(cell):
+		if not is_earth_cell(cell, _terrain.fine) or _terrain.contains(cell):
 			continue
 		var score := 0
 		for neighbor_direction: Vector2i in Terrain.DIRECTIONS:
@@ -40,7 +40,7 @@ func target_from(origin: Vector2i) -> Vector2i:
 func dig(origin: Vector2i, target: Vector2i, worker_id: int) -> bool:
 	if worker_id < 0 or _loads.has(worker_id) or _opened.size() >= MAX_OPENED:
 		return false
-	if not _terrain.contains(origin) or not is_earth_cell(target) or not _adjacent(origin, target):
+	if not _terrain.contains(origin) or not is_earth_cell(target, _terrain.fine) or not _adjacent(origin, target):
 		return false
 	if not _terrain.open(target):
 		return false
@@ -106,7 +106,7 @@ static func restore(snapshot: Dictionary, terrain: Terrain) -> Excavation:
 		if not cell_value is Vector2i:
 			return null
 		var cell: Vector2i = cell_value
-		if not is_earth_cell(cell) or terrain.contains(cell) or staged.has(cell):
+		if not is_earth_cell(cell, terrain.fine) or terrain.contains(cell) or staged.has(cell):
 			return null
 		var adjacent := false
 		for direction: Vector2i in Terrain.DIRECTIONS:
@@ -148,8 +148,10 @@ static func restore(snapshot: Dictionary, terrain: Terrain) -> Excavation:
 	return result
 
 
-static func is_earth_cell(cell: Vector2i) -> bool:
-	return cell.x >= FIRST_CELL.x and cell.x <= LAST_CELL.x and cell.y >= FIRST_CELL.y and cell.y <= LAST_CELL.y
+static func is_earth_cell(cell: Vector2i, fine: bool = false) -> bool:
+	var first := Vector2i(40, 33) if fine else FIRST_CELL
+	var last := Vector2i(56, 38) if fine else LAST_CELL
+	return cell.x >= first.x and cell.x <= last.x and cell.y >= first.y and cell.y <= last.y
 
 
 func _adjacent(a: Vector2i, b: Vector2i) -> bool:

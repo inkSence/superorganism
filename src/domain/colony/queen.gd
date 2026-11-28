@@ -88,7 +88,7 @@ static func accepts(snapshot: Dictionary, terrain: RefCounted) -> bool:
 	var activity: Variant = snapshot.get("activity")
 	var contact: Variant = snapshot.get("contact_ticks")
 	return (
-		location is Vector2i and location.y == Terrain.NEST.y and terrain.contains(location)
+		location is Vector2i and location.y == terrain.nest.y and terrain.contains(location)
 		and energy is float and is_finite(energy) and energy >= 0.0 and energy <= 1.0
 		and angle is float and is_finite(angle) and absf(angle) <= PI + 0.001
 		and _bounded_int(snapshot.get("crop"), CROP_CAPACITY)

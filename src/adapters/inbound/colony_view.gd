@@ -11,6 +11,9 @@ signal benchmark_requested
 const INK := Color("#eeeadc")
 const MUTED := Color("#bdbfae")
 const ACCENT := Color("#edc483")
+const NECTAR := Color("#e3ac6f")
+const HONEYDEW := Color("#b4dc9c")
+const INSECT := Color("#d98c77")
 const MINT := Color("#8ccea4")
 const EMPTY_RETURN := Color("#9ec9ed")
 const SUPPLY_DEFICIT := Color("#efaa92")
@@ -36,6 +39,10 @@ const SOCIAL_MORPHOLOGY_DETAILS := [
 var _board: ColonyBoard
 var _statistics: Dictionary[String, Label] = {}
 var _deliveries_caption: Label
+var _reserve_caption: Label
+var _nutrition: Label
+var _food_legend: Control
+var _diet_legend: Array[Control] = []
 var _supply_row: HBoxContainer
 var _supply_window: Label
 var _supply_income: Label
@@ -81,6 +88,13 @@ func present(snapshot: Dictionary) -> void:
 	for statistic: String in ["reserve", "brood", "deliveries"]:
 		_statistics[statistic].text = str(snapshot.get(statistic, 0))
 	_present_supply(snapshot.get("supply", {}))
+	var fine: bool = snapshot.get("fine_terrain", false)
+	_food_legend.visible = not fine
+	for item: Control in _diet_legend:
+		item.visible = fine
+	_nutrition.visible = fine
+	if _nutrition.visible:
+		_nutrition.text = "Eiweiß an Larven: %d" % int(snapshot.get("protein_fed", 0))
 
 	var behavior := clampi(int(snapshot.get("behavior", 0)), 0, BEHAVIOR_DETAILS.size() - 1)
 	var morphology := clampi(int(snapshot.get("morphology", 0)), 0, MORPHOLOGY_DETAILS.size() - 1)
@@ -89,7 +103,8 @@ func present(snapshot: Dictionary) -> void:
 	var has_social_crop: bool = not snapshot.get("biology", {}).is_empty()
 	_behavior_detail.text = NATURAL_EXPLORATION_DETAIL if has_social_crop and behavior == 1 else BEHAVIOR_DETAILS[behavior]
 	_morphology_detail.text = SOCIAL_MORPHOLOGY_DETAILS[morphology] if has_social_crop else MORPHOLOGY_DETAILS[morphology]
-	_deliveries_caption.text = "Heimgebracht" if has_social_crop else "Geliefert"
+	_deliveries_caption.text = "Zucker heim" if fine else ("Heimgebracht" if has_social_crop else "Geliefert")
+	_reserve_caption.text = "Zuckervorrat" if fine else "Futtervorrat"
 
 	var duration := maxi(1, int(snapshot.get("goal_duration", snapshot.get("goal_ticks", 120))))
 	var seconds := ceili(float(duration) / TICKS_PER_SECOND)
@@ -156,9 +171,12 @@ func _build_observation(layout: HBoxContainer) -> void:
 	metrics.add_theme_constant_override("separation", 6)
 	observation.add_child(metrics)
 	_add_metric(metrics, "Arbeiterinnen", "workers", INK)
-	_add_metric(metrics, "Futtervorrat", "reserve", ACCENT)
+	_reserve_caption = _add_metric(metrics, "Futtervorrat", "reserve", ACCENT)
 	_add_metric(metrics, "Brut", "brood", INK)
 	_deliveries_caption = _add_metric(metrics, "Geliefert", "deliveries", MINT)
+	_nutrition = _label("", 13, MUTED)
+	observation.add_child(_nutrition)
+	_nutrition.hide()
 	_build_supply_row(observation)
 
 	_board = ColonyBoard.new()
@@ -170,8 +188,14 @@ func _build_observation(layout: HBoxContainer) -> void:
 	_map_legend.add_theme_constant_override("separation", 14)
 	observation.add_child(_map_legend)
 	_add_legend_item(_map_legend, "Bau", ACCENT)
-	_add_legend_item(_map_legend, "Futter", Color("#e3ac6f"))
-	_add_legend_item(_map_legend, "Transport", Color("#ffdb87"))
+	_food_legend = _add_legend_item(_map_legend, "Futter", NECTAR)
+	_diet_legend = [
+		_add_legend_item(_map_legend, "Nektar", NECTAR),
+		_add_legend_item(_map_legend, "Honigtau", HONEYDEW),
+		_add_legend_item(_map_legend, "Insekt", INSECT),
+	]
+	for item: Control in _diet_legend:
+		item.hide()
 	_add_legend_item(_map_legend, "Leere Rückkehr", EMPTY_RETURN)
 	_add_legend_item(_map_legend, "Pheromonspur", MINT)
 	_analysis_legend = _label("", 13, MUTED)
@@ -202,7 +226,7 @@ func _build_supply_row(parent: Control) -> void:
 	_supply_row.hide()
 
 
-func _add_legend_item(row: HBoxContainer, title: String, color: Color) -> void:
+func _add_legend_item(row: HBoxContainer, title: String, color: Color) -> Control:
 	var item := HBoxContainer.new()
 	row.add_child(item)
 	var swatch := ColorRect.new()
@@ -212,6 +236,7 @@ func _add_legend_item(row: HBoxContainer, title: String, color: Color) -> void:
 	swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	item.add_child(swatch)
 	item.add_child(_label(title, 13, color))
+	return item
 
 
 func _add_metric(row: HBoxContainer, title: String, key: String, color: Color) -> Label:
@@ -368,6 +393,8 @@ class ColonyBoard extends Control:
 	var _walkable := PackedByteArray()
 	var _soil_piles: Array = []
 	var _passages: Array[Rect2] = []
+	var _fine_terrain := false
+	var _fine_passages: ImageTexture
 	var _trail_texture: ImageTexture
 	var _pan := Vector2.ZERO
 	var _zoom := 1.0
@@ -411,17 +438,20 @@ class ColonyBoard extends Control:
 	func present(snapshot: Dictionary) -> void:
 		var snapshot_size: Vector2i = snapshot.get("world_size", Vector2i.ONE)
 		var world_size := snapshot_size.max(Vector2i.ONE)
-		_surface = clampi(int(snapshot.get("surface_y", 0)), 0, world_size.y - 1)
+		var surface := clampi(int(snapshot.get("surface_y", 0)), 0, world_size.y - 1)
 		_nest = snapshot.get("nest", Vector2i.ZERO)
 		_sources = snapshot.get("sources", [])
 		_workers = snapshot.get("workers", [])
 		_brood_items = snapshot.get("brood_items", [])
 		_soil_piles = snapshot.get("excavation", {}).get("piles", [])
 		var walkable: PackedByteArray = snapshot.get("walkable", PackedByteArray())
-		var geometry_changed := _world_size != world_size or walkable != _walkable
+		var fine: bool = snapshot.get("fine_terrain", false)
+		var geometry_changed := _world_size != world_size or walkable != _walkable or fine != _fine_terrain or surface != _surface
+		_surface = surface
+		_fine_terrain = fine
 		if geometry_changed:
 			_world_size = world_size
-			_walkable = walkable
+			_walkable = walkable.duplicate()
 			_cache_passages()
 			_landscape.queue_redraw()
 		_update_poses(snapshot, geometry_changed)
@@ -462,7 +492,11 @@ class ColonyBoard extends Control:
 
 	func _cache_passages() -> void:
 		_passages.clear()
+		_fine_passages = null
 		if _walkable.size() != _world_size.x * _world_size.y:
+			return
+		if _fine_terrain:
+			_fine_passages = _smooth_passage_texture()
 			return
 		for y in range(_world_size.y):
 			var x := 0
@@ -474,6 +508,85 @@ class ColonyBoard extends Control:
 				while x < _world_size.x and _walkable[y * _world_size.x + x]:
 					x += 1
 				_passages.append(Rect2(start, y, x - start, 1))
+
+	func _smooth_passage_texture() -> ImageTexture:
+		const SUBDIVISIONS := 4
+		const OFFSETS := [-2, -1, 0, 1, 2]
+		var weights: Array[PackedFloat32Array] = []
+		var distance_to_center := PackedFloat32Array()
+		for substep in SUBDIVISIONS:
+			var fraction := (substep + 0.5) / SUBDIVISIONS - 0.5
+			distance_to_center.append(absf(fraction))
+			var kernel := PackedFloat32Array()
+			var total := 0.0
+			for offset: int in OFFSETS:
+				var weight := exp(-pow((offset - fraction) / 0.76, 2.0) * 0.5)
+				kernel.append(weight)
+				total += weight
+			for index in kernel.size():
+				kernel[index] /= total
+			weights.append(kernel)
+
+		var width := _world_size.x * SUBDIVISIONS
+		var height := _world_size.y * SUBDIVISIONS
+		var horizontal := PackedFloat32Array()
+		horizontal.resize(width * _world_size.y)
+		var bounds: Array[Vector2i] = []
+		bounds.resize(_world_size.y)
+		for y in range(_surface, _world_size.y):
+			var first := _world_size.x
+			var last := -1
+			for column in _world_size.x:
+				if _walkable[y * _world_size.x + column]:
+					first = mini(first, column)
+					last = column
+			if last < first:
+				continue
+			var left := maxi(0, (first - 2) * SUBDIVISIONS)
+			var right := mini(width, (last + 3) * SUBDIVISIONS)
+			bounds[y] = Vector2i(left, right)
+			for x in range(left, right):
+				var center := x / SUBDIVISIONS
+				var kernel := weights[x % SUBDIVISIONS]
+				var openness := 0.0
+				for index in OFFSETS.size():
+					var column: int = center + OFFSETS[index]
+					if column >= 0 and column < _world_size.x:
+						openness += kernel[index] * _walkable[y * _world_size.x + column]
+				horizontal[y * width + x] = openness
+
+		var pixels := TUNNEL.to_rgba32()
+		var rgba := PackedByteArray()
+		rgba.resize(width * height * 4)
+		for y in range(maxi(0, _surface - 2) * SUBDIVISIONS, height):
+			var center := y / SUBDIVISIONS
+			var kernel := weights[y % SUBDIVISIONS]
+			var left := width
+			var right := 0
+			for offset: int in OFFSETS:
+				var row := center + offset
+				if row >= _surface and row < _world_size.y and bounds[row].y > bounds[row].x:
+					left = mini(left, bounds[row].x)
+					right = maxi(right, bounds[row].y)
+			for x in range(left, right):
+				var openness := 0.0
+				for index in OFFSETS.size():
+					var row: int = center + OFFSETS[index]
+					if row >= _surface and row < _world_size.y:
+						openness += kernel[index] * horizontal[row * width + x]
+				if openness <= 0.29:
+					continue
+				var alpha := smoothstep(0.29, 0.48, openness)
+				if not _walkable[center * _world_size.x + x / SUBDIVISIONS]:
+					# Feather the edges while keeping each solid cell's center visibly closed.
+					var edge := maxf(distance_to_center[x % SUBDIVISIONS], distance_to_center[y % SUBDIVISIONS])
+					alpha *= smoothstep(0.20, 0.45, edge)
+				var offset := (y * width + x) * 4
+				rgba[offset] = (pixels >> 24) & 255
+				rgba[offset + 1] = (pixels >> 16) & 255
+				rgba[offset + 2] = (pixels >> 8) & 255
+				rgba[offset + 3] = roundi(alpha * 255.0)
+		return ImageTexture.create_from_image(Image.create_from_data(width, height, false, Image.FORMAT_RGBA8, rgba))
 
 	func _update_trails(field: PackedFloat32Array) -> void:
 		if field.size() != _world_size.x * _world_size.y:
@@ -510,6 +623,8 @@ class ColonyBoard extends Control:
 		var cell_size := rect.size.x / _world_size.x
 		_landscape.draw_rect(Rect2(Vector2.ZERO, size), Color("#1a231b"))
 		_draw_geology(rect, cell_size)
+		if _fine_passages:
+			_landscape.draw_texture_rect(_fine_passages, rect, false)
 		for passage: Rect2 in _passages:
 			var bounds := Rect2(rect.position + passage.position * cell_size, passage.size * cell_size)
 			_landscape.draw_rect(bounds, Color("#3f2a21"))
@@ -596,6 +711,7 @@ class ColonyBoard extends Control:
 		var stock: int = source.get("stock", 0)
 		var finite: bool = source.get("finite", false)
 		var initial_stock: int = source.get("initial_stock", stock)
+		var kind := str(source.get("kind", "")) if _fine_terrain else ""
 		var exhausted := finite and stock == 0
 		var radius := clampf(cell_size * 0.65, 5.0, 16.0)
 		if exhausted:
@@ -611,10 +727,19 @@ class ColonyBoard extends Control:
 				center + Vector2.UP * radius, center + Vector2.RIGHT * radius,
 				center + Vector2.DOWN * radius, center + Vector2.LEFT * radius,
 			])
-			_canvas.draw_colored_polygon(diamond, FOOD if stock > 0 else Color("#7c7565"))
-		var caption := "%d/%d" % [stock, initial_stock] if finite else str(stock)
-		if exhausted:
-			caption = "Erschöpft"
+			var tint := HONEYDEW if kind == "honeydew" else (INSECT if kind == "insect" else FOOD)
+			if kind == "insect":
+				_canvas.draw_circle(center, radius * 0.7, tint, true, -1.0, true)
+			else:
+				_canvas.draw_colored_polygon(diamond, tint if stock > 0 else Color("#7c7565"))
+		var caption := str(stock)
+		if not _fine_terrain or cell_size >= 27.0:
+			var names := {"nectar": "Nektar", "honeydew": "Honigtau", "insect": "Insekt"}
+			caption = "%d/%d" % [stock, initial_stock] if finite else str(stock)
+			if exhausted:
+				caption = "Erschöpft"
+			if names.has(kind):
+				caption = "%s: %s" % [names[kind], caption]
 		var font := ThemeDB.fallback_font
 		var text_width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 13).x
 		var label_top := center - Vector2(text_width * 0.5, radius + 20.0)
@@ -636,7 +761,7 @@ class ColonyBoard extends Control:
 			if pose != null:
 				var location := _display_center(pose, rect, cell_size, blend)
 				if visible_bounds.has_point(location):
-					pose.draw(_canvas, location, cell_size, blend, visual_time, _analysis)
+					pose.draw(_canvas, location, maxf(cell_size, 8.0) if _fine_terrain else cell_size, blend, visual_time, _analysis)
 				continue
 			var center := _cell_center(worker.get("cell", Vector2i.ZERO), rect, cell_size)
 			if not visible_bounds.has_point(center):
@@ -708,6 +833,8 @@ class ColonyBoard extends Control:
 				_canvas.draw_circle(center, radius, fill, true, -1.0, true)
 			if brood.get("status") == "feeding":
 				_canvas.draw_arc(center, radius * 1.45, 0, TAU, 14, MINT, 1.0, true)
+			elif _fine_terrain and _analysis == 2 and brood.get("status") == "hungry":
+				_canvas.draw_arc(center, radius * 1.45, 0, TAU, 14, INSECT, 1.0, true)
 
 	func _cell_center(cell: Vector2, rect: Rect2, cell_size: float) -> Vector2:
 		return rect.position + (Vector2(cell) + Vector2.ONE * 0.5) * cell_size
