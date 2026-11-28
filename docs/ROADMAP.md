@@ -16,6 +16,11 @@
 - Der isolierte Linux-Benchmark für 1.000 Ameisen mit Seed 42 und 128 × 128 Zellen
   ergab über drei Fenster 3,50–3,55 ms mittlere Tickzeit und 3,92–4,22 ms am
   95. Perzentil. Das ist die Messung des Kerns ohne Rendering.
+- Ein grafischer Linux-Kurztest über je vier Sekunden prüfte 100 und 1.000
+  sichtbare Ameisen in beiden Modi. Bei 1.000 Ameisen erreichte der integrierte
+  Lauf 59,2 FPS im Mittel bei 80 Ticks und ohne Rückstand. Die isolierte
+  Darstellung erreichte 60,0 FPS. Das 95. Perzentil der Framezeit betrug
+  22,5 ms beziehungsweise 17,5 ms.
 - Die physische iPhone-Abnahme für Touch, Safari-Lebenszyklus und das
   Leistungsziel ist offen. Der Workflow für den Nachweis steht im
   [Messprotokoll](#messprotokoll).
