@@ -22,8 +22,10 @@ Etappe. [Apple: iPhone SE](https://www.apple.com/de/newsroom/2020/04/iphone-se-a
 
 ## Prüfung im Workspace
 
-Stand der lokalen Prüfung ist der 28. November 2026. Die Ergebnisse beziehen sich
-auf die verfügbare Codex-Shell.
+Die folgende Bestandsaufnahme stammt vom 28. November 2026 vor der lokalen
+Einrichtung. Mittlerweile gibt es ein Git-Repository und einen für die Builds
+bereitgestellten Godot-Editor. Aktuelle Prüfergebnisse stehen im
+[Entwicklungsstand](DEVELOPMENT_STATUS.md).
 
 | Bereich | Befund | Bedeutung |
 | --- | --- | --- |
@@ -44,6 +46,10 @@ für den lokalen Pfad zum Editor. Vom Projektverzeichnis aus starten und prüfen
 godot --path .
 godot --headless --path . --script res://tests/simulation_test.gd
 godot --headless --path . --script res://tests/view_test.gd
+godot --headless --path . --script res://tests/colony_domain_test.gd
+godot --headless --path . --script res://tests/colony_view_test.gd
+godot --headless --path . --script res://tests/colony_save_test.gd
+godot --headless --path . --script res://tests/colony_game_test.gd
 godot --headless --path . --script res://tests/simulation_benchmark.gd
 ```
 
@@ -60,7 +66,18 @@ godot --headless --path . --export-release Web build/web/index.html
 
 Der gesamte Ordner `build/web/` wird statisch ausgeliefert. Für das iPhone
 eine dort erreichbare HTTPS-Adresse verwenden und die Seite in Safari im
-Querformat öffnen. Die Ansicht misst nach dem Start automatisch. Für die
-Vergleichsmessung einmal normal und einmal mit **Nur Darstellung** starten.
+Querformat öffnen. Im Spiel führt **Techniktest** zur Messansicht. Sie misst
+nach ihrem Start automatisch. Für die Vergleichsmessung einmal normal und
+einmal mit **Nur Darstellung** starten.
 Kameraänderungen und Hintergrundwechsel unterbrechen die Messung. Ein neuer
 Start stellt die Gesamtansicht wieder her. [Messprotokoll](ROADMAP.md#messprotokoll)
+
+Für einen Desktop-Browsertest lokal ausführen und `http://127.0.0.1:8000/`
+öffnen.
+
+```bash
+python3 -m http.server 8000 --bind 127.0.0.1 --directory build/web
+```
+
+Die spielbare Kolonie nutzt einen lokalen Speicherplatz. Der Webexport bindet
+ihn an die Browseradresse und ihre Browserspeicher-Einstellungen. [Godot: Webexport und Persistenz](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html#using-cookies-for-data-persistence)

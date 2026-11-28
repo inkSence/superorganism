@@ -1,0 +1,493 @@
+extends Control
+
+signal behavior_requested(mode: int)
+signal morphology_requested(mode: int)
+signal pause_requested
+signal new_requested
+signal save_requested
+signal load_requested
+signal benchmark_requested
+
+const INK := Color("#eeeadc")
+const MUTED := Color("#bdbfae")
+const ACCENT := Color("#edc483")
+const MINT := Color("#8ccea4")
+const SURFACE := Color("#202820")
+const OUTLINE := Color("#465245")
+
+const BEHAVIOR_DETAILS := [
+	"Erkundung und Pheromonspuren im Gleichgewicht.",
+	"Mehr Richtungswechsel, weniger Bindung an Spuren.",
+	"Stärkere Vorliebe für Pheromonspuren.",
+]
+const MORPHOLOGY_DETAILS := [
+	"Neue Brut: 1 Futter pro Gang, schneller und sparsamer.",
+	"Neue Brut: 2 Futter pro Gang, langsamer und teurer.",
+]
+
+var _board: ColonyBoard
+var _statistics: Dictionary[String, Label] = {}
+var _behavior: OptionButton
+var _morphology: OptionButton
+var _behavior_detail: Label
+var _morphology_detail: Label
+var _goal: Label
+var _goal_progress: ProgressBar
+var _pause: Button
+var _message: Label
+
+
+func _ready() -> void:
+	var background := ColorRect.new()
+	background.color = Color("#131913")
+	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(background)
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var margin := MarginContainer.new()
+	for side: String in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 14)
+	add_child(margin)
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var layout := HBoxContainer.new()
+	layout.add_theme_constant_override("separation", 14)
+	margin.add_child(layout)
+	_build_observation(layout)
+	_build_controls(layout)
+
+
+func present(snapshot: Dictionary) -> void:
+	_board.present(snapshot)
+	var workers: Array = snapshot.get("workers", [])
+	_statistics["workers"].text = str(workers.size())
+	for statistic: String in ["reserve", "brood", "deliveries"]:
+		_statistics[statistic].text = str(snapshot.get(statistic, 0))
+
+	var behavior := clampi(int(snapshot.get("behavior", 0)), 0, BEHAVIOR_DETAILS.size() - 1)
+	var morphology := clampi(int(snapshot.get("morphology", 0)), 0, MORPHOLOGY_DETAILS.size() - 1)
+	_behavior.select(behavior)
+	_morphology.select(morphology)
+	_behavior_detail.text = BEHAVIOR_DETAILS[behavior]
+	_morphology_detail.text = MORPHOLOGY_DETAILS[morphology]
+
+	var duration := maxi(1, int(snapshot.get("goal_duration", snapshot.get("goal_ticks", 120))))
+	var seconds := ceili(float(duration) / 20.0)
+	var reached: bool = snapshot.get("goal_met", false)
+	_goal.text = "Kolonieziel erreicht" if reached else (
+		"Halte %d Arbeiterinnen und %d Futtervorrat für %d s."
+		% [snapshot.get("goal_workers", 18), snapshot.get("goal_reserve", 22), seconds]
+	)
+	_goal.add_theme_color_override("font_color", MINT if reached else INK)
+	_goal_progress.max_value = duration
+	_goal_progress.value = duration if reached else int(snapshot.get("goal_progress", 0))
+
+
+func cancel_gestures() -> void:
+	_board.cancel_gestures()
+
+
+func show_message(message: String) -> void:
+	_message.text = message
+	_message.visible = not message.is_empty()
+
+
+func show_paused(paused: bool) -> void:
+	_pause.text = "Fortsetzen" if paused else "Pause"
+
+
+func _build_observation(layout: HBoxContainer) -> void:
+	var observation := VBoxContainer.new()
+	observation.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	observation.add_theme_constant_override("separation", 8)
+	layout.add_child(observation)
+
+	var header := HBoxContainer.new()
+	observation.add_child(header)
+	var title := _label("Superorganism", 27, INK)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	var fit := _button(header, "Gesamtansicht", func() -> void: _board.fit_world())
+	fit.size_flags_horizontal = Control.SIZE_SHRINK_END
+
+	var metrics := HBoxContainer.new()
+	metrics.add_theme_constant_override("separation", 6)
+	observation.add_child(metrics)
+	_add_metric(metrics, "Arbeiterinnen", "workers", INK)
+	_add_metric(metrics, "Futtervorrat", "reserve", ACCENT)
+	_add_metric(metrics, "Brut", "brood", INK)
+	_add_metric(metrics, "Geliefert", "deliveries", MINT)
+
+	_board = ColonyBoard.new()
+	_board.name = "ColonyBoard"
+	_board.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	observation.add_child(_board)
+
+	var legend := HBoxContainer.new()
+	legend.add_theme_constant_override("separation", 14)
+	observation.add_child(legend)
+	_add_legend_item(legend, "Bau", ACCENT)
+	_add_legend_item(legend, "Futter", Color("#e3ac6f"))
+	_add_legend_item(legend, "Transport", Color("#ffdb87"))
+	_add_legend_item(legend, "Pheromonspur", MINT)
+
+
+func _add_legend_item(row: HBoxContainer, title: String, color: Color) -> void:
+	var item := HBoxContainer.new()
+	row.add_child(item)
+	var swatch := ColorRect.new()
+	swatch.color = color
+	swatch.custom_minimum_size = Vector2(7, 7)
+	swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	item.add_child(swatch)
+	item.add_child(_label(title, 13, color))
+
+
+func _add_metric(row: HBoxContainer, title: String, key: String, color: Color) -> void:
+	var tile := PanelContainer.new()
+	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tile.add_theme_stylebox_override("panel", _style(SURFACE, OUTLINE, 6, 9, 4))
+	row.add_child(tile)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 1)
+	tile.add_child(column)
+	column.add_child(_label(title, 13, MUTED))
+
+	var value := _label("0", 22, color)
+	value.name = key.capitalize()
+	_statistics[key] = value
+	column.add_child(value)
+
+
+func _build_controls(layout: HBoxContainer) -> void:
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size.x = 266
+	panel.add_theme_stylebox_override("panel", _style(SURFACE, OUTLINE, 10, 12, 10))
+	layout.add_child(panel)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(scroll)
+	var column := VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.add_theme_constant_override("separation", 6)
+	scroll.add_child(column)
+
+	column.add_child(_label("Kolonieziel", 16, ACCENT))
+	_goal = _label("", 15, INK, true)
+	column.add_child(_goal)
+	_goal_progress = ProgressBar.new()
+	_goal_progress.show_percentage = false
+	_goal_progress.custom_minimum_size.y = 5
+	_goal_progress.add_theme_stylebox_override("background", _style(Color("#111a13"), OUTLINE, 3))
+	_goal_progress.add_theme_stylebox_override("fill", _style(MINT, MINT, 3))
+	column.add_child(_goal_progress)
+	_message = _label("", 13, MINT, true)
+	_message.hide()
+	column.add_child(_message)
+
+	column.add_child(HSeparator.new())
+	column.add_child(_label("Verhalten", 15, ACCENT))
+	_behavior = _option(column, "Behavior", ["Ausgewogen", "Erkunden", "Spur folgen"])
+	_behavior.item_selected.connect(behavior_requested.emit)
+	_behavior_detail = _label(BEHAVIOR_DETAILS[0], 13, MUTED, true)
+	column.add_child(_behavior_detail)
+
+	column.add_child(_label("Körperbau", 15, ACCENT))
+	_morphology = _option(column, "Morphology", ["Leicht", "Trägerin"])
+	_morphology.item_selected.connect(morphology_requested.emit)
+	_morphology_detail = _label(MORPHOLOGY_DETAILS[0], 13, MUTED, true)
+	column.add_child(_morphology_detail)
+
+	column.add_child(HSeparator.new())
+	var actions := GridContainer.new()
+	actions.columns = 2
+	actions.add_theme_constant_override("h_separation", 5)
+	actions.add_theme_constant_override("v_separation", 4)
+	column.add_child(actions)
+	_pause = _button(actions, "Pause", pause_requested.emit)
+	_button(actions, "Neu starten", new_requested.emit)
+	_button(actions, "Speichern", save_requested.emit)
+	_button(actions, "Laden", load_requested.emit)
+	_button(column, "Techniktest", benchmark_requested.emit)
+
+
+func _option(parent: Control, node_name: String, items: Array[String]) -> OptionButton:
+	var option := OptionButton.new()
+	option.name = node_name
+	for item: String in items:
+		option.add_item(item)
+	_style_button(option)
+	parent.add_child(option)
+	return option
+
+
+func _button(parent: Control, caption: String, on_press: Callable) -> Button:
+	var button := Button.new()
+	button.text = caption
+	_style_button(button)
+	button.pressed.connect(on_press)
+	parent.add_child(button)
+	return button
+
+
+func _style_button(button: BaseButton) -> void:
+	button.custom_minimum_size.y = 40
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.add_theme_font_size_override("font_size", 14)
+	button.add_theme_color_override("font_color", INK)
+	button.add_theme_color_override("font_hover_color", INK)
+	button.add_theme_stylebox_override("normal", _style(Color("#2c382d"), OUTLINE, 6, 8, 3))
+	button.add_theme_stylebox_override("hover", _style(Color("#39483a"), Color("#647762"), 6, 8, 3))
+	button.add_theme_stylebox_override("pressed", _style(Color("#415543"), MINT, 6, 8, 3))
+
+
+func _style(
+	fill: Color, border: Color, radius: int, margin_x: float = 0.0, margin_y: float = 0.0
+) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = border
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(radius)
+	style.content_margin_left = margin_x
+	style.content_margin_right = margin_x
+	style.content_margin_top = margin_y
+	style.content_margin_bottom = margin_y
+	return style
+
+
+func _label(caption: String, font_size: int, color: Color, wrap: bool = false) -> Label:
+	var label := Label.new()
+	label.text = caption
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	if wrap:
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return label
+
+
+class ColonyBoard extends Control:
+	const SKY := Color("#526b60")
+	const FOLIAGE := Color("#728379")
+	const SOIL := Color("#684f3c")
+	const DEEP_SOIL := Color("#4d382c")
+	const TUNNEL := Color("#261e18")
+	const FOOD := Color("#f1bd76")
+	const NEST := Color("#dbb477")
+	const TIRED := Color("#d6906c")
+
+	var _canvas: Node2D
+	var _world_size := Vector2i.ONE
+	var _surface := 0
+	var _nest := Vector2i.ZERO
+	var _sources: Array = []
+	var _workers: Array = []
+	var _walkable := PackedByteArray()
+	var _passages: Array[Rect2] = []
+	var _trail_texture: ImageTexture
+	var _pan := Vector2.ZERO
+	var _zoom := 1.0
+	var _touches: Dictionary[int, Vector2] = {}
+	var _mouse_dragging := false
+
+	func _ready() -> void:
+		clip_contents = true
+		mouse_filter = Control.MOUSE_FILTER_STOP
+		_canvas = Node2D.new()
+		_canvas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		add_child(_canvas)
+		_canvas.draw.connect(_draw_board)
+		resized.connect(_canvas.queue_redraw)
+
+	func present(snapshot: Dictionary) -> void:
+		var snapshot_size: Vector2i = snapshot.get("world_size", Vector2i.ONE)
+		var world_size := snapshot_size.max(Vector2i.ONE)
+		_surface = clampi(int(snapshot.get("surface_y", 0)), 0, world_size.y - 1)
+		_nest = snapshot.get("nest", Vector2i.ZERO)
+		_sources = snapshot.get("sources", [])
+		_workers = snapshot.get("workers", [])
+		var walkable: PackedByteArray = snapshot.get("walkable", PackedByteArray())
+		if _world_size != world_size or walkable != _walkable:
+			_world_size = world_size
+			_walkable = walkable
+			_cache_passages()
+		_update_trails(snapshot.get("field", PackedFloat32Array()))
+		_canvas.queue_redraw()
+
+	func _cache_passages() -> void:
+		_passages.clear()
+		if _walkable.size() != _world_size.x * _world_size.y:
+			return
+		for y in range(_world_size.y):
+			var x := 0
+			while x < _world_size.x:
+				if not _walkable[y * _world_size.x + x]:
+					x += 1
+					continue
+				var start := x
+				while x < _world_size.x and _walkable[y * _world_size.x + x]:
+					x += 1
+				_passages.append(Rect2(start, y, x - start, 1))
+
+	func _update_trails(field: PackedFloat32Array) -> void:
+		if field.size() != _world_size.x * _world_size.y:
+			_trail_texture = null
+			return
+		var pixels := PackedByteArray()
+		pixels.resize(field.size() * 4)
+		for index in range(field.size()):
+			var tint := clampf(field[index], 0.0, 1.0)
+			var offset := index * 4
+			pixels[offset] = 98
+			pixels[offset + 1] = 216
+			pixels[offset + 2] = 164
+			pixels[offset + 3] = roundi(tint * 158.0)
+		var trail := Image.create_from_data(_world_size.x, _world_size.y, false, Image.FORMAT_RGBA8, pixels)
+		if _trail_texture == null or _trail_texture.get_size() != Vector2(_world_size):
+			_trail_texture = ImageTexture.create_from_image(trail)
+		else:
+			_trail_texture.update(trail)
+
+	func fit_world() -> void:
+		_pan = Vector2.ZERO
+		_zoom = 1.0
+		_canvas.queue_redraw()
+
+	func _world_rect() -> Rect2:
+		var usable := (size - Vector2(16, 16)).max(Vector2.ONE)
+		var scale_factor := minf(usable.x / _world_size.x, usable.y / _world_size.y) * _zoom
+		var extent := Vector2(_world_size) * scale_factor
+		return Rect2((size - extent) * 0.5 + _pan, extent)
+
+	func _draw_board() -> void:
+		var rect := _world_rect()
+		var cell_size := rect.size.x / _world_size.x
+		_canvas.draw_rect(Rect2(Vector2.ZERO, size), Color("#1a231b"))
+		_draw_geology(rect, cell_size)
+		for passage: Rect2 in _passages:
+			_canvas.draw_rect(Rect2(
+				rect.position + passage.position * cell_size, passage.size * cell_size
+			), TUNNEL)
+		if _trail_texture:
+			_canvas.draw_texture_rect(_trail_texture, rect, false)
+		_draw_resources(rect, cell_size)
+		_draw_workers(rect, cell_size)
+		_canvas.draw_rect(rect, Color("#98ab93"), false, 1.0)
+
+	func _draw_geology(rect: Rect2, cell_size: float) -> void:
+		_canvas.draw_rect(rect, SOIL)
+		var surface_height := float(_surface) * cell_size
+		_canvas.draw_rect(Rect2(rect.position, Vector2(rect.size.x, surface_height)), SKY)
+		var horizon := rect.position + Vector2(0.0, surface_height)
+		var depth := rect.size.y - surface_height
+		_canvas.draw_rect(Rect2(horizon + Vector2(0, depth * 0.52), Vector2(rect.size.x, depth * 0.48)), DEEP_SOIL)
+		if surface_height > 1.0:
+			_canvas.draw_colored_polygon(PackedVector2Array([
+				horizon, horizon + Vector2(rect.size.x * 0.24, -surface_height * 0.45),
+				horizon + Vector2(rect.size.x * 0.44, -surface_height * 0.19),
+				horizon + Vector2(rect.size.x * 0.71, -surface_height * 0.63),
+				horizon + Vector2(rect.size.x, -surface_height * 0.23),
+				horizon + Vector2(rect.size.x, 0),
+			]), FOLIAGE)
+			_canvas.draw_line(horizon, horizon + Vector2(rect.size.x, 0), Color("#a09b6b"), 2)
+		for index in range(1, 8):
+			var fraction := float(index) / 8.0
+			var origin := horizon + Vector2(rect.size.x * 0.03, depth * fraction)
+			_canvas.draw_line(origin, origin + Vector2(rect.size.x * 0.94, 0), Color(0.83, 0.66, 0.47, 0.18), 1.0)
+
+	func _draw_resources(rect: Rect2, cell_size: float) -> void:
+		var nest_center := _cell_center(_nest, rect, cell_size)
+		var nest_radius := clampf(cell_size * 0.58, 6.0, 18.0)
+		_canvas.draw_circle(nest_center, nest_radius, Color("#574533"), true, -1.0, true)
+		_canvas.draw_arc(nest_center, nest_radius, 0, TAU, 20, NEST, 1.5, true)
+		_canvas.draw_circle(nest_center, nest_radius * 0.29, NEST, true, -1.0, true)
+		for source: Dictionary in _sources:
+			var center := _cell_center(source.get("cell", Vector2i.ZERO), rect, cell_size)
+			var stock: int = source.get("stock", 0)
+			var radius := clampf(cell_size * 0.65, 5.0, 16.0)
+			var diamond := PackedVector2Array([
+				center + Vector2.UP * radius, center + Vector2.RIGHT * radius,
+				center + Vector2.DOWN * radius, center + Vector2.LEFT * radius,
+			])
+			_canvas.draw_colored_polygon(diamond, FOOD if stock > 0 else Color("#7c7565"))
+			if stock > 0:
+				_canvas.draw_string(
+					ThemeDB.fallback_font, center + Vector2(radius + 5.0, 4.0), str(stock),
+					HORIZONTAL_ALIGNMENT_LEFT, -1.0, 12, Color("#fff0ce")
+				)
+
+	func _draw_workers(rect: Rect2, cell_size: float) -> void:
+		var radius := clampf(cell_size * 0.18, 2.1, 6.5)
+		for worker: Dictionary in _workers:
+			var center := _cell_center(worker.get("cell", Vector2i.ZERO), rect, cell_size)
+			var carrying: bool = worker.get("cargo", 0) > 0
+			var tired: bool = worker.get("energy", 1.0) < 0.25
+			var color := FOOD if carrying else (TIRED if tired else Color("#eedac0"))
+			var body_radius := radius * (1.25 if worker.get("morphology", 0) == 1 else 1.0)
+			_canvas.draw_circle(center, body_radius + 1.0, TUNNEL, true, -1.0, true)
+			_canvas.draw_circle(center, body_radius, color, true, -1.0, true)
+
+	func _cell_center(cell: Vector2i, rect: Rect2, cell_size: float) -> Vector2:
+		return rect.position + (Vector2(cell) + Vector2.ONE * 0.5) * cell_size
+
+	func _gui_input(event: InputEvent) -> void:
+		if event is InputEventScreenTouch:
+			if event.pressed and not event.canceled:
+				if _touches.size() < 2:
+					_touches[event.index] = event.position
+			else:
+				_touches.erase(event.index)
+			accept_event()
+		elif event is InputEventScreenDrag:
+			_drag_touch(event)
+			accept_event()
+		elif event.device != InputEvent.DEVICE_ID_EMULATION and event is InputEventMouseButton:
+			_mouse_button(event)
+		elif event.device != InputEvent.DEVICE_ID_EMULATION and event is InputEventMouseMotion:
+			if _mouse_dragging:
+				_pan += event.relative
+				_canvas.queue_redraw()
+				accept_event()
+
+	func _drag_touch(event: InputEventScreenDrag) -> void:
+		if not _touches.has(event.index):
+			return
+		var previous := _touches[event.index]
+		_touches[event.index] = event.position
+		if _touches.size() == 1:
+			_pan += event.position - previous
+			_canvas.queue_redraw()
+			return
+		for index: int in _touches:
+			if index == event.index:
+				continue
+			var other := _touches[index]
+			var distance := previous.distance_to(other)
+			if distance > 0.0:
+				_zoom_between(
+					(previous + other) * 0.5, (event.position + other) * 0.5,
+					event.position.distance_to(other) / distance
+				)
+
+	func _mouse_button(event: InputEventMouseButton) -> void:
+		match event.button_index:
+			MOUSE_BUTTON_LEFT:
+				_mouse_dragging = event.pressed
+				accept_event()
+			MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
+				if event.pressed:
+					var factor := 1.2 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.2
+					_zoom_between(event.position, event.position, factor)
+					accept_event()
+
+	func _zoom_between(origin: Vector2, destination: Vector2, factor: float) -> void:
+		var next_zoom := clampf(_zoom * factor, 1.0, 8.0)
+		var relative := origin - size * 0.5 - _pan
+		_pan += destination - origin + relative * (1.0 - next_zoom / _zoom)
+		_zoom = next_zoom
+		_canvas.queue_redraw()
+
+	func cancel_gestures() -> void:
+		_touches.clear()
+		_mouse_dragging = false

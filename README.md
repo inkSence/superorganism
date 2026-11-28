@@ -5,14 +5,19 @@ Superorganism ist ein biologisch inspiriertes Simulations- und Strategiespiel
 und verändert Körpermerkmale oder Verhaltensregeln. Die Ameisen handeln
 selbstständig. [Spielvision](docs/VISION.md)
 
-**Projektstand** · Der technische Prototyp läuft unter Linux. Die Abnahme in
-Safari auf dem iPhone SE 2020 steht aus. [Entwicklungsstand](docs/ROADMAP.md#entwicklungsstand)
+**Projektstand** · Die erste spielbare Kolonie startet unter Linux. Sie wächst
+durch Nahrungssuche, Pheromonspuren und Aufzucht und lässt sich lokal speichern.
+Die physische Safari-Abnahme steht aus. [Entwicklungsstand](docs/DEVELOPMENT_STATUS.md)
 
 Entwickelt wird auf Linux mit Godot 4 und typisiertem GDScript. Der technische
 Prototyp soll auf Linux und als Webexport in Safari auf dem iPhone SE 2020
-laufen. Vorläufiges Leistungsziel sind 1.000 individuell simulierte Ameisen bei
-mindestens 30 FPS. Danach soll der spielbare Prototyp zeigen, wie eine kleine
-Kolonie wächst und ihre Versorgung sichert. [Roadmap und Abnahme](docs/ROADMAP.md)
+laufen. Im Spiel öffnet **Techniktest** den separaten Benchmark. Das
+vorläufige Leistungsziel sind 1.000 individuell simulierte Ameisen bei
+mindestens 30 FPS. [Roadmap und Abnahme](docs/ROADMAP.md)
+
+Mit Godot 4.7.2 startest du im Projektverzeichnis mit `godot --path .`.
+Im Linux-Export liegt der Einstieg unter `build/linux/superorganism.x86_64`.
+[Builds und Tests](docs/TECHNOLOGY.md#prototyp-starten-und-prüfen)
 
 ## Architektur im Überblick
 
@@ -39,6 +44,7 @@ Kolonie wächst und ihre Versorgung sichert. [Roadmap und Abnahme](docs/ROADMAP.
 | [Technologie](docs/TECHNOLOGY.md) | Plattformen, Toolchain und lokale Umgebungsprüfung |
 | [Anforderungen](docs/REQUIREMENTS.md) | Verbindliche Vorgaben, Zielwerte und Abnahmegrundlagen |
 | [Roadmap](docs/ROADMAP.md) | Entwicklungsschritte und minimaler technischer Prototyp |
+| [Entwicklungsstand](docs/DEVELOPMENT_STATUS.md) | Verifizierte Funktionen, offene Prüfungen und nächster Schritt |
 | [Offene Fragen](docs/OPEN_QUESTIONS.md) | Freigaben und offene Architektur- und Designentscheidungen |
 | [ADR](docs/adr/) | Wesentliche Architekturentscheidungen und ihre Begründung |
 

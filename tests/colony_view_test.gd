@@ -1,0 +1,135 @@
+extends SceneTree
+
+const ColonyView := preload("res://src/adapters/inbound/colony_view.gd")
+
+var _failures := 0
+var _events: Array[Variant] = []
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var view := ColonyView.new()
+	view.size = Vector2(960, 540)
+	root.add_child(view)
+	view.behavior_requested.connect(func(mode: int) -> void: _events.append(mode))
+	view.morphology_requested.connect(func(mode: int) -> void: _events.append(mode))
+	view.pause_requested.connect(func() -> void: _events.append("pause"))
+	view.new_requested.connect(func() -> void: _events.append("new"))
+	view.save_requested.connect(func() -> void: _events.append("save"))
+	view.load_requested.connect(func() -> void: _events.append("load"))
+	view.benchmark_requested.connect(func() -> void: _events.append("benchmark"))
+	var snapshot := _snapshot()
+	view.present(snapshot)
+	view.show_message("Spielstand wurde gespeichert.")
+	await process_frame
+	await process_frame
+
+	_expect(view._statistics["workers"].text == "2", "Worker count follows the read model")
+	_expect(view._statistics["reserve"].text == "26", "Food reserve follows the read model")
+	_expect(view._behavior.selected == 2 and view._morphology.selected == 1,
+		"Restored behavior and morphology update the controls")
+	_expect(view._goal_progress.value == 20 and view._goal_progress.max_value == 120,
+		"Sustained-goal progress follows the read model")
+	_expect(view._message.visible and view._message.text.contains("gespeichert"),
+		"Storage feedback is visible in the control panel")
+	_expect(view._board._passages.size() == 2 and view._board._trail_texture != null,
+		"The same walkable terrain and pheromone field reach the board")
+	_expect(_events.is_empty(), "Reading a snapshot does not emit player commands")
+
+	view._behavior.item_selected.emit(1)
+	view._morphology.item_selected.emit(0)
+	for caption: String in ["Pause", "Neu starten", "Speichern", "Laden", "Techniktest"]:
+		var button := _find_button(view, caption)
+		_expect(button != null and Rect2(Vector2.ZERO, view.size).encloses(button.get_global_rect()),
+			"Action fits the compact landscape layout: %s" % caption)
+		if button != null:
+			button.pressed.emit()
+	_expect(_events == [1, 0, "pause", "new", "save", "load", "benchmark"],
+		"All player actions emit their application requests")
+
+	snapshot["goal_met"] = true
+	view.present(snapshot)
+	view.show_paused(true)
+	view.show_message("")
+	_expect(view._goal.text == "Kolonieziel erreicht" and view._goal_progress.value == 120,
+		"The target state is visible at full progress")
+	_expect(view._pause.text == "Fortsetzen" and not view._message.visible,
+		"Pause and cleared feedback are reflected")
+
+	view.size = Vector2(1260, 540)
+	await process_frame
+	await process_frame
+	var board := view._board
+	var original := board._world_rect()
+	_expect(Rect2(Vector2.ZERO, board.size).encloses(original), "The whole cross-section fits")
+	var origin := board.global_position + Vector2(100, 100)
+	var first := origin + Vector2(80, 10)
+	var second := first + Vector2(45, 0)
+	_touch(0, origin, true)
+	_drag(0, first)
+	_expect(board._world_rect().position.is_equal_approx(original.position + Vector2(80, 10)),
+		"One-finger movement pans the cross-section")
+	_touch(1, second, true)
+	_drag(1, second + Vector2(30, 0))
+	_expect(board._world_rect().size.x > original.size.x, "A pinch zooms in")
+	_touch(0, first, false)
+	_touch(1, second + Vector2(30, 0), false)
+	var overview := _find_button(view, "Gesamtansicht")
+	_expect(overview != null, "An overview button is available")
+	if overview != null:
+		overview.pressed.emit()
+	_expect(board._world_rect().is_equal_approx(original), "Overview restores the original frame")
+
+	if _failures == 0:
+		print("Colony view tests passed.")
+	quit(0 if _failures == 0 else 1)
+
+
+func _snapshot() -> Dictionary:
+	return {
+		"world_size": Vector2i(4, 3), "surface_y": 1, "nest": Vector2i(1, 2),
+		"walkable": PackedByteArray([0, 0, 0, 0, 1, 1, 1, 1, 0, 1, 1, 0]),
+		"field": PackedFloat32Array([0, 0, 0, 0, 0, 0.5, 0, 0, 0, 0, 0, 0]),
+		"sources": [{"cell": Vector2i(3, 1), "stock": 15}],
+		"workers": [
+			{"cell": Vector2i(1, 2), "cargo": 0, "energy": 0.75, "morphology": 0},
+			{"cell": Vector2i(3, 1), "cargo": 2, "energy": 0.5, "morphology": 1},
+		],
+		"reserve": 26, "brood": 3, "deliveries": 8, "behavior": 2, "morphology": 1,
+		"goal_workers": 18, "goal_reserve": 22, "goal_duration": 120,
+		"goal_progress": 20, "goal_met": false,
+	}
+
+
+func _find_button(node: Node, caption: String) -> Button:
+	if node is Button and node.text == caption:
+		return node
+	for child: Node in node.get_children():
+		var match_button := _find_button(child, caption)
+		if match_button != null:
+			return match_button
+	return null
+
+
+func _touch(index: int, position: Vector2, pressed: bool) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = index
+	event.position = position
+	event.pressed = pressed
+	root.push_input(event, true)
+
+
+func _drag(index: int, position: Vector2) -> void:
+	var event := InputEventScreenDrag.new()
+	event.index = index
+	event.position = position
+	root.push_input(event, true)
+
+
+func _expect(condition: bool, description: String) -> void:
+	if not condition:
+		_failures += 1
+		push_error(description)

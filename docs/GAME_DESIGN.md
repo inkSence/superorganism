@@ -8,22 +8,27 @@
 4. Den Entwurf anhand der sichtbaren Auswirkungen weiterentwickeln.
 
 Der Spieler beeinflusst die Voraussetzungen für das Handeln der Kolonie.
-Einzelne Ameisen handeln selbstständig.
+Einzelne Ameisen handeln selbstständig. Im ersten Szenario lassen sich
+Futterbestand, Lieferungen, Brut und Arbeiterinnen direkt beobachten.
 
 ## Verhalten und Körpergestaltung
 
 Verhaltensregeln beginnen mit wenigen kombinierbaren Sensoren, Bedingungen und
 Aktionen. Eine Ameise könnte bei lokal wahrgenommener Nahrung und freier
-Transportkapazität Nahrung aufnehmen. Welche Sensoren und Aktionen verfügbar
-sind, ergibt sich aus ihren biologischen Fähigkeiten. Sprache, interne
-Repräsentation und Ausführung bleiben offen. Ein visueller Verhaltenseditor ist
-eine Perspektive.
+Transportkapazität Nahrung aufnehmen. In der ersten Version wählt der Spieler
+zwischen **Ausgewogen**, **Erkunden** und **Spur folgen**. Die Auswahl verändert
+sofort, wie oft Ameisen die Richtung wechseln und wie stark sie lokalen Spuren
+folgen. Eine frei kombinierbare Regelsprache und ein visueller Editor bleiben
+Perspektiven.
 
 Anatomische und physiologische Eigenschaften beeinflussen Fähigkeiten und
 Bedürfnisse. Größere Mandibeln können beispielsweise die Grableistung
 verbessern und in der Entwicklung zusätzliche Ressourcen kosten. Ein Merkmal
 soll im Spiel eine erklärbare Wirkung und einen Nachteil oder eine Grenze
-haben. Wann ein neuer Entwurf wirksam wird, ist [offen](OPEN_QUESTIONS.md#vor-dem-spielbaren-prototyp).
+haben. Im ersten Szenario trägt der leichte Körper eine Futtereinheit pro Gang.
+Die Trägerin fasst zwei Einheiten, bewegt sich langsamer, verbraucht mehr Energie
+und kostet mehr in der Aufzucht. Ein ausgewählter Körperbau gilt ab neu
+begonnener Brut.
 
 ## Darstellung und Bedienung
 
@@ -33,15 +38,14 @@ iPhone-Querformat ist der Ausgangspunkt, beginnend mit Verschieben und Zoomen.
 
 ## Erster spielbarer Prototyp
 
-Das erste Spielziel ist, eine kleine Kolonie wachsen zu lassen und ihre
-Versorgung nachhaltig sicherzustellen. Der Prototyp verbindet Nahrungssuche
-und Transport, individuelle Energieversorgung, Pheromonkommunikation,
-Fortpflanzung, individuelle Entwicklung und je eine einfache Möglichkeit, ein
-Körpermerkmal und eine Verhaltensregel zu ändern.
+Die Kolonie startet mit 12 Arbeiterinnen und 8 Futtereinheiten im Nest. Sie
+erreicht ihr erstes Ziel, sobald sie mindestens 18 Arbeiterinnen und 22
+Futtereinheiten über 120 Ticks (sechs Sekunden bei Normaltempo) hält. Sinkt
+eine Kennzahl vorher unter die Schwelle, beginnt die Haltezeit neu. Nach dem
+Zielerfolg läuft die Simulation weiter. Der Standardlauf kann das Ziel auch
+mit den anfänglichen Einstellungen erreichen.
 
-Nahrung soll den Zustand von Individuen und die Entwicklung von Nachwuchs
-beeinflussen. Mindestens ein veränderbares Körpermerkmal soll eine wahrnehmbare
-Wirkung auf Handlungsmöglichkeiten oder Bedarf haben. Die Rückmeldung soll
-den Weg von der Spielerentscheidung bis zu ihrer Wirkung auf die Kolonie
-erkennbar machen. Konkrete Werte und Regeln folgen bei der Ausarbeitung dieses
-Spielabschnitts. [Roadmap](ROADMAP.md#erster-spielbarer-prototyp)
+**Speichern** sichert die aktuelle Kolonie im lokalen Spielstand. **Laden**
+stellt sie wieder her. Der Techniktest kann unabhängig davon aus dem Spiel
+aufgerufen werden und pausiert die Kolonie während der Messung.
+[Roadmap](ROADMAP.md#erster-spielbarer-prototyp)

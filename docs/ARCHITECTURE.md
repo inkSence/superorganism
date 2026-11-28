@@ -64,6 +64,12 @@ Hosting für Safari liefert lediglich Exportdateien aus.
   interpolierte Positionen oder formatierte Anzeigewerte. Die Trennung kann
   über kleine Übergabetypen ausgedrückt werden, wenn sie gebraucht werden.
 
+Die spielbare Kolonie sichert über einen Ausgangsport einen fachlichen
+Zustandsabzug. Der Datei-Adapter verpackt ihn in ein versioniertes
+Speicherformat und ersetzt den vorhandenen Spielstand erst nach vollständigem
+Schreiben und Lesen der temporären Datei. Beim Laden prüft die Domäne die
+Invarianten und stellt die Sitzung einschließlich Zufallszustand wieder her.
+
 ## Zustand, Zeit und Verhalten
 
 - **Individuen.** Jeder Organismus kann einen eigenen biologischen Zustand und

@@ -11,12 +11,12 @@ Der technische Prototyp braucht bewegliche Ameisen mit eigenem Zustand, lokale
 Wahrnehmung und ein gemeinsames Pheromonfeld. Die Testregeln prüfen diese
 Zusammenhänge unter Last.
 
-Der spielbare Prototyp verbindet die Energieversorgung der Individuen mit
-Nahrungssuche, Nahrungstransport und Pheromonkommunikation. Fortpflanzung bringt
-neue Individuen hervor, die sich jeweils entwickeln. Körpermerkmale beeinflussen
-den Bedarf und die Fähigkeiten, die eine Verhaltensregel nutzen kann. Ein
-Merkmal mit einer sichtbaren Wirkung und einer nachvollziehbaren Einschränkung
-genügt für den ersten Durchlauf.
+In der spielbaren Kolonie sammeln die Arbeiterinnen an zwei nachwachsenden
+Futterquellen und folgen lokalen Pheromonspuren. Futter im Nest versorgt hungrige
+Arbeiterinnen und finanziert die Aufzucht. Die Eiablage ist im ersten Szenario
+als Nestvorgang modelliert. Jedes Brutindividuum entwickelt sich einzeln und
+behält beim Übergang zur Arbeiterin seine Identität. Körpermerkmale beeinflussen
+Tragfähigkeit, Bewegung, Energieverbrauch und Aufzuchtkosten.
 
 ## Unverbindliche Perspektiven
 

@@ -51,6 +51,10 @@ func show_metrics(summary: String) -> void:
 	_metrics.text = summary
 
 
+func cancel_gestures() -> void:
+	_board.cancel_gestures()
+
+
 func fit_world() -> void:
 	_board.fit_world(false)
 
@@ -347,7 +351,6 @@ class WorldBoard extends Control:
 		if report_change:
 			framing_changed.emit()
 
-	func _notification(what: int) -> void:
-		if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-			_touches.clear()
-			_mouse_dragging = false
+	func cancel_gestures() -> void:
+		_touches.clear()
+		_mouse_dragging = false

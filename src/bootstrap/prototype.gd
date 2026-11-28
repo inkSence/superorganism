@@ -2,6 +2,7 @@ extends Control
 
 const SimulationSession = preload("res://src/application/simulation_session.gd")
 const SimulationClock = preload("res://src/application/simulation_clock.gd")
+const ForegroundState = preload("res://src/adapters/inbound/foreground_state.gd")
 const PrototypeView = preload("res://src/adapters/inbound/prototype_view.gd")
 
 const WARMUP_SECONDS := 30.0
@@ -14,7 +15,7 @@ var _view: PrototypeView
 var _population: int
 var _seed: int
 var _render_only: bool
-var _focused := true
+var _foreground: ForegroundState
 var _last_frame_usec := 0
 var _total_ticks := 0
 var _elapsed := 0.0
@@ -32,22 +33,22 @@ var _sampling_ticks := false
 
 
 func _ready() -> void:
+	_foreground = ForegroundState.new()
+	add_child(_foreground)
 	_view = PrototypeView.new()
 	add_child(_view)
 	_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_view.run_requested.connect(_start)
 	_view.framing_changed.connect(func() -> void: _invalidate("Camera framing changed"))
 	_start(100, 42, false)
+	_foreground.changed.connect(_on_foreground_changed)
 
 
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		_focused = false
-	elif what == NOTIFICATION_APPLICATION_FOCUS_IN and not _focused:
-		_focused = true
-		if is_node_ready():
-			_last_frame_usec = Time.get_ticks_usec()
-			_invalidate("Window left the foreground")
+func _on_foreground_changed(active: bool) -> void:
+	_last_frame_usec = Time.get_ticks_usec()
+	if not active:
+		_view.cancel_gestures()
+		_invalidate("Window left the foreground")
 
 
 func _start(population: int, seed: int, render_only: bool) -> void:
@@ -72,7 +73,7 @@ func _start(population: int, seed: int, render_only: bool) -> void:
 
 
 func _process(_delta: float) -> void:
-	if _session == null or not _focused:
+	if _session == null or not _foreground.active:
 		return
 	var now := Time.get_ticks_usec()
 	var seconds := (now - _last_frame_usec) / 1000000.0

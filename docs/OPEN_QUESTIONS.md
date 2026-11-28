@@ -11,24 +11,19 @@ Vorgaben fest.
 | Testumgebung | Erreichbare Testadresse und iOS-Version des Referenzgeräts erfassen. Der Web-Build liegt lokal unter `build/web/`. |
 | Geräteprüfung | Start, Touch, Vordergrundwechsel und die drei Messfenster für 100 und 1.000 Ameisen in Safari prüfen. [Messprotokoll](ROADMAP.md#messprotokoll) |
 
-## Vor dem spielbaren Prototyp
+## Weitere Spielentscheidungen
 
-- Wann wird ein neuer Körperentwurf wirksam, und wie wird diese Wirkung
-  verständlich? Nachfolgende Individuen sind eine bisherige Präferenz.
-- Welche eine Körpereigenschaft ändert welche tatsächliche Fähigkeit oder
-  welchen Bedarf? Welche wenigen Sensoren, Bedingungen und Aktionen braucht
-  das erste Szenario?
-- Wie werden Regeln dargestellt und ausgeführt, sobald Spieler sie verändern?
-  Programmiersprache, Datenrepräsentation und Ausführungsarchitektur sind offen.
-- Welche minimalen Entwicklungsschritte und Energiebedingungen machen
-  Fortpflanzung, Koloniewachstum und nachhaltige Versorgung überprüfbar?
-- Welche Aggregatgrenzen ergeben sich aus den tatsächlich benötigten
-  fachlichen Invarianten?
+- Wie soll eine frei kombinierbare Regel dargestellt und ausgeführt werden,
+  falls die drei Verhaltensoptionen für weitere Szenarien zu wenig Ausdruck bieten?
+- Welche Körpermerkmale und Entwicklungsstadien werden für weitere
+  Spielsituationen gebraucht?
+- Soll ein späteres Szenario die Spielerin vor eine Versorgungskrise oder einen
+  Engpass stellen, der gezielte Änderungen an der Kolonie erfordert?
 
 ## Bei konkretem Bedarf
 
 Erzählerische Rolle des Spielers, reale Referenzart, Konkurrenzkolonien,
-Zeitbeschleunigung, Offline-Fortschritt und Speicherstände bleiben offen.
+Zeitbeschleunigung, Offline-Fortschritt und mehrere Speicherplätze bleiben offen.
 Ob plattformübergreifende Übereinstimmung für Replays nötig ist und welche
 Last jenseits von 1.000 Ameisen sinnvoll ist, wird anhand konkreter
 Anwendungsfälle und erster Messungen beurteilt.

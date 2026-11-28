@@ -6,6 +6,9 @@
 
 ## Entwicklungsstand
 
+Der fortlaufende Stand der ersten spielbaren Version, ihre Tests und offene
+Prüfungen stehen in [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
+
 - Die Umsetzung ist freigegeben. Domänenkern, fester Takt, getrennte Lesedaten,
   Godot-Ansicht, Touch-Gesten und Messprotokoll sind implementiert. Das
   unabhängige Review ist nach Behebung der blockierenden Befunde abgeschlossen.
@@ -44,7 +47,7 @@ Produkt fest.
 
 Zum folgenden spielbaren Prototyp gehören Versorgung, Entwicklung,
 Fortpflanzung und vom Spieler veränderbare Regeln und Körpermerkmale.
-Speicherstände, ein Verhaltenseditor und eine native iOS-App sind
+Ein Verhaltenseditor und eine native iOS-App sind
 [unverbindliche Perspektiven](#unverbindliche-perspektiven).
 
 ### Messprotokoll
@@ -79,19 +82,17 @@ Speicherstände, ein Verhaltenseditor und eine native iOS-App sind
 
 ## Erster spielbarer Prototyp
 
-Diese Etappe folgt nach der technischen Validierung. Ein kleines Szenario
-verbindet lokale Nahrungssuche, Transport, individuelle Energieversorgung,
-Pheromonkommunikation, Fortpflanzung und individuelle Entwicklung. Der Spieler
-kann ein Körpermerkmal und eine Verhaltensregel ändern. Die erste Abnahme zeigt
-Wachstum durch entwickelten Nachwuchs, fortlaufende Versorgung über ein
-vereinbartes Szenario und eine beobachtbare Folge der Spieleränderungen. Die
-dafür nötigen Regeln und das Beobachtungsfenster werden vorher spezifiziert.
+Das spielbare Szenario verbindet Nahrungssuche, Transport, individuellen
+Energieverbrauch, Pheromone und Nachwuchs. Der Spieler wählt Verhalten und
+Körperbau, beobachtet das Wachstums- und Versorgungsziel und kann den aktuellen
+Zustand lokal speichern. Die Umsetzung konnte parallel zur ausstehenden
+physischen iPhone-Abnahme weiterlaufen.
 [Spieldesign](GAME_DESIGN.md#erster-spielbarer-prototyp)
 
 ## Unverbindliche Perspektiven
 
 Ein visueller Verhaltenseditor, genetische Modelle, dynamisches Graben,
 zusätzliche Umweltfelder oder Kolonien, detaillierte 2.5D-Körper, größere
-Populationen, persistente Spielstände und ein nativer iOS-Build kommen bei
+Populationen, mehrere Spielstände und ein nativer iOS-Build kommen bei
 konkretem Bedarf infrage. Ihr Umfang ergibt sich aus dem Spielerlebnis und
 den gemessenen Grenzen. [Offene Fragen](OPEN_QUESTIONS.md)

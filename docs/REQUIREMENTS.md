@@ -33,4 +33,4 @@ kleine Vergleichslast und Messfenster sind Arbeitsannahmen für die
 [Abnahme](ROADMAP.md#minimaler-technischer-prototyp). Weitere Möglichkeiten
 stehen als [unverbindliche Perspektiven](ROADMAP.md#unverbindliche-perspektiven)
 in der Roadmap. Die Sprache, Repräsentation und Ausführung von
-Verhaltensprogrammen bleiben [offen](OPEN_QUESTIONS.md#vor-dem-spielbaren-prototyp).
+Verhaltensprogrammen bleiben [offen](OPEN_QUESTIONS.md#weitere-spielentscheidungen).
