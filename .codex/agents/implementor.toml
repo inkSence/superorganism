@@ -1,5 +1,5 @@
 name = "implementor"
-model = "gpt-6-luna"
+model = "gpt-6.1-terra"
 model_reasoning_effort = "medium"
 description = "Implements and tests one scoped Superorganism work package."
 developer_instructions = """
