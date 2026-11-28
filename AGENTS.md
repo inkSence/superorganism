@@ -10,9 +10,9 @@ Diese Hinweise gelten für das gesamte Projekt Superorganism.
 - Nutze für Fragen zum aktuellen Spielverhalten den ausführbaren Code und seine
   Tests. Nutze für das beabsichtigte Verhalten die vereinbarten Spielregeln und
   Designentscheidungen. Wenn beides auseinanderläuft, benenne den Unterschied.
-- Der erste technische Prototyp ist zur Umsetzung freigegeben. Setze innerhalb
-  seines vereinbarten Umfangs die nächsten Arbeitspakete eigenständig fort.
-  Beachte den aktuellen Entwicklungsstand in der [Roadmap](docs/ROADMAP.md).
+- Die Umsetzung des technischen Prototyps und der ersten spielbaren Version
+  ist freigegeben. Setze passende Arbeitspakete eigenständig fort und pflege
+  [DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md) nach jedem Inkrement.
   Grundlegende Architektur- und Spieldesignentscheidungen brauchen die
   Zustimmung des Benutzers. Halte wesentliche Architekturentscheidungen als
   [ADR](docs/adr/) mit ihrem jeweiligen Status fest.

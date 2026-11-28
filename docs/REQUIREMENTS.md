@@ -4,7 +4,7 @@
 
 | ID | Anforderung |
 | --- | --- |
-| R1 | Das Projekt heißt Superorganism. Die Umsetzung des ersten technischen Prototyps ist freigegeben. Grundlegende Änderungen und der Übergang zur Umsetzung des spielbaren Prototyps bedürfen der Zustimmung des Benutzers. |
+| R1 | Das Projekt heißt Superorganism. Technischer Prototyp und erste spielbare Version sind freigegeben. Entscheidungen mit grundlegenden Folgen für Produkt oder verbindliche Architektur bedürfen der Zustimmung des Benutzers. |
 | R2 | Entwicklung auf Linux mit Godot 4 und typisiertem GDScript. Das iPhone SE der zweiten Generation dient als Referenz für Kompatibilitäts- und Leistungstests. |
 | R3 | Simulation und Darstellung sind strikt getrennt. Die Domain besitzt den autoritativen Simulationszustand und ist unabhängig vom Godot-Szenenbaum. |
 | R4 | Entwicklung erfolgt inkrementell. YAGNI, KISS, DRY und SOLID dienen der Wartbarkeit. Zusätzliche Abhängigkeiten brauchen konkreten Nutzen. |
@@ -25,7 +25,7 @@
 | Etappe | Umfang |
 | --- | --- |
 | Technischer Prototyp | Einfache 2D-Welt, individuelle Ameisen, Bewegung mit lokalen Regeln, ein Pheromonfeld, rudimentäre Grafik, Touch zum Verschieben und Zoomen und konfigurierbare Population. Simulation und Rendering messen. Ausführung unter Linux und als Godot-Webexport auf dem iPhone SE 2020. |
-| Erster spielbarer Prototyp | Nahrungssuche und Transport, individuelle Energie, Pheromonkommunikation, Fortpflanzung und individuelle Entwicklung. Einfache Änderungen an Körpermerkmalen und Verhaltensregeln. Ziel ist Wachstum bei nachhaltig gesicherter Versorgung. |
+| Erste spielbare Version | Nahrungssuche und Transport, individuelle Energie, Pheromonkommunikation, Fortpflanzung und individuelle Entwicklung. Einfache Änderungen an Körpermerkmalen und Verhaltensregeln. Ein lokaler Spielstand. Ziel ist Wachstum bei nachhaltig gesicherter Versorgung. |
 
 Das vorläufige Leistungsziel des technischen Prototyps sind 1.000 individuell
 simulierte Ameisen bei mindestens 30 FPS auf dem iPhone SE 2020. Takt, Rastergröße,
