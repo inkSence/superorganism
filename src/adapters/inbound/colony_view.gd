@@ -699,7 +699,8 @@ class ColonyBoard extends Control:
 			pixels[offset] = 98
 			pixels[offset + 1] = 216
 			pixels[offset + 2] = 164
-			pixels[offset + 3] = roundi(tint * 158.0)
+			# Lift faint real deposits so they remain visible after texture filtering.
+			pixels[offset + 3] = roundi(sqrt(tint) * 205.0)
 		var trail := Image.create_from_data(_field_size.x, _field_size.y, false, Image.FORMAT_RGBA8, pixels)
 		if _trail_texture == null or _trail_texture.get_size() != Vector2(_field_size):
 			_trail_texture = ImageTexture.create_from_image(trail)
@@ -746,7 +747,7 @@ class ColonyBoard extends Control:
 		var rect := _world_rect()
 		var cell_size := rect.size.x / _world_size.x
 		if _trail_texture and _analysis in [0, 1]:
-			var tint := Color(1.0, 1.0, 1.0, 0.29 if _analysis == 0 else 1.0)
+			var tint := Color(1.0, 1.0, 1.0, 0.62 if _analysis == 0 else 1.0)
 			_canvas.draw_texture_rect(_trail_texture, rect, false, tint)
 		_draw_resources(rect, cell_size)
 		_draw_brood(rect, cell_size)

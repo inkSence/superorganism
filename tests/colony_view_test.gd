@@ -274,7 +274,7 @@ func _test_micro_view(view: ColonyView) -> void:
 	mask[40 * 384 + 44] = 1
 	var field := PackedFloat32Array()
 	field.resize(96 * 48)
-	field[12 * 96 + 11] = 0.5
+	field[12 * 96 + 11] = 0.04
 	var snapshot := _snapshot()
 	snapshot.merge({
 		"fine_terrain": true, "terrain_resolution": 4, "world_size": Vector2i(384, 192),
@@ -289,6 +289,9 @@ func _test_micro_view(view: ColonyView) -> void:
 		and image.get_pixel(45, 40).a == 0.0, "Micro terrain preserves individual open and solid cells")
 	_expect(board._trail_texture != null and board._trail_texture.get_size() == Vector2(96, 48),
 		"The coarse pheromone field remains available across the micro world")
+	var trail := board._trail_texture.get_image()
+	_expect(trail.get_pixel(11, 12).a > 0.14 and trail.get_pixel(10, 12).a == 0.0,
+		"The display makes faint trails visible and leaves empty cells transparent")
 	var pose = board._poses[41]
 	snapshot["tick"] = 1
 	snapshot["workers"][0]["position"] = Vector2(45, 40)

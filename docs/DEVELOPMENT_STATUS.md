@@ -7,6 +7,7 @@ Kartengröße. Die zwei Tunnel folgen feineren Kurven. Arbeiterinnen
 nutzen diagonale Wege mit Körperfreiheit, und Grabungen lösen schmale
 Streifen. Pheromone nutzen ein separates Feld mit 96 × 48 Zellen.
 Nektar und Honigtau liefern Zucker.
+Die Naturansicht zeichnet auch schwache Pheromonspuren sichtbar in Mint.
 Arbeiterinnen tragen Insektenstücke getrennt vom Zucker im Sozialmagen.
 Larven wachsen nach lokaler Eiweißfütterung weiter. Altspielstände behalten
 ihre Karte und ursprünglichen Spielregeln.
