@@ -7,6 +7,7 @@ const FOOD_CELLS: Array[Vector2i] = [Vector2i(11, SURFACE_Y), Vector2i(37, SURFA
 const DIRECTIONS: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 
 var _walkable := PackedByteArray()
+var _original_walkable := PackedByteArray()
 
 
 func _init() -> void:
@@ -14,11 +15,33 @@ func _init() -> void:
 	for y in range(SIZE.y):
 		for x in range(SIZE.x):
 			var cell := Vector2i(x, y)
-			if contains(cell):
+			if _legacy_contains(cell):
 				_walkable[index_of(cell)] = 1
+	_original_walkable = _walkable.duplicate()
 
 
 func contains(cell: Vector2i) -> bool:
+	if not _inside(cell):
+		return false
+	return _walkable[index_of(cell)] == 1
+
+
+func originally_contains(cell: Vector2i) -> bool:
+	return _inside(cell) and _original_walkable[index_of(cell)] == 1
+
+
+func open(cell: Vector2i) -> bool:
+	if not _inside(cell) or _walkable[index_of(cell)] == 1:
+		return false
+	_walkable[index_of(cell)] = 1
+	return true
+
+
+func _inside(cell: Vector2i) -> bool:
+	return cell.x >= 0 and cell.x < SIZE.x and cell.y >= 0 and cell.y < SIZE.y
+
+
+func _legacy_contains(cell: Vector2i) -> bool:
 	if cell.y == SURFACE_Y:
 		return cell.x >= 0 and cell.x < SIZE.x
 	if cell.x == NEST.x:

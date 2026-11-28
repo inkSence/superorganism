@@ -36,19 +36,28 @@ Der seitliche Querschnitt zeigt Oberfläche und Ameisenbau. Die Spielwelt ist
 zweidimensional, die Grafik vermittelt einen 2.5D-Eindruck. Touch-Bedienung im
 iPhone-Querformat ist der Ausgangspunkt, beginnend mit Verschieben und Zoomen.
 
+Im Formicarium erkennt man Lauf- und Ruhezustände, Nahrungsaufnahme und
+lokale Futterübergaben. Die Königin ist größer dargestellt. Form und
+Markierung unterscheiden Ei, Larve und Puppe. Arbeiterinnen tragen Brut
+sichtbar zur nächsten Kammerzelle. Gelöstes Erdmaterial wird mit den Mandibeln
+getragen und bleibt am Ablageort sichtbar.
+
 ## Versiegende Quelle
 
-Die Kolonie startet mit 12 Arbeiterinnen und 8 Futtereinheiten im Nest. Die
+Die Kolonie startet mit 12 Arbeiterinnen, einer Königin und 8 Futtereinheiten im Nest. Die
 nahe Futterquelle erschöpft sich, die entfernte wächst nach. Arbeiterinnen
 können einer verblassenden Spur zur leeren Quelle folgen und kehren mit einem
 sichtbaren blauen Ring zurück. Erfahrene Tiere nutzen gelernte Wege. Die
 Ansichten **Pheromonspuren**, **Aktivitäten** und **Sozialmagen** helfen dabei,
 diese Entscheidungen zu verfolgen.
 
-Die Vorratsbilanz zeigt Zufluss und Verbrauch des Nestvorrats sowie leere
-Rückkehrten der vergangenen sechs Sekunden. **Heimgebracht** erfasst die bei
+Die Vorratsbilanz zeigt Zufluss und Aufwand für die Nestversorgung sowie leere
+Rückwege der vergangenen sechs Sekunden. Lokale Abgaben an Königin und
+Brut zählen als unmittelbarer Zufluss und Verbrauch. **Heimgebracht** erfasst die bei
 der Rückkehr vorhandenen Futtereinheiten. Arbeiterinnen können Nahrung schon
-unterwegs oder im Nest direkt weitergeben.
+unterwegs oder im Nest direkt weitergeben. Nur gefütterte Larven entwickeln
+sich zur Puppe weiter. Ein neuer Körperentwurf gilt für Eier, die die Königin
+nach der Änderung legt.
 
 Nach dem Versiegen zählen mindestens 14 Arbeiterinnen und 6 Vorratseinheiten
 bei positivem Zufluss, der den Verbrauch deckt. Sind die Bedingungen sechs

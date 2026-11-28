@@ -365,6 +365,7 @@ class ColonyBoard extends Control:
 	var _paused := false
 	var _analysis := 0
 	var _walkable := PackedByteArray()
+	var _soil_piles: Array = []
 	var _passages: Array[Rect2] = []
 	var _trail_texture: ImageTexture
 	var _pan := Vector2.ZERO
@@ -414,6 +415,7 @@ class ColonyBoard extends Control:
 		_sources = snapshot.get("sources", [])
 		_workers = snapshot.get("workers", [])
 		_brood_items = snapshot.get("brood_items", [])
+		_soil_piles = snapshot.get("excavation", {}).get("piles", [])
 		var walkable: PackedByteArray = snapshot.get("walkable", PackedByteArray())
 		var geometry_changed := _world_size != world_size or walkable != _walkable
 		if geometry_changed:
@@ -581,6 +583,12 @@ class ColonyBoard extends Control:
 		_canvas.draw_circle(nest_center, nest_radius * 0.29, NEST, true, -1.0, true)
 		for source: Dictionary in _sources:
 			_draw_source(source, rect, cell_size)
+		for pile: Dictionary in _soil_piles:
+			var center := _cell_center(pile.cell, rect, cell_size) + Vector2(0, cell_size * 0.28)
+			var radius := maxf(1.0, cell_size * 0.083)
+			for index in mini(pile.units, 6):
+				var offset := Vector2(float(index % 3 - 1) * radius * 1.7, -float(index / 3) * radius)
+				_canvas.draw_circle(center + offset, radius, Color("#a17752"), true, -1.0, true)
 
 	func _draw_source(source: Dictionary, rect: Rect2, cell_size: float) -> void:
 		var center := _cell_center(source.get("cell", Vector2i.ZERO), rect, cell_size)
@@ -685,13 +693,20 @@ class ColonyBoard extends Control:
 
 	func _draw_brood(rect: Rect2, cell_size: float) -> void:
 		for brood: Dictionary in _brood_items:
+			if brood.get("carrier_id", -1) >= 0:
+				continue
 			var position := Vector2(brood.get("position", brood.get("cell", _nest)))
 			var center := _cell_center(position, rect, cell_size)
 			var stage := str(brood.get("stage", "egg"))
 			var radius := clampf(cell_size * (0.11 if stage == "egg" else 0.16), 1.25, 21.0)
 			var fill := Color("#f3deb9") if stage == "egg" else Color("#d6b283")
-			_canvas.draw_circle(center, radius + 0.8, TUNNEL, true, -1.0, true)
-			_canvas.draw_circle(center, radius, fill, true, -1.0, true)
+			if stage == "larva":
+				_canvas.draw_arc(center, radius, 0.6, TAU - 0.6, 12, fill, maxf(1.5, radius * 0.7), true)
+			else:
+				_canvas.draw_circle(center, radius + 0.8, TUNNEL, true, -1.0, true)
+				_canvas.draw_circle(center, radius, fill, true, -1.0, true)
+			if brood.get("status") == "feeding":
+				_canvas.draw_arc(center, radius * 1.45, 0, TAU, 14, MINT, 1.0, true)
 
 	func _cell_center(cell: Vector2, rect: Rect2, cell_size: float) -> Vector2:
 		return rect.position + (Vector2(cell) + Vector2.ONE * 0.5) * cell_size

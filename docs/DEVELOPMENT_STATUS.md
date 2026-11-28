@@ -2,40 +2,50 @@
 
 ## Aktuell
 
-Neue Kolonien nutzen kontinuierliche Bewegung, individuelle Wegerinnerung und
-lokale Futterübergaben. Die Formicarium-Ansicht zeigt Körpergliederung, Beine,
-Antennen, Kontakte und Trinken aus dem jeweiligen Simulationszustand.
-Altspielstände behalten ihr Szenario. [Spielregeln](GAME_DESIGN.md)
+Neue Kolonien verbinden lokale Nahrungssuche, individuelles Weggedächtnis und
+Trophallaxis mit Königin, Brutpflege und begrenztem Nestbau. Im Formicarium sieht
+man Larvenfütterung, Bruttransport, Graben und Erdablagerung aus dem
+Simulationszustand. Altspielstände behalten ihre bisherigen Szenarien.
+[Spielregeln](GAME_DESIGN.md) · [Biologiemodell](BIOLOGY.md)
 
-## Validiertes Inkrement
+## Verifikation
 
-- Sieben Headless-Suiten mit Godot 4.7.2 bestanden, einschließlich
-  Naturarbeiter, Spielstand, Ansicht und Hauptszene.
-- Strenge biologische Experimente über je 2.400 Ticks mit den Seeds 17, 42
-  und 73 bestanden. Erste Futteraufnahme bei Tick 76, 75 und 75. Nach
-  Erschöpfung der nahen Quelle wurde an der entfernten Quelle an 87, 93
-  bzw. 69 Ticks ein Bestandsrückgang gemessen. Die Läufe zählten 92, 116
-  und 89 Futterübergaben und erreichten alle das Versorgungsziel.
-- Im gepaarten Kontrollversuch brauchten erfahrene Tiere je fünf Ticks für
-  den richtigen Abzweig. Unerfahrene erreichten ihn im Fenster von 80 Ticks
-  nicht. Volle Sozialmägen lösten im direkten Vergleich keinen Abmarsch aus,
-  leere drei. Ein gespeicherter Naturspielstand lief 80 Ticks identisch weiter.
-- Der unabhängige Review reproduzierte einen Anzeigesprung nach dem Anhalten
-  und abweichende Kontaktzeiten. Die Ansicht verwendet pro Ruhetick die
-  aktuelle Position, beide Kontaktpartnerinnen werden gemeinsam weitergetaktet.
-  Die Regressionstests bestehen.
+- Zehn Headless-Suiten unter Godot 4.7.2 prüfen Simulation, Ansichten, lokale
+  Biologie, Geometrie, Spielstand und Hauptszene. Der Integrationstest prüft
+  die Erdbilanz je Tick und speichert während Bruttransport, Graben und
+  Erdtransport. Nach dem Laden läuft der Zustand wie im Original weiter.
+- Strenge biologische Experimente über 2.400 Ticks mit den Seeds 17, 42 und
+  73 bestanden. Erste Futteraufnahme bei Tick 78, 75 und 75. Nach Erschöpfung
+  der nahen Quelle wurde an der entfernten Quelle an 106, 97 und 79 Ticks ein
+  Bestandsrückgang gemessen. Die Läufe zählten 122, 107 und 96
+  Futterübergaben und erreichten das Versorgungsziel.
+- Im Kontrollversuch brauchten erfahrene Tiere fünf Ticks für den richtigen
+  Abzweig. Unerfahrene erreichten ihn im Fenster von 80 Ticks nicht. Volle
+  Sozialmägen lösten im direkten Vergleich keinen Abmarsch aus, leere drei.
+- In den 2.000-Tick-Läufen der drei Seeds schlüpften 14, 11 und 9
+  Arbeiterinnen. Die Kolonien öffneten je zwei Zellen und legten ebenso
+  viele Erdteilchen ab. Der unabhängige Review verglich außerdem 1.994
+  Zwischenstände aus sechs Seeds mit dem fortlaufenden Spiel und prüfte die
+  Migration eines Spielstands aus der vorherigen Naturversion. Ein
+  Altspielstand aus der Zeit vor der Versorgungskrise lieferte nach
+  120 weiteren Ticks die unveränderten Vergleichswerte.
+- Der Linux-Release wurde mit der normalen Spielszene grafisch gestartet.
+  Der Web-Release startete in lokalem Chromium ohne gemeldeten
+  Skript- oder Laufzeitfehler. Der ursprüngliche Linux-Techniktest
+  erreichte 59,2 FPS bei 1.000 Ameisen im Kurzlauf.
+  [Benchmark-Protokoll](ROADMAP.md#messprotokoll)
 
 ## Offene Prüfungen
 
-- Der frühere Wechsel zu **Erkunden** nach dem Versiegen hat für das neue
-  Szenario keinen nachgewiesenen Vorteil. Der Nutzen der gezielten
-  Spielereingriffe ist weiter zu prüfen.
-- Die Grafikausgabe der Formicarium-Ansicht lief unter Linux mit vorgegebenen
-  Zuständen bei 960 × 540 und 5,2-fachem Zoom. Die physische Safari-Abnahme am
-  iPhone SE 2020 steht aus. Linux- und Chromium-Ergebnisse ersetzen die
-  Prüfung von Touch, Web-Persistenz und 1.000 Ameisen bei 30 FPS nicht.
+- Der früher wirksame Wechsel zu **Erkunden** nach dem Versiegen hat für die
+  aktuelle Simulation keinen nachgewiesenen Vorteil. Ein Spieltest soll
+  zeigen, welche Eingriffe aus dem Formicarium heraus verständlich und
+  nützlich sind.
+- Auf dem physischen iPhone SE 2020 fehlen Safari-Start, Touch,
+  Hintergrundwechsel, lokale Persistenz und der Techniktest mit 1.000 Ameisen
+  bei mindestens 30 FPS.
 
 ## Nächster Schritt
 
-Königin, individuelle Brutpflege und lokalen Nestbau in derselben spielbaren
-Kolonie verbinden und reproduzierbar prüfen.
+Die überarbeitete Kolonie im iPhone-Querformat prüfen und getrennt davon
+die Leistung des Techniktests auf dem Referenzgerät messen.

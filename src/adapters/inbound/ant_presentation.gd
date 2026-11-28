@@ -107,6 +107,8 @@ func draw(canvas: Node2D, center: Vector2, cell_size: float, blend: float, sim_t
 	if activity == "drink":
 		var pulse := 0.035 + 0.009 * sin(sim_time * 15.0)
 		canvas.draw_circle(transform * Vector2(0.36, 0), maxf(0.8, scale * pulse), CHARGING)
+	elif activity == "lay":
+		_ellipse(canvas, transform, Vector2(-0.435, 0), Vector2(0.051, 0.035), PALE)
 	elif activity in ["nurse", "care"]:
 		_ellipse(canvas, transform, Vector2(0.355, 0), Vector2(0.047, 0.033), PALE)
 	elif activity == "dig":

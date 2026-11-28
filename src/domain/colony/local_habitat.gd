@@ -81,7 +81,7 @@ func contacts(worker: NaturalWorker) -> Array[NaturalWorker]:
 
 
 static func in_chamber(cell: Vector2i) -> bool:
-	return cell.y == Terrain.NEST.y and absi(cell.x - Terrain.NEST.x) <= 4
+	return cell.y >= Terrain.NEST.y and absi(cell.x - Terrain.NEST.x) <= 4
 
 
 func _sample(point: Vector2) -> float:

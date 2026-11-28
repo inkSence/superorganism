@@ -18,15 +18,29 @@ vereinfachten Regeln.
 | Pheromonrückkopplung | Erfolgreiche Rückkehrerinnen legen beim Laufen eine Spur. Das Feld verblasst je Tick. Hohe Konzentration und lokale Dichte hemmen die Ablagerung. Überfüllte Quellen werden seltener angesteuert und können bis zur Entlastung kein weiteres Individuum aufnehmen. Feldstärke und Zeiten sind Spielwerte. [Versuche zur negativen Rückkopplung bei L. niger](https://pmc.ncbi.nlm.nih.gov/articles/PMC3627113/) |
 | Sozialer Stoffwechsel | Persönliche Energie und Futter im Sozialmagen haben eigene Zustände. Im direkten Kontakt können Arbeiterinnen eine Einheit weitergeben. Die Buchung erfolgt beim Kontaktbeginn, anschließend bleiben beide Tiere sieben Ticks in derselben Interaktion. Sättigung und persönliche Reaktionsschwellen beeinflussen Ruhe und Abgabe. [Messungen der Kontaktnetzwerke bei L. niger](https://www.nature.com/articles/s41598-019-52019-6) · [Sättigungsabhängige Futterabgabe bei C. sanctus](https://elifesciences.org/articles/31730) |
 
-Arbeiterinnen versorgen einander durch lokale Kontakte. Ein kleiner Futtervorrat
-im Nest finanziert zunächst die Aufzucht. Die individuelle Brut behält beim
-Übergang zur Arbeiterin ihre Identität. Tragfähigkeit, Bewegung und
-Energieverbrauch hängen vom Körperbau ab.
+Arbeiterinnen geben Nahrung direkt weiter. Überschuss kann in einem kleinen
+Nestvorrat gesammelt werden. Die Königin besitzt einen eigenen Sozialmagen,
+einen Energiehaushalt und einen Legerhythmus. Arbeiterinnen versorgen die
+Königin sowie hungrige Larven vor Ort. Die Brut durchläuft Ei, Larve und Puppe
+und behält beim Schlüpfen ihre Identität. Larvenwachstum pausiert ohne neue
+Fütterung. Arbeiterinnen tragen neu gelegte Eier in benachbarte Kammerzellen.
+Die Nahrungsart, Entwicklungsdauer und Brutkammern sind Spielabstraktionen.
+[Versuche zu Königin und Brutpflege bei L. niger](https://pmc.ncbi.nlm.nih.gov/articles/PMC6238135/)
+
+Arbeiterinnen, die bei lokaler Enge graben, bevorzugen angrenzende Erde mit
+mehr bereits offenen Nachbarzellen. Eine gelöste Zelle ergibt ein Erdteilchen.
+Die grabende Arbeiterin trägt es zu einem erreichbaren benachbarten
+Ablageplatz. Die veränderte Geometrie beeinflusst späteres Graben. Im Modell
+wächst eine vorgegebene Kammer um höchstens 14 Zellen. Bodenfeuchte,
+Materialparameter und Baustoffpheromone werden dabei abstrahiert.
+[Experimente zum Graben bei L. niger](https://pmc.ncbi.nlm.nih.gov/articles/PMC2982035/) ·
+[Experimente zum stigmergischen Bauen bei L. niger](https://pmc.ncbi.nlm.nih.gov/articles/PMC4747701/)
 
 ## Reproduzierbare Experimente
 
 ```sh
 godot --headless --path . --script res://tests/biological_experiments.gd -- --ticks=2400 --strict
+godot --headless --path . --script res://tests/nest_life_test.gd
 ```
 
 Die Läufe protokollieren Zeitpunkt der Entdeckung und Erschöpfung, spätere
@@ -39,11 +53,10 @@ Spielmodell. Die Messwerte geben keine Naturzeiten oder Populationswerte vor.
 
 Später können sich Genotyp, Entwicklungsprogramm, Phänotyp und physiologischer
 Zustand als getrennte Fachkonzepte lohnen. Sie könnten Vererbung,
-ernährungsabhängige Entwicklung und Kastenbildung abbilden. Reale
-Entwicklungsstadien, Mutation, Rekombination und Haplodiploidie werden bei
+ernährungsabhängige Entwicklung und Kastenbildung abbilden. Artgenaue
+Entwicklungszeiten, Mutation, Rekombination und Haplodiploidie werden bei
 konkretem Spielbedarf betrachtet.
 
 Neben Pheromonen kommen beispielsweise Temperatur, Feuchtigkeit, Gase und
-Licht als Umweltfelder infrage. Bodenmaterial und eine dynamische Begehbarkeit
-können relevant werden, sobald Graben spielbar ist. Bezug zu Spielentscheidungen
+Licht als Umweltfelder infrage. Bodenmaterial kann den vorhandenen lokalen Nestbau vertiefen. Bezug zu Spielentscheidungen
 und gemessener Aufwand bestimmen die Auswahl.

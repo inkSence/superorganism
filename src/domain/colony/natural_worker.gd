@@ -10,7 +10,10 @@ const TURN_RATE := 0.34
 const FOOD_ENERGY := 0.32
 const CROP_CAPACITY_FACTOR := 2
 const NO_CELL := Vector2i(-1, -1)
-const ACTIVITIES := ["search", "trail", "return", "rest", "drink", "share", "care", "dig", "carry"]
+const ACTIVITIES := [
+	"search", "trail", "return", "rest", "drink", "share", "care", "dig",
+	"carry", "carry_brood", "carry_soil",
+]
 
 var position: Vector2:
 	get:
@@ -168,6 +171,31 @@ func begin_service(activity: String, ticks: int) -> bool:
 	return true
 
 
+func face_contact(point: Vector2) -> void:
+	if point != _position:
+		_orientation = _position.direction_to(point).angle()
+
+
+func travel_for_service(destination: Vector2i, activity: String) -> bool:
+	if not is_available() or activity not in ["carry_brood", "carry_soil"]:
+		return false
+	var displacement := (destination - cell).abs()
+	if displacement.x + displacement.y != 1:
+		return false
+	_target = destination
+	_activity = activity
+	return true
+
+
+func responds_to_soil(local_density: int, tick: int) -> bool:
+	return (
+		is_available() and not _returning and _crop == 0
+		and _energy > _donation_threshold()
+		and local_density >= 1 + id % 3
+		and posmod(tick + id * 7, 37) == 0
+	)
+
+
 func advance(perception: Dictionary, policy: RefCounted, random: RandomNumberGenerator) -> void:
 	_decision = ""
 	var energy_cost := body.energy_cost * (0.35 if _speed == 0.0 else 0.80)
@@ -188,8 +216,9 @@ func advance(perception: Dictionary, policy: RefCounted, random: RandomNumberGen
 
 	var directions: Array[Vector2i] = perception.directions
 	var at_nest: bool = perception.at_nest
-	if at_nest and _trip_path.size() > 1:
-		_trip_path = PackedVector2Array([_position])
+	if at_nest:
+		if _trip_path.size() > 1:
+			_trip_path = PackedVector2Array([_position])
 		_returning = false
 	if directions.is_empty() or (at_nest and _rests_here()):
 		_activity = "rest"

@@ -5,9 +5,9 @@ Superorganism ist ein biologisch inspiriertes Simulations- und Strategiespiel
 und verändert Körpermerkmale oder Verhaltensregeln. Die Ameisen handeln
 selbstständig. [Spielvision](docs/VISION.md)
 
-**Projektstand** · Die spielbare Kolonie muss nach dem Versiegen einer nahen
-Futterquelle ihre Versorgung wieder sichern. Leere Rückwege und die
-Vorratsbilanz zeigen, wann ein Eingriff sinnvoll ist. Die physische
+**Projektstand** · Im Formicarium suchen Ameisen selbstständig nach Futter,
+versorgen Königin und Brut und erweitern die Nestkammer. Nach dem Versiegen
+der nahen Quelle gilt es, die Versorgung zu sichern. Die physische
 Safari-Abnahme steht aus. [Entwicklungsstand](docs/DEVELOPMENT_STATUS.md)
 
 Entwickelt wird auf Linux mit Godot 4 und typisiertem GDScript. Der technische

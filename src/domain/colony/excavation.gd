@@ -1,0 +1,156 @@
+class_name Excavation
+extends RefCounted
+
+const Terrain = preload("res://src/domain/colony/terrain.gd")
+const NO_CELL := Vector2i(-1, -1)
+const FIRST_CELL := Vector2i(20, 17)
+const LAST_CELL := Vector2i(28, 19)
+const MAX_OPENED := 14
+
+var _terrain: Terrain
+var _opened: Array[Vector2i] = []
+var _loads: Dictionary = {}
+var _piles: Dictionary = {}
+var _deposited := 0
+
+
+func _init(terrain: Terrain) -> void:
+	_terrain = terrain
+
+
+func target_from(origin: Vector2i) -> Vector2i:
+	if not _terrain.contains(origin) or _opened.size() >= MAX_OPENED:
+		return NO_CELL
+	var best := NO_CELL
+	var best_score := -1
+	for direction: Vector2i in Terrain.DIRECTIONS:
+		var cell: Vector2i = origin + direction
+		if not is_earth_cell(cell) or _terrain.contains(cell):
+			continue
+		var score := 0
+		for neighbor_direction: Vector2i in Terrain.DIRECTIONS:
+			if _terrain.contains(cell + neighbor_direction):
+				score += 1
+		if score > best_score or (score == best_score and (cell.y < best.y or (cell.y == best.y and cell.x < best.x))):
+			best = cell
+			best_score = score
+	return best
+
+
+func dig(origin: Vector2i, target: Vector2i, worker_id: int) -> bool:
+	if worker_id < 0 or _loads.has(worker_id) or _opened.size() >= MAX_OPENED:
+		return false
+	if not _terrain.contains(origin) or not is_earth_cell(target) or not _adjacent(origin, target):
+		return false
+	if not _terrain.open(target):
+		return false
+	_opened.append(target)
+	_loads[worker_id] = true
+	return true
+
+
+func deposit(origin: Vector2i, worker_id: int) -> bool:
+	if not _terrain.contains(origin) or not _loads.has(worker_id):
+		return false
+	_loads.erase(worker_id)
+	_piles[origin] = int(_piles.get(origin, 0)) + 1
+	_deposited += 1
+	return true
+
+
+func has_load(worker_id: int) -> bool:
+	return _loads.has(worker_id)
+
+
+func carriers() -> Array[int]:
+	var result: Array[int] = []
+	for id: Variant in _loads.keys():
+		result.append(int(id))
+	result.sort()
+	return result
+
+
+func read_view() -> Dictionary:
+	var piles: Array[Dictionary] = []
+	var cells: Array = _piles.keys()
+	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or (a.y == b.y and a.x < b.x))
+	for cell: Vector2i in cells:
+		piles.append({"cell": cell, "units": _piles[cell]})
+	return {"opened": _opened.size(), "carried": _loads.size(), "deposited": _deposited, "piles": piles}
+
+
+func capture() -> Dictionary:
+	var ids: Array = _loads.keys()
+	ids.sort()
+	var piles: Array[Dictionary] = read_view().piles
+	return {"opened_cells": _opened.duplicate(), "carried_by": ids, "deposited": _deposited, "piles": piles}
+
+
+static func restore(snapshot: Dictionary, terrain: Terrain) -> Excavation:
+	if not snapshot.has_all(["opened_cells", "carried_by", "deposited", "piles"]):
+		return null
+	var cells: Variant = snapshot.opened_cells
+	var carried: Variant = snapshot.carried_by
+	var piles: Variant = snapshot.piles
+	var deposited: Variant = snapshot.deposited
+	if (
+		not cells is Array or cells.size() > MAX_OPENED
+		or not carried is Array or carried.size() > cells.size()
+		or not piles is Array or piles.size() > cells.size()
+	):
+		return null
+	if typeof(deposited) != TYPE_INT or deposited < 0 or deposited > cells.size():
+		return null
+	var staged: Dictionary = {}
+	for cell_value: Variant in cells:
+		if not cell_value is Vector2i:
+			return null
+		var cell: Vector2i = cell_value
+		if not is_earth_cell(cell) or terrain.contains(cell) or staged.has(cell):
+			return null
+		var adjacent := false
+		for direction: Vector2i in Terrain.DIRECTIONS:
+			var neighbor: Vector2i = cell + direction
+			if terrain.contains(neighbor) or staged.has(neighbor):
+				adjacent = true
+				break
+		if not adjacent:
+			return null
+		staged[cell] = true
+	var loads: Dictionary = {}
+	for id: Variant in carried:
+		if typeof(id) != TYPE_INT or id < 0 or loads.has(id):
+			return null
+		loads[id] = true
+	var restored_piles: Dictionary = {}
+	var total := 0
+	for pile: Variant in piles:
+		if not pile is Dictionary or not pile.has_all(["cell", "units"]) or not pile.cell is Vector2i or typeof(pile.units) != TYPE_INT:
+			return null
+		var cell: Vector2i = pile.cell
+		var units: int = pile.units
+		if (
+			(not terrain.contains(cell) and not staged.has(cell))
+			or units <= 0 or units > deposited or restored_piles.has(cell)
+		):
+			return null
+		restored_piles[cell] = units
+		total += units
+	if deposited != total or deposited + loads.size() != cells.size():
+		return null
+	var result := new(terrain)
+	for cell: Vector2i in cells:
+		terrain.open(cell)
+		result._opened.append(cell)
+	result._loads = loads
+	result._piles = restored_piles
+	result._deposited = deposited
+	return result
+
+
+static func is_earth_cell(cell: Vector2i) -> bool:
+	return cell.x >= FIRST_CELL.x and cell.x <= LAST_CELL.x and cell.y >= FIRST_CELL.y and cell.y <= LAST_CELL.y
+
+
+func _adjacent(a: Vector2i, b: Vector2i) -> bool:
+	return absi(a.x - b.x) + absi(a.y - b.y) == 1

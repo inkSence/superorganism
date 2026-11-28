@@ -235,9 +235,10 @@ func _record_worker(individuals: Dictionary, worker: Dictionary, seed: int, tick
 
 
 func _measure_unreinforced_decay(snapshot: Dictionary, start_mass: float) -> Dictionary:
-	snapshot["workers"] = []
-	snapshot["brood"] = []
-	var control := Colony.restore(snapshot)
+	var empty := Colony.new(0, Colony.Scenario.NATURAL).capture()
+	empty["workers"] = []
+	empty["field"] = snapshot["field"]
+	var control := Colony.restore(empty)
 	if control == null:
 		_fail("Could not restore an unoccupied copy of the measured trail.")
 		return {}

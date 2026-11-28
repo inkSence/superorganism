@@ -9,6 +9,9 @@ const Worker = preload("res://src/domain/colony/worker.gd")
 const NaturalWorker = preload("res://src/domain/colony/natural_worker.gd")
 const LocalHabitat = preload("res://src/domain/colony/local_habitat.gd")
 const Brood = preload("res://src/domain/colony/brood.gd")
+const NaturalBrood = preload("res://src/domain/colony/natural_brood.gd")
+const Queen = preload("res://src/domain/colony/queen.gd")
+const Excavation = preload("res://src/domain/colony/excavation.gd")
 const SupplyLedger = preload("res://src/domain/colony/supply_ledger.gd")
 
 enum Scenario { LEGACY, SUPPLY_CRISIS, NATURAL }
@@ -27,6 +30,7 @@ const NEAR_STOCK := 24
 const FAR_SOURCE := Vector2i(45, Terrain.SURFACE_Y)
 const FAR_RENEWAL_TICKS := 5
 const NATURAL_TRAIL_RETENTION := 0.995
+const DIG_TICKS := 9
 const NATURAL_METRICS := {
 	"first_food_tick": 0, "harvested": 0, "transfer_units": 0, "transfer_events": 0,
 	"crowded_contacts": 0, "trail_deposited": 0.0, "trail_suppressed": 0.0,
@@ -51,6 +55,9 @@ var _next_id := 0
 var _habitat: LocalHabitat
 var _biology := NATURAL_METRICS.duplicate()
 var _natural_income := 0
+var _queen: Queen
+var _excavation: Excavation
+var _dig_targets: Dictionary[int, Vector2i] = {}
 
 
 func _init(seed: int = 42, scenario: int = Scenario.SUPPLY_CRISIS) -> void:
@@ -68,6 +75,8 @@ func _init(seed: int = 42, scenario: int = Scenario.SUPPLY_CRISIS) -> void:
 			_sources.append(FoodPatch.new(cell))
 	if _scenario == Scenario.NATURAL:
 		_habitat = LocalHabitat.new(_terrain, _sources, _field)
+		_queen = Queen.new()
+		_excavation = Excavation.new(_terrain)
 	for _index in range(START_WORKERS):
 		_workers.append(_make_worker(_claim_id(), _future_body))
 
@@ -90,12 +99,14 @@ func step() -> void:
 	for source: FoodPatch in _sources:
 		source.regrow(_tick)
 	if _scenario == Scenario.NATURAL:
+		_queen.tick()
 		_habitat.index_workers(_workers)
 		for worker: NaturalWorker in _workers:
 			if _process_natural_contact(worker):
 				empty_returns += 1
 		for worker: NaturalWorker in _workers:
 			_move_natural_worker(worker)
+		_finish_nest_work()
 	else:
 		for worker: Worker in _workers:
 			if _process_worker(worker):
@@ -117,7 +128,7 @@ func read_view() -> Dictionary:
 	var workers: Array[Dictionary] = []
 	for worker: Worker in _workers:
 		workers.append(worker.read_view())
-	return {
+	var view := {
 		"world_size": Terrain.SIZE, "surface_y": Terrain.SURFACE_Y,
 		"nest": Terrain.NEST, "walkable": _terrain.read_walkable(),
 		"sources": sources, "workers": workers, "field": _field.duplicate(),
@@ -129,6 +140,15 @@ func read_view() -> Dictionary:
 		"goal_reserve": NEST_SAFETY_RESERVE if _scenario == Scenario.NATURAL else GOAL_RESERVE,
 		"goal_progress": _goal_progress, "goal_duration": GOAL_DURATION,
 	}
+	if _scenario == Scenario.NATURAL:
+		var brood_items: Array[Dictionary] = []
+		for individual: NaturalBrood in _brood:
+			brood_items.append(individual.read_view())
+		view.merge({
+			"queen": _queen.read_view(), "brood_items": brood_items,
+			"excavation": _excavation.read_view(),
+		})
+	return view
 
 
 func capture() -> Dictionary:
@@ -150,15 +170,34 @@ func capture() -> Dictionary:
 	}
 	if _scenario == Scenario.NATURAL:
 		state["biology"] = _biology.duplicate()
+		state["nest_life"] = {
+			"queen": _queen.capture(), "excavation": _excavation.capture(),
+			"dig_targets": _dig_targets.duplicate(),
+		}
 	return state
 
 
 static func restore(snapshot: Dictionary) -> ColonyWorld:
 	var terrain := Terrain.new()
+	var nest: Variant = snapshot.get("nest_life")
+	var excavation: Excavation
+	if snapshot.has("nest_life"):
+		if (
+			snapshot.get("scenario") != Scenario.NATURAL
+			or not nest is Dictionary
+			or not nest.get("queen") is Dictionary
+			or not nest.get("dig_targets") is Dictionary
+			or not nest.get("excavation") is Dictionary
+		):
+			return null
+		excavation = Excavation.restore(nest.get("excavation"), terrain)
+		if excavation == null or not Queen.accepts(nest.queen, terrain):
+			return null
 	if not _valid_snapshot(snapshot, terrain):
 		return null
 
 	var world := new(42, snapshot.get("scenario", Scenario.LEGACY))
+	world._terrain = terrain
 	world._random.state = snapshot.rng
 	world.set_behavior(snapshot.behavior)
 	world.set_morphology(snapshot.morphology)
@@ -177,11 +216,23 @@ static func restore(snapshot: Dictionary) -> ColonyWorld:
 		worker.restore_motion(data)
 		world._workers.append(worker)
 	for data: Dictionary in snapshot.brood:
-		world._brood.append(Brood.new(data.id, BodyDesign.new(data.body), data.age))
+		var design := BodyDesign.new(data.body)
+		if nest != null:
+			world._brood.append(NaturalBrood.restore(data, terrain))
+		elif world._scenario == Scenario.NATURAL:
+			world._brood.append(NaturalBrood.new(data.id, design, Terrain.NEST, data.age))
+		else:
+			world._brood.append(Brood.new(data.id, design, data.age))
 	world._field = snapshot.field.duplicate()
 	if world._scenario == Scenario.NATURAL:
 		world._biology = snapshot.biology.duplicate()
 		world._habitat = LocalHabitat.new(world._terrain, world._sources, world._field)
+		world._excavation = excavation if excavation != null else Excavation.new(terrain)
+		if nest != null:
+			world._queen = Queen.restore(nest.queen, terrain)
+			for id: int in nest.dig_targets:
+				world._dig_targets[id] = nest.dig_targets[id]
+		world._sync_brood_carriers()
 	return world
 
 
@@ -225,6 +276,8 @@ func _process_natural_contact(worker: NaturalWorker) -> bool:
 		if in_chamber:
 			returned_empty = worker.finish_empty_trip_at_nest()
 			_deliveries += worker.finish_food_trip_at_nest()
+		if _handle_soil_load(worker) or (in_chamber and _tend_nest(worker)):
+			return returned_empty
 		var source := _habitat.food_at(start)
 		if source != null and worker.can_drink() and (source.is_exhausted() or _habitat.can_approach_food(start)):
 			var before := source.stock()
@@ -241,6 +294,64 @@ func _process_natural_contact(worker: NaturalWorker) -> bool:
 				_reserve += stored
 				_natural_income += stored
 	return returned_empty
+
+
+func _tend_nest(worker: NaturalWorker) -> bool:
+	for individual: NaturalBrood in _brood:
+		var distributed := individual.feed_from(worker)
+		if distributed > 0:
+			_natural_income += distributed
+			return true
+	var distributed := _queen.feed_from(worker)
+	if distributed > 0:
+		_natural_income += distributed
+		return true
+	for individual: NaturalBrood in _brood:
+		if individual.cell != _queen.cell or individual.stage() != "egg":
+			continue
+		var offset := Vector2i.LEFT if individual.id % 2 == 0 else Vector2i.RIGHT
+		if individual.carry_toward(individual.cell + offset, worker, _terrain):
+			return true
+	if worker.responds_to_soil(_habitat.density(worker.cell) - 1, _tick):
+		var target := _excavation.target_from(worker.cell)
+		if target != NaturalWorker.NO_CELL and worker.begin_service("dig", DIG_TICKS):
+			_dig_targets[worker.id] = target
+			worker.face_contact(Vector2(target))
+			return true
+	return false
+
+
+func _handle_soil_load(worker: NaturalWorker) -> bool:
+	if _dig_targets.has(worker.id):
+		var target: Vector2i = _dig_targets[worker.id]
+		_dig_targets.erase(worker.id)
+		if _excavation.dig(worker.cell, target, worker.id):
+			for direction: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				var destination := worker.cell + direction
+				if destination != target and _terrain.contains(destination):
+					return worker.travel_for_service(destination, "carry_soil")
+	if _excavation.has_load(worker.id) and _excavation.deposit(worker.cell, worker.id):
+		return worker.begin_service("rest", 2)
+	return false
+
+
+func _finish_nest_work() -> void:
+	_sync_brood_carriers()
+	for worker: NaturalWorker in _workers:
+		if not worker.is_alive():
+			_dig_targets.erase(worker.id)
+			if _excavation.has_load(worker.id):
+				_excavation.deposit(worker.cell, worker.id)
+
+
+func _sync_brood_carriers() -> void:
+	var carriers: Dictionary[int, NaturalWorker] = {}
+	for worker: NaturalWorker in _workers:
+		if worker.is_alive():
+			carriers[worker.id] = worker
+	for individual: NaturalBrood in _brood:
+		if individual.carrier_id() != -1:
+			individual.update_carrier(carriers.get(individual.carrier_id()))
 
 
 func _move_natural_worker(worker: NaturalWorker) -> void:
@@ -300,7 +411,8 @@ func _develop_brood() -> void:
 	var developing: Array[Brood] = []
 	for individual: Brood in _brood:
 		if individual.develop():
-			_workers.append(_make_worker(individual.id, individual.body))
+			var cell := (individual as NaturalBrood).cell if _scenario == Scenario.NATURAL else Terrain.NEST
+			_workers.append(_make_worker(individual.id, individual.body, cell))
 		else:
 			developing.append(individual)
 	_brood = developing
@@ -311,8 +423,13 @@ func _begin_brood() -> void:
 		_workers.is_empty()
 		or _brood.size() >= MAX_BROOD
 		or _workers.size() + _brood.size() >= MAX_POPULATION
-		or _reserve < NEST_SAFETY_RESERVE + _future_body.brood_cost
 	):
+		return
+	if _scenario == Scenario.NATURAL:
+		if _queen.lay_egg():
+			_brood.append(NaturalBrood.new(_claim_id(), _future_body, _queen.cell))
+		return
+	if _reserve < NEST_SAFETY_RESERVE + _future_body.brood_cost:
 		return
 	_reserve -= _future_body.brood_cost
 	_brood.append(Brood.new(_claim_id(), _future_body))
@@ -324,9 +441,9 @@ func _claim_id() -> int:
 	return id
 
 
-func _make_worker(id: int, design: BodyDesign) -> Worker:
+func _make_worker(id: int, design: BodyDesign, cell: Vector2i = Terrain.NEST) -> Worker:
 	if _scenario == Scenario.NATURAL:
-		var worker := NaturalWorker.new(id, design, Terrain.NEST)
+		var worker := NaturalWorker.new(id, design, cell)
 		if id % 4 == 0:
 			worker.setup_resident()
 		return worker
@@ -386,16 +503,61 @@ static func _valid_snapshot(snapshot: Dictionary, terrain: Terrain) -> bool:
 		if not is_finite(strength) or strength < 0.0 or strength > 1.0:
 			return false
 	var ids := {}
+	var workers_by_id := {}
 	for data: Variant in snapshot.workers:
 		if not _valid_individual(data, ids, snapshot.next_id) or not _valid_worker(data, terrain):
 			return false
 		if scenario == Scenario.NATURAL and not NaturalWorker.valid_motion(data, terrain):
 			return false
+		workers_by_id[data.id] = data
+	var brood_carriers := {}
 	for data: Variant in snapshot.brood:
 		if not _valid_individual(data, ids, snapshot.next_id):
 			return false
 		var design := BodyDesign.new(data.body)
 		if not _integer_in(data.get("age"), 0, design.development_ticks - 1):
+			return false
+		if snapshot.has("nest_life"):
+			if not NaturalBrood.accepts(data, terrain):
+				return false
+			var carrier: int = data.get("carrier_id", -1)
+			if carrier != -1:
+				var worker: Dictionary = workers_by_id.get(carrier, {})
+				if (
+					worker.get("activity") != "carry_brood"
+					or worker.cell != data.cell or worker.target != data.target_cell
+					or brood_carriers.has(carrier)
+				):
+					return false
+				brood_carriers[carrier] = true
+	if snapshot.has("nest_life"):
+		return _valid_nest_work(snapshot.nest_life, workers_by_id, brood_carriers)
+	return true
+
+
+static func _valid_nest_work(nest: Dictionary, workers: Dictionary, brood_carriers: Dictionary) -> bool:
+	var soil_carriers: Array = nest.excavation.carried_by
+	for id: Variant in nest.dig_targets:
+		var worker: Dictionary = workers.get(id, {})
+		var target: Variant = nest.dig_targets[id]
+		if (
+			not id is int or not target is Vector2i or not Excavation.is_earth_cell(target)
+			or worker.get("activity") != "dig"
+		):
+			return false
+		var offset: Vector2i = (target - worker.cell).abs()
+		if offset.x + offset.y != 1 or worker.cell != worker.target:
+			return false
+	for id: int in soil_carriers:
+		if not workers.has(id):
+			return false
+	for id: int in workers:
+		var activity: String = workers[id].activity
+		if (
+			(activity == "dig") != nest.dig_targets.has(id)
+			or (activity == "carry_soil") != soil_carriers.has(id)
+			or (activity == "carry_brood") != brood_carriers.has(id)
+		):
 			return false
 	return true
 
