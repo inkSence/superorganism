@@ -33,6 +33,8 @@ func _run() -> void:
 		"Restored behavior and morphology update the controls")
 	_expect(view._goal_progress.value == 20 and view._goal_progress.max_value == 120,
 		"Sustained-goal progress follows the read model")
+	_expect(not view._supply_row.visible and not view._goal.text.contains("Versiegen"),
+		"Legacy snapshots have no supply strip or depletion objective")
 	_expect(view._message.visible and view._message.text.contains("gespeichert"),
 		"Storage feedback is visible in the control panel")
 	_expect(view._board._passages.size() == 2 and view._board._trail_texture != null,
@@ -49,6 +51,33 @@ func _run() -> void:
 			button.pressed.emit()
 	_expect(_events == [1, 0, "pause", "new", "save", "load", "benchmark"],
 		"All player actions emit their application requests")
+
+	snapshot["supply"] = {"income": 3, "consumed": 5, "empty_returns": 2, "window_ticks": 100}
+	snapshot["supply_crisis"] = true
+	snapshot["sources"][0].merge({"finite": true, "initial_stock": 15, "stock": 0}, true)
+	snapshot["workers"][0]["empty_return"] = true
+	view.present(snapshot)
+	await process_frame
+	await process_frame
+	_expect(view._supply_row.visible and view._supply_window.text == "Letzte 5 s",
+		"The rolling window is visible with current crisis data")
+	_expect(view._supply_income.text == "Zufluss +3" and view._supply_consumed.text == "Verbrauch 5",
+		"The supply strip distinguishes arrivals and spending")
+	_expect(view._supply_net.text == "Saldo -2" and view._supply_empty_returns.text == "Leer zurück 2",
+		"The supply strip shows a deficit and completed empty returns")
+	_expect(view._goal.text.contains("Versiegen") and view._goal.text.contains("gedecktem Verbrauch"),
+		"The goal describes depletion and the covered supply balance")
+	_expect(view._board._sources[0]["stock"] == 0 and view._board._workers[0]["empty_return"],
+		"Exhausted source and empty-returning worker data reach the board")
+	_expect(Rect2(Vector2.ZERO, view.size).encloses(view._supply_row.get_global_rect()),
+		"The supply strip fits the compact landscape layout")
+	var pause_button := _find_button(view, "Pause")
+	_expect(pause_button != null and Rect2(Vector2.ZERO, view.size).encloses(pause_button.get_global_rect()),
+		"Pause fits alongside the crisis objective")
+
+	snapshot["supply"]["income"] = 8
+	view.present(snapshot)
+	_expect(view._supply_net.text == "Saldo +3", "A recovered supply displays a positive saldo")
 
 	snapshot["goal_met"] = true
 	view.present(snapshot)

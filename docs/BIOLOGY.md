@@ -11,8 +11,9 @@ Der technische Prototyp braucht bewegliche Ameisen mit eigenem Zustand, lokale
 Wahrnehmung und ein gemeinsames Pheromonfeld. Die Testregeln prüfen diese
 Zusammenhänge unter Last.
 
-In der spielbaren Kolonie sammeln die Arbeiterinnen an zwei nachwachsenden
-Futterquellen und folgen lokalen Pheromonspuren. Futter im Nest versorgt hungrige
+In der spielbaren Kolonie sammeln die Arbeiterinnen an einer begrenzten nahen
+und einer nachwachsenden entfernten Futterquelle. Pheromonspuren verblassen und
+können noch zu einer versiegten Quelle führen. Futter im Nest versorgt hungrige
 Arbeiterinnen und finanziert die Aufzucht. Die Eiablage ist im ersten Szenario
 als Nestvorgang modelliert. Jedes Brutindividuum entwickelt sich einzeln und
 behält beim Übergang zur Arbeiterin seine Identität. Körpermerkmale beeinflussen

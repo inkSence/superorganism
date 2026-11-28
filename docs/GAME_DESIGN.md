@@ -38,12 +38,21 @@ iPhone-Querformat ist der Ausgangspunkt, beginnend mit Verschieben und Zoomen.
 
 ## Erster spielbarer Prototyp
 
-Die Kolonie startet mit 12 Arbeiterinnen und 8 Futtereinheiten im Nest. Sie
-erreicht ihr erstes Ziel, sobald sie mindestens 18 Arbeiterinnen und 22
-Futtereinheiten über 120 Ticks (sechs Sekunden bei Normaltempo) hält. Sinkt
-eine Kennzahl vorher unter die Schwelle, beginnt die Haltezeit neu. Nach dem
-Zielerfolg läuft die Simulation weiter. Der Standardlauf kann das Ziel auch
-mit den anfänglichen Einstellungen erreichen.
+Die Kolonie startet mit 12 Arbeiterinnen und 8 Futtereinheiten im Nest. Die
+nahe Futterquelle ist ergiebig und versiegt mit der Ernte. Die weiter entfernte
+Quelle wächst nach. Ameisen können einer verblassenden Spur bis zur leeren
+Quelle folgen. Wer dort erfolglos sucht, kehrt mit einem sichtbaren leeren
+Rückweg zum Nest zurück.
+
+Die Vorratsbilanz zeigt Zufluss, Verbrauch und leere Rückkehrten aus den
+letzten sechs Simulationssekunden. Der Verbrauch umfasst die Versorgung der
+Arbeiterinnen und die Aufzucht der Brut. Ein negativer Saldo zeigt, dass in
+diesem Zeitraum mehr Futter verbraucht als geliefert wurde.
+
+Das Ziel zählt nach dem Versiegen der nahen Quelle. Die Kolonie muss erneut
+mindestens 18 Arbeiterinnen und 22 Futtereinheiten halten. Der jüngste Zufluss
+muss dabei positiv sein und den Verbrauch decken. Sind die Bedingungen sechs
+Simulationssekunden lang erfüllt, ist die Versorgung wieder gesichert.
 
 **Speichern** sichert die aktuelle Kolonie im lokalen Spielstand. **Laden**
 stellt sie wieder her. Der Techniktest kann unabhängig davon aus dem Spiel

@@ -5,9 +5,10 @@ Superorganism ist ein biologisch inspiriertes Simulations- und Strategiespiel
 und verändert Körpermerkmale oder Verhaltensregeln. Die Ameisen handeln
 selbstständig. [Spielvision](docs/VISION.md)
 
-**Projektstand** · Die erste spielbare Kolonie startet unter Linux. Sie wächst
-durch Nahrungssuche, Pheromonspuren und Aufzucht und lässt sich lokal speichern.
-Die physische Safari-Abnahme steht aus. [Entwicklungsstand](docs/DEVELOPMENT_STATUS.md)
+**Projektstand** · Die spielbare Kolonie muss nach dem Versiegen einer nahen
+Futterquelle ihre Versorgung wieder sichern. Leere Rückwege und die
+Vorratsbilanz zeigen, wann ein Eingriff sinnvoll ist. Die physische
+Safari-Abnahme steht aus. [Entwicklungsstand](docs/DEVELOPMENT_STATUS.md)
 
 Entwickelt wird auf Linux mit Godot 4 und typisiertem GDScript. Der technische
 Prototyp soll auf Linux und als Webexport in Safari auf dem iPhone SE 2020

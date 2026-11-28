@@ -5,11 +5,17 @@ const RENEWAL_INTERVAL := 18
 
 var cell: Vector2i
 var _stock: int
+var _initial_stock: int
+var _renewal_interval: int
 
 
-func _init(location: Vector2i, initial_stock: int = CAPACITY) -> void:
+func _init(
+	location: Vector2i, initial_stock: int = CAPACITY, renewal_interval: int = RENEWAL_INTERVAL
+) -> void:
 	cell = location
-	_stock = clampi(initial_stock, 0, CAPACITY)
+	_initial_stock = clampi(initial_stock, 0, CAPACITY)
+	_stock = _initial_stock
+	_renewal_interval = renewal_interval
 
 
 func harvest(capacity: int) -> int:
@@ -19,9 +25,22 @@ func harvest(capacity: int) -> int:
 
 
 func regrow(tick: int) -> void:
-	if tick % RENEWAL_INTERVAL == 0 and _stock < CAPACITY:
+	if _renewal_interval > 0 and tick % _renewal_interval == 0 and _stock < CAPACITY:
 		_stock += 1
 
 
 func stock() -> int:
 	return _stock
+
+
+func is_exhausted() -> bool:
+	return _renewal_interval == 0 and _stock == 0
+
+
+func restore_stock(amount: int) -> void:
+	assert(amount >= 0 and amount <= (_initial_stock if _renewal_interval == 0 else CAPACITY))
+	_stock = amount
+
+
+func read_view() -> Dictionary:
+	return {"cell": cell, "stock": _stock, "initial_stock": _initial_stock, "finite": _renewal_interval == 0}

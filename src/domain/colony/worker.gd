@@ -15,6 +15,7 @@ var _energy := 1.0
 var _cargo := 0
 var _trail_age := 0
 var _movement_wait := 0
+var _returning_empty := false
 
 
 func _init(individual_id: int, design: BodyDesign, nest: Vector2i) -> void:
@@ -25,7 +26,7 @@ func _init(individual_id: int, design: BodyDesign, nest: Vector2i) -> void:
 
 
 func can_forage() -> bool:
-	return _cargo == 0 and not is_hungry()
+	return _cargo == 0 and not _returning_empty and not is_hungry()
 
 
 func is_hungry() -> bool:
@@ -43,6 +44,17 @@ func harvest_at(patch: FoodPatch) -> void:
 	if picked_up > 0:
 		_cargo = picked_up
 		_trail_age = 0
+	elif patch.is_exhausted():
+		_returning_empty = true
+
+
+func finish_empty_trip_at_nest() -> bool:
+	assert(cell == _nest)
+	if not _returning_empty:
+		return false
+	_returning_empty = false
+	_heading = Vector2i.UP
+	return true
 
 
 func unload_at_nest() -> int:
@@ -95,13 +107,17 @@ func trail_strength() -> float:
 
 
 func read_view() -> Dictionary:
-	return {"cell": cell, "cargo": _cargo, "energy": _energy, "morphology": body.mode}
+	return {
+		"cell": cell, "cargo": _cargo, "energy": _energy, "morphology": body.mode,
+		"empty_return": _returning_empty,
+	}
 
 
 func capture() -> Dictionary:
 	return {
 		"id": id, "body": body.mode, "cell": cell, "heading": _heading, "energy": _energy,
 		"cargo": _cargo, "trail_age": _trail_age, "movement_wait": _movement_wait,
+		"empty_return": _returning_empty,
 	}
 
 
@@ -112,6 +128,7 @@ func restore_motion(snapshot: Dictionary) -> void:
 	_cargo = snapshot.cargo
 	_trail_age = snapshot.trail_age
 	_movement_wait = snapshot.movement_wait
+	_returning_empty = snapshot.get("empty_return", false)
 
 
 func _direction_home(options: Array[Vector2i]) -> Vector2i:

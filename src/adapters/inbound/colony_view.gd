@@ -12,8 +12,11 @@ const INK := Color("#eeeadc")
 const MUTED := Color("#bdbfae")
 const ACCENT := Color("#edc483")
 const MINT := Color("#8ccea4")
+const EMPTY_RETURN := Color("#9ec9ed")
+const SUPPLY_DEFICIT := Color("#efaa92")
 const SURFACE := Color("#202820")
 const OUTLINE := Color("#465245")
+const TICKS_PER_SECOND := 20.0
 
 const BEHAVIOR_DETAILS := [
 	"Erkundung und Pheromonspuren im Gleichgewicht.",
@@ -27,6 +30,12 @@ const MORPHOLOGY_DETAILS := [
 
 var _board: ColonyBoard
 var _statistics: Dictionary[String, Label] = {}
+var _supply_row: HBoxContainer
+var _supply_window: Label
+var _supply_income: Label
+var _supply_consumed: Label
+var _supply_net: Label
+var _supply_empty_returns: Label
 var _behavior: OptionButton
 var _morphology: OptionButton
 var _behavior_detail: Label
@@ -63,6 +72,7 @@ func present(snapshot: Dictionary) -> void:
 	_statistics["workers"].text = str(workers.size())
 	for statistic: String in ["reserve", "brood", "deliveries"]:
 		_statistics[statistic].text = str(snapshot.get(statistic, 0))
+	_present_supply(snapshot.get("supply", {}))
 
 	var behavior := clampi(int(snapshot.get("behavior", 0)), 0, BEHAVIOR_DETAILS.size() - 1)
 	var morphology := clampi(int(snapshot.get("morphology", 0)), 0, MORPHOLOGY_DETAILS.size() - 1)
@@ -72,15 +82,33 @@ func present(snapshot: Dictionary) -> void:
 	_morphology_detail.text = MORPHOLOGY_DETAILS[morphology]
 
 	var duration := maxi(1, int(snapshot.get("goal_duration", snapshot.get("goal_ticks", 120))))
-	var seconds := ceili(float(duration) / 20.0)
+	var seconds := ceili(float(duration) / TICKS_PER_SECOND)
 	var reached: bool = snapshot.get("goal_met", false)
-	_goal.text = "Kolonieziel erreicht" if reached else (
-		"Halte %d Arbeiterinnen und %d Futtervorrat für %d s."
-		% [snapshot.get("goal_workers", 18), snapshot.get("goal_reserve", 22), seconds]
-	)
+	var goal_text := "Halte %d Arbeiterinnen und %d Futtervorrat für %d s."
+	if snapshot.get("supply_crisis", false):
+		goal_text = "Halte nach dem Versiegen %d Arbeiterinnen und %d Vorrat für %d s bei gedecktem Verbrauch."
+	_goal.text = "Kolonieziel erreicht" if reached else goal_text % [
+		snapshot.get("goal_workers", 18), snapshot.get("goal_reserve", 22), seconds,
+	]
 	_goal.add_theme_color_override("font_color", MINT if reached else INK)
 	_goal_progress.max_value = duration
 	_goal_progress.value = duration if reached else int(snapshot.get("goal_progress", 0))
+
+
+func _present_supply(supply: Dictionary) -> void:
+	_supply_row.visible = not supply.is_empty()
+	if supply.is_empty():
+		return
+	var seconds := ceili(float(supply.get("window_ticks", 0)) / TICKS_PER_SECOND)
+	var income: int = supply.get("income", 0)
+	var consumed: int = supply.get("consumed", 0)
+	var net := income - consumed
+	_supply_window.text = "Letzte %d s" % seconds
+	_supply_income.text = "Zufluss +%d" % income
+	_supply_consumed.text = "Verbrauch %d" % consumed
+	_supply_net.text = "Saldo %s%d" % ["+" if net > 0 else "", net]
+	_supply_net.add_theme_color_override("font_color", SUPPLY_DEFICIT if net < 0 else MINT)
+	_supply_empty_returns.text = "Leer zurück %d" % int(supply.get("empty_returns", 0))
 
 
 func cancel_gestures() -> void:
@@ -117,6 +145,7 @@ func _build_observation(layout: HBoxContainer) -> void:
 	_add_metric(metrics, "Futtervorrat", "reserve", ACCENT)
 	_add_metric(metrics, "Brut", "brood", INK)
 	_add_metric(metrics, "Geliefert", "deliveries", MINT)
+	_build_supply_row(observation)
 
 	_board = ColonyBoard.new()
 	_board.name = "ColonyBoard"
@@ -129,7 +158,22 @@ func _build_observation(layout: HBoxContainer) -> void:
 	_add_legend_item(legend, "Bau", ACCENT)
 	_add_legend_item(legend, "Futter", Color("#e3ac6f"))
 	_add_legend_item(legend, "Transport", Color("#ffdb87"))
+	_add_legend_item(legend, "Leere Rückkehr", EMPTY_RETURN)
 	_add_legend_item(legend, "Pheromonspur", MINT)
+
+
+func _build_supply_row(parent: Control) -> void:
+	_supply_row = HBoxContainer.new()
+	_supply_row.add_theme_constant_override("separation", 14)
+	parent.add_child(_supply_row)
+	_supply_window = _label("", 13, MUTED)
+	_supply_income = _label("", 13, INK)
+	_supply_consumed = _label("", 13, INK)
+	_supply_net = _label("", 13, MINT)
+	_supply_empty_returns = _label("", 13, EMPTY_RETURN)
+	for label: Label in [_supply_window, _supply_income, _supply_consumed, _supply_net, _supply_empty_returns]:
+		_supply_row.add_child(label)
+	_supply_row.hide()
 
 
 func _add_legend_item(row: HBoxContainer, title: String, color: Color) -> void:
@@ -274,6 +318,7 @@ class ColonyBoard extends Control:
 	const DEEP_SOIL := Color("#4d382c")
 	const TUNNEL := Color("#261e18")
 	const FOOD := Color("#f1bd76")
+	const EXHAUSTED := Color("#efaa92")
 	const NEST := Color("#dbb477")
 	const TIRED := Color("#d6906c")
 
@@ -403,30 +448,59 @@ class ColonyBoard extends Control:
 		_canvas.draw_arc(nest_center, nest_radius, 0, TAU, 20, NEST, 1.5, true)
 		_canvas.draw_circle(nest_center, nest_radius * 0.29, NEST, true, -1.0, true)
 		for source: Dictionary in _sources:
-			var center := _cell_center(source.get("cell", Vector2i.ZERO), rect, cell_size)
-			var stock: int = source.get("stock", 0)
-			var radius := clampf(cell_size * 0.65, 5.0, 16.0)
+			_draw_source(source, rect, cell_size)
+
+	func _draw_source(source: Dictionary, rect: Rect2, cell_size: float) -> void:
+		var center := _cell_center(source.get("cell", Vector2i.ZERO), rect, cell_size)
+		var stock: int = source.get("stock", 0)
+		var finite: bool = source.get("finite", false)
+		var initial_stock: int = source.get("initial_stock", stock)
+		var exhausted := finite and stock == 0
+		var radius := clampf(cell_size * 0.65, 5.0, 16.0)
+		if exhausted:
+			_canvas.draw_circle(center, radius, TUNNEL, true, -1.0, true)
+			for diagonal: Vector2 in [Vector2(1, 1), Vector2(1, -1)]:
+				var arm := diagonal * radius * 0.61
+				_canvas.draw_line(center - arm, center + arm, EXHAUSTED, 2.0, true)
+		else:
+			if finite:
+				var remaining := clampf(float(stock) / maxi(1, initial_stock), 0.0, 1.0)
+				radius *= lerpf(0.55, 1.0, remaining)
 			var diamond := PackedVector2Array([
 				center + Vector2.UP * radius, center + Vector2.RIGHT * radius,
 				center + Vector2.DOWN * radius, center + Vector2.LEFT * radius,
 			])
 			_canvas.draw_colored_polygon(diamond, FOOD if stock > 0 else Color("#7c7565"))
-			if stock > 0:
-				_canvas.draw_string(
-					ThemeDB.fallback_font, center + Vector2(radius + 5.0, 4.0), str(stock),
-					HORIZONTAL_ALIGNMENT_LEFT, -1.0, 12, Color("#fff0ce")
-				)
+		var caption := "%d/%d" % [stock, initial_stock] if finite else str(stock)
+		if exhausted:
+			caption = "Erschöpft"
+		var font := ThemeDB.fallback_font
+		var text_width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 13).x
+		var label_top := center - Vector2(text_width * 0.5, radius + 20.0)
+		label_top.x = clampf(label_top.x, 5.0, maxf(5.0, size.x - text_width - 5.0))
+		if Rect2(Vector2.ZERO, size).has_point(center):
+			_canvas.draw_rect(Rect2(label_top - Vector2(3, 1), Vector2(text_width + 6, 18)), TUNNEL)
+			_canvas.draw_string(font, label_top + Vector2(0, 12), caption, HORIZONTAL_ALIGNMENT_LEFT,
+				-1.0, 13, EXHAUSTED if exhausted else Color("#fff0ce"))
 
 	func _draw_workers(rect: Rect2, cell_size: float) -> void:
 		var radius := clampf(cell_size * 0.18, 2.1, 6.5)
+		var empty_returns := PackedVector2Array()
 		for worker: Dictionary in _workers:
 			var center := _cell_center(worker.get("cell", Vector2i.ZERO), rect, cell_size)
+			if worker.get("empty_return", false):
+				empty_returns.append(center)
+				continue
 			var carrying: bool = worker.get("cargo", 0) > 0
 			var tired: bool = worker.get("energy", 1.0) < 0.25
 			var color := FOOD if carrying else (TIRED if tired else Color("#eedac0"))
 			var body_radius := radius * (1.25 if worker.get("morphology", 0) == 1 else 1.0)
 			_canvas.draw_circle(center, body_radius + 1.0, TUNNEL, true, -1.0, true)
 			_canvas.draw_circle(center, body_radius, color, true, -1.0, true)
+		var empty_radius := maxf(3.4, radius + 0.8)
+		for center: Vector2 in empty_returns:
+			_canvas.draw_circle(center, empty_radius + 1.0, TUNNEL, true, -1.0, true)
+			_canvas.draw_arc(center, empty_radius, 0, TAU, 16, EMPTY_RETURN, 1.7, true)
 
 	func _cell_center(cell: Vector2i, rect: Rect2, cell_size: float) -> Vector2:
 		return rect.position + (Vector2(cell) + Vector2.ONE * 0.5) * cell_size

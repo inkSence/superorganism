@@ -12,7 +12,10 @@ func _initialize() -> void:
 	_test_morphology_and_behavior()
 	_test_individual_development()
 	_test_growth_and_goal()
+	_test_empty_returns_and_supply_balance()
+	_test_supply_recovery()
 	_test_snapshot()
+	_test_legacy_snapshot()
 	if _failed == 0:
 		print("Colony domain tests passed.")
 	quit(1 if _failed > 0 else 0)
@@ -128,7 +131,11 @@ func _test_growth_and_goal() -> void:
 	for _tick in range(800):
 		colony.step()
 		var view := colony.read_view()
-		if view.workers.size() >= view.goal_workers and view.reserve >= view.goal_reserve:
+		if (
+			view.sources[0].stock == 0 and view.supply.income > 0
+			and view.supply.income >= view.supply.consumed
+			and view.workers.size() >= view.goal_workers and view.reserve >= view.goal_reserve
+		):
 			consecutive += 1
 		else:
 			consecutive = 0
@@ -140,6 +147,72 @@ func _test_growth_and_goal() -> void:
 	var final_view := colony.read_view()
 	_check(final_view.deliveries > 0 and final_view.workers.size() > Colony.START_WORKERS, "Default foraging grows the colony through delivered food.")
 	_check(met and final_view.goal_met, "The default scenario can reach and retain the objective.")
+
+
+func _test_empty_returns_and_supply_balance() -> void:
+	var exhausted := Colony.new().capture()
+	exhausted.stocks[0] = 0
+	exhausted.workers.resize(1)
+	exhausted.workers[0].cell = Terrain.FOOD_CELLS[0]
+	var returning := Colony.restore(exhausted)
+	returning.step()
+	var first := returning.read_view()
+	_check(first.workers[0].empty_return and first.workers[0].cargo == 0, "Only a failed harvest can mark an empty return.")
+	_check(first.supply.empty_returns == 0 and first.field.count(0.0) == first.field.size(), "An en-route worker has yet to be counted and leaves no trail.")
+	var resumed := Colony.restore(returning.capture())
+	_check(resumed != null, "A worker on an empty return can be saved.")
+	for _tick in 33:
+		returning.step()
+		if resumed != null:
+			resumed.step()
+	_check(resumed != null and resumed.capture() == returning.capture(), "Saving an empty return preserves when it counts toward the balance.")
+	var arrived := returning.read_view()
+	_check(arrived.sources[0].finite and arrived.sources[0].stock == 0, "An exhausted finite patch does not regrow.")
+	_check(arrived.supply.empty_returns == 1 and arrived.deliveries == 0, "A completed empty trip is counted once and delivers no food.")
+	var hungry := _single_worker_at(Vector2i(14, 6))
+	hungry.workers[0].energy = 0.2
+	var alone := Colony.restore(hungry)
+	alone.step()
+	_check(not alone.read_view().workers[0].empty_return, "Hunger on its own is not a failed harvest.")
+
+	var colony := Colony.new()
+	var history: Array[Vector2i] = []
+	for _tick in 310:
+		var before := colony.read_view()
+		colony.step()
+		var after := colony.read_view()
+		history.append(Vector2i(before.reserve, before.deliveries))
+		var supply: Dictionary = after.supply
+		var measured_ticks: int = supply.window_ticks
+		var start := history[history.size() - measured_ticks]
+		_check(supply.income == after.deliveries - start.y, "Income equals actual deliveries in the retained window.")
+		_check(supply.income - supply.consumed == after.reserve - start.x, "The rolling stock balance covers feeding and brood costs.")
+
+
+func _test_supply_recovery() -> void:
+	var baseline := Colony.new(42)
+	var adapting := Colony.new(42)
+	var depleted_at := 0
+	var baseline_goal := 0
+	var adapting_goal := 0
+	for tick in range(1, 801):
+		baseline.step()
+		adapting.step()
+		var control := baseline.read_view()
+		var intervention := adapting.read_view()
+		if depleted_at == 0 and intervention.sources[0].stock == 0:
+			depleted_at = tick
+			adapting.set_behavior(1)
+		if depleted_at > 0 and tick == depleted_at + 80:
+			adapting.set_behavior(0)
+		if baseline_goal == 0 and control.goal_met:
+			baseline_goal = tick
+		if adapting_goal == 0 and intervention.goal_met:
+			adapting_goal = tick
+		if baseline_goal > 0 and adapting_goal > 0:
+			break
+	_check(depleted_at > 0 and adapting_goal > depleted_at, "The near source runs out before the recovery objective.")
+	_check(adapting_goal < baseline_goal, "Four seconds of exploration can accelerate recovery at seed 42.")
 
 
 func _test_snapshot() -> void:
@@ -176,11 +249,35 @@ func _test_snapshot() -> void:
 	bad = colony.capture()
 	bad.field = PackedFloat32Array([0.0])
 	_check(Colony.restore(bad) == null, "Malformed field dimensions are rejected.")
+	bad = colony.capture()
+	bad.supply.samples[0] = Vector3i(-1, 0, 0)
+	_check(Colony.restore(bad) == null, "Negative supply history is rejected.")
 	_check(Colony.restore({"workers": 13}) == null, "Incomplete and incorrectly typed saves are rejected.")
 
 
+func _test_legacy_snapshot() -> void:
+	var original := Colony.new(17, Colony.Scenario.LEGACY)
+	for _tick in 178:
+		original.step()
+	var saved := original.capture()
+	saved.erase("scenario")
+	saved.erase("supply")
+	for worker: Dictionary in saved.workers:
+		worker.erase("empty_return")
+	var restored := Colony.restore(saved)
+	_check(restored != null, "A pre-crisis snapshot is still accepted.")
+	if restored == null:
+		return
+	var view := restored.read_view()
+	_check(not view.supply_crisis and not view.sources[0].finite and not view.sources[1].finite, "Prior saves keep their original renewable scenario.")
+	for _tick in 150:
+		original.step()
+		restored.step()
+	_check(restored.capture() == original.capture(), "After a fresh balance window, a legacy save resumes the same complete state.")
+
+
 func _single_worker_at(cell: Vector2i) -> Dictionary:
-	var state := Colony.new().capture()
+	var state := Colony.new(42, Colony.Scenario.LEGACY).capture()
 	state.workers.resize(1)
 	state.workers[0].cell = cell
 	return state
