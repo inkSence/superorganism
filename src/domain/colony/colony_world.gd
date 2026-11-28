@@ -30,6 +30,7 @@ const NEAR_STOCK := 24
 const FAR_SOURCE := Vector2i(45, Terrain.SURFACE_Y)
 const FAR_RENEWAL_TICKS := 5
 const NATURAL_TRAIL_RETENTION := 0.995
+const NEST_LIFE_VERSION := 1
 const DIG_TICKS := 9
 const NATURAL_METRICS := {
 	"first_food_tick": 0, "harvested": 0, "transfer_units": 0, "transfer_events": 0,
@@ -170,6 +171,7 @@ func capture() -> Dictionary:
 	}
 	if _scenario == Scenario.NATURAL:
 		state["biology"] = _biology.duplicate()
+		state["nest_life_version"] = NEST_LIFE_VERSION
 		state["nest_life"] = {
 			"queen": _queen.capture(), "excavation": _excavation.capture(),
 			"dig_targets": _dig_targets.duplicate(),
@@ -181,6 +183,11 @@ static func restore(snapshot: Dictionary) -> ColonyWorld:
 	var terrain := Terrain.new()
 	var nest: Variant = snapshot.get("nest_life")
 	var excavation: Excavation
+	if snapshot.has("nest_life_version") and (
+		not _integer_in(snapshot.nest_life_version, NEST_LIFE_VERSION, NEST_LIFE_VERSION)
+		or not snapshot.has("nest_life")
+	):
+		return null
 	if snapshot.has("nest_life"):
 		if (
 			snapshot.get("scenario") != Scenario.NATURAL
@@ -504,11 +511,17 @@ static func _valid_snapshot(snapshot: Dictionary, terrain: Terrain) -> bool:
 			return false
 	var ids := {}
 	var workers_by_id := {}
+	var has_nest := snapshot.has("nest_life")
+	var migrating_natural: bool = scenario == Scenario.NATURAL and not has_nest
 	for data: Variant in snapshot.workers:
 		if not _valid_individual(data, ids, snapshot.next_id) or not _valid_worker(data, terrain):
 			return false
 		if scenario == Scenario.NATURAL and not NaturalWorker.valid_motion(data, terrain):
 			return false
+		if migrating_natural:
+			# P0 never assigned nest-work activities, even though some were reserved.
+			if data.activity in ["care", "dig", "carry", "carry_brood", "carry_soil"]:
+				return false
 		workers_by_id[data.id] = data
 	var brood_carriers := {}
 	for data: Variant in snapshot.brood:
@@ -517,7 +530,11 @@ static func _valid_snapshot(snapshot: Dictionary, terrain: Terrain) -> bool:
 		var design := BodyDesign.new(data.body)
 		if not _integer_in(data.get("age"), 0, design.development_ticks - 1):
 			return false
-		if snapshot.has("nest_life"):
+		if migrating_natural:
+			for key: Variant in data:
+				if key not in ["id", "body", "age"]:
+					return false
+		if has_nest:
 			if not NaturalBrood.accepts(data, terrain):
 				return false
 			var carrier: int = data.get("carrier_id", -1)
@@ -530,7 +547,7 @@ static func _valid_snapshot(snapshot: Dictionary, terrain: Terrain) -> bool:
 				):
 					return false
 				brood_carriers[carrier] = true
-	if snapshot.has("nest_life"):
+	if has_nest:
 		return _valid_nest_work(snapshot.nest_life, workers_by_id, brood_carriers)
 	return true
 

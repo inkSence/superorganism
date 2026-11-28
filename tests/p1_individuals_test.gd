@@ -78,6 +78,9 @@ func _test_brood_feeding_and_stages() -> void:
 		brood.develop()
 	_check(brood.stage() == "pupa", "Larva reaches pupa at the design threshold.")
 	_check(not brood.wants_food(), "Pupa does not request larval feeding.")
+	invalid = brood.capture()
+	invalid.merge({"growth_ticks": Brood.GROWTH_PER_FEED, "care_ticks": Brood.CARE_TICKS, "status": "feeding"}, true)
+	_check(not Brood.accepts(invalid, _terrain), "A pupa cannot load in a larval feeding phase.")
 
 
 func _test_local_conservative_transport() -> void:
@@ -108,6 +111,9 @@ func _test_snapshots() -> void:
 	raw = brood.capture()
 	raw.cell = Vector2i(1, 1)
 	_check(not Brood.accepts(raw, _terrain), "Brood snapshot rejects an invalid location.")
+	raw = brood.capture()
+	raw.target_cell = raw.cell + Vector2i.RIGHT
+	_check(not Brood.accepts(raw, _terrain), "A transport destination requires a carrier.")
 
 
 func _worker_with_crop(individual_id: int, cell: Vector2i, crop: int) -> Worker:

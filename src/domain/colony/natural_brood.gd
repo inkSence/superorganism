@@ -133,15 +133,17 @@ static func accepts(snapshot: Dictionary, terrain: RefCounted) -> bool:
 		or not care is int or care < 0 or care > CARE_TICKS
 		or not carrier_id is int or carrier_id < -1
 		or not target is Vector2i
+		or (carrier_id == -1 and target != Vector2i(-1, -1))
 		or (carrier_id >= 0 and (target.y != Terrain.NEST.y or not terrain.contains(target)
 			or absi(target.x - location.x) != 1))
 		or (status != "carried" if carrier_id >= 0 else
 			(status != "still" if care == 0 else status != "feeding"))
 	):
 		return false
-	if developmental_age >= BodyDesign.new(design).development_ticks:
+	var body_design := BodyDesign.new(design)
+	if developmental_age >= body_design.development_ticks:
 		return false
-	if status == "feeding" and growth != GROWTH_PER_FEED:
+	if status == "feeding" and (growth != GROWTH_PER_FEED or developmental_age >= _pupation_age(body_design)):
 		return false
 	return developmental_age >= EGG_TICKS or (growth == 0 and status != "feeding")
 
