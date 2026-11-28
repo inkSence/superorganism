@@ -111,10 +111,65 @@ func _run() -> void:
 	if overview != null:
 		overview.pressed.emit()
 	_expect(board._world_rect().is_equal_approx(original), "Overview restores the original frame")
+	_test_formicarium_view(view, snapshot)
 
 	if _failures == 0:
 		print("Colony view tests passed.")
 	quit(0 if _failures == 0 else 1)
+
+
+func _test_formicarium_view(view: ColonyView, snapshot: Dictionary) -> void:
+	var board := view._board
+	view.show_paused(false)
+	snapshot["tick"] = 40
+	snapshot["workers"][0].merge({
+		"id": 7, "position": Vector2(1.1, 2), "orientation": 0.0,
+		"speed": 0.25, "activity": "trail", "crop": 1,
+	}, true)
+	view.present(snapshot)
+	var pose = board._poses[7]
+	var first_phase: float = pose.phase
+	snapshot["tick"] = 41
+	snapshot["workers"][0]["position"] = Vector2(1.35, 2)
+	snapshot["workers"].reverse()
+	view.present(snapshot)
+	_expect(board._poses[7] == pose and pose.sample_position(0.5).is_equal_approx(Vector2(1.225, 2)),
+		"Pose interpolation follows the worker ID across reordered snapshots")
+	_expect(not is_equal_approx(first_phase, pose.phase), "Gait advances with actual movement")
+	view.present(snapshot)
+	_expect(pose.sample_position(0.5).is_equal_approx(Vector2(1.225, 2)),
+		"Refreshing the same tick preserves the current interpolation")
+	_expect(pose.crop == 1 and not pose.carrying, "Liquid carried in the crop is not shown as an object in the jaws")
+	var walking_phase: float = pose.phase
+	snapshot["tick"] = 42
+	snapshot["workers"][1].merge({"activity": "share", "speed": 0.0, "orientation": PI, "interaction_partner": 8}, true)
+	snapshot["workers"][0].merge({
+		"id": 8, "position": Vector2(1.35, 2), "orientation": 0.0,
+		"speed": 0.0, "activity": "share", "interaction_partner": 7, "crop": 0,
+	}, true)
+	snapshot["queen"] = {"position": Vector2(1, 1.6), "activity": "rest"}
+	snapshot["brood_items"] = [{"position": Vector2(1.5, 1.8), "stage": "egg"}]
+	view.present(snapshot)
+	_expect(pose.activity == "share" and pose.speed == 0.0 and pose.phase == walking_phase,
+		"A stationary sharing interaction keeps the gait stopped")
+	_expect(pose.sample_position(0.0) == pose.position,
+		"A stationary tick does not replay the previous movement")
+	var partner = board._sharing_partner(pose)
+	var rect := board._world_rect()
+	_expect(partner == board._poses[8] and not board._display_center(pose, rect, 20.0, 1.0).is_equal_approx(
+		board._display_center(partner, rect, 20.0, 1.0)), "Confirmed sharing partners remain distinguishable in the same tunnel cell")
+	_expect(pose.position == Vector2(1.35, 2) and partner.position == pose.position,
+		"The contact drawing does not change either simulated position")
+	_expect(board._queen != null and board._brood_items.size() == 1,
+		"Optional queen and brood records are projected to the board")
+	var analysis := view.find_child("AnalysisOverlay", true, false) as OptionButton
+	_expect(analysis != null, "Analysis can be selected in the HUD")
+	if analysis:
+		analysis.item_selected.emit(3)
+	_expect(board._analysis == 3, "Analysis selection only changes the presentation")
+	view.show_paused(true)
+	_expect(board._paused and is_equal_approx(board._snapshot_age, board.STEP_SECONDS),
+		"Pause freezes the displayed simulation state")
 
 
 func _snapshot() -> Dictionary:

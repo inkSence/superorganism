@@ -27,9 +27,14 @@ const MORPHOLOGY_DETAILS := [
 	"Neue Brut: 1 Futter pro Gang, schneller und sparsamer.",
 	"Neue Brut: 2 Futter pro Gang, langsamer und teurer.",
 ]
+const SOCIAL_MORPHOLOGY_DETAILS := [
+	"Neue Brut: 2 Einheiten im Sozialmagen, schneller und sparsamer.",
+	"Neue Brut: 4 Einheiten im Sozialmagen, langsamer und teurer.",
+]
 
 var _board: ColonyBoard
 var _statistics: Dictionary[String, Label] = {}
+var _deliveries_caption: Label
 var _supply_row: HBoxContainer
 var _supply_window: Label
 var _supply_income: Label
@@ -44,6 +49,8 @@ var _goal: Label
 var _goal_progress: ProgressBar
 var _pause: Button
 var _message: Label
+var _map_legend: HBoxContainer
+var _analysis_legend: Label
 
 
 func _ready() -> void:
@@ -79,7 +86,9 @@ func present(snapshot: Dictionary) -> void:
 	_behavior.select(behavior)
 	_morphology.select(morphology)
 	_behavior_detail.text = BEHAVIOR_DETAILS[behavior]
-	_morphology_detail.text = MORPHOLOGY_DETAILS[morphology]
+	var has_social_crop: bool = not snapshot.get("biology", {}).is_empty()
+	_morphology_detail.text = SOCIAL_MORPHOLOGY_DETAILS[morphology] if has_social_crop else MORPHOLOGY_DETAILS[morphology]
+	_deliveries_caption.text = "Heimgebracht" if has_social_crop else "Geliefert"
 
 	var duration := maxi(1, int(snapshot.get("goal_duration", snapshot.get("goal_ticks", 120))))
 	var seconds := ceili(float(duration) / TICKS_PER_SECOND)
@@ -122,6 +131,7 @@ func show_message(message: String) -> void:
 
 func show_paused(paused: bool) -> void:
 	_pause.text = "Fortsetzen" if paused else "Pause"
+	_board.set_paused(paused)
 
 
 func _build_observation(layout: HBoxContainer) -> void:
@@ -135,6 +145,9 @@ func _build_observation(layout: HBoxContainer) -> void:
 	var title := _label("Superorganism", 27, INK)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
+	var overlay := _option(header, "AnalysisOverlay", ["Ansicht: Natur", "Pheromonspuren", "Aktivitäten", "Sozialmagen"])
+	overlay.size_flags_horizontal = Control.SIZE_SHRINK_END
+	overlay.item_selected.connect(_set_analysis)
 	var fit := _button(header, "Gesamtansicht", func() -> void: _board.fit_world())
 	fit.size_flags_horizontal = Control.SIZE_SHRINK_END
 
@@ -144,7 +157,7 @@ func _build_observation(layout: HBoxContainer) -> void:
 	_add_metric(metrics, "Arbeiterinnen", "workers", INK)
 	_add_metric(metrics, "Futtervorrat", "reserve", ACCENT)
 	_add_metric(metrics, "Brut", "brood", INK)
-	_add_metric(metrics, "Geliefert", "deliveries", MINT)
+	_deliveries_caption = _add_metric(metrics, "Geliefert", "deliveries", MINT)
 	_build_supply_row(observation)
 
 	_board = ColonyBoard.new()
@@ -152,14 +165,26 @@ func _build_observation(layout: HBoxContainer) -> void:
 	_board.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	observation.add_child(_board)
 
-	var legend := HBoxContainer.new()
-	legend.add_theme_constant_override("separation", 14)
-	observation.add_child(legend)
-	_add_legend_item(legend, "Bau", ACCENT)
-	_add_legend_item(legend, "Futter", Color("#e3ac6f"))
-	_add_legend_item(legend, "Transport", Color("#ffdb87"))
-	_add_legend_item(legend, "Leere Rückkehr", EMPTY_RETURN)
-	_add_legend_item(legend, "Pheromonspur", MINT)
+	_map_legend = HBoxContainer.new()
+	_map_legend.add_theme_constant_override("separation", 14)
+	observation.add_child(_map_legend)
+	_add_legend_item(_map_legend, "Bau", ACCENT)
+	_add_legend_item(_map_legend, "Futter", Color("#e3ac6f"))
+	_add_legend_item(_map_legend, "Transport", Color("#ffdb87"))
+	_add_legend_item(_map_legend, "Leere Rückkehr", EMPTY_RETURN)
+	_add_legend_item(_map_legend, "Pheromonspur", MINT)
+	_analysis_legend = _label("", 13, MUTED)
+	observation.add_child(_analysis_legend)
+	_analysis_legend.hide()
+
+
+func _set_analysis(mode: int) -> void:
+	_board.set_overlay(mode)
+	_map_legend.visible = mode < 2
+	_analysis_legend.visible = mode >= 2
+	_analysis_legend.text = "Hell: Suche   Ocker: Rückweg   Türkis: Fressen oder Austausch   Grau: Ruhe" if mode == 2 else (
+		"Ockerfarbene Höfe zeigen gefüllte Sozialmägen."
+	)
 
 
 func _build_supply_row(parent: Control) -> void:
@@ -188,7 +213,7 @@ func _add_legend_item(row: HBoxContainer, title: String, color: Color) -> void:
 	item.add_child(_label(title, 13, color))
 
 
-func _add_metric(row: HBoxContainer, title: String, key: String, color: Color) -> void:
+func _add_metric(row: HBoxContainer, title: String, key: String, color: Color) -> Label:
 	var tile := PanelContainer.new()
 	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tile.add_theme_stylebox_override("panel", _style(SURFACE, OUTLINE, 6, 9, 4))
@@ -196,12 +221,14 @@ func _add_metric(row: HBoxContainer, title: String, key: String, color: Color) -
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 1)
 	tile.add_child(column)
-	column.add_child(_label(title, 13, MUTED))
+	var caption := _label(title, 13, MUTED)
+	column.add_child(caption)
 
 	var value := _label("0", 22, color)
 	value.name = key.capitalize()
 	_statistics[key] = value
 	column.add_child(value)
+	return caption
 
 
 func _build_controls(layout: HBoxContainer) -> void:
@@ -312,10 +339,11 @@ func _label(caption: String, font_size: int, color: Color, wrap: bool = false) -
 
 
 class ColonyBoard extends Control:
-	const SKY := Color("#526b60")
-	const FOLIAGE := Color("#728379")
-	const SOIL := Color("#684f3c")
-	const DEEP_SOIL := Color("#4d382c")
+	const AntPose := preload("res://src/adapters/inbound/ant_presentation.gd")
+	const STEP_SECONDS := 0.05
+	const SKY := Color("#718778")
+	const SOIL := Color("#73543d")
+	const DEEP_SOIL := Color("#4a3028")
 	const TUNNEL := Color("#261e18")
 	const FOOD := Color("#f1bd76")
 	const EXHAUSTED := Color("#efaa92")
@@ -323,11 +351,19 @@ class ColonyBoard extends Control:
 	const TIRED := Color("#d6906c")
 
 	var _canvas: Node2D
+	var _landscape: Node2D
 	var _world_size := Vector2i.ONE
 	var _surface := 0
 	var _nest := Vector2i.ZERO
 	var _sources: Array = []
 	var _workers: Array = []
+	var _poses: Dictionary[int, AntPose] = {}
+	var _queen: AntPose
+	var _brood_items: Array = []
+	var _shown_tick := -1
+	var _snapshot_age := STEP_SECONDS
+	var _paused := false
+	var _analysis := 0
 	var _walkable := PackedByteArray()
 	var _passages: Array[Rect2] = []
 	var _trail_texture: ImageTexture
@@ -339,11 +375,36 @@ class ColonyBoard extends Control:
 	func _ready() -> void:
 		clip_contents = true
 		mouse_filter = Control.MOUSE_FILTER_STOP
+		_landscape = Node2D.new()
+		add_child(_landscape)
+		_landscape.draw.connect(_draw_landscape)
 		_canvas = Node2D.new()
 		_canvas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		add_child(_canvas)
 		_canvas.draw.connect(_draw_board)
-		resized.connect(_canvas.queue_redraw)
+		resized.connect(_redraw_world)
+
+	func _process(delta: float) -> void:
+		if _paused or _snapshot_age >= STEP_SECONDS or (_poses.is_empty() and not _queen):
+			return
+		_snapshot_age = minf(STEP_SECONDS, _snapshot_age + delta)
+		_canvas.queue_redraw()
+
+	func set_paused(paused: bool) -> void:
+		if paused == _paused:
+			return
+		_paused = paused
+		if paused:
+			_snapshot_age = STEP_SECONDS
+			_canvas.queue_redraw()
+
+	func set_overlay(overlay: int) -> void:
+		_analysis = overlay
+		_canvas.queue_redraw()
+
+	func _redraw_world() -> void:
+		_landscape.queue_redraw()
+		_canvas.queue_redraw()
 
 	func present(snapshot: Dictionary) -> void:
 		var snapshot_size: Vector2i = snapshot.get("world_size", Vector2i.ONE)
@@ -352,13 +413,49 @@ class ColonyBoard extends Control:
 		_nest = snapshot.get("nest", Vector2i.ZERO)
 		_sources = snapshot.get("sources", [])
 		_workers = snapshot.get("workers", [])
+		_brood_items = snapshot.get("brood_items", [])
 		var walkable: PackedByteArray = snapshot.get("walkable", PackedByteArray())
-		if _world_size != world_size or walkable != _walkable:
+		var geometry_changed := _world_size != world_size or walkable != _walkable
+		if geometry_changed:
 			_world_size = world_size
 			_walkable = walkable
 			_cache_passages()
+			_landscape.queue_redraw()
+		_update_poses(snapshot, geometry_changed)
 		_update_trails(snapshot.get("field", PackedFloat32Array()))
 		_canvas.queue_redraw()
+
+	func _update_poses(snapshot: Dictionary, geometry_changed: bool) -> void:
+		var tick: int = snapshot.get("tick", 0)
+		if geometry_changed or tick < _shown_tick:
+			_poses.clear()
+			_queen = null
+		var new_tick := tick > _shown_tick
+		if new_tick and not _paused:
+			_snapshot_age = 0.0
+		_shown_tick = tick
+		var current: Dictionary[int, AntPose] = {}
+		for worker: Dictionary in _workers:
+			if not worker.has("id") or not worker.has("position"):
+				continue
+			var id: int = worker["id"]
+			var pose: AntPose = _poses.get(id)
+			if pose == null or pose.position.distance_squared_to(worker["position"]) > 1.1:
+				pose = AntPose.new(id, worker)
+			else:
+				pose.advance(worker, new_tick)
+			current[id] = pose
+		_poses = current
+		var queen: Variant = snapshot.get("queen")
+		if queen is Dictionary and (queen.has("position") or queen.has("cell")):
+			var visual: Dictionary = queen.duplicate()
+			visual["position"] = Vector2(queen.get("position", queen.get("cell", _nest)))
+			if _queen == null or _queen.position.distance_squared_to(visual["position"]) > 1.1:
+				_queen = AntPose.new(-1, visual, true)
+			else:
+				_queen.advance(visual, new_tick)
+		else:
+			_queen = null
 
 	func _cache_passages() -> void:
 		_passages.clear()
@@ -397,7 +494,7 @@ class ColonyBoard extends Control:
 	func fit_world() -> void:
 		_pan = Vector2.ZERO
 		_zoom = 1.0
-		_canvas.queue_redraw()
+		_redraw_world()
 
 	func _world_rect() -> Rect2:
 		var usable := (size - Vector2(16, 16)).max(Vector2.ONE)
@@ -405,41 +502,76 @@ class ColonyBoard extends Control:
 		var extent := Vector2(_world_size) * scale_factor
 		return Rect2((size - extent) * 0.5 + _pan, extent)
 
+	func _draw_landscape() -> void:
+		var rect := _world_rect()
+		var cell_size := rect.size.x / _world_size.x
+		_landscape.draw_rect(Rect2(Vector2.ZERO, size), Color("#1a231b"))
+		_draw_geology(rect, cell_size)
+		for passage: Rect2 in _passages:
+			var bounds := Rect2(rect.position + passage.position * cell_size, passage.size * cell_size)
+			_landscape.draw_rect(bounds, Color("#3f2a21"))
+			_landscape.draw_rect(bounds.grow(-cell_size * 0.07), TUNNEL)
+		_landscape.draw_rect(rect, Color("#98ab93"), false, 1.0)
+
 	func _draw_board() -> void:
 		var rect := _world_rect()
 		var cell_size := rect.size.x / _world_size.x
-		_canvas.draw_rect(Rect2(Vector2.ZERO, size), Color("#1a231b"))
-		_draw_geology(rect, cell_size)
-		for passage: Rect2 in _passages:
-			_canvas.draw_rect(Rect2(
-				rect.position + passage.position * cell_size, passage.size * cell_size
-			), TUNNEL)
-		if _trail_texture:
-			_canvas.draw_texture_rect(_trail_texture, rect, false)
+		if _trail_texture and _analysis in [0, 1]:
+			var tint := Color(1.0, 1.0, 1.0, 0.29 if _analysis == 0 else 1.0)
+			_canvas.draw_texture_rect(_trail_texture, rect, false, tint)
 		_draw_resources(rect, cell_size)
+		_draw_brood(rect, cell_size)
 		_draw_workers(rect, cell_size)
-		_canvas.draw_rect(rect, Color("#98ab93"), false, 1.0)
 
 	func _draw_geology(rect: Rect2, cell_size: float) -> void:
-		_canvas.draw_rect(rect, SOIL)
 		var surface_height := float(_surface) * cell_size
-		_canvas.draw_rect(Rect2(rect.position, Vector2(rect.size.x, surface_height)), SKY)
 		var horizon := rect.position + Vector2(0.0, surface_height)
 		var depth := rect.size.y - surface_height
-		_canvas.draw_rect(Rect2(horizon + Vector2(0, depth * 0.52), Vector2(rect.size.x, depth * 0.48)), DEEP_SOIL)
+		_landscape.draw_rect(rect, DEEP_SOIL)
 		if surface_height > 1.0:
-			_canvas.draw_colored_polygon(PackedVector2Array([
-				horizon, horizon + Vector2(rect.size.x * 0.24, -surface_height * 0.45),
-				horizon + Vector2(rect.size.x * 0.44, -surface_height * 0.19),
-				horizon + Vector2(rect.size.x * 0.71, -surface_height * 0.63),
-				horizon + Vector2(rect.size.x, -surface_height * 0.23),
-				horizon + Vector2(rect.size.x, 0),
-			]), FOLIAGE)
-			_canvas.draw_line(horizon, horizon + Vector2(rect.size.x, 0), Color("#a09b6b"), 2)
-		for index in range(1, 8):
-			var fraction := float(index) / 8.0
-			var origin := horizon + Vector2(rect.size.x * 0.03, depth * fraction)
-			_canvas.draw_line(origin, origin + Vector2(rect.size.x * 0.94, 0), Color(0.83, 0.66, 0.47, 0.18), 1.0)
+			_landscape.draw_rect(Rect2(rect.position, Vector2(rect.size.x, surface_height)), SKY)
+			_landscape.draw_circle(rect.position + Vector2(rect.size.x * 0.79, surface_height * 0.26),
+				surface_height * 0.14, Color("#cfb983"), true, -1.0, true)
+			_draw_horizon(horizon, rect.size.x, surface_height, 0.53, 0.9, Color("#65756a"))
+			_draw_horizon(horizon, rect.size.x, surface_height, 0.32, 2.6, Color("#465c4d"))
+			_landscape.draw_line(horizon, horizon + Vector2(rect.size.x, 0), Color("#b1a178"), 2.0)
+		var strata := PackedVector2Array([horizon, horizon + Vector2(rect.size.x, 0)])
+		for index in range(30, -1, -1):
+			var ratio := float(index) / 30.0
+			strata.append(horizon + Vector2(rect.size.x * ratio,
+				depth * (0.54 + sin(ratio * TAU * 1.7) * 0.042 + sin(ratio * TAU * 3.0) * 0.022)))
+		_landscape.draw_colored_polygon(strata, SOIL)
+		var random := RandomNumberGenerator.new()
+		random.seed = 5033
+		for index in range(112):
+			var point := horizon + Vector2(random.randf_range(0.013, 0.987) * rect.size.x,
+				random.randf_range(0.022, 0.980) * depth)
+			var pebble_size := random.randf_range(0.036, 0.23) * cell_size
+			if not Rect2(Vector2.ZERO, size).grow(pebble_size).has_point(point):
+				continue
+			var quality := Color(0.81, 0.63, 0.45, 0.16) if index % 3 == 0 else Color(0.16, 0.10, 0.08, 0.28)
+			_landscape.draw_colored_polygon(PackedVector2Array([
+				point + Vector2(-pebble_size, 0), point + Vector2(0, -pebble_size * 0.56),
+				point + Vector2(pebble_size * 0.9, -pebble_size * 0.2), point + Vector2(pebble_size * 0.25, pebble_size * 0.46),
+			]), quality)
+		for index in range(14):
+			var column := float(index + 1) / 15.0
+			var root := horizon + Vector2(rect.size.x * column, 0)
+			var reach := random.randf_range(0.8, 2.9) * cell_size
+			var curve := random.randf_range(-0.77, 0.77) * reach
+			var join := root + Vector2(curve * 0.68, reach * 0.56)
+			var tip := root + Vector2(curve, reach)
+			_landscape.draw_polyline(PackedVector2Array([root, join, tip]), Color("#b79163"), maxf(0.7, cell_size * 0.050), true)
+			_landscape.draw_line(join, join + Vector2(-curve * 0.62, reach * 0.31), Color("#94704d"), maxf(0.7, cell_size * 0.037), true)
+
+	func _draw_horizon(horizon: Vector2, width: float, height: float, amplitude: float, phase: float, tint: Color) -> void:
+		var hill := PackedVector2Array([horizon])
+		for index in range(29):
+			var ratio := float(index) / 28.0
+			var rise := height * amplitude * (0.72 + sin(ratio * TAU * 2.1 + phase) * 0.24 + sin(ratio * TAU * 4.9 + phase) * 0.09)
+			hill.append(horizon + Vector2(width * ratio, -rise))
+		hill.append(horizon + Vector2(width, 0))
+		_landscape.draw_colored_polygon(hill, tint)
 
 	func _draw_resources(rect: Rect2, cell_size: float) -> void:
 		var nest_center := _cell_center(_nest, rect, cell_size)
@@ -486,8 +618,20 @@ class ColonyBoard extends Control:
 	func _draw_workers(rect: Rect2, cell_size: float) -> void:
 		var radius := clampf(cell_size * 0.18, 2.1, 6.5)
 		var empty_returns := PackedVector2Array()
+		var blend := clampf(_snapshot_age / STEP_SECONDS, 0.0, 1.0)
+		var visual_time := (float(_shown_tick - 1) + blend) * STEP_SECONDS
+		var visible_bounds := Rect2(Vector2.ZERO, size).grow(maxf(cell_size, 12.0))
+		_draw_food_transfers(rect, cell_size, blend)
 		for worker: Dictionary in _workers:
+			var pose: AntPose = _poses.get(int(worker.get("id", -1)))
+			if pose != null:
+				var location := _display_center(pose, rect, cell_size, blend)
+				if visible_bounds.has_point(location):
+					pose.draw(_canvas, location, cell_size, blend, visual_time, _analysis)
+				continue
 			var center := _cell_center(worker.get("cell", Vector2i.ZERO), rect, cell_size)
+			if not visible_bounds.has_point(center):
+				continue
 			if worker.get("empty_return", false):
 				empty_returns.append(center)
 				continue
@@ -501,8 +645,55 @@ class ColonyBoard extends Control:
 		for center: Vector2 in empty_returns:
 			_canvas.draw_circle(center, empty_radius + 1.0, TUNNEL, true, -1.0, true)
 			_canvas.draw_arc(center, empty_radius, 0, TAU, 16, EMPTY_RETURN, 1.7, true)
+		if _queen != null:
+			var location := _cell_center(_queen.sample_position(blend), rect, cell_size)
+			if visible_bounds.has_point(location):
+				_queen.draw(_canvas, location, cell_size, blend, visual_time, _analysis)
 
-	func _cell_center(cell: Vector2i, rect: Rect2, cell_size: float) -> Vector2:
+	func _sharing_partner(pose: AntPose) -> AntPose:
+		if pose.activity != "share" or pose.partner_id < 0:
+			return null
+		var other: AntPose = _poses.get(pose.partner_id)
+		return other if other != null and other.activity == "share" and other.partner_id == pose.worker_id else null
+
+	func _display_center(pose: AntPose, rect: Rect2, cell_size: float, blend: float) -> Vector2:
+		var position := pose.sample_position(blend)
+		var other := _sharing_partner(pose)
+		if other != null:
+			var distance := position.distance_to(other.sample_position(blend))
+			var separation := maxf(0.0, (0.67 - distance) * 0.5)
+			position -= Vector2.from_angle(pose.angle) * separation
+		return _cell_center(position, rect, cell_size)
+
+	func _draw_food_transfers(rect: Rect2, cell_size: float, blend: float) -> void:
+		var bounds := Rect2(Vector2.ZERO, size).grow(cell_size)
+		for id: int in _poses:
+			var pose := _poses[id]
+			if pose.partner_id <= id:
+				continue
+			var other := _sharing_partner(pose)
+			if other == null:
+				continue
+			var start := _display_center(pose, rect, cell_size, blend)
+			var end := _display_center(other, rect, cell_size, blend)
+			if not bounds.has_point(start) and not bounds.has_point(end):
+				continue
+			start += Vector2.from_angle(pose.angle) * cell_size * 0.28 * pose.shape
+			end += Vector2.from_angle(other.angle) * cell_size * 0.28 * other.shape
+			_canvas.draw_line(start, end, MINT, maxf(1.2, cell_size * 0.035), true)
+			_canvas.draw_circle(start.lerp(end, 0.5), maxf(1.1, cell_size * 0.044), MINT)
+
+	func _draw_brood(rect: Rect2, cell_size: float) -> void:
+		for brood: Dictionary in _brood_items:
+			var position := Vector2(brood.get("position", brood.get("cell", _nest)))
+			var center := _cell_center(position, rect, cell_size)
+			var stage := str(brood.get("stage", "egg"))
+			var radius := clampf(cell_size * (0.11 if stage == "egg" else 0.16), 1.25, 21.0)
+			var fill := Color("#f3deb9") if stage == "egg" else Color("#d6b283")
+			_canvas.draw_circle(center, radius + 0.8, TUNNEL, true, -1.0, true)
+			_canvas.draw_circle(center, radius, fill, true, -1.0, true)
+
+	func _cell_center(cell: Vector2, rect: Rect2, cell_size: float) -> Vector2:
 		return rect.position + (Vector2(cell) + Vector2.ONE * 0.5) * cell_size
 
 	func _gui_input(event: InputEvent) -> void:
@@ -521,7 +712,7 @@ class ColonyBoard extends Control:
 		elif event.device != InputEvent.DEVICE_ID_EMULATION and event is InputEventMouseMotion:
 			if _mouse_dragging:
 				_pan += event.relative
-				_canvas.queue_redraw()
+				_redraw_world()
 				accept_event()
 
 	func _drag_touch(event: InputEventScreenDrag) -> void:
@@ -531,7 +722,7 @@ class ColonyBoard extends Control:
 		_touches[event.index] = event.position
 		if _touches.size() == 1:
 			_pan += event.position - previous
-			_canvas.queue_redraw()
+			_redraw_world()
 			return
 		for index: int in _touches:
 			if index == event.index:
@@ -556,11 +747,11 @@ class ColonyBoard extends Control:
 					accept_event()
 
 	func _zoom_between(origin: Vector2, destination: Vector2, factor: float) -> void:
-		var next_zoom := clampf(_zoom * factor, 1.0, 8.0)
+		var next_zoom := clampf(_zoom * factor, 1.0, 12.0)
 		var relative := origin - size * 0.5 - _pan
 		_pan += destination - origin + relative * (1.0 - next_zoom / _zoom)
 		_zoom = next_zoom
-		_canvas.queue_redraw()
+		_redraw_world()
 
 	func cancel_gestures() -> void:
 		_touches.clear()

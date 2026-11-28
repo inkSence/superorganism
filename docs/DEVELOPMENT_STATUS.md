@@ -2,65 +2,40 @@
 
 ## Aktuell
 
-Neue Kolonien starten mit dem Versorgungsszenario **Versiegende Quelle**.
-Eine nahe Futterquelle versiegt, eine weiter entfernte wächst nach. **Techniktest**
-öffnet den Lastaufbau mit 100 oder 1.000 Ameisen. Godot 4.7.2 erzeugt mit den
-passenden Vorlagen Linux- und Web-Builds. [Startbefehle](TECHNOLOGY.md#prototyp-starten-und-prüfen)
+Neue Kolonien nutzen kontinuierliche Bewegung, individuelle Wegerinnerung und
+lokale Futterübergaben. Die Formicarium-Ansicht zeigt Körpergliederung, Beine,
+Antennen, Kontakte und Trinken aus dem jeweiligen Simulationszustand.
+Altspielstände behalten ihr Szenario. [Spielregeln](GAME_DESIGN.md)
 
-## Erreichte Meilensteine
+## Validiertes Inkrement
 
-- Der technische Prototyp unterstützt lokale Wahrnehmung, Pheromonfeld,
-  Touch-Kamera und getrennte Messungen von Simulation und Darstellung.
-- Die spielbare Kolonie verbindet Nahrungstransport, Energie, Pheromone und
-  individuelle Aufzucht. Die drei Verhaltensoptionen wirken sofort. Der Körperbau
-  gilt ab neu begonnener Brut und verändert Traglast, Tempo und Aufwand.
-- Die Spielansicht zeigt eine erschöpfte Quelle mit Kreuz und Text. Blaue Ringe
-  kennzeichnen leer zurückkehrende Ameisen. Die Vorratsbilanz zählt Zufluss,
-  Verbrauch und abgeschlossene Leerrückwege für die letzten sechs
-  Simulationssekunden. Das Kolonieziel zählt nach dem Versiegen der nahen
-  Quelle, bei gedecktem Verbrauch und erneut mindestens 18 Arbeiterinnen und
-  22 Futtereinheiten im Bestand.
-- Ein versionierter lokaler Spielstand erhält einschließlich Zufallszustand
-  die vollständige Kolonie. Spielstände aus dem vorherigen Szenario behalten
-  bei der Fortsetzung ihre beiden erneuerbaren Quellen und ihr bisheriges Ziel.
+- Sieben Headless-Suiten mit Godot 4.7.2 bestanden, einschließlich
+  Naturarbeiter, Spielstand, Ansicht und Hauptszene.
+- Strenge biologische Experimente über je 2.400 Ticks mit den Seeds 17, 42
+  und 73 bestanden. Erste Futteraufnahme bei Tick 76, 75 und 75. Nach
+  Erschöpfung der nahen Quelle wurde an der entfernten Quelle an 87, 93
+  bzw. 69 Ticks ein Bestandsrückgang gemessen. Die Läufe zählten 92, 116
+  und 89 Futterübergaben und erreichten alle das Versorgungsziel.
+- Im gepaarten Kontrollversuch brauchten erfahrene Tiere je fünf Ticks für
+  den richtigen Abzweig. Unerfahrene erreichten ihn im Fenster von 80 Ticks
+  nicht. Volle Sozialmägen lösten im direkten Vergleich keinen Abmarsch aus,
+  leere drei. Ein gespeicherter Naturspielstand lief 80 Ticks identisch weiter.
+- Der unabhängige Review reproduzierte einen Anzeigesprung nach dem Anhalten
+  und abweichende Kontaktzeiten. Die Ansicht verwendet pro Ruhetick die
+  aktuelle Position, beide Kontaktpartnerinnen werden gemeinsam weitergetaktet.
+  Die Regressionstests bestehen.
 
-## Tatsächlich ausgeführte Tests und Benchmarks
+## Offene Prüfungen
 
-- Sechs Headless-Suiten mit Godot 4.7.2 bestanden. Sie prüfen den technischen
-  Prototyp, die Koloniedomäne, beide Ansichten einschließlich simuliertem Touch,
-  die Integration der Hauptszene sowie Speichern, Laden und deterministische
-  Fortsetzung. Der unabhängige Reviewer prüfte zusätzlich Eingabeaktionen im
-  Viewport und den Erhalt eines gültigen Spielstands bei erzwungenem Schreibabbruch.
-- Linux-Release grafisch gestartet. Web-Release in lokalem Chromium gestartet.
-  Der Start in einem simuliert ausgeblendeten Tab und der Wechsel in den
-  Hintergrund halten den Spielzustand an. Die Rückkehr setzt ihn fort. Ein
-  über die Oberfläche gespeicherter Spielstand blieb nach dem Seitenreload in
-  IndexedDB, ließ sich laden und lief im neuen Versorgungsszenario bis zum
-  sichtbaren Kolonieziel weiter. Unter Linux waren im selben Szenario gleichzeitig
-  Quelle, leere Rückkehrer und negativer Saldo sichtbar.
-- Mit Seed 42 versiegt die nahe Quelle bei Tick 140. Vier Sekunden **Erkunden**
-  ab diesem Zeitpunkt und anschließend **Ausgewogen** erreichen das Ziel bei
-  Tick 567. Durchgehend **Ausgewogen** erreicht es bei Tick 618. Der Vergleich
-  beschreibt einen reproduzierbaren Testlauf. Ein echter Altspielstand setzte
-  seinen bisherigen Simulationsverlauf über 120 weitere Ticks identisch fort.
-- Der technische Linux-Benchmark mit 1.000 Ameisen war bereits vor dem Ausbau
-  grafisch bei 59,2 FPS im Kurzlauf und ohne Tick-Rückstand geprüft. Der aktuelle
-  isolierte Kurzbenchmark der technischen Szene lieferte erneut 200 Messticks
-  für beide Laststufen. Bei 1.000 Ameisen lag er im Mittel bei 3,72 ms und
-  am 95. Perzentil bei 4,30 ms. [Messprotokoll](ROADMAP.md#messprotokoll)
-
-## Offene Aufgaben, Fehler und Risiken
-
-- Auf dem physischen iPhone SE 2020 fehlen Safari-Start, Touch, Hintergrundwechsel,
-  lokale Web-Persistenz und das vorläufige Ziel von 30 FPS mit 1.000 Ameisen.
-  Das Gerät war aus dieser Sitzung nicht erreichbar. Chromium und Linux-Werte
-  erlauben keine Aussage über die Geräteleistung.
-- Das Standardverhalten kann die Krise selbstständig überwinden. Der Spieltest
-  soll klären, ob Vorratsbilanz und Leerrückwege früh genug verständlich machen,
-  wann sich ein Eingriff lohnt.
+- Der frühere Wechsel zu **Erkunden** nach dem Versiegen hat für das neue
+  Szenario keinen nachgewiesenen Vorteil. Der Nutzen der gezielten
+  Spielereingriffe ist weiter zu prüfen.
+- Die Grafikausgabe der Formicarium-Ansicht lief unter Linux mit vorgegebenen
+  Zuständen bei 960 × 540 und 5,2-fachem Zoom. Die physische Safari-Abnahme am
+  iPhone SE 2020 steht aus. Linux- und Chromium-Ergebnisse ersetzen die
+  Prüfung von Touch, Web-Persistenz und 1.000 Ameisen bei 30 FPS nicht.
 
 ## Nächster Schritt
 
-Den vorhandenen Webexport auf dem iPhone SE 2020 prüfen und dabei Spielszene
-und Techniktest getrennt abnehmen. Anschließend die Messergebnisse und
-Rückmeldungen zur Bedienung hier festhalten.
+Königin, individuelle Brutpflege und lokalen Nestbau in derselben spielbaren
+Kolonie verbinden und reproduzierbar prüfen.
