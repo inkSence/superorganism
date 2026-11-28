@@ -63,7 +63,7 @@ func _init(id: int, record: Dictionary, queen: bool = false) -> void:
 	previous_drink_progress = drink_progress
 
 
-func advance(record: Dictionary, new_tick: bool) -> void:
+func advance(record: Dictionary, new_tick: bool, terrain_resolution: int = 1) -> void:
 	var next_position: Vector2 = record["position"]
 	var next_angle: float = record.get("orientation", angle)
 	if not new_tick and next_position == position and next_angle == angle:
@@ -77,7 +77,7 @@ func advance(record: Dictionary, new_tick: bool) -> void:
 	angle = next_angle
 	_read_activity(record)
 	if speed > 0.0 and _is_walking():
-		var traveled_phase := previous.distance_to(position) * TAU / 0.50
+		var traveled_phase := previous.distance_to(position) * TAU / (0.50 * terrain_resolution)
 		phase = fposmod(phase + traveled_phase, TAU)
 		# Maintain continuous interpolation when the phase crosses a cycle boundary.
 		previous_phase = phase - traveled_phase

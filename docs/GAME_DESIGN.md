@@ -55,9 +55,12 @@ Die Zeile **Rückweg** zählt beladene Arbeiterinnen. Die zusätzlichen
 konfigurierbar und standardmäßig ausgeschaltet.
 
 Zwei geschwungene Tunnel führen zur Oberfläche und treffen sich über der
-Nestkammer. Neue Kolonien nutzen 96 × 48 begehbare und feste Zellen. Der
-Kammerausbau verändert dieses Raster. Die gerundeten Gangränder folgen
-den tatsächlich offenen Zellen. Frühere Spielstände behalten ihre Karte.
+Nestkammer. Neue Kolonien nutzen 384 × 192 Geländezellen. Gangbreiten,
+Ameisengrößen und die Karte behalten ihren ungefähren Maßstab.
+Arbeiterinnen nutzen diagonale Schritte, wenn der Körper im gesamten
+Knick Platz hat. Die Gangränder folgen den tatsächlich offenen Zellen.
+Eine Grabung löst einen schmalen Streifen mit dem Volumen einer
+Erdladung. Frühere Spielstände behalten ihr Gelände.
 
 Der Erdquerschnitt orientiert sich an einer mitteleuropäischen Braunerde.
 Unter der dünnen Streuauflage liegt ein dunkler, durchwurzelter Oberboden.

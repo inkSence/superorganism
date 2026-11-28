@@ -5,6 +5,7 @@ const Body = preload("res://src/domain/colony/body_design.gd")
 const Food = preload("res://src/domain/colony/food_patch.gd")
 const Policy = preload("res://src/domain/colony/foraging_policy.gd")
 const Terrain = preload("res://src/domain/colony/terrain.gd")
+const Habitat = preload("res://src/domain/colony/local_habitat.gd")
 
 var _failed := 0
 var _terrain := Terrain.new()
@@ -17,6 +18,7 @@ func _initialize() -> void:
 	_test_remembered_source_and_timed_interaction()
 	_test_protein_return_projection()
 	_test_local_crop_transfer()
+	_test_micro_motion_and_food()
 	if _failed == 0:
 		print("Natural worker tests passed.")
 	quit(1 if _failed > 0 else 0)
@@ -167,3 +169,30 @@ func _check(condition: bool, description: String) -> void:
 	if not condition:
 		_failed += 1
 		push_error(description)
+
+
+func _test_micro_motion_and_food() -> void:
+	var terrain := Terrain.new(false, true)
+	var start := Vector2i(120, 50)
+	var worker := NaturalWorker.new(0, Body.new(Body.Mode.LIGHT), start, true, 4)
+	var diagonal := Vector2i(1, -1)
+	var options: Array[Vector2i] = [diagonal]
+	var policy := Policy.new(Policy.Mode.BALANCED)
+	for i in 20:
+		worker.advance(_sense(options, false), policy, _random)
+		_check(NaturalWorker.valid_motion(worker.capture(), terrain), "Micro movement remains restorable through diagonal strides.")
+		if worker.cell == start + diagonal:
+			break
+	_check(worker.cell == start + diagonal, "An ant moves diagonally across open micro terrain.")
+	var bad := worker.capture()
+	bad.target = bad.cell + Vector2i(2, 1)
+	_check(not NaturalWorker.valid_motion(bad, terrain), "A saved stride cannot skip cells.")
+	var source := Food.new(worker.cell + Vector2i(3, 0))
+	var sources: Array[Food] = [source]
+	var field := PackedFloat32Array()
+	field.resize(terrain.trail_size().x * terrain.trail_size().y)
+	var habitat := Habitat.new(terrain, sources, field)
+	var perception := habitat.sense(worker)
+	_check(perception.food_direction == Vector2i.RIGHT, "Nearby food attracts an ant along a walkable route.")
+	worker.begin_drinking(source)
+	_check(source.stock() == Food.CAPACITY, "Food sensing does not allow harvesting at a distance.")

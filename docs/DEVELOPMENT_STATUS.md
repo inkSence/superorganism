@@ -2,8 +2,11 @@
 
 ## Aktuell
 
-Neue Kolonien starten auf einer Karte mit 96 × 48 Zellen und zwei
-geschwungenen, begehbaren Tunneln. Nektar und Honigtau liefern Zucker.
+Neue Kolonien starten mit 384 × 192 Geländezellen bei gleicher
+Kartengröße. Die zwei Tunnel folgen feineren Kurven. Arbeiterinnen
+nutzen diagonale Wege mit Körperfreiheit, und Grabungen lösen schmale
+Streifen. Pheromone nutzen ein separates Feld mit 96 × 48 Zellen.
+Nektar und Honigtau liefern Zucker.
 Arbeiterinnen tragen Insektenstücke getrennt vom Zucker im Sozialmagen.
 Larven wachsen nach lokaler Eiweißfütterung weiter. Altspielstände behalten
 ihre Karte und ursprünglichen Spielregeln.
@@ -36,6 +39,14 @@ Beide Farben wurden im Linux-Spiel in der Nahansicht geprüft.
 
 ## Verifikation
 
+- Das Mikroraster wurde im laufenden Linux-Spiel und über Zwei-Finger-Zoom
+  im Chromium-Webexport geprüft. Die Seeds 17, 42 und 73 erreichten das
+  Versorgungsziel, fütterten Larven und bestanden den Speichertest nach
+  einer Wandgrabung. Im Standardlauf lag die erste Futteraufnahme bei
+  Tick 165 statt 161 und die erste Heimkehr mit Futter bei 348 statt 315.
+  Über die ersten 1.000 Ticks dauerte ein Simulationsschritt im Linux-
+  Headless-Kurzlauf im Mittel 2,49 ms gegenüber 1,60 ms auf der alten
+  Karte. Die Leistung in Safari auf dem iPhone steht aus.
 - Im Linux-Spielfenster wurden beide Rückwegmarkierungen bei Tick 939
   der Standardkolonie gleichzeitig in der Gesamtansicht geprüft.
   Arbeiterinnen- und Ansichtstest prüfen Aufnahme, Rückweg, Unterbrechung

@@ -38,5 +38,40 @@ func _initialize() -> void:
 	assert(not terrain.contains(Vector2i(96, 12)))
 	assert(terrain.open(Vector2i(48, 33)))
 	assert(not terrain.originally_contains(Vector2i(48, 33)))
+	var micro := Terrain.new(false, true)
+	assert(micro.micro and micro.fine and micro.resolution == 4)
+	assert(micro.size == Vector2i(384, 192) and micro.surface_y == 49)
+	assert(micro.nest == Vector2i(193, 129) and micro.trail_size() == Vector2i(96, 48))
+	assert(micro.trail_index_of(Vector2i(195, 130)) == terrain.index_of(Vector2i(48, 32)))
+	assert(micro.contains(Vector2i(193, 130)))
+	assert(not micro.contains(Vector2i(193, 132)))
+	assert(micro.contains(Vector2i(184, 81)))
+	# A three-by-three body can traverse both passages and the chamber.
+	var clear_seen := {micro.nest: true}
+	var clear_pending: Array[Vector2i] = [micro.nest]
+	while not clear_pending.is_empty():
+		var current: Vector2i = clear_pending.pop_back()
+		for direction: Vector2i in Terrain.DIRECTIONS:
+			var candidate := current + direction
+			if clear_seen.has(candidate):
+				continue
+			var clear := true
+			for dy in range(-1, 2):
+				for dx in range(-1, 2):
+					if not micro.contains(candidate + Vector2i(dx, dy)):
+						clear = false
+			if clear:
+				clear_seen[candidate] = true
+				clear_pending.append(candidate)
+	assert(clear_seen.has(Vector2i(193, 49)))
+	assert(clear_seen.has(Vector2i(257, 49)))
+	var corner := Vector2i(10, 150)
+	for y in range(-1, 3):
+		for x in range(-1, 3):
+			if Vector2i(x, y) != Vector2i(2, 2):
+				assert(micro.open(corner + Vector2i(x, y)))
+	assert(not micro.neighbors_from(corner).has(Vector2i.ONE))
+	assert(micro.open(corner + Vector2i(2, 2)))
+	assert(micro.neighbors_from(corner).has(Vector2i.ONE))
 	print("Fine terrain tests passed")
 	quit()

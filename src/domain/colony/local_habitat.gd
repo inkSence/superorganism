@@ -36,9 +36,10 @@ func sense(worker: NaturalWorker, tick: int = 0) -> Dictionary:
 	var food_direction := Vector2i.ZERO
 	for option: Vector2i in options:
 		var next := worker.cell + option
-		var heading := Vector2(option)
-		var antenna_base := worker.position + heading * 0.78
-		var offset := heading.orthogonal() * 0.36
+		var heading := Vector2(option).normalized() if _terrain.micro else Vector2(option)
+		var antenna_scale := float(_terrain.resolution) if _terrain.micro else 1.0
+		var antenna_base := worker.position + heading * 0.78 * antenna_scale
+		var offset := heading.orthogonal() * 0.36 * antenna_scale
 		left.append(_sample(antenna_base - offset))
 		right.append(_sample(antenna_base + offset))
 		var nearby := density(next)
@@ -49,6 +50,8 @@ func sense(worker: NaturalWorker, tick: int = 0) -> Dictionary:
 			and (food.kind != FoodPatch.Kind.INSECT or worker.responds_to_protein(tick))
 		):
 			food_direction = option
+	if _terrain.micro:
+		food_direction = _nearby_food_direction(worker, tick)
 	return {
 		"directions": options, "left": left, "right": right, "crowd": crowd,
 		"food_direction": food_direction, "at_nest": in_chamber(worker.cell),
@@ -74,9 +77,11 @@ func can_approach_food(cell: Vector2i) -> bool:
 func contacts(worker: NaturalWorker) -> Array[NaturalWorker]:
 	var found: Array[NaturalWorker] = []
 	var center := Vector2i(worker.position.round())
-	var reach_squared := NaturalWorker.CONTACT_RANGE * NaturalWorker.CONTACT_RANGE
-	for y in range(-1, 2):
-		for x in range(-1, 2):
+	var reach := worker.contact_range()
+	var reach_squared := reach * reach
+	var radius := ceili(reach) if _terrain.micro else 1
+	for y in range(-radius, radius + 1):
+		for x in range(-radius, radius + 1):
 			for other: NaturalWorker in _occupancy.get(center + Vector2i(x, y), []):
 				if other != worker and worker.position.distance_squared_to(other.position) <= reach_squared:
 					found.append(other)
@@ -84,11 +89,13 @@ func contacts(worker: NaturalWorker) -> Array[NaturalWorker]:
 
 
 func in_chamber(cell: Vector2i) -> bool:
-	var chamber_width := 8 if _terrain.fine else 4
+	var chamber_width := 16 if _terrain.micro else (8 if _terrain.fine else 4)
 	return cell.y >= _terrain.nest.y and absi(cell.x - _terrain.nest.x) <= chamber_width
 
 
 func _sample(point: Vector2) -> float:
+	if _terrain.micro:
+		point /= float(_terrain.resolution)
 	var corner := Vector2i(point.floor())
 	var weight := point - Vector2(corner)
 	var top := lerpf(_concentration(corner), _concentration(corner + Vector2i.RIGHT), weight.x)
@@ -99,6 +106,38 @@ func _sample(point: Vector2) -> float:
 
 
 func _concentration(cell: Vector2i) -> float:
+	if _terrain.micro:
+		var size: Vector2i = _terrain.trail_size()
+		if cell.x < 0 or cell.y < 0 or cell.x >= size.x or cell.y >= size.y:
+			return 0.0
+		return _field[_terrain.trail_index_of(cell * _terrain.resolution)]
 	if not _terrain.contains(cell):
 		return 0.0
 	return _field[_terrain.index_of(cell)]
+
+
+func _nearby_food_direction(worker: NaturalWorker, tick: int) -> Vector2i:
+	# Search only a short local neighborhood and follow walkable steps to food.
+	var candidates: Dictionary = {}
+	for source: FoodPatch in _sources:
+		if (source.stock() > 0 and worker.cell.distance_squared_to(source.cell) <= 16
+			and density(source.cell) < CROWD_LIMIT
+			and (source.kind != FoodPatch.Kind.INSECT or worker.responds_to_protein(tick))):
+			candidates[source.cell] = true
+	if candidates.is_empty():
+		return Vector2i.ZERO
+	var queue: Array[Vector2i] = [worker.cell]
+	var first: Dictionary = {worker.cell: Vector2i.ZERO}
+	var cursor := 0
+	while cursor < queue.size():
+		var current := queue[cursor]
+		cursor += 1
+		if candidates.has(current):
+			return first[current]
+		for direction: Vector2i in _terrain.neighbors_from(current):
+			var next := current + direction
+			if first.has(next) or worker.cell.distance_squared_to(next) > 16:
+				continue
+			first[next] = direction if current == worker.cell else first[current]
+			queue.append(next)
+	return Vector2i.ZERO

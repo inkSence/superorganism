@@ -19,32 +19,46 @@ func _init(terrain: Terrain) -> void:
 
 
 func target_from(origin: Vector2i) -> Vector2i:
-	if not _terrain.contains(origin) or _opened.size() >= MAX_OPENED:
+	if not _terrain.contains(origin) or _opened.size() >= MAX_OPENED * _terrain.resolution * _terrain.resolution:
 		return NO_CELL
 	var best := NO_CELL
 	var best_score := -1
 	for direction: Vector2i in Terrain.DIRECTIONS:
-		var cell: Vector2i = origin + direction
-		if not is_earth_cell(cell, _terrain.fine) or _terrain.contains(cell):
-			continue
-		var score := 0
-		for neighbor_direction: Vector2i in Terrain.DIRECTIONS:
-			if _terrain.contains(cell + neighbor_direction):
-				score += 1
-		if score > best_score or (score == best_score and (cell.y < best.y or (cell.y == best.y and cell.x < best.x))):
-			best = cell
-			best_score = score
+		for distance in range(1, 5 if _terrain.micro else 2):
+			var cell: Vector2i = origin + direction * distance
+			if _terrain.contains(cell):
+				continue
+			if not is_earth_cell(cell, _terrain.fine, _terrain.micro):
+				break
+			if _terrain.micro and _micro_dig_cells(origin, cell).is_empty():
+				break
+			var score := 0
+			for neighbor_direction: Vector2i in Terrain.DIRECTIONS:
+				if _terrain.contains(cell + neighbor_direction):
+					score += 1
+			if score > best_score or (score == best_score and (cell.y < best.y or (cell.y == best.y and cell.x < best.x))):
+				best = cell
+				best_score = score
+			break
 	return best
 
 
 func dig(origin: Vector2i, target: Vector2i, worker_id: int) -> bool:
-	if worker_id < 0 or _loads.has(worker_id) or _opened.size() >= MAX_OPENED:
+	if worker_id < 0 or _loads.has(worker_id) or _opened.size() >= MAX_OPENED * _terrain.resolution * _terrain.resolution:
 		return false
-	if not _terrain.contains(origin) or not is_earth_cell(target, _terrain.fine) or not _adjacent(origin, target):
+	if not _terrain.contains(origin) or not is_earth_cell(target, _terrain.fine, _terrain.micro) or not can_reach_target(origin, target):
 		return false
-	if not _terrain.open(target):
-		return false
-	_opened.append(target)
+	if _terrain.micro:
+		var cells := _micro_dig_cells(origin, target)
+		if cells.is_empty():
+			return false
+		for cell: Vector2i in cells:
+			_terrain.open(cell)
+			_opened.append(cell)
+	else:
+		if not _terrain.open(target):
+			return false
+		_opened.append(target)
 	_loads[worker_id] = true
 	return true
 
@@ -94,20 +108,21 @@ static func restore(snapshot: Dictionary, terrain: Terrain) -> Excavation:
 	var carried: Variant = snapshot.carried_by
 	var piles: Variant = snapshot.piles
 	var deposited: Variant = snapshot.deposited
+	var cells_per_load: int = terrain.resolution * terrain.resolution
 	if (
-		not cells is Array or cells.size() > MAX_OPENED
-		or not carried is Array or carried.size() > cells.size()
-		or not piles is Array or piles.size() > cells.size()
+		not cells is Array or cells.size() > MAX_OPENED * cells_per_load
+		or not carried is Array or carried.size() > cells.size() / cells_per_load
+		or not piles is Array or piles.size() > cells.size() / cells_per_load
 	):
 		return null
-	if typeof(deposited) != TYPE_INT or deposited < 0 or deposited > cells.size():
+	if typeof(deposited) != TYPE_INT or deposited < 0 or deposited > cells.size() / cells_per_load:
 		return null
 	var staged: Dictionary = {}
 	for cell_value: Variant in cells:
 		if not cell_value is Vector2i:
 			return null
 		var cell: Vector2i = cell_value
-		if not is_earth_cell(cell, terrain.fine) or terrain.contains(cell) or staged.has(cell):
+		if not is_earth_cell(cell, terrain.fine, terrain.micro) or terrain.contains(cell) or staged.has(cell):
 			return null
 		var adjacent := false
 		for direction: Vector2i in Terrain.DIRECTIONS:
@@ -137,7 +152,7 @@ static func restore(snapshot: Dictionary, terrain: Terrain) -> Excavation:
 			return null
 		restored_piles[cell] = units
 		total += units
-	if deposited != total or deposited + loads.size() != cells.size():
+	if deposited != total or (deposited + loads.size()) * cells_per_load != cells.size():
 		return null
 	var result := new(terrain)
 	for cell: Vector2i in cells:
@@ -149,11 +164,43 @@ static func restore(snapshot: Dictionary, terrain: Terrain) -> Excavation:
 	return result
 
 
-static func is_earth_cell(cell: Vector2i, fine: bool = false) -> bool:
+static func is_earth_cell(cell: Vector2i, fine: bool = false, micro: bool = false) -> bool:
+	if micro:
+		cell /= 4
 	var first := Vector2i(40, 33) if fine else FIRST_CELL
 	var last := Vector2i(56, 38) if fine else LAST_CELL
 	return cell.x >= first.x and cell.x <= last.x and cell.y >= first.y and cell.y <= last.y
 
 
-func _adjacent(a: Vector2i, b: Vector2i) -> bool:
-	return absi(a.x - b.x) + absi(a.y - b.y) == 1
+func _micro_dig_cells(origin: Vector2i, target: Vector2i) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	if not can_reach_target(origin, target) or _terrain.contains(target) or not is_earth_cell(target, true, true):
+		return result
+	result.append(target)
+	var delta := target - origin
+	var normal := Vector2i(signi(delta.x), signi(delta.y))
+	var tangent := Vector2i(-normal.y, normal.x)
+	for direction: Vector2i in [tangent, -tangent]:
+		for distance in range(1, 16):
+			var cell := target + direction * distance
+			if _terrain.contains(cell) or not is_earth_cell(cell, true, true):
+				break
+			result.append(cell)
+			if result.size() == 16:
+				return result
+	result.clear()
+	return result
+
+
+func can_reach_target(origin: Vector2i, target: Vector2i) -> bool:
+	if not _terrain.contains(origin):
+		return false
+	var delta := target - origin
+	var distance := absi(delta.x) + absi(delta.y)
+	if distance < 1 or distance > (4 if _terrain.micro else 1) or (delta.x != 0 and delta.y != 0):
+		return false
+	var direction := Vector2i(signi(delta.x), signi(delta.y))
+	for step in range(1, distance):
+		if not _terrain.contains(origin + direction * step):
+			return false
+	return true

@@ -14,6 +14,7 @@ func _run() -> void:
 	root.add_child(game)
 	await _wait_for_frames()
 	_expect(game._session.read_view()["tick"] > 0, "The game starts and advances automatically")
+	_expect(game._session.read_view()["world_size"] == Vector2i(384, 192), "The main game starts on the micro terrain")
 	game._foreground.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	var background_tick: int = game._session.read_view()["tick"]
 	await _wait_for_frames()

@@ -37,7 +37,7 @@ func wants_food() -> bool:
 
 
 func feed_from(worker: NaturalWorker) -> int:
-	if not wants_food() or worker.position.distance_to(Vector2(cell)) > NaturalWorker.CONTACT_RANGE:
+	if not wants_food() or worker.position.distance_to(Vector2(cell)) > worker.contact_range():
 		return 0
 	var intake := worker.use_for_care(1)
 	if intake == 0:

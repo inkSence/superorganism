@@ -3,6 +3,8 @@ extends "res://src/domain/colony/worker.gd"
 
 const MAX_ROUTE := 72
 const FINE_MAX_ROUTE := 144
+const MICRO_MAX_ROUTE := 288
+const MICRO_MAX_SPEED := 1.0
 const FOOD_CONTACT_TICKS := 8
 const SHARE_TICKS := 7
 const CONTACT_RANGE := 1.05
@@ -35,6 +37,7 @@ var _protein := 0
 var _brood_need_memory := 0
 var _route_limit := MAX_ROUTE
 var _fine: bool
+var _resolution := 1
 var _busy_ticks := 0
 var _activity := "rest"
 var _interaction_partner := -1
@@ -53,10 +56,11 @@ var _consumed_units := 0
 var _decision := ""
 
 
-func _init(individual_id: int, design: BodyDesign, nest: Vector2i, fine: bool = false) -> void:
+func _init(individual_id: int, design: BodyDesign, nest: Vector2i, fine: bool = false, resolution: int = 1) -> void:
 	super(individual_id, design, nest)
 	_fine = fine
-	_route_limit = FINE_MAX_ROUTE if fine else MAX_ROUTE
+	_resolution = resolution
+	_route_limit = MICRO_MAX_ROUTE if resolution == 4 else (FINE_MAX_ROUTE if fine else MAX_ROUTE)
 	_position = Vector2(nest)
 	_target = nest
 	_trip_path.append(_position)
@@ -197,7 +201,7 @@ func offer_food(recipient: RefCounted) -> int:
 	var other := recipient as NaturalColonyWorker
 	if other == null or other == self or not can_donate() or not other.wants_food():
 		return 0
-	if _position.distance_to(other.position) > CONTACT_RANGE:
+	if _position.distance_to(other.position) > contact_range():
 		return 0
 	if _crop == 1 and _energy - other._energy < 0.10:
 		return 0
@@ -213,6 +217,10 @@ func offer_food(recipient: RefCounted) -> int:
 	_interaction_partner = other.id
 	other._interaction_partner = id
 	return 1
+
+
+func contact_range() -> float:
+	return CONTACT_RANGE * (float(_resolution) if _resolution == 4 else 1.0)
 
 
 func use_for_care(max_units: int) -> int:
@@ -267,7 +275,8 @@ func advance(perception: Dictionary, policy: RefCounted, random: RandomNumberGen
 	_decision = ""
 	var energy_cost := body.energy_cost * (0.35 if _speed == 0.0 else 0.80)
 	if _fine:
-		energy_cost *= 0.72
+		# Microcell traversal can take more ticks for the same world distance.
+		energy_cost *= 0.58 if _resolution == 4 else 0.72
 	_energy = maxf(0.0, _energy - energy_cost)
 	if _crop > 0 and _energy <= _consumption_threshold():
 		_crop -= 1
@@ -308,7 +317,8 @@ func trail_strength() -> float:
 	var load := _protein if _protein_trip else _crop
 	if not _trip_has_food or not _returning or load == 0:
 		return 0.0
-	return (0.048 if _protein_trip else 0.096) / (1.0 + float(_trail_age) * 0.13)
+	var age := float(_trail_age) / float(_resolution) if _resolution == 4 else float(_trail_age)
+	return (0.048 if _protein_trip else 0.096) / (1.0 + age * 0.13)
 
 
 func liquid_return_source_cell() -> Variant:
@@ -386,14 +396,13 @@ static func valid_motion(data: Dictionary, terrain: RefCounted) -> bool:
 	if not point.is_finite() or not terrain.contains(start) or not terrain.contains(target):
 		return false
 	if start != target:
-		var delta: Vector2i = (target - start).abs()
-		if delta.x + delta.y != 1:
+		if (target - start) not in terrain.neighbors_from(start) if terrain.micro else (target - start).abs().x + (target - start).abs().y != 1:
 			return false
 	var expected := Geometry2D.get_closest_point_to_segment(point, Vector2(start), Vector2(target))
 	if point.distance_squared_to(expected) > 0.000001:
 		return false
 	if (
-		not _valid_measure(data.get("speed"), 0.0, 0.5)
+		not _valid_measure(data.get("speed"), 0.0, MICRO_MAX_SPEED if terrain.micro else 0.5)
 		or not _valid_measure(data.get("orientation"), -PI - 0.001, PI + 0.001)
 		or not _valid_route(data.get("trip_path"), terrain)
 		or not _valid_route(data.get("learned_path"), terrain)
@@ -471,9 +480,11 @@ func _correlated_choice(perception: Dictionary, policy_mode: int, random: Random
 	for index in options.size():
 		var candidate := options[index]
 		var scent := minf(left[index], right[index]) + 0.45 * absf(left[index] - right[index])
-		var steering := Vector2(_heading).dot(Vector2(candidate))
+		var steering := Vector2(_heading).normalized().dot(Vector2(candidate).normalized()) if _resolution == 4 else Vector2(_heading).dot(Vector2(candidate))
 		var bilateral := (right[index] - left[index]) * Vector2(_heading).cross(Vector2(candidate))
 		var score := (0.36 if policy_mode == ForagingPolicy.Mode.EXPLORE else 0.53) * steering
+		if _resolution == 4:
+			score += 1.4 * steering
 		score += 0.24 * bilateral + scent * preference
 		score += random.randf() * (0.91 if policy_mode == ForagingPolicy.Mode.EXPLORE else 0.79)
 		score -= crowd[index] * 0.16
@@ -498,14 +509,16 @@ func _follow_segment() -> void:
 	var pace := 0.35 if body.mode == BodyDesign.Mode.LIGHT else 0.265
 	if _activity == "trail":
 		pace += 0.04
-	var scale := 1.25 if _fine else 1.0
+	var scale := 4.0 if _resolution == 4 else (1.25 if _fine else 1.0)
 	pace *= scale
+	if _resolution == 4:
+		pace = minf(pace, 0.88 if body.mode == BodyDesign.Mode.CARRIER else MICRO_MAX_SPEED)
 	if turn_left > 0.33:
 		pace *= maxf(0.0, cos(turn_left)) * 0.75
 	var stride := 0.0 if turn_left >= PI * 0.5 else move_toward(_speed, pace, ACCELERATION * scale)
 	var previous := _position
 	_position = _position.move_toward(destination, stride)
-	_speed = previous.distance_to(_position)
+	_speed = stride if _resolution == 4 else previous.distance_to(_position)
 	if _position.is_equal_approx(destination):
 		_position = destination
 		cell = _target
@@ -552,7 +565,7 @@ func _may_use_memory(policy_mode: int) -> bool:
 
 
 static func _valid_route(route: Variant, terrain: RefCounted) -> bool:
-	if not route is PackedVector2Array or route.size() > (FINE_MAX_ROUTE if terrain.fine else MAX_ROUTE):
+	if not route is PackedVector2Array or route.size() > (MICRO_MAX_ROUTE if terrain.micro else (FINE_MAX_ROUTE if terrain.fine else MAX_ROUTE)):
 		return false
 	var previous := NO_CELL
 	var visited := {}
@@ -563,8 +576,7 @@ static func _valid_route(route: Variant, terrain: RefCounted) -> bool:
 		if Vector2(waypoint) != point or not terrain.contains(waypoint) or visited.has(waypoint):
 			return false
 		if previous != NO_CELL:
-			var delta := (waypoint - previous).abs()
-			if delta.x + delta.y != 1:
+			if waypoint - previous not in terrain.neighbors_from(previous) if terrain.micro else (waypoint - previous).abs().x + (waypoint - previous).abs().y != 1:
 				return false
 		visited[waypoint] = true
 		previous = waypoint

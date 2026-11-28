@@ -14,7 +14,7 @@ const Queen = preload("res://src/domain/colony/queen.gd")
 const Excavation = preload("res://src/domain/colony/excavation.gd")
 const SupplyLedger = preload("res://src/domain/colony/supply_ledger.gd")
 
-enum Scenario { LEGACY, SUPPLY_CRISIS, NATURAL, FINE }
+enum Scenario { LEGACY, SUPPLY_CRISIS, NATURAL, FINE, MICRO }
 
 const START_WORKERS := 12
 const START_RESERVE := 8
@@ -65,13 +65,13 @@ var _dig_targets: Dictionary[int, Vector2i] = {}
 
 
 func _init(seed: int = 42, scenario: int = Scenario.SUPPLY_CRISIS) -> void:
-	_terrain = Terrain.new(scenario == Scenario.FINE)
+	_terrain = Terrain.new(_has_diet(scenario), scenario == Scenario.MICRO)
 	_random.seed = seed
 	_scenario = scenario
 	_policy = ForagingPolicy.new(ForagingPolicy.Mode.BALANCED)
 	_future_body = BodyDesign.new(BodyDesign.Mode.LIGHT)
-	_field.resize(_terrain.size.x * _terrain.size.y)
-	if _scenario == Scenario.FINE:
+	_field.resize(_terrain.trail_size().x * _terrain.trail_size().y)
+	if _has_diet(_scenario):
 		_set_fine_food()
 	elif _scenario != Scenario.LEGACY:
 		_sources.append(FoodPatch.new(Terrain.FOOD_CELLS[0], NEAR_STOCK, 0))
@@ -89,17 +89,22 @@ func _init(seed: int = 42, scenario: int = Scenario.SUPPLY_CRISIS) -> void:
 
 func _set_fine_food() -> void:
 	var y := _terrain.surface_y
+	var scale := _terrain.resolution
 	_sources.assign([
-		FoodPatch.new(Vector2i(FINE_FOOD_X[0], y), FINE_NECTAR_STOCK, 0, FoodPatch.Kind.NECTAR),
-		FoodPatch.new(Vector2i(FINE_FOOD_X[1], y), FoodPatch.CAPACITY, FAR_RENEWAL_TICKS, FoodPatch.Kind.HONEYDEW),
-		FoodPatch.new(Vector2i(FINE_FOOD_X[2], y), FoodPatch.CAPACITY, 0, FoodPatch.Kind.INSECT),
-		FoodPatch.new(Vector2i(FINE_FOOD_X[3], y), FoodPatch.CAPACITY, 0, FoodPatch.Kind.INSECT),
-		FoodPatch.new(Vector2i(FINE_FOOD_X[4], y), FoodPatch.CAPACITY, FAR_RENEWAL_TICKS, FoodPatch.Kind.HONEYDEW),
+		FoodPatch.new(Vector2i(FINE_FOOD_X[0] * scale + scale / 4, y), FINE_NECTAR_STOCK, 0, FoodPatch.Kind.NECTAR),
+		FoodPatch.new(Vector2i(FINE_FOOD_X[1] * scale + scale / 4, y), FoodPatch.CAPACITY, FAR_RENEWAL_TICKS, FoodPatch.Kind.HONEYDEW),
+		FoodPatch.new(Vector2i(FINE_FOOD_X[2] * scale + scale / 4, y), FoodPatch.CAPACITY, 0, FoodPatch.Kind.INSECT),
+		FoodPatch.new(Vector2i(FINE_FOOD_X[3] * scale + scale / 4, y), FoodPatch.CAPACITY, 0, FoodPatch.Kind.INSECT),
+		FoodPatch.new(Vector2i(FINE_FOOD_X[4] * scale + scale / 4, y), FoodPatch.CAPACITY, FAR_RENEWAL_TICKS, FoodPatch.Kind.HONEYDEW),
 	])
 
 
-static func _has_individual_behavior(scenario: int) -> bool:
-	return scenario in [Scenario.NATURAL, Scenario.FINE]
+static func _has_individual_behavior(scenario: Variant) -> bool:
+	return scenario == Scenario.NATURAL or _has_diet(scenario)
+
+
+static func _has_diet(scenario: Variant) -> bool:
+	return scenario in [Scenario.FINE, Scenario.MICRO]
 
 
 func set_behavior(mode: int) -> void:
@@ -179,9 +184,12 @@ func read_view() -> Dictionary:
 			"queen": _queen.read_view(), "brood_items": brood_items,
 			"excavation": _excavation.read_view(),
 		})
-	if _scenario == Scenario.FINE:
+	if _has_diet(_scenario):
 		view["fine_terrain"] = true
 		view["protein_fed"] = _protein_fed
+	if _terrain.micro:
+		view["terrain_resolution"] = _terrain.resolution
+		view["field_size"] = _terrain.trail_size()
 	return view
 
 
@@ -209,13 +217,13 @@ func capture() -> Dictionary:
 			"queen": _queen.capture(), "excavation": _excavation.capture(),
 			"dig_targets": _dig_targets.duplicate(),
 		}
-	if _scenario == Scenario.FINE:
+	if _has_diet(_scenario):
 		state["protein_fed"] = _protein_fed
 	return state
 
 
 static func restore(snapshot: Dictionary) -> ColonyWorld:
-	var terrain := Terrain.new(snapshot.get("scenario") == Scenario.FINE)
+	var terrain := Terrain.new(_has_diet(snapshot.get("scenario")), snapshot.get("scenario") == Scenario.MICRO)
 	var nest: Variant = snapshot.get("nest_life")
 	var excavation: Excavation
 	if snapshot.has("nest_life_version") and (
@@ -225,7 +233,7 @@ static func restore(snapshot: Dictionary) -> ColonyWorld:
 		return null
 	if snapshot.has("nest_life"):
 		if (
-			snapshot.get("scenario") not in [Scenario.NATURAL, Scenario.FINE]
+			not _has_individual_behavior(snapshot.get("scenario", Scenario.LEGACY))
 			or not nest is Dictionary
 			or not nest.get("queen") is Dictionary
 			or not nest.get("dig_targets") is Dictionary
@@ -248,7 +256,7 @@ static func restore(snapshot: Dictionary) -> ColonyWorld:
 	world._deliveries = snapshot.deliveries
 	world._goal_progress = snapshot.goal_progress
 	world._next_id = snapshot.next_id
-	if world._scenario == Scenario.FINE:
+	if _has_diet(world._scenario):
 		world._protein_fed = snapshot.protein_fed
 	for index in range(world._sources.size()):
 		world._sources[index].restore_stock(snapshot.stocks[index])
@@ -352,8 +360,8 @@ func _harvest_local_food(worker: NaturalWorker, source: FoodPatch) -> void:
 
 func _tend_nest(worker: NaturalWorker) -> bool:
 	for individual: NaturalBrood in _brood:
-		if _scenario == Scenario.FINE:
-			if individual.wants_food() and worker.position.distance_to(Vector2(individual.cell)) <= NaturalWorker.CONTACT_RANGE:
+		if _has_diet(_scenario):
+			if individual.wants_food() and worker.position.distance_to(Vector2(individual.cell)) <= NaturalWorker.CONTACT_RANGE * _terrain.resolution:
 				worker.observe_brood_need()
 			var protein := individual.feed_protein_from(worker)
 			if protein > 0:
@@ -372,6 +380,8 @@ func _tend_nest(worker: NaturalWorker) -> bool:
 		if individual.cell != _queen.cell or individual.stage() != "egg":
 			continue
 		var offset := Vector2i.LEFT if individual.id % 2 == 0 else Vector2i.RIGHT
+		if _terrain.micro and offset not in _terrain.neighbors_from(individual.cell):
+			continue
 		if individual.carry_toward(individual.cell + offset, worker, _terrain):
 			return true
 	if worker.responds_to_soil(_habitat.density(worker.cell) - 1, _tick):
@@ -388,9 +398,10 @@ func _handle_soil_load(worker: NaturalWorker) -> bool:
 		var target: Vector2i = _dig_targets[worker.id]
 		_dig_targets.erase(worker.id)
 		if _excavation.dig(worker.cell, target, worker.id):
+			var neighbors := _terrain.neighbors_from(worker.cell) if _terrain.micro else Terrain.DIRECTIONS
 			for direction: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 				var destination := worker.cell + direction
-				if destination != target and _terrain.contains(destination):
+				if destination != target and direction in neighbors and _terrain.contains(destination):
 					return worker.travel_for_service(destination, "carry_soil")
 	if _excavation.has_load(worker.id) and _excavation.deposit(worker.cell, worker.id):
 		return worker.begin_service("rest", 2)
@@ -457,7 +468,7 @@ func _deposit_natural_trail(worker: NaturalWorker) -> void:
 	if worker.speed <= 0.0:
 		return
 	var tile := Vector2i(worker.position.round())
-	var index := _terrain.index_of(tile)
+	var index := _terrain.trail_index_of(tile)
 	var concentration := _field[index]
 	var density := maxi(0, _habitat.density(tile) - 1)
 	var potential := worker.trail_strength() * worker.speed
@@ -505,7 +516,7 @@ func _claim_id() -> int:
 
 func _make_worker(id: int, design: BodyDesign, cell: Vector2i = Vector2i(-1, -1)) -> Worker:
 	if _has_individual_behavior(_scenario):
-		var worker := NaturalWorker.new(id, design, _terrain.nest if cell.x < 0 else cell, _terrain.fine)
+		var worker := NaturalWorker.new(id, design, _terrain.nest if cell.x < 0 else cell, _terrain.fine, _terrain.resolution)
 		if id % 4 == 0:
 			worker.setup_resident()
 		return worker
@@ -530,7 +541,7 @@ func _update_goal() -> void:
 static func _valid_snapshot(snapshot: Dictionary, terrain: Terrain) -> bool:
 	var scenario: Variant = snapshot.get("scenario", Scenario.LEGACY)
 	if (
-		not _integer_in(scenario, Scenario.LEGACY, Scenario.FINE)
+		not _integer_in(scenario, Scenario.LEGACY, Scenario.MICRO)
 		or typeof(snapshot.get("rng")) != TYPE_INT
 		or not ForagingPolicy.accepts(snapshot.get("behavior"))
 		or not BodyDesign.accepts(snapshot.get("morphology"))
@@ -550,8 +561,8 @@ static func _valid_snapshot(snapshot: Dictionary, terrain: Terrain) -> bool:
 			return false
 	if _has_individual_behavior(scenario) and not _valid_biology(snapshot.get("biology")):
 		return false
-	var expected_sources := FINE_FOOD_X.size() if scenario == Scenario.FINE else Terrain.FOOD_CELLS.size()
-	if scenario == Scenario.FINE and (
+	var expected_sources := FINE_FOOD_X.size() if _has_diet(scenario) else Terrain.FOOD_CELLS.size()
+	if _has_diet(scenario) and (
 		not snapshot.has_all(["nest_life", "nest_life_version"])
 		or not _integer_in(snapshot.get("protein_fed"), 0, 1_000_000_000)
 	):
@@ -560,12 +571,12 @@ static func _valid_snapshot(snapshot: Dictionary, terrain: Terrain) -> bool:
 		snapshot.stocks.size() != expected_sources
 		or snapshot.workers.size() + snapshot.brood.size() > MAX_POPULATION
 		or snapshot.brood.size() > MAX_BROOD
-		or snapshot.field.size() != terrain.size.x * terrain.size.y
+		or snapshot.field.size() != terrain.trail_size().x * terrain.trail_size().y
 	):
 		return false
 	for index in range(snapshot.stocks.size()):
 		var capacity := NEAR_STOCK if index == 0 and scenario != Scenario.LEGACY else FoodPatch.CAPACITY
-		if index == 0 and scenario == Scenario.FINE:
+		if index == 0 and _has_diet(scenario):
 			capacity = FINE_NECTAR_STOCK
 		if not _integer_in(snapshot.stocks[index], 0, capacity):
 			return false
@@ -581,7 +592,7 @@ static func _valid_snapshot(snapshot: Dictionary, terrain: Terrain) -> bool:
 			return false
 		if _has_individual_behavior(scenario) and not NaturalWorker.valid_motion(data, terrain):
 			return false
-		if scenario == Scenario.FINE and not data.has_all(["protein", "protein_trip", "brood_need_memory"]):
+		if _has_diet(scenario) and not data.has_all(["protein", "protein_trip", "brood_need_memory"]):
 			return false
 		if migrating_natural:
 			# P0 never assigned nest-work activities, even though some were reserved.
@@ -619,16 +630,16 @@ static func _valid_snapshot(snapshot: Dictionary, terrain: Terrain) -> bool:
 
 static func _valid_nest_work(nest: Dictionary, workers: Dictionary, brood_carriers: Dictionary, terrain: Terrain) -> bool:
 	var soil_carriers: Array = nest.excavation.carried_by
+	var excavation := Excavation.new(terrain)
 	for id: Variant in nest.dig_targets:
 		var worker: Dictionary = workers.get(id, {})
 		var target: Variant = nest.dig_targets[id]
 		if (
-			not id is int or not target is Vector2i or not Excavation.is_earth_cell(target, terrain.fine)
+			not id is int or not target is Vector2i or not Excavation.is_earth_cell(target, terrain.fine, terrain.micro)
 			or worker.get("activity") != "dig"
 		):
 			return false
-		var offset: Vector2i = (target - worker.cell).abs()
-		if offset.x + offset.y != 1 or worker.cell != worker.target:
+		if not excavation.can_reach_target(worker.cell, target) or worker.cell != worker.target:
 			return false
 	for id: int in soil_carriers:
 		if not workers.has(id):
@@ -674,7 +685,7 @@ static func _valid_worker(data: Dictionary, terrain: Terrain) -> bool:
 		typeof(data.get("cell")) == TYPE_VECTOR2I
 		and terrain.contains(data.cell)
 		and typeof(data.get("heading")) == TYPE_VECTOR2I
-		and data.heading in Terrain.DIRECTIONS
+		and (data.heading in Terrain.DIRECTIONS or (terrain.micro and data.heading.abs() == Vector2i.ONE))
 		and typeof(energy) == TYPE_FLOAT and energy > 0.0 and energy <= 1.0
 		and _integer_in(data.get("cargo"), 0, design.capacity)
 		and typeof(empty_return) == TYPE_BOOL and (not empty_return or data.cargo == 0)

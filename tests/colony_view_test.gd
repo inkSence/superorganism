@@ -113,6 +113,7 @@ func _run() -> void:
 	_expect(board._world_rect().is_equal_approx(original), "Overview restores the original frame")
 	_test_formicarium_view(view, snapshot)
 	await _test_fine_view(view)
+	_test_micro_view(view)
 
 	if _failures == 0:
 		print("Colony view tests passed.")
@@ -265,6 +266,46 @@ func _test_fine_view(view: ColonyView) -> void:
 	_expect(board._poses[27].food_return_kind.is_empty() and board._poses[28].food_return_kind.is_empty()
 		and view._nutrition.text.contains("0 mit Zucker · 0 mit Insekt"),
 		"A same-tick refresh removes map badges and counts after finishing food trips")
+
+
+func _test_micro_view(view: ColonyView) -> void:
+	var mask := PackedByteArray()
+	mask.resize(384 * 192)
+	mask[40 * 384 + 44] = 1
+	var field := PackedFloat32Array()
+	field.resize(96 * 48)
+	field[12 * 96 + 11] = 0.5
+	var snapshot := _snapshot()
+	snapshot.merge({
+		"fine_terrain": true, "terrain_resolution": 4, "world_size": Vector2i(384, 192),
+		"field_size": Vector2i(96, 48), "field": field, "surface_y": 20, "walkable": mask,
+		"workers": [{"id": 41, "position": Vector2(44, 40), "speed": 1.0, "activity": "trail"}],
+	}, true)
+	view.show_paused(false)
+	view.present(snapshot)
+	var board := view._board
+	var image := board._fine_passages.get_image()
+	_expect(image.get_size() == Vector2i(384, 192) and image.get_pixel(44, 40).a == 1.0
+		and image.get_pixel(45, 40).a == 0.0, "Micro terrain preserves individual open and solid cells")
+	_expect(board._trail_texture != null and board._trail_texture.get_size() == Vector2(96, 48),
+		"The coarse pheromone field remains available across the micro world")
+	var pose = board._poses[41]
+	snapshot["tick"] = 1
+	snapshot["workers"][0]["position"] = Vector2(45, 40)
+	view.present(snapshot)
+	_expect(board._poses[41] == pose and pose.sample_position(0.5) == Vector2(44.5, 40),
+		"Micro-cell movement interpolates without resetting the ant pose")
+	var world := board._world_rect()
+	_expect(is_equal_approx(board._source_scale(world.size.x / 384.0),
+		clampf(world.size.x / 96.0 * 0.096, 0.80, 4.2)), "Source artwork keeps its world scale")
+	var old_texture = board._fine_passages
+	board._zoom_between(board.size * 0.5, board.size * 0.5, 2.0)
+	_expect(board._fine_passages == old_texture, "Camera movement reuses the micro terrain mask")
+	mask[40 * 384 + 45] = 1
+	snapshot["walkable"] = mask
+	view.present(snapshot)
+	_expect(board._fine_passages.get_image().get_pixel(45, 40).a == 1.0,
+		"Excavation updates the corresponding micro terrain cell")
 
 
 func _snapshot() -> Dictionary:

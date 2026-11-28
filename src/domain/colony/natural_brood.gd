@@ -184,7 +184,7 @@ func _release_carrier() -> void:
 
 
 func _is_near(worker: NaturalWorker) -> bool:
-	return worker.is_available() and worker.position.distance_to(Vector2(cell)) <= NaturalWorker.CONTACT_RANGE
+	return worker.is_available() and worker.position.distance_to(Vector2(cell)) <= worker.contact_range()
 
 
 static func _pupation_age(design: BodyDesign) -> int:

@@ -38,6 +38,7 @@ func _initialize() -> void:
 	assert(excavation.target_from(origin) == Excavation.NO_CELL)
 	_test_restore_rejects_invalid_snapshots()
 	_test_planned_target_remains_valid()
+	_test_micro_excavation()
 	print("Excavation domain tests passed.")
 	quit(0)
 
@@ -78,3 +79,24 @@ func _test_planned_target_remains_valid() -> void:
 	assert(terrain.open(Vector2i(25, 18)))
 	assert(excavation.target_from(first) != planned)
 	assert(excavation.dig(first, planned, 2))
+
+
+func _test_micro_excavation() -> void:
+	var terrain := Terrain.new(false, true)
+	var excavation := Excavation.new(terrain)
+	var origin := terrain.nest
+	var target := excavation.target_from(origin)
+	assert(target == Vector2i(193, 132) and excavation.can_reach_target(origin, target))
+	assert(excavation.dig(origin, target, 7))
+	var snapshot: Dictionary = excavation.capture()
+	assert(snapshot.opened_cells.size() == 16 and snapshot.carried_by == [7])
+	for cell: Vector2i in snapshot.opened_cells:
+		assert(cell.y == target.y and terrain.contains(cell))
+	var restored_terrain := Terrain.new(false, true)
+	var restored := Excavation.restore(snapshot, restored_terrain)
+	assert(restored != null and restored.capture() == snapshot)
+	assert(restored.deposit(origin, 7))
+	assert(Excavation.restore(restored.capture(), Terrain.new(false, true)) != null)
+	var invalid: Dictionary = snapshot.duplicate(true)
+	invalid.opened_cells.pop_back()
+	assert(Excavation.restore(invalid, Terrain.new(false, true)) == null)

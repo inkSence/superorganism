@@ -422,6 +422,8 @@ class ColonyBoard extends Control:
 	var _soil_carriers: Array = []
 	var _passages: Array[Rect2] = []
 	var _fine_terrain := false
+	var _terrain_resolution := 1
+	var _field_size := Vector2i.ONE
 	var _fine_passages: ImageTexture
 	var _trail_texture: ImageTexture
 	var _pan := Vector2.ZERO
@@ -513,12 +515,16 @@ class ColonyBoard extends Control:
 		_soil_carriers = excavation.get("carried_by", [])
 		var walkable: PackedByteArray = snapshot.get("walkable", PackedByteArray())
 		var fine: bool = snapshot.get("fine_terrain", false)
-		var geometry_changed := _world_size != world_size or walkable != _walkable or fine != _fine_terrain or surface != _surface
+		var resolution := maxi(1, int(snapshot.get("terrain_resolution", 1)))
+		var geometry_changed := _world_size != world_size or walkable != _walkable or fine != _fine_terrain or surface != _surface or resolution != _terrain_resolution
+		_terrain_resolution = resolution
+		_field_size = snapshot.get("field_size", world_size)
 		_surface = surface
 		_fine_terrain = fine
 		if geometry_changed:
 			_world_size = world_size
 			_walkable = walkable.duplicate()
+			_canvas.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if resolution > 1 else CanvasItem.TEXTURE_FILTER_NEAREST
 			_cache_passages()
 			_redraw_world()
 		_update_poses(snapshot, geometry_changed)
@@ -542,10 +548,10 @@ class ColonyBoard extends Control:
 				continue
 			var id: int = worker["id"]
 			var pose: AntPose = _poses.get(id)
-			if pose == null or pose.position.distance_squared_to(worker["position"]) > 1.1:
+			if pose == null or pose.position.distance_squared_to(worker["position"]) > 1.1 * _terrain_resolution * _terrain_resolution:
 				pose = AntPose.new(id, worker)
 			else:
-				pose.advance(worker, new_tick)
+				pose.advance(worker, new_tick, _terrain_resolution)
 			current[id] = pose
 			var cell := Vector2i(pose.position.round())
 			if pose.activity == "drink" and _honeydew_cells.has(cell):
@@ -555,10 +561,10 @@ class ColonyBoard extends Control:
 		if queen is Dictionary and (queen.has("position") or queen.has("cell")):
 			var visual: Dictionary = queen.duplicate()
 			visual["position"] = Vector2(queen.get("position", queen.get("cell", _nest)))
-			if _queen == null or _queen.position.distance_squared_to(visual["position"]) > 1.1:
+			if _queen == null or _queen.position.distance_squared_to(visual["position"]) > 1.1 * _terrain_resolution * _terrain_resolution:
 				_queen = AntPose.new(-1, visual, true)
 			else:
-				_queen.advance(visual, new_tick)
+				_queen.advance(visual, new_tick, _terrain_resolution)
 		else:
 			_queen = null
 
@@ -574,7 +580,7 @@ class ColonyBoard extends Control:
 		if _walkable.size() != _world_size.x * _world_size.y:
 			return
 		if _fine_terrain:
-			_fine_passages = _smooth_passage_texture()
+			_fine_passages = _micro_passage_texture() if _terrain_resolution > 1 else _smooth_passage_texture()
 			return
 		for y in range(_world_size.y):
 			var x := 0
@@ -586,6 +592,21 @@ class ColonyBoard extends Control:
 				while x < _world_size.x and _walkable[y * _world_size.x + x]:
 					x += 1
 				_passages.append(Rect2(start, y, x - start, 1))
+
+	func _micro_passage_texture() -> ImageTexture:
+		# One pixel per simulation cell preserves excavated geometry without a 16x texture.
+		var rgba := PackedByteArray()
+		rgba.resize(_world_size.x * _world_size.y * 4)
+		var color := TUNNEL.to_rgba32()
+		for index in _walkable.size():
+			if index / _world_size.x < _surface or not _walkable[index]:
+				continue
+			var offset := index * 4
+			rgba[offset] = (color >> 24) & 255
+			rgba[offset + 1] = (color >> 16) & 255
+			rgba[offset + 2] = (color >> 8) & 255
+			rgba[offset + 3] = 255
+		return ImageTexture.create_from_image(Image.create_from_data(_world_size.x, _world_size.y, false, Image.FORMAT_RGBA8, rgba))
 
 	func _smooth_passage_texture() -> ImageTexture:
 		const SUBDIVISIONS := 4
@@ -667,7 +688,7 @@ class ColonyBoard extends Control:
 		return ImageTexture.create_from_image(Image.create_from_data(width, height, false, Image.FORMAT_RGBA8, rgba))
 
 	func _update_trails(field: PackedFloat32Array) -> void:
-		if field.size() != _world_size.x * _world_size.y:
+		if _field_size.x <= 0 or _field_size.y <= 0 or field.size() != _field_size.x * _field_size.y:
 			_trail_texture = null
 			return
 		var pixels := PackedByteArray()
@@ -679,8 +700,8 @@ class ColonyBoard extends Control:
 			pixels[offset + 1] = 216
 			pixels[offset + 2] = 164
 			pixels[offset + 3] = roundi(tint * 158.0)
-		var trail := Image.create_from_data(_world_size.x, _world_size.y, false, Image.FORMAT_RGBA8, pixels)
-		if _trail_texture == null or _trail_texture.get_size() != Vector2(_world_size):
+		var trail := Image.create_from_data(_field_size.x, _field_size.y, false, Image.FORMAT_RGBA8, pixels)
+		if _trail_texture == null or _trail_texture.get_size() != Vector2(_field_size):
 			_trail_texture = ImageTexture.create_from_image(trail)
 		else:
 			_trail_texture.update(trail)
@@ -710,7 +731,7 @@ class ColonyBoard extends Control:
 	func _draw_soil_details() -> void:
 		var rect := _world_rect()
 		var cell_size := rect.size.x / _world_size.x
-		SoilProfileArt.draw_details(_soil_details, _ground_rect(rect), cell_size, Rect2(Vector2.ZERO, size))
+		SoilProfileArt.draw_details(_soil_details, _ground_rect(rect), cell_size * _terrain_resolution, Rect2(Vector2.ZERO, size))
 		for passage: Rect2 in _passages:
 			var bounds := Rect2(rect.position + passage.position * cell_size, passage.size * cell_size)
 			_soil_details.draw_rect(bounds, Color("#3f2a21"))
@@ -734,12 +755,12 @@ class ColonyBoard extends Control:
 
 	func _draw_resources(rect: Rect2, cell_size: float) -> void:
 		var nest_center := _cell_center(_nest, rect, cell_size)
-		var nest_radius := clampf(cell_size * 0.58, 6.0, 18.0)
+		var nest_radius := clampf(cell_size * _terrain_resolution * 0.58, 6.0, 18.0)
 		_canvas.draw_circle(nest_center, nest_radius, Color("#574533"), true, -1.0, true)
 		_canvas.draw_arc(nest_center, nest_radius, 0, TAU, 20, NEST, 1.5, true)
 		_canvas.draw_circle(nest_center, nest_radius * 0.29, NEST, true, -1.0, true)
 		for pile: Dictionary in _soil_piles:
-			_draw_loose_soil(_cell_center(pile.cell, rect, cell_size), cell_size, pile.units)
+			_draw_loose_soil(_cell_center(pile.cell, rect, cell_size), cell_size * _terrain_resolution, pile.units)
 
 	func _draw_loose_soil(center: Vector2, cell_size: float, units: int) -> void:
 		var grain := maxf(1.0, cell_size * 0.075)
@@ -763,10 +784,10 @@ class ColonyBoard extends Control:
 			_draw_source(source, rect, cell_size)
 
 	func _source_scale(cell_size: float) -> float:
-		return clampf(cell_size * (0.096 if _fine_terrain else 0.078), 0.80, 4.2)
+		return clampf(cell_size * _terrain_resolution * (0.096 if _fine_terrain else 0.078), 0.80, 4.2)
 
 	func _source_ground(cell: Vector2i, rect: Rect2, cell_size: float) -> Vector2:
-		return _cell_center(cell, rect, cell_size) - Vector2(0, cell_size * 0.45)
+		return _cell_center(cell, rect, cell_size) - Vector2(0, cell_size * _terrain_resolution * 0.45)
 
 	func _honeydew_droplet(cell: Vector2i, rect: Rect2, cell_size: float) -> Vector2:
 		return _source_ground(cell, rect, cell_size) + FoodSourceArt.HONEYDEW_DROPLET * _source_scale(cell_size)
@@ -797,10 +818,10 @@ class ColonyBoard extends Control:
 		FoodSourceArt.draw(_food_canvas, ground, art_scale, kind, fullness)
 
 		# Detailed values are available in analysis views and on close inspection.
-		if _fine_terrain and _analysis == 0 and cell_size < 27.0 and not exhausted:
+		if _fine_terrain and _analysis == 0 and cell_size * _terrain_resolution < 27.0 and not exhausted:
 			return
 		var caption := "Leer" if exhausted else str(stock)
-		if cell_size >= 27.0 and _fine_terrain:
+		if cell_size * _terrain_resolution >= 27.0 and _fine_terrain:
 			var names := {"nectar": "Nektar", "honeydew": "Honigtau", "insect": "Insekt"}
 			caption = "%d/%d" % [stock, initial_stock] if finite else str(stock)
 			if exhausted:
@@ -820,19 +841,19 @@ class ColonyBoard extends Control:
 				-1.0, 13, EXHAUSTED if exhausted else Color("#fff0ce"))
 
 	func _draw_workers(rect: Rect2, cell_size: float) -> void:
-		var radius := clampf(cell_size * 0.18, 2.1, 6.5)
-		var ant_cell_size := maxf(cell_size, 8.0) if _fine_terrain else cell_size
+		var radius := clampf(cell_size * _terrain_resolution * 0.18, 2.1, 6.5)
+		var ant_cell_size := maxf(cell_size * _terrain_resolution, 8.0) if _fine_terrain else cell_size * _terrain_resolution
 		var empty_returns := PackedVector2Array()
 		var sugar_returns := PackedVector2Array()
 		var insect_returns := PackedVector2Array()
 		var blend := clampf(_snapshot_age / STEP_SECONDS, 0.0, 1.0)
 		var visual_time := (float(_shown_tick - 1) + blend) * STEP_SECONDS
-		var visible_bounds := Rect2(Vector2.ZERO, size).grow(maxf(cell_size, 12.0))
+		var visible_bounds := Rect2(Vector2.ZERO, size).grow(maxf(ant_cell_size, 12.0))
 		_draw_food_transfers(rect, cell_size, blend)
 		if _queen != null:
 			var location := _cell_center(_queen.sample_position(blend), rect, cell_size)
 			if visible_bounds.has_point(location):
-				_queen.draw(_canvas, location, cell_size, _queen.facing_at(blend), blend, visual_time, _analysis)
+				_queen.draw(_canvas, location, ant_cell_size, _queen.facing_at(blend), blend, visual_time, _analysis)
 		for worker: Dictionary in _workers:
 			var pose: AntPose = _poses.get(int(worker.get("id", -1)))
 			if pose != null:
@@ -910,7 +931,7 @@ class ColonyBoard extends Control:
 		var other := _sharing_partner(pose)
 		if other != null:
 			var distance := position.distance_to(other.sample_position(blend))
-			var separation := maxf(0.0, (0.67 - distance) * 0.5)
+			var separation := maxf(0.0, (0.67 * _terrain_resolution - distance) * 0.5)
 			position -= Vector2.from_angle(pose.angle) * separation
 		return _cell_center(position, rect, cell_size)
 
@@ -927,8 +948,8 @@ class ColonyBoard extends Control:
 			var end := _display_center(other, rect, cell_size, blend)
 			if not bounds.has_point(start) and not bounds.has_point(end):
 				continue
-			start += Vector2.from_angle(pose.angle) * cell_size * 0.28 * pose.shape
-			end += Vector2.from_angle(other.angle) * cell_size * 0.28 * other.shape
+			start += Vector2.from_angle(pose.angle) * cell_size * _terrain_resolution * 0.28 * pose.shape
+			end += Vector2.from_angle(other.angle) * cell_size * _terrain_resolution * 0.28 * other.shape
 			if _analysis >= 2:
 				_canvas.draw_line(start, end, MINT, maxf(1.2, cell_size * 0.035), true)
 				_canvas.draw_circle(start.lerp(end, 0.5), maxf(1.1, cell_size * 0.044), MINT)
@@ -942,7 +963,7 @@ class ColonyBoard extends Control:
 			var position := Vector2(brood.get("position", brood.get("cell", _nest)))
 			var center := _cell_center(position, rect, cell_size)
 			var stage := str(brood.get("stage", "egg"))
-			var display_size := maxf(cell_size, 8.0) if _fine_terrain else cell_size
+			var display_size := maxf(cell_size * _terrain_resolution, 8.0) if _fine_terrain else cell_size * _terrain_resolution
 			var radius := AntPose.brood_radius(display_size, stage)
 			AntPose.draw_brood_item(_canvas, center, radius, stage)
 			if brood.get("status") == "feeding":
