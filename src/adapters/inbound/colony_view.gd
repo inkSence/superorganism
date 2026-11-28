@@ -367,10 +367,10 @@ func _label(caption: String, font_size: int, color: Color, wrap: bool = false) -
 class ColonyBoard extends Control:
 	const AntPose := preload("res://src/adapters/inbound/ant_presentation.gd")
 	const FoodSourceArt := preload("res://src/adapters/inbound/food_source_art.gd")
+	const SoilProfileArt := preload("res://src/adapters/inbound/soil_profile_art.gd")
+	const SOIL_PROFILE := preload("res://src/adapters/inbound/soil_profile.gdshader")
+	const TUNNEL_RELIEF := preload("res://src/adapters/inbound/tunnel_relief.gdshader")
 	const STEP_SECONDS := 0.05
-	const SKY := Color("#718778")
-	const SOIL := Color("#73543d")
-	const DEEP_SOIL := Color("#4a3028")
 	const TUNNEL := Color("#261e18")
 	const FOOD := Color("#f1bd76")
 	const EXHAUSTED := Color("#efaa92")
@@ -379,6 +379,9 @@ class ColonyBoard extends Control:
 
 	var _canvas: Node2D
 	var _landscape: Node2D
+	var _soil_base: ColorRect
+	var _soil_details: Node2D
+	var _tunnel_canvas: Node2D
 	var _food_canvas: Node2D
 	var _world_size := Vector2i.ONE
 	var _surface := 0
@@ -409,6 +412,21 @@ class ColonyBoard extends Control:
 		_landscape = Node2D.new()
 		add_child(_landscape)
 		_landscape.draw.connect(_draw_landscape)
+		_soil_base = ColorRect.new()
+		_soil_base.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var profile := ShaderMaterial.new()
+		profile.shader = SOIL_PROFILE
+		_soil_base.material = profile
+		add_child(_soil_base)
+		_soil_details = Node2D.new()
+		add_child(_soil_details)
+		_soil_details.draw.connect(_draw_soil_details)
+		_tunnel_canvas = Node2D.new()
+		var relief := ShaderMaterial.new()
+		relief.shader = TUNNEL_RELIEF
+		_tunnel_canvas.material = relief
+		add_child(_tunnel_canvas)
+		_tunnel_canvas.draw.connect(_draw_fine_passages)
 		_food_canvas = Node2D.new()
 		add_child(_food_canvas)
 		_food_canvas.draw.connect(_draw_sources)
@@ -438,7 +456,12 @@ class ColonyBoard extends Control:
 		_canvas.queue_redraw()
 
 	func _redraw_world() -> void:
+		var ground := _ground_rect(_world_rect())
+		_soil_base.position = ground.position
+		_soil_base.size = ground.size
 		_landscape.queue_redraw()
+		_soil_details.queue_redraw()
+		_tunnel_canvas.queue_redraw()
 		_food_canvas.queue_redraw()
 		_canvas.queue_redraw()
 
@@ -463,8 +486,7 @@ class ColonyBoard extends Control:
 			_world_size = world_size
 			_walkable = walkable.duplicate()
 			_cache_passages()
-			_landscape.queue_redraw()
-			_food_canvas.queue_redraw()
+			_redraw_world()
 		_update_poses(snapshot, geometry_changed)
 		_update_trails(snapshot.get("field", PackedFloat32Array()))
 		_canvas.queue_redraw()
@@ -629,18 +651,30 @@ class ColonyBoard extends Control:
 		var extent := Vector2(_world_size) * scale_factor
 		return Rect2((size - extent) * 0.5 + _pan, extent)
 
+	func _ground_rect(rect: Rect2) -> Rect2:
+		var surface_height := rect.size.y * float(_surface) / _world_size.y
+		return Rect2(rect.position + Vector2(0, surface_height),
+			Vector2(rect.size.x, rect.size.y - surface_height))
+
 	func _draw_landscape() -> void:
 		var rect := _world_rect()
-		var cell_size := rect.size.x / _world_size.x
 		_landscape.draw_rect(Rect2(Vector2.ZERO, size), Color("#1a231b"))
-		_draw_geology(rect, cell_size)
-		if _fine_passages:
-			_landscape.draw_texture_rect(_fine_passages, rect, false)
+		var sky_height := _ground_rect(rect).position.y - rect.position.y
+		SoilProfileArt.draw_sky(_landscape, Rect2(rect.position, Vector2(rect.size.x, sky_height)))
+
+	func _draw_soil_details() -> void:
+		var rect := _world_rect()
+		var cell_size := rect.size.x / _world_size.x
+		SoilProfileArt.draw_details(_soil_details, _ground_rect(rect), cell_size, Rect2(Vector2.ZERO, size))
 		for passage: Rect2 in _passages:
 			var bounds := Rect2(rect.position + passage.position * cell_size, passage.size * cell_size)
-			_landscape.draw_rect(bounds, Color("#3f2a21"))
-			_landscape.draw_rect(bounds.grow(-cell_size * 0.07), TUNNEL)
-		_landscape.draw_rect(rect, Color("#98ab93"), false, 1.0)
+			_soil_details.draw_rect(bounds, Color("#3f2a21"))
+			_soil_details.draw_rect(bounds.grow(-cell_size * 0.07), TUNNEL)
+		_soil_details.draw_rect(rect, Color("#98ab93"), false, 1.0)
+
+	func _draw_fine_passages() -> void:
+		if _fine_passages:
+			_tunnel_canvas.draw_texture_rect(_fine_passages, _world_rect(), false)
 
 	func _draw_board() -> void:
 		var rect := _world_rect()
@@ -652,56 +686,6 @@ class ColonyBoard extends Control:
 		_draw_brood(rect, cell_size)
 		_draw_workers(rect, cell_size)
 
-	func _draw_geology(rect: Rect2, cell_size: float) -> void:
-		var surface_height := float(_surface) * cell_size
-		var horizon := rect.position + Vector2(0.0, surface_height)
-		var depth := rect.size.y - surface_height
-		_landscape.draw_rect(rect, DEEP_SOIL)
-		if surface_height > 1.0:
-			_landscape.draw_rect(Rect2(rect.position, Vector2(rect.size.x, surface_height)), SKY)
-			_landscape.draw_circle(rect.position + Vector2(rect.size.x * 0.79, surface_height * 0.26),
-				surface_height * 0.14, Color("#cfb983"), true, -1.0, true)
-			_draw_horizon(horizon, rect.size.x, surface_height, 0.53, 0.9, Color("#65756a"))
-			_draw_horizon(horizon, rect.size.x, surface_height, 0.32, 2.6, Color("#465c4d"))
-			_landscape.draw_line(horizon, horizon + Vector2(rect.size.x, 0), Color("#b1a178"), 2.0)
-		var strata := PackedVector2Array([horizon, horizon + Vector2(rect.size.x, 0)])
-		for index in range(30, -1, -1):
-			var ratio := float(index) / 30.0
-			strata.append(horizon + Vector2(rect.size.x * ratio,
-				depth * (0.54 + sin(ratio * TAU * 1.7) * 0.042 + sin(ratio * TAU * 3.0) * 0.022)))
-		_landscape.draw_colored_polygon(strata, SOIL)
-		var random := RandomNumberGenerator.new()
-		random.seed = 5033
-		for index in range(112):
-			var point := horizon + Vector2(random.randf_range(0.013, 0.987) * rect.size.x,
-				random.randf_range(0.022, 0.980) * depth)
-			var pebble_size := random.randf_range(0.036, 0.23) * cell_size
-			if not Rect2(Vector2.ZERO, size).grow(pebble_size).has_point(point):
-				continue
-			var quality := Color(0.81, 0.63, 0.45, 0.16) if index % 3 == 0 else Color(0.16, 0.10, 0.08, 0.28)
-			_landscape.draw_colored_polygon(PackedVector2Array([
-				point + Vector2(-pebble_size, 0), point + Vector2(0, -pebble_size * 0.56),
-				point + Vector2(pebble_size * 0.9, -pebble_size * 0.2), point + Vector2(pebble_size * 0.25, pebble_size * 0.46),
-			]), quality)
-		for index in range(14):
-			var column := float(index + 1) / 15.0
-			var root := horizon + Vector2(rect.size.x * column, 0)
-			var reach := random.randf_range(0.8, 2.9) * cell_size
-			var curve := random.randf_range(-0.77, 0.77) * reach
-			var join := root + Vector2(curve * 0.68, reach * 0.56)
-			var tip := root + Vector2(curve, reach)
-			_landscape.draw_polyline(PackedVector2Array([root, join, tip]), Color("#b79163"), maxf(0.7, cell_size * 0.050), true)
-			_landscape.draw_line(join, join + Vector2(-curve * 0.62, reach * 0.31), Color("#94704d"), maxf(0.7, cell_size * 0.037), true)
-
-	func _draw_horizon(horizon: Vector2, width: float, height: float, amplitude: float, phase: float, tint: Color) -> void:
-		var hill := PackedVector2Array([horizon])
-		for index in range(29):
-			var ratio := float(index) / 28.0
-			var rise := height * amplitude * (0.72 + sin(ratio * TAU * 2.1 + phase) * 0.24 + sin(ratio * TAU * 4.9 + phase) * 0.09)
-			hill.append(horizon + Vector2(width * ratio, -rise))
-		hill.append(horizon + Vector2(width, 0))
-		_landscape.draw_colored_polygon(hill, tint)
-
 	func _draw_resources(rect: Rect2, cell_size: float) -> void:
 		var nest_center := _cell_center(_nest, rect, cell_size)
 		var nest_radius := clampf(cell_size * 0.58, 6.0, 18.0)
@@ -709,11 +693,22 @@ class ColonyBoard extends Control:
 		_canvas.draw_arc(nest_center, nest_radius, 0, TAU, 20, NEST, 1.5, true)
 		_canvas.draw_circle(nest_center, nest_radius * 0.29, NEST, true, -1.0, true)
 		for pile: Dictionary in _soil_piles:
-			var center := _cell_center(pile.cell, rect, cell_size) + Vector2(0, cell_size * 0.28)
-			var radius := maxf(1.0, cell_size * 0.083)
-			for index in mini(pile.units, 6):
-				var offset := Vector2(float(index % 3 - 1) * radius * 1.7, -float(index / 3) * radius)
-				_canvas.draw_circle(center + offset, radius, Color("#a17752"), true, -1.0, true)
+			_draw_loose_soil(_cell_center(pile.cell, rect, cell_size), cell_size, pile.units)
+
+	func _draw_loose_soil(center: Vector2, cell_size: float, units: int) -> void:
+		var grain := maxf(1.0, cell_size * 0.075)
+		var base := center + Vector2(0, cell_size * 0.30)
+		for index in mini(units, 6):
+			var row := index / 3
+			var offset := Vector2((float(index % 3) - 1.0 + float(row) * 0.37) * 1.58, -float(row) * 0.87)
+			var point := base + offset * grain
+			var height := grain * (0.70 + float(index % 4) * 0.17)
+			var ridge := point + Vector2(-grain * 0.22, -height)
+			var left := point + Vector2(-grain, grain * 0.18)
+			var right := point + Vector2(grain * 0.90, grain * 0.32)
+			var shoulder := point + Vector2(grain * 0.62, -height * 0.58)
+			_canvas.draw_colored_polygon(PackedVector2Array([left, ridge, shoulder, right]), Color("#836047"))
+			_canvas.draw_colored_polygon(PackedVector2Array([left, ridge, shoulder, point]), Color("#aa825d"))
 
 	func _draw_sources() -> void:
 		var rect := _world_rect()

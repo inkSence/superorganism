@@ -201,6 +201,14 @@ func _test_fine_view(view: ColonyView) -> void:
 		"Protein deliveries appear when provided")
 	board.fit_world()
 	_expect(Rect2(Vector2.ZERO, board.size).encloses(board._world_rect()), "Fine world fits the board")
+	var passage_texture := board._fine_passages
+	board._zoom_between(board.size * 0.38, board.size * 0.42, 3.0)
+	var world := board._world_rect()
+	var cell_size := world.size.x / 96.0
+	_expect(board._soil_base.position.is_equal_approx(world.position + Vector2(0.0, 5.0 * cell_size))
+		and board._soil_base.size.is_equal_approx(Vector2(world.size.x, 43.0 * cell_size)),
+		"The profile stays anchored to the simulated surface after zooming and panning")
+	_expect(board._fine_passages == passage_texture, "Camera movement reuses the passage mask")
 	mask[12 * 96 + 11] = 0
 	snapshot["walkable"] = mask
 	view.present(snapshot)

@@ -14,9 +14,19 @@ Blattläusen und tote Fluginsekten erkennbar. Die Ameisen haben eine
 gegliederte Silhouette mit animierten Beinen und Fühlern. Exakte Vorräte
 zeigt das Spiel in den Analyseansichten und beim Heranzoomen.
 
+Das Erdprofil zeigt einen durchwurzelten Humushorizont, einen erdig-braunen
+Unterboden und verwittertes Gesteinsmaterial. Eine unregelmäßige Bodentextur
+und schattierte Gangränder geben dem Querschnitt Tiefe. Die sichtbaren
+Öffnungen folgen der Simulationsmaske.
+
 ## Verifikation
 
-- Die neue Darstellung wurde in der Chromium-Übersicht und nach
+- Der Kamera- und Ansichtstest prüft die Verankerung des Erdprofils und die
+  Wiederverwendung der Gangmaske beim Zoomen und Verschieben. Die Tests für
+  Spielintegration, feines Gelände, Grabung und Kolonie bestanden. Die
+  neue Bodendarstellung lief im Linux-Export und im Webexport in Chromium
+  mit Zwei-Finger-Zoom.
+- Die Ameisen und Futterquellen wurden in der Chromium-Übersicht und nach
   Zwei-Finger-Zoom an der Oberfläche und in der Nestkammer geprüft.
   Der Linux-Export startete mit dem Compatibility-Renderer. Ansichts- und
   Spielintegrationstests sowie die Tests der feinen Kolonie und der Ernährung

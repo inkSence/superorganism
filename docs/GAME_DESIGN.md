@@ -51,6 +51,13 @@ Nestkammer. Neue Kolonien nutzen 96 × 48 begehbare und feste Zellen. Der
 Kammerausbau verändert dieses Raster. Die gerundeten Gangränder folgen
 den tatsächlich offenen Zellen. Frühere Spielstände behalten ihre Karte.
 
+Der Erdquerschnitt orientiert sich an einer mitteleuropäischen Braunerde.
+Unter der dünnen Streuauflage liegt ein dunkler, durchwurzelter Oberboden.
+Er geht unregelmäßig in einen wärmeren mineralischen Unterboden und
+schließlich in steinreicheres Ausgangsmaterial über. Gras, Wurzeln, Steine
+und die Textur bleiben beim Zoomen an ihrem Ort. Die Schichten sind Teil
+der Darstellung. [Bodenprofil Forellenbuchet](https://www.umweltprobenbank.de/de/documents/details/17889.de)
+
 ## Versiegende Quelle
 
 Die Kolonie startet mit 12 Arbeiterinnen, einer Königin und 8 Einheiten Zucker
