@@ -15,6 +15,7 @@ func _initialize() -> void:
 	_random.seed = 491
 	_test_continuous_position_and_rest()
 	_test_remembered_source_and_timed_interaction()
+	_test_protein_return_projection()
 	_test_local_crop_transfer()
 	if _failed == 0:
 		print("Natural worker tests passed.")
@@ -68,18 +69,32 @@ func _test_remembered_source_and_timed_interaction() -> void:
 		worker.advance(_sense(north, worker.cell == Terrain.NEST), policy, _random)
 	_check(worker.position == Vector2(destination), "An individual can explore two adjacent local segments.")
 	var patch := Food.new(destination)
+	_check(worker.read_view().food_return_kind == "", "An outbound worker does not appear to return with food.")
 	worker.begin_drinking(patch)
 	var intake := worker.crop_capacity()
 	_check(worker.crop_units() == intake and patch.stock() == Food.CAPACITY - intake, "The withdrawn units move from the source into the crop.")
 	for _index in NaturalWorker.FOOD_CONTACT_TICKS:
 		worker.advance(_sense(north, false), policy, _random)
 		_check(worker.position == Vector2(destination) and worker.read_view().activity == "drink", "The individual stays at the source while it drinks.")
+		_check(worker.read_view().food_return_kind == "", "Drinking is not displayed as a return journey.")
+	worker.advance(_sense(_terrain.neighbors_from(worker.cell), false), policy, _random)
+	var empty := NaturalWorker.new(0, Body.new(Body.Mode.LIGHT), Terrain.NEST)
+	var empty_snapshot := worker.capture()
+	empty_snapshot.activity = "share"
+	empty_snapshot.busy_ticks = 1
+	empty.restore_motion(empty_snapshot)
+	_check(empty.read_view().food_return_kind == "sugar", "An interruption does not hide remaining cargo.")
+	empty_snapshot.crop = 0
+	empty.restore_motion(empty_snapshot)
+	_check(empty.read_view().food_return_kind == "", "An empty return is not displayed as carrying food.")
 	for _index in 40:
 		if worker.cell == Terrain.NEST and worker.at_center():
 			break
 		worker.advance(_sense(_terrain.neighbors_from(worker.cell), false), policy, _random)
+		_check(worker.read_view().food_return_kind == "sugar", "A worker carries collected liquid on its way home.")
 	_check(worker.position == Vector2(Terrain.NEST), "The successful individual inverts its own waypoints to reach the nest.")
 	_check(worker.finish_food_trip_at_nest() == intake and worker.finish_food_trip_at_nest() == 0, "Arrival is counted once without removing food.")
+	_check(worker.read_view().food_return_kind == "", "Liquid retained at the nest is not shown as a return journey.")
 	_check(worker.crop_units() == intake and worker.use_for_care(1) == 1, "Only a separate local care action removes the crop.")
 	var choices: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT]
 	var scent := _sense(choices, true)
@@ -90,6 +105,29 @@ func _test_remembered_source_and_timed_interaction() -> void:
 		if worker.read_view().decision == "memory":
 			break
 	_check(worker.read_view().decision == "memory" and worker.capture().target == Terrain.NEST + Vector2i.UP, "Known routes can override a competing trail.")
+
+
+func _test_protein_return_projection() -> void:
+	var worker := NaturalWorker.new(0, Body.new(Body.Mode.LIGHT), Terrain.NEST)
+	var policy := Policy.new(Policy.Mode.BALANCED)
+	var north: Array[Vector2i] = [Vector2i.UP]
+	for _index in 30:
+		if worker.cell != Terrain.NEST and worker.at_center():
+			break
+		worker.advance(_sense(north, true), policy, _random)
+	var patch := Food.new(worker.cell, Food.CAPACITY, 0, Food.Kind.INSECT)
+	_check(worker.collect_protein(patch) > 0, "The worker picks up an insect fragment.")
+	for _index in NaturalWorker.FOOD_CONTACT_TICKS:
+		worker.advance(_sense(north, false), policy, _random)
+		_check(worker.read_view().food_return_kind == "", "Gathering is not displayed as a return journey.")
+	for _index in 40:
+		if worker.cell == Terrain.NEST and worker.at_center():
+			break
+		worker.advance(_sense(_terrain.neighbors_from(worker.cell), false), policy, _random)
+		_check(worker.read_view().food_return_kind == "insect", "An insect fragment is shown throughout the return journey.")
+	_check(worker.cell == Terrain.NEST and worker.at_center(), "The insect carrier returns to the nest.")
+	worker.finish_food_trip_at_nest()
+	_check(worker.read_view().food_return_kind == "", "A completed protein trip is no longer displayed as returning.")
 
 
 func _test_local_crop_transfer() -> void:

@@ -46,6 +46,11 @@ Form und Markierung unterscheiden Ei, Larve und Puppe. Getragene Brut
 behält in den Mandibeln ihre Form und erscheint nach der Ablage wieder
 am Boden. Kantige Erdkrümel und längliche Insektenstücke ragen beim
 Transport sichtbar vor die Mundwerkzeuge.
+Auf dem Rückweg von der Futterquelle zeigt ein goldener Tropfen über
+der Ameise Zucker im Sozialmagen an. Ein korallfarbenes Symbol steht
+für ein Insektenstück. Beide Markierungen sind bereits in der
+Gesamtansicht sichtbar. Die Zeile **Rückweg** zählt die beladenen
+Rückkehrerinnen nach Nahrungstyp.
 
 Zwei geschwungene Tunnel führen zur Oberfläche und treffen sich über der
 Nestkammer. Neue Kolonien nutzen 96 × 48 begehbare und feste Zellen. Der

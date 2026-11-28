@@ -84,6 +84,14 @@ func _ready() -> void:
 func present(snapshot: Dictionary) -> void:
 	_board.present(snapshot)
 	var workers: Array = snapshot.get("workers", [])
+	var sugar_returns := 0
+	var insect_returns := 0
+	for worker: Dictionary in workers:
+		match worker.get("food_return_kind", ""):
+			"sugar":
+				sugar_returns += 1
+			"insect":
+				insect_returns += 1
 	_statistics["workers"].text = str(workers.size())
 	for statistic: String in ["reserve", "brood", "deliveries"]:
 		_statistics[statistic].text = str(snapshot.get(statistic, 0))
@@ -92,15 +100,16 @@ func present(snapshot: Dictionary) -> void:
 	_food_legend.visible = not fine
 	for item: Control in _diet_legend:
 		item.visible = fine
-	_nutrition.visible = fine
+	var has_social_crop: bool = not snapshot.get("biology", {}).is_empty()
+	_nutrition.visible = fine or has_social_crop
 	if _nutrition.visible:
-		_nutrition.text = "Eiweiß an Larven: %d" % int(snapshot.get("protein_fed", 0))
+		var returns := "Rückweg · %d mit Zucker · %d mit Insekt" % [sugar_returns, insect_returns]
+		_nutrition.text = "Eiweiß an Larven: %d   |   %s" % [snapshot.get("protein_fed", 0), returns] if fine else returns
 
 	var behavior := clampi(int(snapshot.get("behavior", 0)), 0, BEHAVIOR_DETAILS.size() - 1)
 	var morphology := clampi(int(snapshot.get("morphology", 0)), 0, MORPHOLOGY_DETAILS.size() - 1)
 	_behavior.select(behavior)
 	_morphology.select(morphology)
-	var has_social_crop: bool = not snapshot.get("biology", {}).is_empty()
 	_behavior_detail.text = NATURAL_EXPLORATION_DETAIL if has_social_crop and behavior == 1 else BEHAVIOR_DETAILS[behavior]
 	_morphology_detail.text = SOCIAL_MORPHOLOGY_DETAILS[morphology] if has_social_crop else MORPHOLOGY_DETAILS[morphology]
 	_deliveries_caption.text = "Zucker heim" if fine else ("Heimgebracht" if has_social_crop else "Geliefert")
@@ -809,6 +818,8 @@ class ColonyBoard extends Control:
 		var radius := clampf(cell_size * 0.18, 2.1, 6.5)
 		var ant_cell_size := maxf(cell_size, 8.0) if _fine_terrain else cell_size
 		var empty_returns := PackedVector2Array()
+		var sugar_returns := PackedVector2Array()
+		var insect_returns := PackedVector2Array()
 		var blend := clampf(_snapshot_age / STEP_SECONDS, 0.0, 1.0)
 		var visual_time := (float(_shown_tick - 1) + blend) * STEP_SECONDS
 		var visible_bounds := Rect2(Vector2.ZERO, size).grow(maxf(cell_size, 12.0))
@@ -835,6 +846,11 @@ class ColonyBoard extends Control:
 				if visible_bounds.has_point(location):
 					pose.draw(_canvas, location, ant_cell_size, facing, blend, visual_time, _analysis,
 						_carried_brood.get(pose.worker_id, ""), _soil_carriers.has(pose.worker_id))
+					match pose.food_return_kind:
+						"sugar":
+							sugar_returns.append(location)
+						"insect":
+							insect_returns.append(location)
 				continue
 			var center := _cell_center(worker.get("cell", Vector2i.ZERO), rect, cell_size)
 			if not visible_bounds.has_point(center):
@@ -852,6 +868,30 @@ class ColonyBoard extends Control:
 		for center: Vector2 in empty_returns:
 			_canvas.draw_circle(center, empty_radius + 1.0, TUNNEL, true, -1.0, true)
 			_canvas.draw_arc(center, empty_radius, 0, TAU, 16, EMPTY_RETURN, 1.7, true)
+		for center: Vector2 in sugar_returns:
+			_draw_food_return_badge(center, ant_cell_size, false)
+		for center: Vector2 in insect_returns:
+			_draw_food_return_badge(center, ant_cell_size, true)
+
+	func _draw_food_return_badge(location: Vector2, cell_size: float, insect: bool) -> void:
+		var tint := Color("#ffaf96") if insect else Color("#ffdb83")
+		var center := location - Vector2(0, maxf(12.0, cell_size * 0.37 + 7.0))
+		_canvas.draw_line(center + Vector2(0, 5.0),
+			location - Vector2(0, maxf(2.8, cell_size * 0.25)), tint, 1.3, true)
+		_canvas.draw_circle(center, 7.2, Color("#24221b"), true, -1.0, true)
+		_canvas.draw_circle(center, 6.4, tint, false, 1.25, true)
+		if insect:
+			_canvas.draw_colored_polygon(PackedVector2Array([
+				center + Vector2(-3.5, 1.0), center + Vector2(-1.0, -2.8), center + Vector2(3.7, -1.3),
+				center + Vector2(2.2, 1.8), center + Vector2(-0.5, 3.2),
+			]), tint)
+			_canvas.draw_line(center + Vector2(0.0, -1.8), center + Vector2(1.6, 1.4),
+				Color("#59352c"), 1.2, true)
+		else:
+			_canvas.draw_colored_polygon(PackedVector2Array([
+				center + Vector2(0.0, -4.0), center + Vector2(-2.6, 0.3), center + Vector2(2.6, 0.3),
+			]), tint)
+			_canvas.draw_circle(center + Vector2(0, 1.0), 2.7, tint, true, -1.0, true)
 
 	func _sharing_partner(pose: AntPose) -> AntPose:
 		if pose.activity != "share" or pose.partner_id < 0:

@@ -236,7 +236,8 @@ func _test_fine_view(view: ColonyView) -> void:
 	snapshot["workers"] = [
 		{"id": 25, "position": Vector2(11, 10), "activity": "carry_brood"},
 		{"id": 26, "position": Vector2(11, 11), "activity": "carry_soil"},
-		{"id": 27, "position": Vector2(10, 10), "activity": "carry_insect", "protein": 1},
+		{"id": 27, "position": Vector2(10, 10), "activity": "carry_insect", "protein": 1, "food_return_kind": "insect"},
+		{"id": 28, "position": Vector2(11, 9), "activity": "return", "crop": 1, "food_return_kind": "sugar"},
 	]
 	snapshot["brood_items"] = [{"id": 30, "cell": Vector2i(11, 10), "stage": "pupa", "carrier_id": 25}]
 	snapshot["excavation"] = {"piles": [], "carried_by": [26]}
@@ -245,13 +246,20 @@ func _test_fine_view(view: ColonyView) -> void:
 	await process_frame
 	_expect(board._carried_brood == {25: "pupa"} and board._soil_carriers == [26] and board._poses[27].protein == 1,
 		"The actual stage and matching carriers reach the ant renderer")
-	snapshot["tick"] = 14
+	_expect(board._poses[27].food_return_kind == "insect" and board._poses[28].food_return_kind == "sugar"
+		and view._nutrition.text.contains("1 mit Zucker · 1 mit Insekt"),
+		"Returning food determines the map badges and counts, separately from other carried objects")
 	snapshot["brood_items"][0]["carrier_id"] = -1
+	snapshot["workers"][2]["food_return_kind"] = ""
+	snapshot["workers"][3]["food_return_kind"] = ""
 	snapshot["excavation"]["carried_by"] = []
 	snapshot["excavation"]["piles"] = [{"cell": Vector2i(11, 11), "units": 1}]
 	view.present(snapshot)
 	_expect(board._carried_brood.is_empty() and board._soil_carriers.is_empty() and board._soil_piles.size() == 1,
 		"After placement, the payload leaves the jaws and returns to the ground")
+	_expect(board._poses[27].food_return_kind.is_empty() and board._poses[28].food_return_kind.is_empty()
+		and view._nutrition.text.contains("0 mit Zucker · 0 mit Insekt"),
+		"A same-tick refresh removes map badges and counts after finishing food trips")
 
 
 func _snapshot() -> Dictionary:

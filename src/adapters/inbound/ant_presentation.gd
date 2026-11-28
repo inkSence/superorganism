@@ -41,6 +41,7 @@ var partner_id := -1
 var crop := 0
 var carrying := false
 var protein := 0
+var food_return_kind := ""
 var empty_return := false
 var shape := 1.0
 var _queen_scale := 1.0
@@ -256,6 +257,7 @@ func _read_activity(record: Dictionary) -> void:
 	speed = maxf(0.0, float(record.get("speed", 0.0)))
 	crop = int(record.get("crop", 0))
 	protein = int(record.get("protein", 0))
+	food_return_kind = str(record.get("food_return_kind", ""))
 	carrying = activity not in ["carry_brood", "carry_soil"] and not record.has("crop") and int(record.get("cargo", 0)) > 0
 	empty_return = bool(record.get("empty_return", false))
 	shape = _queen_scale * (1.20 if record.get("morphology", 0) == 1 else 1.0)

@@ -27,8 +27,17 @@ Die Darstellung ordnet Brutstadien und Erdlast ihrer tatsächlichen
 Trägerin zu. Brut, Erdkrümel und Insektenstücke bleiben beim Laufen
 vor den Mandibeln sichtbar und drehen sich mit der Arbeiterin.
 
+In der Gesamtansicht kennzeichnen ein goldener Tropfen und ein
+korallfarbenes Insektensymbol beladene Rückkehrerinnen. Der HUD zählt
+beide Nahrungstypen. Die Markierung endet nach Ankunft oder wenn die
+Ladung der aktuellen Tour verbraucht ist.
+
 ## Verifikation
 
+- Im Linux-Spielfenster wurden beide Rückwegmarkierungen bei Tick 939
+  der Standardkolonie gleichzeitig in der Gesamtansicht geprüft.
+  Arbeiterinnen- und Ansichtstest prüfen Aufnahme, Rückweg, Unterbrechung
+  und Ankunft. Spielablauf, Spielstände und die feine Kolonie bestanden.
 - Im Linux-Spielfenster wurden echte Transporte von Ei, Erdkrümel und
   Insektenstück in der Gesamtansicht und im Nahzoom geprüft. Ansichts-
   und Grabungstests prüfen die Zuordnung der Last und ihren Wechsel beim

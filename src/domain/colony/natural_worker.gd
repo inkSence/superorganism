@@ -316,6 +316,10 @@ func read_view() -> Dictionary:
 	projection.merge({
 		"id": id, "position": _position, "orientation": _orientation, "speed": _speed,
 		"activity": _activity, "crop": _crop, "cargo": _crop, "protein": _protein, "interaction_partner": _interaction_partner,
+		"food_return_kind": ("insect" if _protein_trip else "sugar") if (
+			_returning and _trip_has_food and (_protein > 0 if _protein_trip else _crop > 0)
+			and _activity not in ["drink", "gather_insect"]
+		) else "",
 		"known_route_length": _learned_path.size(), "learned_steps": _learned_steps,
 		"foraging_returns": _foraging_returns, "failed_trips": _failed_trips,
 		"consumed_units": _consumed_units, "decision": _decision,
