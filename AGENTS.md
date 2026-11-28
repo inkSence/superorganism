@@ -25,7 +25,7 @@ Diese Hinweise gelten für das gesamte Projekt Superorganism.
 - **Orchestrator.** Die primäre Codex-Instanz verantwortet den Gesamtfortschritt.
   Sie priorisiert offene Aufgaben, zerlegt größere Anforderungen, definiert
   prüfbare Akzeptanzkriterien und koordiniert Abhängigkeiten. Sie delegiert
-  Implementierung und unabhängiges Review über native Codex-Subagents. Kleine
+  Implementierungsaufgaben über native Codex-Subagents. Kleine
   Änderungen darf sie selbst erledigen, wenn Delegation keinen erkennbaren
   Vorteil hat. Sie integriert geprüfte Arbeitspakete, führt übergreifende Tests
   aus, aktualisiert den Entwicklungsstand, erstellt fokussierte Git-Commits und
@@ -35,8 +35,10 @@ Diese Hinweise gelten für das gesamte Projekt Superorganism.
   der vereinbarten Produkt- und Architekturgrenzen und behebt bestätigte Fehler.
   Meldet Funktionalität, geänderte Dateien, tatsächlich ausgeführte Tests samt
   Ergebnissen, Annahmen sowie bekannte Einschränkungen und offene Probleme.
-- **Reviewer.** Prüft den Arbeitsstand in einem eigenen Agententhread anhand
-  von Auftrag, Akzeptanzkriterien, Repository und Änderungen. Nutze einen
+- **Reviewer auf Wunsch.** Starte einen separaten Reviewer nur, wenn der
+  Benutzer ausdrücklich darum bittet. Er prüft den Arbeitsstand in einem
+  eigenen Agententhread anhand von Auftrag, Akzeptanzkriterien, Repository
+  und Änderungen. Nutze einen
   frischen Kontext ohne Implementierungsdialog, soweit die Oberfläche das
   unterstützt. Prüfe Funktion, Testabdeckung, Regressionen, hexagonale
   Architektur, fachliche Verantwortung, Komplexität, Performance und Sicherheit.
@@ -51,15 +53,17 @@ isolierte Branches und Git-Worktrees zu. Stimme gemeinsam veränderliche
 Ressourcen vorher ab. Parallelisiere, wenn die Pakete ausreichend unabhängig
 sind und die parallele Ausführung erkennbaren Nutzen bringt.
 
-Ein Arbeitspaket ist abgeschlossen, wenn seine Kriterien erfüllt sind, die
-relevanten Tests erfolgreich liefen, ein angemessenes unabhängiges Review
-stattgefunden hat, blockierende Befunde behoben und die Änderungen integriert
-sind. Der Orchestrator entscheidet über Verbesserungs- und Stilbefunde und
-vermeidet Wiederholungsrunden ohne konkreten Nutzen. Das Git-Repository mit
-Quellcode, Tests, ADRs und Entwicklungsstand ist für alle Rollen verbindlich.
-Nutze die Projektrollen `implementor` und `reviewer` aus `.codex/agents/`,
-soweit die Oberfläche sie lädt. Weise dieselben Rollen sonst den verfügbaren
-nativen Subagents beim Start zu.
+Der Orchestrator prüft die Ergebnisse anhand der Akzeptanzkriterien und der
+betroffenen Spielabläufe. Wähle den Prüfumfang nach Art und Risiko der Änderung.
+Führe bei größeren oder risikoreichen Änderungen die bestehenden
+Regressionstests für die betroffenen Bereiche aus. Behebe erkannte Fehler
+und wiederhole die betroffenen Prüfungen. Ein Arbeitspaket ist abgeschlossen,
+wenn seine Kriterien erfüllt, die relevanten Prüfungen erfolgreich und die
+Änderungen integriert sind. Bei einem angeforderten Review müssen auch dessen
+blockierende Befunde behoben sein. Das Git-Repository mit Quellcode, Tests,
+ADRs und Entwicklungsstand ist für alle Rollen verbindlich.
+Nutze die Projektrollen aus `.codex/agents/`, soweit die Oberfläche sie lädt.
+Weise die jeweilige Rolle sonst dem nativen Subagent beim Start zu.
 
 ## Architektur und Domänenmodell
 
