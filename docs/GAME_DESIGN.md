@@ -48,6 +48,8 @@ am Boden. Kantige Erdkrümel und längliche Insektenstücke ragen beim
 Transport sichtbar vor die Mundwerkzeuge.
 Ein kleiner Tropfen an den Mandibeln macht flüssiges Futter auf dem
 Rückweg sichtbar. Er ist ein visuelles Signal für Zucker im Sozialmagen.
+Nektar erscheint wie in der Legende warmorange, Honigtau hellgrün.
+Die Farbe folgt der Futterquelle der aktuellen Sammeltour.
 Die Zeile **Rückweg** zählt beladene Arbeiterinnen. Die zusätzlichen
 Übersichtssymbole sind über `show_food_return_badges` an der Spielszene
 konfigurierbar und standardmäßig ausgeschaltet.

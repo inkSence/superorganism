@@ -30,6 +30,9 @@ vor den Mandibeln sichtbar und drehen sich mit der Arbeiterin.
 Ein kleiner Tropfen an den Mandibeln zeigt flüssiges Futter auf dem
 Rückweg. Die großen Übersichtssymbole sind in der Spielszene konfigurierbar
 und standardmäßig ausgeschaltet.
+Nektar und Honigtau verwenden die Farbtöne der Legende. Der Integrationstest
+prüft die Zuordnung zur Sammelquelle bei beiden Arten und nach dem Laden.
+Beide Farben wurden im Linux-Spiel in der Nahansicht geprüft.
 
 ## Verifikation
 

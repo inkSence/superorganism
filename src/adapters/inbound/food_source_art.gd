@@ -1,5 +1,8 @@
 extends RefCounted
 
+const NECTAR_COLOR := Color("#e3ac6f")
+const HONEYDEW_COLOR := Color("#b4dc9c")
+
 const SHADOW := Color(0.13, 0.09, 0.06, 0.44)
 const STEM := Color("#3a5232")
 const LEAF := Color("#597749")

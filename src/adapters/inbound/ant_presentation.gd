@@ -1,5 +1,7 @@
 extends RefCounted
 
+const FoodSourceArt := preload("res://src/adapters/inbound/food_source_art.gd")
+
 const BODY := Color("#211a19")
 const SEGMENT := Color("#63463a")
 const INSECT_FRAGMENT := Color("#bc8d5c")
@@ -42,6 +44,7 @@ var crop := 0
 var carrying := false
 var protein := 0
 var food_return_kind := ""
+var liquid_color := CROP
 var empty_return := false
 var shape := 1.0
 var _queen_scale := 1.0
@@ -135,9 +138,9 @@ func draw(canvas: Node2D, center: Vector2, cell_size: float, facing: float, blen
 		var tip := transform * Vector2(MOUTH_OFFSET, 0.0)
 		var drop_transform := Transform2D(facing, Vector2.ONE * radius, 0.0,
 			tip + Vector2.from_angle(facing) * radius * 0.62)
-		_ellipse(canvas, drop_transform, Vector2.ZERO, Vector2(1.0, 0.78), Color("#b87937"))
-		_ellipse(canvas, drop_transform, Vector2(0.1, -0.1), Vector2(0.82, 0.63), Color("#efbb72"))
-		_ellipse(canvas, drop_transform, Vector2(-0.16, -0.29), Vector2(0.3, 0.19), Color("#fff1c5"))
+		_ellipse(canvas, drop_transform, Vector2.ZERO, Vector2(1.0, 0.78), liquid_color.darkened(0.24))
+		_ellipse(canvas, drop_transform, Vector2(0.1, -0.1), Vector2(0.82, 0.63), liquid_color)
+		_ellipse(canvas, drop_transform, Vector2(-0.16, -0.29), Vector2(0.3, 0.19), liquid_color.lightened(0.55))
 	if scale >= 9.0 or has_load or has_liquid:
 		_draw_mandibles(canvas, transform, sim_time)
 	if activity == "drink":
@@ -267,6 +270,13 @@ func _read_activity(record: Dictionary) -> void:
 	crop = int(record.get("crop", 0))
 	protein = int(record.get("protein", 0))
 	food_return_kind = str(record.get("food_return_kind", ""))
+	match record.get("food_return_source_kind", ""):
+		"nectar":
+			liquid_color = FoodSourceArt.NECTAR_COLOR
+		"honeydew":
+			liquid_color = FoodSourceArt.HONEYDEW_COLOR
+		_:
+			liquid_color = CROP
 	carrying = activity not in ["carry_brood", "carry_soil"] and not record.has("crop") and int(record.get("cargo", 0)) > 0
 	empty_return = bool(record.get("empty_return", false))
 	shape = _queen_scale * (1.20 if record.get("morphology", 0) == 1 else 1.0)

@@ -34,6 +34,8 @@ func _observe(seed: int) -> void:
 	var nectar_cell: Vector2i = initial.sources[0].cell
 	var honeydew_cells := [initial.sources[1].cell, initial.sources[4].cell]
 	var honeydew_trips := {}
+	var liquid_trip_sources := {}
+	var observed_liquid_returns := {}
 	var first_nectar_drink := 0
 	var first_honeydew_drink := 0
 	var first_honeydew_return := 0
@@ -55,6 +57,7 @@ func _observe(seed: int) -> void:
 			_check(walkable[cell.x + size.x * cell.y] == 1, "Workers stay inside the fine passages.")
 			var previous: Dictionary = previous_workers.get(worker.id, {})
 			if not previous.is_empty() and worker.activity == "drink" and worker.crop > previous.crop:
+				liquid_trip_sources[worker.id] = "nectar" if cell == nectar_cell else "honeydew"
 				if cell == nectar_cell and first_nectar_drink == 0:
 					first_nectar_drink = tick
 				if cell in honeydew_cells:
@@ -63,6 +66,28 @@ func _observe(seed: int) -> void:
 						first_honeydew_drink = tick
 				else:
 					honeydew_trips.erase(worker.id)
+			if worker.food_return_kind == "sugar":
+				var expected: String = liquid_trip_sources.get(worker.id, "")
+				_check(not expected.is_empty() and worker.food_return_source_kind == expected,
+					"Liquid return identifies the actual collection site throughout the trip.")
+				if not observed_liquid_returns.has(expected):
+					observed_liquid_returns[expected] = true
+					var liquid_snapshot := colony.capture()
+					var restored := Colony.restore(bytes_to_var(var_to_bytes(liquid_snapshot)))
+					_check(restored != null and restored.read_view() == view,
+						"Liquid source identification survives a save and reload.")
+					for worker_state: Dictionary in liquid_snapshot.workers:
+						if worker_state.id == worker.id:
+							worker_state.learned_path = PackedVector2Array()
+					var unknown := Colony.restore(liquid_snapshot)
+					if unknown != null:
+						for unknown_worker: Dictionary in unknown.read_view().workers:
+							if unknown_worker.id == worker.id:
+								_check(unknown_worker.food_return_source_kind == "", "Unknown liquid sources have no assigned kind.")
+					else:
+						_check(false, "A saved worker can have an unknown learned route.")
+			else:
+				_check(worker.food_return_source_kind == "", "Only liquid returns expose a source kind.")
 			if honeydew_trips.has(worker.id) and worker.foraging_returns > honeydew_trips[worker.id]:
 				if first_honeydew_return == 0 and previous.crop > 0 and view.deliveries > previous_deliveries:
 					first_honeydew_return = tick
@@ -92,6 +117,8 @@ func _observe(seed: int) -> void:
 			reached_goal_at = tick
 		previous_deliveries = view.deliveries
 	var final := colony.read_view()
+	_check(observed_liquid_returns.has("nectar") and observed_liquid_returns.has("honeydew"),
+		"Both nectar and honeydew returns expose their source.")
 	_check(saw_protein and saw_growth and final.protein_fed > 0, "Larvae grow after locally delivered insect protein.")
 	_check(nectar_depleted_at > 0 and post_depletion_honeydew > 0 and reached_goal_at > 0,
 		"After nectar runs out, honeydew can sustain the new colony.")

@@ -11,8 +11,9 @@ signal benchmark_requested
 const INK := Color("#eeeadc")
 const MUTED := Color("#bdbfae")
 const ACCENT := Color("#edc483")
-const NECTAR := Color("#e3ac6f")
-const HONEYDEW := Color("#b4dc9c")
+const FoodSourceArt := preload("res://src/adapters/inbound/food_source_art.gd")
+const NECTAR := FoodSourceArt.NECTAR_COLOR
+const HONEYDEW := FoodSourceArt.HONEYDEW_COLOR
 const INSECT := Color("#d98c77")
 const MINT := Color("#8ccea4")
 const EMPTY_RETURN := Color("#9ec9ed")
@@ -383,7 +384,6 @@ func _label(caption: String, font_size: int, color: Color, wrap: bool = false) -
 
 class ColonyBoard extends Control:
 	const AntPose := preload("res://src/adapters/inbound/ant_presentation.gd")
-	const FoodSourceArt := preload("res://src/adapters/inbound/food_source_art.gd")
 	const SoilProfileArt := preload("res://src/adapters/inbound/soil_profile_art.gd")
 	const SOIL_PROFILE := preload("res://src/adapters/inbound/soil_profile.gdshader")
 	const TUNNEL_RELIEF := preload("res://src/adapters/inbound/tunnel_relief.gdshader")

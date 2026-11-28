@@ -237,7 +237,8 @@ func _test_fine_view(view: ColonyView) -> void:
 		{"id": 25, "position": Vector2(11, 10), "activity": "carry_brood"},
 		{"id": 26, "position": Vector2(11, 11), "activity": "carry_soil"},
 		{"id": 27, "position": Vector2(10, 10), "activity": "carry_insect", "protein": 1, "food_return_kind": "insect"},
-		{"id": 28, "position": Vector2(11, 9), "activity": "return", "crop": 1, "food_return_kind": "sugar"},
+		{"id": 28, "position": Vector2(11, 9), "activity": "return", "crop": 1, "food_return_kind": "sugar",
+			"food_return_source_kind": "nectar"},
 	]
 	snapshot["brood_items"] = [{"id": 30, "cell": Vector2i(11, 10), "stage": "pupa", "carrier_id": 25}]
 	snapshot["excavation"] = {"piles": [], "carried_by": [26]}
@@ -249,6 +250,10 @@ func _test_fine_view(view: ColonyView) -> void:
 	_expect(board._poses[27].food_return_kind == "insect" and board._poses[28].food_return_kind == "sugar"
 		and view._nutrition.text.contains("1 mit Zucker · 1 mit Insekt"),
 		"Returning food determines the map badges and counts, separately from other carried objects")
+	_expect(board._poses[28].liquid_color == ColonyView.NECTAR, "A nectar load uses the nectar legend color")
+	snapshot["workers"][3]["food_return_source_kind"] = "honeydew"
+	view.present(snapshot)
+	_expect(board._poses[28].liquid_color == ColonyView.HONEYDEW, "A honeydew load uses the honeydew legend color")
 	snapshot["brood_items"][0]["carrier_id"] = -1
 	snapshot["workers"][2]["food_return_kind"] = ""
 	snapshot["workers"][3]["food_return_kind"] = ""

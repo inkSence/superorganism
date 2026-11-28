@@ -144,11 +144,21 @@ func step() -> void:
 
 func read_view() -> Dictionary:
 	var sources: Array[Dictionary] = []
+	var liquid_sources := {}
 	for source: FoodPatch in _sources:
-		sources.append(source.read_view())
+		var source_view := source.read_view()
+		sources.append(source_view)
+		if source.kind != FoodPatch.Kind.INSECT:
+			liquid_sources[source.cell] = source_view.kind
 	var workers: Array[Dictionary] = []
 	for worker: Worker in _workers:
-		workers.append(worker.read_view())
+		var worker_view := worker.read_view()
+		var source_kind := ""
+		if worker is NaturalWorker and worker_view.get("food_return_kind", "") == "sugar":
+			var source_cell: Variant = (worker as NaturalWorker).liquid_return_source_cell()
+			source_kind = liquid_sources.get(source_cell, "")
+		worker_view["food_return_source_kind"] = source_kind
+		workers.append(worker_view)
 	var view := {
 		"world_size": _terrain.size, "surface_y": _terrain.surface_y,
 		"nest": _terrain.nest, "walkable": _terrain.read_walkable(),

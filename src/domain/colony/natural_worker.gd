@@ -311,6 +311,12 @@ func trail_strength() -> float:
 	return (0.048 if _protein_trip else 0.096) / (1.0 + float(_trail_age) * 0.13)
 
 
+func liquid_return_source_cell() -> Variant:
+	if not _returning or not _trip_has_food or _protein_trip or _crop <= 0 or _learned_path.is_empty():
+		return null
+	return Vector2i(_learned_path[-1])
+
+
 func read_view() -> Dictionary:
 	var projection := super.read_view()
 	projection.merge({
