@@ -37,11 +37,14 @@ Der seitliche Querschnitt zeigt Oberfläche und Ameisenbau. Die Spielwelt ist
 zweidimensional, die Grafik vermittelt einen 2.5D-Eindruck. Touch-Bedienung im
 iPhone-Querformat ist der Ausgangspunkt, beginnend mit Verschieben und Zoomen.
 
-Im Formicarium erkennt man Lauf- und Ruhezustände, Nahrungsaufnahme und
-lokale Futterübergaben. Die Königin ist größer dargestellt. Form und
-Markierung unterscheiden Ei, Larve und Puppe. Arbeiterinnen tragen Brut
-sichtbar zur nächsten Kammerzelle. Gelöstes Erdmaterial wird mit den Mandibeln
-getragen und bleibt am Ablageort sichtbar.
+Im Formicarium erkennt man beim Heranzoomen den gegliederten Körper,
+die sechs animierten Beine, die geknickten Fühler und die Mandibeln.
+Die größere Königin hat eine kräftigere Brustpartie. Die Naturansicht zeigt
+bei der Futterübergabe einen kleinen Tropfen. In den Analyseansichten
+für Aktivitäten und Sozialmägen hebt eine Linie den Austausch hervor.
+Form und Markierung unterscheiden Ei, Larve und Puppe. Arbeiterinnen tragen
+Brut sichtbar zur nächsten Kammerzelle. Gelöstes Erdmaterial wird mit den
+Mandibeln getragen und bleibt am Ablageort sichtbar.
 
 Zwei geschwungene Tunnel führen zur Oberfläche und treffen sich über der
 Nestkammer. Neue Kolonien nutzen 96 × 48 begehbare und feste Zellen. Der
@@ -53,8 +56,12 @@ den tatsächlich offenen Zellen. Frühere Spielstände behalten ihre Karte.
 Die Kolonie startet mit 12 Arbeiterinnen, einer Königin und 8 Einheiten Zucker
 im Nest. Die nahe Nektarquelle versiegt. Zwei Honigtauquellen an den
 Wegausgängen erneuern sich.
-Insekten finden sich an zwei Stellen und gehen zur Neige. Die Legende zeigt
-ihre Farben. Beim Hineinzoomen erscheinen die Namen an den Fundstellen.
+Insekten finden sich an zwei Stellen und gehen zur Neige. Eine Blüte zeigt
+Nektar, Blattläuse auf einer Pflanze zeigen Honigtau und ein totes
+Fluginsekt zeigt tierische Nahrung. Der sichtbare Tropfen und die Reste am
+Insekt richten sich nach dem Vorrat. Leere endliche Quellen sind beschriftet.
+Bestandszahlen stehen in den Analyseansichten und bei Nahansicht bereit,
+bei Nahansicht zusammen mit dem Namen der Quelle.
 **Zucker heim** und **Eiweiß an Larven** zeigen getrennte Futterflüsse.
 Arbeiterinnen können einer verblassenden Spur zur leeren Quelle folgen
 und kehren mit einem sichtbaren blauen Ring zurück. Erfahrene Tiere nutzen gelernte Wege. Die

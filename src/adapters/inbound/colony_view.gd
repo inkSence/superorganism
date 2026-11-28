@@ -366,6 +366,7 @@ func _label(caption: String, font_size: int, color: Color, wrap: bool = false) -
 
 class ColonyBoard extends Control:
 	const AntPose := preload("res://src/adapters/inbound/ant_presentation.gd")
+	const FoodSourceArt := preload("res://src/adapters/inbound/food_source_art.gd")
 	const STEP_SECONDS := 0.05
 	const SKY := Color("#718778")
 	const SOIL := Color("#73543d")
@@ -378,6 +379,7 @@ class ColonyBoard extends Control:
 
 	var _canvas: Node2D
 	var _landscape: Node2D
+	var _food_canvas: Node2D
 	var _world_size := Vector2i.ONE
 	var _surface := 0
 	var _nest := Vector2i.ZERO
@@ -407,6 +409,9 @@ class ColonyBoard extends Control:
 		_landscape = Node2D.new()
 		add_child(_landscape)
 		_landscape.draw.connect(_draw_landscape)
+		_food_canvas = Node2D.new()
+		add_child(_food_canvas)
+		_food_canvas.draw.connect(_draw_sources)
 		_canvas = Node2D.new()
 		_canvas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		add_child(_canvas)
@@ -429,10 +434,12 @@ class ColonyBoard extends Control:
 
 	func set_overlay(overlay: int) -> void:
 		_analysis = overlay
+		_food_canvas.queue_redraw()
 		_canvas.queue_redraw()
 
 	func _redraw_world() -> void:
 		_landscape.queue_redraw()
+		_food_canvas.queue_redraw()
 		_canvas.queue_redraw()
 
 	func present(snapshot: Dictionary) -> void:
@@ -440,7 +447,10 @@ class ColonyBoard extends Control:
 		var world_size := snapshot_size.max(Vector2i.ONE)
 		var surface := clampi(int(snapshot.get("surface_y", 0)), 0, world_size.y - 1)
 		_nest = snapshot.get("nest", Vector2i.ZERO)
-		_sources = snapshot.get("sources", [])
+		var sources: Array = snapshot.get("sources", [])
+		if _sources != sources:
+			_sources = sources.duplicate(true)
+			_food_canvas.queue_redraw()
 		_workers = snapshot.get("workers", [])
 		_brood_items = snapshot.get("brood_items", [])
 		_soil_piles = snapshot.get("excavation", {}).get("piles", [])
@@ -454,6 +464,7 @@ class ColonyBoard extends Control:
 			_walkable = walkable.duplicate()
 			_cache_passages()
 			_landscape.queue_redraw()
+			_food_canvas.queue_redraw()
 		_update_poses(snapshot, geometry_changed)
 		_update_trails(snapshot.get("field", PackedFloat32Array()))
 		_canvas.queue_redraw()
@@ -697,8 +708,6 @@ class ColonyBoard extends Control:
 		_canvas.draw_circle(nest_center, nest_radius, Color("#574533"), true, -1.0, true)
 		_canvas.draw_arc(nest_center, nest_radius, 0, TAU, 20, NEST, 1.5, true)
 		_canvas.draw_circle(nest_center, nest_radius * 0.29, NEST, true, -1.0, true)
-		for source: Dictionary in _sources:
-			_draw_source(source, rect, cell_size)
 		for pile: Dictionary in _soil_piles:
 			var center := _cell_center(pile.cell, rect, cell_size) + Vector2(0, cell_size * 0.28)
 			var radius := maxf(1.0, cell_size * 0.083)
@@ -706,47 +715,47 @@ class ColonyBoard extends Control:
 				var offset := Vector2(float(index % 3 - 1) * radius * 1.7, -float(index / 3) * radius)
 				_canvas.draw_circle(center + offset, radius, Color("#a17752"), true, -1.0, true)
 
+	func _draw_sources() -> void:
+		var rect := _world_rect()
+		var cell_size := rect.size.x / _world_size.x
+		for source: Dictionary in _sources:
+			_draw_source(source, rect, cell_size)
+
 	func _draw_source(source: Dictionary, rect: Rect2, cell_size: float) -> void:
 		var center := _cell_center(source.get("cell", Vector2i.ZERO), rect, cell_size)
+		var kind := str(source.get("kind", ""))
 		var stock: int = source.get("stock", 0)
 		var finite: bool = source.get("finite", false)
 		var initial_stock: int = source.get("initial_stock", stock)
-		var kind := str(source.get("kind", "")) if _fine_terrain else ""
 		var exhausted := finite and stock == 0
-		var radius := clampf(cell_size * 0.65, 5.0, 16.0)
-		if exhausted:
-			_canvas.draw_circle(center, radius, TUNNEL, true, -1.0, true)
-			for diagonal: Vector2 in [Vector2(1, 1), Vector2(1, -1)]:
-				var arm := diagonal * radius * 0.61
-				_canvas.draw_line(center - arm, center + arm, EXHAUSTED, 2.0, true)
-		else:
-			if finite:
-				var remaining := clampf(float(stock) / maxi(1, initial_stock), 0.0, 1.0)
-				radius *= lerpf(0.55, 1.0, remaining)
-			var diamond := PackedVector2Array([
-				center + Vector2.UP * radius, center + Vector2.RIGHT * radius,
-				center + Vector2.DOWN * radius, center + Vector2.LEFT * radius,
-			])
-			var tint := HONEYDEW if kind == "honeydew" else (INSECT if kind == "insect" else FOOD)
-			if kind == "insect":
-				_canvas.draw_circle(center, radius * 0.7, tint, true, -1.0, true)
-			else:
-				_canvas.draw_colored_polygon(diamond, tint if stock > 0 else Color("#7c7565"))
-		var caption := str(stock)
-		if not _fine_terrain or cell_size >= 27.0:
+		var fullness := clampf(float(stock) / maxi(1, initial_stock), 0.0, 1.0)
+		var art_scale := clampf(cell_size * (0.096 if _fine_terrain else 0.078), 0.80, 4.2)
+		var ground := center - Vector2(0, cell_size * 0.45)
+		if not Rect2(Vector2.ZERO, size).grow(art_scale * 24.0).has_point(ground):
+			return
+		FoodSourceArt.draw(_food_canvas, ground, art_scale, kind, fullness)
+
+		# Detailed values are available in analysis views and on close inspection.
+		if _fine_terrain and _analysis == 0 and cell_size < 27.0 and not exhausted:
+			return
+		var caption := "Leer" if exhausted else str(stock)
+		if cell_size >= 27.0 and _fine_terrain:
 			var names := {"nectar": "Nektar", "honeydew": "Honigtau", "insect": "Insekt"}
 			caption = "%d/%d" % [stock, initial_stock] if finite else str(stock)
 			if exhausted:
 				caption = "Erschöpft"
 			if names.has(kind):
-				caption = "%s: %s" % [names[kind], caption]
+				caption = "%s · %s" % [names[kind], caption]
 		var font := ThemeDB.fallback_font
 		var text_width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 13).x
-		var label_top := center - Vector2(text_width * 0.5, radius + 20.0)
+		var art_height := 9.0 if kind == "insect" else 23.0
+		var label_top := ground - Vector2(text_width * 0.5, art_scale * art_height + 19.0)
 		label_top.x = clampf(label_top.x, 5.0, maxf(5.0, size.x - text_width - 5.0))
-		if Rect2(Vector2.ZERO, size).has_point(center):
-			_canvas.draw_rect(Rect2(label_top - Vector2(3, 1), Vector2(text_width + 6, 18)), TUNNEL)
-			_canvas.draw_string(font, label_top + Vector2(0, 12), caption, HORIZONTAL_ALIGNMENT_LEFT,
+		if label_top.y < 3.0:
+			label_top.y = minf(ground.y + 6.0, size.y - 18.0)
+		if Rect2(Vector2.ZERO, size).has_point(ground):
+			_food_canvas.draw_rect(Rect2(label_top - Vector2(3, 1), Vector2(text_width + 6, 18)), TUNNEL)
+			_food_canvas.draw_string(font, label_top + Vector2(0, 12), caption, HORIZONTAL_ALIGNMENT_LEFT,
 				-1.0, 13, EXHAUSTED if exhausted else Color("#fff0ce"))
 
 	func _draw_workers(rect: Rect2, cell_size: float) -> void:
@@ -814,8 +823,11 @@ class ColonyBoard extends Control:
 				continue
 			start += Vector2.from_angle(pose.angle) * cell_size * 0.28 * pose.shape
 			end += Vector2.from_angle(other.angle) * cell_size * 0.28 * other.shape
-			_canvas.draw_line(start, end, MINT, maxf(1.2, cell_size * 0.035), true)
-			_canvas.draw_circle(start.lerp(end, 0.5), maxf(1.1, cell_size * 0.044), MINT)
+			if _analysis >= 2:
+				_canvas.draw_line(start, end, MINT, maxf(1.2, cell_size * 0.035), true)
+				_canvas.draw_circle(start.lerp(end, 0.5), maxf(1.1, cell_size * 0.044), MINT)
+			else:
+				_canvas.draw_circle(start.lerp(end, 0.5), maxf(0.8, cell_size * 0.028), FOOD, true, -1.0, true)
 
 	func _draw_brood(rect: Rect2, cell_size: float) -> void:
 		for brood: Dictionary in _brood_items:

@@ -9,8 +9,18 @@ Larven wachsen nach lokaler Eiweißfütterung weiter. Altspielstände behalten
 ihre Karte und ursprünglichen Spielregeln.
 [Spielregeln](GAME_DESIGN.md) · [Biologiemodell](BIOLOGY.md)
 
+In der Naturansicht sind die Futterquellen als Blüten, Pflanzen mit
+Blattläusen und tote Fluginsekten erkennbar. Die Ameisen haben eine
+gegliederte Silhouette mit animierten Beinen und Fühlern. Exakte Vorräte
+zeigt das Spiel in den Analyseansichten und beim Heranzoomen.
+
 ## Verifikation
 
+- Die neue Darstellung wurde in der Chromium-Übersicht und nach
+  Zwei-Finger-Zoom an der Oberfläche und in der Nestkammer geprüft.
+  Der Linux-Export startete mit dem Compatibility-Renderer. Ansichts- und
+  Spielintegrationstests sowie die Tests der feinen Kolonie und der Ernährung
+  liefen erfolgreich.
 - Dreizehn Headless-Suiten unter Godot 4.7.2 prüfen Simulation, Ansichten, lokale
   Biologie, Geometrie, Spielstand und Hauptszene. Der Integrationstest prüft
   die Erdbilanz je Tick und speichert während Bruttransport, Graben und
