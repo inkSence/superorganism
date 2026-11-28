@@ -46,11 +46,11 @@ Form und Markierung unterscheiden Ei, Larve und Puppe. Getragene Brut
 behält in den Mandibeln ihre Form und erscheint nach der Ablage wieder
 am Boden. Kantige Erdkrümel und längliche Insektenstücke ragen beim
 Transport sichtbar vor die Mundwerkzeuge.
-Auf dem Rückweg von der Futterquelle zeigt ein goldener Tropfen über
-der Ameise Zucker im Sozialmagen an. Ein korallfarbenes Symbol steht
-für ein Insektenstück. Beide Markierungen sind bereits in der
-Gesamtansicht sichtbar. Die Zeile **Rückweg** zählt die beladenen
-Rückkehrerinnen nach Nahrungstyp.
+Ein kleiner Tropfen an den Mandibeln macht flüssiges Futter auf dem
+Rückweg sichtbar. Er ist ein visuelles Signal für Zucker im Sozialmagen.
+Die Zeile **Rückweg** zählt beladene Arbeiterinnen. Die zusätzlichen
+Übersichtssymbole sind über `show_food_return_badges` an der Spielszene
+konfigurierbar und standardmäßig ausgeschaltet.
 
 Zwei geschwungene Tunnel führen zur Oberfläche und treffen sich über der
 Nestkammer. Neue Kolonien nutzen 96 × 48 begehbare und feste Zellen. Der

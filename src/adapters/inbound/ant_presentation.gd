@@ -129,7 +129,16 @@ func draw(canvas: Node2D, center: Vector2, cell_size: float, facing: float, blen
 		_draw_load(canvas, center, cell_size, facing, brood_stage if has_brood else "", has_soil)
 	elif carrying:
 		_ellipse(canvas, transform, Vector2(0.355, 0), Vector2(0.06, 0.05), PALE)
-	if scale >= 9.0 or has_load:
+	var has_liquid := food_return_kind == "sugar" and crop > 0 and not has_load
+	if has_liquid:
+		var radius := clampf(scale * 0.074, 1.65, 6.0)
+		var tip := transform * Vector2(MOUTH_OFFSET, 0.0)
+		var drop_transform := Transform2D(facing, Vector2.ONE * radius, 0.0,
+			tip + Vector2.from_angle(facing) * radius * 0.62)
+		_ellipse(canvas, drop_transform, Vector2.ZERO, Vector2(1.0, 0.78), Color("#b87937"))
+		_ellipse(canvas, drop_transform, Vector2(0.1, -0.1), Vector2(0.82, 0.63), Color("#efbb72"))
+		_ellipse(canvas, drop_transform, Vector2(-0.16, -0.29), Vector2(0.3, 0.19), Color("#fff1c5"))
+	if scale >= 9.0 or has_load or has_liquid:
 		_draw_mandibles(canvas, transform, sim_time)
 	if activity == "drink":
 		var pulse := 0.035 + 0.009 * sin(sim_time * 15.0)

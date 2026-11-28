@@ -61,6 +61,9 @@ var _map_legend: HBoxContainer
 var _analysis_legend: Label
 
 
+var show_food_return_badges := false
+
+
 func _ready() -> void:
 	var background := ColorRect.new()
 	background.color = Color("#131913")
@@ -193,6 +196,7 @@ func _build_observation(layout: HBoxContainer) -> void:
 	_build_supply_row(observation)
 
 	_board = ColonyBoard.new()
+	_board.show_food_return_badges = show_food_return_badges
 	_board.name = "ColonyBoard"
 	_board.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	observation.add_child(_board)
@@ -413,6 +417,7 @@ class ColonyBoard extends Control:
 	var _paused := false
 	var _analysis := 0
 	var _walkable := PackedByteArray()
+	var show_food_return_badges := false
 	var _soil_piles: Array = []
 	var _soil_carriers: Array = []
 	var _passages: Array[Rect2] = []
@@ -846,11 +851,12 @@ class ColonyBoard extends Control:
 				if visible_bounds.has_point(location):
 					pose.draw(_canvas, location, ant_cell_size, facing, blend, visual_time, _analysis,
 						_carried_brood.get(pose.worker_id, ""), _soil_carriers.has(pose.worker_id))
-					match pose.food_return_kind:
-						"sugar":
-							sugar_returns.append(location)
-						"insect":
-							insect_returns.append(location)
+					if show_food_return_badges:
+						match pose.food_return_kind:
+							"sugar":
+								sugar_returns.append(location)
+							"insect":
+								insect_returns.append(location)
 				continue
 			var center := _cell_center(worker.get("cell", Vector2i.ZERO), rect, cell_size)
 			if not visible_bounds.has_point(center):

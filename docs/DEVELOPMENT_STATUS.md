@@ -27,10 +27,9 @@ Die Darstellung ordnet Brutstadien und Erdlast ihrer tatsächlichen
 Trägerin zu. Brut, Erdkrümel und Insektenstücke bleiben beim Laufen
 vor den Mandibeln sichtbar und drehen sich mit der Arbeiterin.
 
-In der Gesamtansicht kennzeichnen ein goldener Tropfen und ein
-korallfarbenes Insektensymbol beladene Rückkehrerinnen. Der HUD zählt
-beide Nahrungstypen. Die Markierung endet nach Ankunft oder wenn die
-Ladung der aktuellen Tour verbraucht ist.
+Ein kleiner Tropfen an den Mandibeln zeigt flüssiges Futter auf dem
+Rückweg. Die großen Übersichtssymbole sind in der Spielszene konfigurierbar
+und standardmäßig ausgeschaltet.
 
 ## Verifikation
 

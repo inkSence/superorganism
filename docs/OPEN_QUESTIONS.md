@@ -13,6 +13,9 @@ Vorgaben fest.
 
 ## Weitere Spielentscheidungen
 
+- Wie entsteht und regeneriert sich sichtbarer Honigtau an der Futterpflanze,
+  und welche Rolle spielen Blattläuse und Ameisen dabei?
+
 - Wie soll eine frei kombinierbare Regel dargestellt und ausgeführt werden,
   falls die drei Verhaltensoptionen für weitere Szenarien zu wenig Ausdruck bieten?
 - Welche Körpermerkmale und Entwicklungsstadien werden für weitere

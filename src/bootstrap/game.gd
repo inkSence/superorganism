@@ -7,6 +7,8 @@ const ForegroundState = preload("res://src/adapters/inbound/foreground_state.gd"
 const ColonyView = preload("res://src/adapters/inbound/colony_view.gd")
 const BenchmarkScene = preload("res://src/bootstrap/prototype.tscn")
 
+@export var show_food_return_badges := false
+
 var _session: ColonySession
 var _clock: SimulationClock
 var _view: ColonyView
@@ -22,6 +24,7 @@ func _ready() -> void:
 	_session = ColonySession.new(ColonySaveFile.new())
 	_clock = SimulationClock.new()
 	_view = ColonyView.new()
+	_view.show_food_return_badges = show_food_return_badges
 	add_child(_view)
 	_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_view.behavior_requested.connect(_set_behavior)
