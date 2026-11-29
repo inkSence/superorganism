@@ -150,13 +150,6 @@ func _build_ui() -> void:
 	_legacy_cut.add_child(_slice)
 	_slice.value_changed.connect(func(value: float) -> void: _scene.set_slice(roundi(value)))
 	_scene.slice_changed.connect(func(value: int) -> void: _slice.set_value_no_signal(value))
-	_trails = CheckButton.new()
-	_trails.text = "Pheromonspur"
-	_trails.button_pressed = true
-	_trails.add_theme_color_override("font_color", NestScene.TRAIL_COLOUR)
-	_trails.add_theme_color_override("font_pressed_color", NestScene.TRAIL_COLOUR)
-	_panel.add_child(_trails)
-	_trails.toggled.connect(_toggle_trails)
 	_behavior = _option(["Verhalten · Ausgewogen", "Verhalten · Erkundung", "Verhalten · Spurtreue"], _session.set_behavior)
 	_body = _option(["Nachwuchs · Leichtbau", "Nachwuchs · Trägerinnen"], _session.set_morphology)
 
@@ -264,7 +257,7 @@ func _build_map_legend(parent: VBoxContainer) -> void:
 	for side: Side in [SIDE_LEFT, SIDE_RIGHT]:
 		background.set_content_margin(side, 12)
 	for side: Side in [SIDE_TOP, SIDE_BOTTOM]:
-		background.set_content_margin(side, 6)
+		background.set_content_margin(side, 3)
 	footer.add_theme_stylebox_override("panel", background)
 	parent.add_child(footer)
 	var row := HBoxContainer.new()
@@ -274,4 +267,11 @@ func _build_map_legend(parent: VBoxContainer) -> void:
 	MapLegend.add_item(row, "Nektar", MapLegend.NECTAR)
 	MapLegend.add_item(row, "Honigtau", MapLegend.HONEYDEW)
 	MapLegend.add_item(row, "Insekt", MapLegend.INSECT)
-	MapLegend.add_item(row, "Pheromonspur", NestScene.TRAIL_COLOUR)
+	var trail_entry := MapLegend.add_item(row, "Pheromonspur", NestScene.TRAIL_COLOUR)
+	_trails = CheckButton.new()
+	_trails.accessibility_name = "Pheromonspur"
+	_trails.tooltip_text = "Pheromonspur ein- oder ausblenden"
+	_trails.custom_minimum_size.y = 30
+	_trails.button_pressed = true
+	trail_entry.add_child(_trails)
+	_trails.toggled.connect(_toggle_trails)

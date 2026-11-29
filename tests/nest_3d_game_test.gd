@@ -112,6 +112,11 @@ func _check_map_legend(nest: Control) -> void:
 		entries.append(label.text)
 		_expect(swatch.color == label.get_theme_color("font_color"), "Each legend entry uses its swatch colour")
 	_expect(entries == ["Nektar", "Honigtau", "Insekt", "Pheromonspur"], "The legend shows the four entries in map order")
+	var trail_entry := legend.get_child(3) as Control
+	var trail_label := trail_entry.get_child(1) as Label
+	_expect(nest._trails.get_parent() == trail_entry and nest._trails.is_visible_in_tree()
+		and nest._trails.get_global_rect().position.x >= trail_label.get_global_rect().end.x,
+		"The trail switch sits directly after its legend label")
 
 
 func _check_trail_cut(nest: Control) -> void:

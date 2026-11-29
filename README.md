@@ -14,8 +14,8 @@ Mit **Schacht graben** lässt du Arbeiterinnen eine zweite Verbindung
 zwischen den Ebenen in vier kleinen Grabungsschritten öffnen. **Bau**, **Schacht** und **Brut**
 setzen die Kamera. Ziehen verschiebt die Ansicht, Mausrad oder Pinch zoomt.
 Die Farblegende für Nektar, Honigtau, Insekt und Pheromonspur steht unten
-links unter dem Querschnitt.
-Der Schalter **Pheromonspur** blendet die mintfarbene Duftspur ein oder aus.
+links unter dem Querschnitt. Der Schalter neben **Pheromonspur** blendet
+die mintfarbene Duftspur ein oder aus.
 Ältere 3D-Spielstände öffnen ihr bisheriges Layout. Die tiefe Variante
 verfügt über einen Tiefenregler. **Neustart** öffnet den neuen Bau. **Zur 2D-Kolonie** öffnet die
 bisherige 2D-Version und ihre Spielstände.
