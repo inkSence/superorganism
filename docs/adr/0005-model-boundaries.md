@@ -33,6 +33,15 @@ wird nach der Gründungsgeometrie rekonstruiert. Der Zustand wird nur
 übernommen, wenn die Bilanz nach Materialtyp aufgeht. Spielstände aus
 Version 2 laden mit ihren bisherigen Geländeänderungen.
 
+Version 4 speichert unter `workers[].ant_id` die fachliche Identität der
+Ameise. `id` bleibt der Simulationsslot für die deterministische
+Verhaltensvariation. Körpergröße in Tausendsteln und Vorliebe für Eiweiß
+stehen im Zustand der einzelnen Arbeiterin. Aktive Grabaufträge und der
+Futterkontakt der Königin verweisen auf die fachliche ID. Beim Laden der
+Versionen 1 bis 3 übersetzt der Datei-Adapter die früheren Zuordnungen.
+Bereits ausgewachsene Arbeiterinnen im alten Testbau übernehmen dabei
+ihren Simulationsslot als Identität.
+
 `colony.random` enthält den vorzeichenbehafteten 64-Bit-Zustand des
 Zufallsgenerators als Dezimaltext. Gleitkommawerte stehen als 16 hexadezimale
 Zeichen in Big-Endian-Reihenfolge für IEEE 754 binary64. Das gilt für

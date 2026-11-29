@@ -2,8 +2,13 @@ class_name SpatialNestWorker
 extends RefCounted
 
 const Terrain = preload("res://src/domain/nest_3d/volume_terrain.gd")
+const Ant = preload("res://src/domain/colony/ant.gd")
 const BodyDesign = preload("res://src/domain/colony/body_design.gd")
+const BehaviorProfile = preload("res://src/domain/colony/behavior_profile.gd")
 const FoodStock = preload("res://src/domain/colony/food_stock.gd")
+const FoodSource = preload("res://src/domain/colony/food_source.gd")
+const CarriedFood = preload("res://src/domain/colony/carried_food.gd")
+const SoilPortion = preload("res://src/domain/nest_3d/soil_portion.gd")
 const EARTH := 3
 const EMPTY := -1
 const CONTACT_TICKS := 6
@@ -12,9 +17,14 @@ const CURVE_WEIGHT := 4.0 / 9.0
 const TURN_FRACTION := 0.65
 const ACTIVITIES := ["rest", "search", "return", "drink", "gather", "dig", "carry", "share", "care"]
 
-var id: int
-var body: BodyDesign
-var founder_size := 0.0
+var slot: int:
+	get: return _slot
+var ant: Ant:
+	get: return _ant
+
+# The simulation slot still seeds individual variation, independently of lineage.
+var _slot: int
+var _ant: Ant
 var seeks_protein := false
 var cell: Vector3i
 var position: Vector3:
@@ -23,6 +33,9 @@ var position: Vector3:
 		return Vector3(cell) + Vector3(_target - cell) * _progress + _bend * (3.0 * _progress * remaining * remaining)
 
 var _cell_size: float
+var _movement_energy_cost: float
+var _stride_per_cell: float
+var _growth_stride_factor: float
 var _target: Vector3i
 var _previous: Vector3i
 var _progress := 0.0
@@ -32,8 +45,8 @@ var _support := Vector3i.UP
 var _bend := Vector3.ZERO
 var _entry_rotation := Quaternion.IDENTITY
 var _energy := 1.0
-var _cargo := EMPTY
-var _units := 0
+var _food: CarriedFood
+var _shaft_earth := false
 var _returning := false
 var _activity := "rest"
 var _wait: int
@@ -41,37 +54,41 @@ var _dig_target := Terrain.NO_CELL
 var _path: Array[Vector3i] = []
 var _memory: Array[Vector3i] = []
 var _building := false
-var _earth_load := 0
+var _soil_load: SoilPortion
 
 
-func _init(individual_id: int, design: BodyDesign, home: Vector3i, cell_size: float = 1.0) -> void:
+func _init(simulation_slot: int, individual: Ant, home: Vector3i, cell_size: float = 1.0) -> void:
+	assert(individual.role == Ant.Role.WORKER and individual.stage == Ant.Stage.ADULT)
 	_cell_size = cell_size
-	id = individual_id
-	body = design
+	_slot = simulation_slot
+	_ant = individual
+	var mature_body := individual.body
+	_movement_energy_cost = mature_body.design.energy_cost
+	_stride_per_cell = (0.23 if mature_body.design.mode == BodyDesign.Mode.LIGHT else 0.18) / _cell_size
+	_growth_stride_factor = clampf(mature_body.scale(), 0.82, 1.10)
 	cell = home
 	_target = home
 	_previous = home
 	_path.append(home)
-	_wait = id % 9
-	_energy = 1.0 - (id % 7) * 0.025
+	_wait = _slot % 9
+	_energy = 1.0 - (_slot % 7) * 0.025
 
 
 func tick() -> bool:
 	# Returns true once per completed movement, for individual trail deposition.
-	_energy = maxf(0.0, _energy - body.energy_cost * (0.28 if cell == _target else 1.0))
-	if _energy < 0.46 and not (_activity == "share" and _wait > 0 and founder_size > 0.0) and _cargo in [FoodStock.Kind.NECTAR, FoodStock.Kind.HONEYDEW]:
-		_remove_unit()
+	_energy = maxf(0.0, _energy - _movement_energy_cost * (0.28 if cell == _target else 1.0))
+	if _energy < 0.46 and not (_activity == "share" and _wait > 0 and _ant.body.was_raised()) and _food != null and _food.is_liquid():
+		give_food_unit()
 		_energy = minf(1.0, _energy + 0.42)
 	if _wait > 0:
 		_wait -= 1
 	if cell == _target:
 		return false
 	var distance := Vector3(cell).distance_to(Vector3(_target))
-	var stride := (0.23 if body.mode == BodyDesign.Mode.LIGHT else 0.18) / _cell_size
-	if _earth_load > 0:
-		stride /= 1.0 + float(_earth_load) * 0.16
-	if founder_size > 0.0:
-		stride *= clampf(founder_size, 0.82, 1.10)
+	var stride := _stride_per_cell
+	if _soil_load != null:
+		stride /= 1.0 + float(_soil_load.mass) * 0.16
+	stride *= _growth_stride_factor
 	if _cell_size < 1.0:
 		# Use equal strides over short links, so the last tick does not look like a stop.
 		stride = distance / maxf(1.0, roundf(distance / stride))
@@ -96,23 +113,19 @@ func available() -> bool:
 
 
 func can_begin_earthwork() -> bool:
-	return available() and not _returning and _units == 0 and _energy > 0.37
+	return available() and not _returning and _energy > 0.37
 
 
 func can_restore_earthwork() -> bool:
-	return not _building and _wait == 0 and _dig_target == Terrain.NO_CELL and not _returning and _units == 0
+	return not _building and _wait == 0 and _dig_target == Terrain.NO_CELL and not _returning and _empty_mandibles_and_crop()
 
 
 func earth_response_threshold() -> int:
-	return 1 + id % 5 + (2 if seeks_protein else 0)
+	return 1 + _slot % 5 + (2 if seeks_protein else 0)
 
 
 func earth_capacity() -> int:
-	return clampi(roundi(body.capacity * 1.5 * _earth_body_scale()), 1, 3)
-
-
-func _earth_body_scale() -> float:
-	return founder_size if founder_size > 0.0 else 1.0
+	return _ant.body.soil_carry_capacity()
 
 
 func can_cut_soil(resistance: int) -> bool:
@@ -120,12 +133,11 @@ func can_cut_soil(resistance: int) -> bool:
 
 
 func earth_cut_capacity(resistance: int) -> int:
-	var margin := 5 + roundi((1.0 + body.capacity) * _earth_body_scale()) - resistance
-	return mini(earth_capacity(), maxi(0, margin + 1))
+	return _ant.body.soil_cut_capacity(resistance)
 
 
 func earth_cut_duration(resistance: int) -> int:
-	return maxi(5, 5 + resistance * 2 - earth_capacity() * 2)
+	return _ant.body.soil_cut_duration(resistance)
 
 
 func earth_exhausted() -> bool:
@@ -133,7 +145,7 @@ func earth_exhausted() -> bool:
 
 
 func pay_earth_cost(amount: int, resistance: int) -> bool:
-	var cost := body.energy_cost * amount * resistance * 4.0
+	var cost := _ant.body.soil_cut_energy_cost(amount, resistance)
 	if _energy < 0.20 + cost:
 		return false
 	_energy -= cost
@@ -152,13 +164,15 @@ func start_earthwork(face: Vector3i) -> void:
 	_activity = "rest"
 
 
-func restore_earthwork(load: int) -> void:
+func restore_earthwork(portion: SoilPortion) -> void:
 	_building = true
-	_earth_load = load
+	if portion != null:
+		pick_up_soil(portion)
 
 
-func set_earth_load(load: int) -> void:
-	_earth_load = load
+func pick_up_soil(portion: SoilPortion) -> void:
+	assert(_building and _empty_mandibles_and_crop() and portion.mass <= earth_capacity())
+	_soil_load = portion
 
 
 func haul_earth(destination: Vector3i, terrain: Terrain) -> void:
@@ -172,12 +186,12 @@ func face_deposit() -> void:
 
 func stop_earthwork() -> void:
 	_building = false
-	_earth_load = 0
+	_soil_load = null
 	_activity = "rest"
 
 
 func wants_to_mine() -> bool:
-	return available() and not _returning and _units == 0 and _energy > 0.25 and id % 3 != 2
+	return available() and not _returning and _energy > 0.25 and _slot % 3 != 2
 
 
 func dig(target: Vector3i) -> void:
@@ -202,44 +216,44 @@ func take_finished_dig() -> Vector3i:
 
 
 func lift_earth() -> void:
-	assert(_units == 0)
-	_cargo = EARTH
-	_units = 1
+	assert(_empty_mandibles_and_crop())
+	_shaft_earth = true
 	_returning = true
 	_activity = "carry"
 
 
 func can_collect(crowd: int) -> bool:
-	return available() and not _returning and _units == 0 and crowd < 5
+	return available() and not _returning and crowd < 5
 
 
 func is_scouting() -> bool:
-	return id % 4 < 2 and _energy > 0.38 and _memory.is_empty()
+	return _slot % 4 < 2 and _energy > 0.38 and _memory.is_empty()
 
 
 func responds_to_food(kind: int) -> bool:
 	if seeks_protein:
 		return kind == FoodStock.Kind.INSECT
 	if kind == FoodStock.Kind.INSECT:
-		return _energy > 0.25 and id % 2 == 0
+		return _energy > 0.25 and _slot % 2 == 0
 	if not is_scouting():
 		return true
 	# Explorers with ample energy vary in how readily they settle on sugar.
-	return kind == FoodStock.Kind.HONEYDEW and id % 8 != 0
+	return kind == FoodStock.Kind.HONEYDEW and _slot % 8 != 0
 
 
-func collect(kind: int, food: FoodStock) -> void:
-	assert(_units == 0)
-	var picked := food.harvest(body.capacity if kind == FoodStock.Kind.INSECT else body.capacity + 1)
+func collect(source: FoodSource) -> void:
+	if not can_collect(0) or not source.is_at(cell.x, cell.y, cell.z):
+		return
+	var capacity := _ant.body.design.capacity
+	var picked := source.harvest(CarriedFood.capacity_for(capacity, source.kind))
 	if picked == 0:
 		if not _memory.is_empty() and _memory.back() == cell:
 			_memory.clear()
 		return
-	_units = picked
-	_cargo = kind
+	_food = CarriedFood.new(source.kind, picked, capacity)
 	_memory = _path.duplicate()
 	_returning = true
-	service("gather" if kind == FoodStock.Kind.INSECT else "drink")
+	service("drink" if _food.is_liquid() else "gather")
 
 
 func share_with(other: SpatialNestWorker) -> bool:
@@ -249,7 +263,7 @@ func share_with(other: SpatialNestWorker) -> bool:
 	):
 		return false
 	other._energy = minf(1.0, other._energy + 0.32)
-	_remove_unit()
+	give_food_unit()
 	service("share")
 	other.service("share")
 	return true
@@ -261,7 +275,7 @@ func feed_from_nursery() -> void:
 
 
 func needs_nursery_food() -> bool:
-	return _units == 0 and _energy < 0.43 and available()
+	return _empty_mandibles_and_crop() and _energy < 0.43 and available()
 
 
 func face_queen(horizontal: int) -> void:
@@ -275,31 +289,45 @@ func current_activity() -> String:
 
 
 func food_kind() -> int:
-	return _cargo if _cargo >= 0 and _cargo < EARTH else EMPTY
+	return _food.kind if _food != null else EMPTY
 
 
 func give_food_unit() -> void:
-	if food_kind() >= 0:
-		_remove_unit()
+	if _food == null:
+		return
+	_food.give_unit()
+	if _food.units == 0:
+		_food = null
 
 
 func can_offer_sugar() -> bool:
-	return available() and _cargo in [FoodStock.Kind.NECTAR, FoodStock.Kind.HONEYDEW]
+	return available() and _food != null and _food.is_liquid()
 
 
-func take_delivery() -> Vector2i:
-	assert(_path.size() == 1)
-	var delivery := Vector2i(_cargo, _units)
-	_cargo = EMPTY
-	_units = 0
-	_returning = false
-	_wait = 5 + id % 8
-	_activity = "rest"
+func deliver_shaft_earth() -> bool:
+	if not _shaft_earth:
+		return false
+	_shaft_earth = false
+	_finish_return()
+	return true
+
+
+func deliver_food() -> CarriedFood:
+	var delivery := _food
+	_food = null
+	_finish_return()
 	return delivery
 
 
+func _finish_return() -> void:
+	assert(_path.size() == 1 and _returning)
+	_returning = false
+	_wait = 5 + _slot % 8
+	_activity = "rest"
+
+
 func leaves_trail() -> bool:
-	return _returning and _cargo in [FoodStock.Kind.NECTAR, FoodStock.Kind.HONEYDEW, FoodStock.Kind.INSECT]
+	return _returning and _food != null
 
 
 func is_returning() -> bool:
@@ -307,7 +335,7 @@ func is_returning() -> bool:
 
 
 func carries_earth() -> bool:
-	return _cargo == EARTH or _earth_load > 0
+	return _shaft_earth or _soil_load != null
 
 
 func service(activity: String) -> void:
@@ -317,35 +345,37 @@ func service(activity: String) -> void:
 
 func move(
 	options: Array[Vector3i], scents: PackedFloat32Array, crowd: PackedFloat32Array,
-	stimulus: Vector3i, behavior: int, random: RandomNumberGenerator, terrain: Terrain
+	stimulus: Vector3i, behavior: BehaviorProfile, random: RandomNumberGenerator, terrain: Terrain
 ) -> void:
 	if not available() or options.is_empty():
 		return
 	if _path.size() > 1 and _energy < 0.20:
 		_returning = true
 	if _returning and _path.size() > 1:
-		_depart(_path[-2], terrain, "carry" if _cargo == EARTH else "return")
+		_depart(_path[-2], terrain, "carry" if _shaft_earth else "return")
 		return
 	if stimulus in options:
 		_depart(stimulus, terrain, "search")
 		return
 	var remembered := _memory.find(cell)
+	var scouting := is_scouting()
+	var trail_weight := behavior.trail_response(scouting)
+	var previous_heading := Vector3(_direction).normalized()
 	var best := -INF
 	var destination := options[0]
 	for index: int in options.size():
 		var candidate := options[index]
 		var heading := Vector3(candidate - cell).normalized()
-		var score := random.randf() * 1.3 + heading.dot(Vector3(_direction).normalized()) * 0.33
-		var scent_weight := 0.25 if behavior == 1 else (1.8 if behavior == 2 else 0.85)
-		score += scents[index] * scent_weight * (0.25 if is_scouting() else 1.0)
+		var score := random.randf() * 1.3 + heading.dot(previous_heading) * 0.33
+		score += scents[index] * trail_weight
 		score -= crowd[index] * 0.08
-		if is_scouting():
+		if scouting:
 			score += 0.38 if candidate.y != cell.y else 0.0
 			score -= 0.36 if candidate in _path else 0.0
 		if candidate == _previous:
 			score -= 0.45
 		if remembered >= 0 and remembered + 1 < _memory.size() and candidate == _memory[remembered + 1]:
-			score += 0.5 if behavior == 1 else 1.35
+			score += behavior.learned_route_bonus
 		if score > best:
 			best = score
 			destination = candidate
@@ -378,7 +408,7 @@ func _plan_curve(terrain: Terrain) -> void:
 	# lateral deviation varies by worker and position, without drawing extra RNG.
 	var carry := incoming.slide(forward)
 	var lateral := up.cross(forward)
-	var variation := sin(Vector3(cell).dot(Vector3(0.73, 0.57, 0.91)) + id * 2.4)
+	var variation := sin(Vector3(cell).dot(Vector3(0.73, 0.57, 0.91)) + _slot * 2.4)
 	var bulge := carry * 0.15 + lateral * variation * 0.055
 	# The cubic's offset peaks at 4/9 of its control offset. Keeping that
 	# displacement inside the existing swept box protects even narrow shafts.
@@ -391,10 +421,12 @@ static func _frame(forward: Vector3, up: Vector3) -> Basis:
 	return Basis(right, forward.cross(right), forward)
 
 
-func _remove_unit() -> void:
-	_units -= 1
-	if _units == 0:
-		_cargo = EMPTY
+func _empty_mandibles_and_crop() -> bool:
+	return _food == null and not _shaft_earth and _soil_load == null
+
+
+func _cargo_code() -> int:
+	return EARTH if _shaft_earth else food_kind()
 
 
 func next_waypoint() -> Vector3i:
@@ -414,10 +446,10 @@ func read_pose() -> Dictionary:
 		heading = frame.z
 		up = frame.y
 	return {
-		"id": id, "position": position, "heading": heading,
-		"up": up, "activity": _activity, "cargo": _cargo, "returning": _returning,
-		"crop": _units if _cargo in [FoodStock.Kind.NECTAR, FoodStock.Kind.HONEYDEW] else 0,
-		"moving": moving, "energy": _energy, "body": body.mode, "travel": _travel,
+		"id": _ant.id, "position": position, "heading": heading,
+		"up": up, "activity": _activity, "cargo": _cargo_code(), "returning": _returning,
+		"crop": _food.units if _food != null and _food.is_liquid() else 0,
+		"moving": moving, "energy": _energy, "body": _ant.body.design.mode, "travel": _travel,
 		"action_progress": 1.0 - float(_wait) / (DIG_TICKS if _activity == "dig" else CONTACT_TICKS),
 		"dig_progress": 1.0 - float(_wait) / DIG_TICKS if _activity == "dig" else 0.0,
 	}
@@ -425,15 +457,21 @@ func read_pose() -> Dictionary:
 
 func capture() -> Dictionary:
 	return {
-		"id": id, "body": body.mode, "cell": cell, "target": _target, "previous": _previous,
+		"id": _slot, "ant_id": _ant.id, "size": _ant.body.size_per_mille,
+		"seeks_protein": seeks_protein, "body": _ant.body.design.mode, "cell": cell, "target": _target, "previous": _previous,
 		"progress": _progress, "travel": _travel, "direction": _direction, "support": _support, "energy": _energy,
-		"cargo": _cargo, "units": _units, "returning": _returning, "activity": _activity,
+		"cargo": _cargo_code(), "units": _food.units if _food != null else int(_shaft_earth), "returning": _returning, "activity": _activity,
 		"wait": _wait, "dig": _dig_target, "path": _path.duplicate(), "memory": _memory.duplicate(),
 	}
 
 
 static func restore(data: Dictionary, terrain: Terrain, home: Vector3i) -> SpatialNestWorker:
-	if not _bounded_int(data.get("id"), 1000000) or not BodyDesign.accepts(data.get("body")):
+	if (
+		not _bounded_int(data.get("id"), 1000000) or not BodyDesign.accepts(data.get("body"))
+		or not _bounded_int(data.get("ant_id"), 100001000) or not data.get("size") is int
+		or (data.size != 0 and not Ant.Body.accepts_raised_size(data.size))
+		or not data.get("seeks_protein") is bool
+	):
 		return null
 	for key: String in ["cell", "target", "previous", "direction", "support", "dig"]:
 		if not data.get(key) is Vector3i:
@@ -470,7 +508,9 @@ static func restore(data: Dictionary, terrain: Terrain, home: Vector3i) -> Spati
 		or not _valid_path(data.get("memory"), terrain, home)
 	):
 		return null
-	var worker := new(data.id, BodyDesign.new(data.body), home, terrain.cell_size())
+	var individual: Ant = Ant.adult_worker(data.ant_id, BodyDesign.new(data.body), data.size)
+	var worker := new(data.id, individual, home, terrain.cell_size())
+	worker.seeks_protein = data.seeks_protein
 	worker.cell = data.cell
 	worker._target = data.target
 	worker._previous = data.previous
@@ -479,8 +519,12 @@ static func restore(data: Dictionary, terrain: Terrain, home: Vector3i) -> Spati
 	worker._direction = data.direction
 	worker._support = data.support
 	worker._energy = data.energy
-	worker._cargo = data.cargo
-	worker._units = data.units
+	worker._shaft_earth = data.cargo == EARTH
+	if data.cargo >= 0 and data.cargo < EARTH:
+		var capacity := individual.body.design.capacity
+		if data.units > CarriedFood.capacity_for(capacity, data.cargo):
+			return null
+		worker._food = CarriedFood.new(data.cargo, data.units, capacity)
 	worker._returning = data.returning
 	worker._activity = data.activity
 	worker._wait = data.wait

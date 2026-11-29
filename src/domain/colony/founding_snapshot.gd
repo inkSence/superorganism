@@ -16,17 +16,13 @@ var queen_action: String
 var queen_earth: bool
 var reopened: bool
 var children: Array[Dictionary]
-var adult_ids: Array[int]
-var adult_sizes: Array[int]
-var protein_foragers: Array[int]
 
 
 func to_record() -> Dictionary:
 	return {
 		"counters": counters.duplicate(), "queen": queen.duplicate(),
 		"queen_action": queen_action, "queen_earth": queen_earth, "reopened": reopened,
-		"children": children.duplicate(true), "adult_ids": adult_ids.duplicate(),
-		"adult_sizes": adult_sizes.duplicate(), "protein_foragers": protein_foragers.duplicate(),
+		"children": children.duplicate(true),
 	}
 
 
@@ -50,15 +46,6 @@ static func from_record(record: Variant) -> RefCounted:
 		if not _read_values(entry, CHILD_VALUES, child):
 			return null
 		state.children.append(child)
-	for key: String in ["adult_ids", "adult_sizes", "protein_foragers"]:
-		var values: Variant = record.get(key)
-		if not values is Array or values.size() > 1000:
-			return null
-		var destination: Array[int] = state.get(key)
-		for value: Variant in values:
-			if not _is_integer(value):
-				return null
-			destination.append(int(value))
 	return state
 
 

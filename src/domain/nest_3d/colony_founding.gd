@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Ant = preload("res://src/domain/colony/ant.gd")
 const Observation = preload("res://src/domain/colony/founding_observation.gd")
 const FoodStock = preload("res://src/domain/colony/food_stock.gd")
 const State = preload("res://src/domain/colony/founding_snapshot.gd")
@@ -19,8 +20,6 @@ const MAX_BROOD := 8
 
 var queen: Queen
 var brood: Array[Brood] = []
-var adult_sizes: Array[int] = []
-var adult_ids: Array[int] = []
 var site := -1
 var dug := 0
 var seal_at := -1
@@ -69,17 +68,12 @@ func step(terrain: Terrain, tick: int, design: BodyDesign, workers: Array[Worker
 	if tick % 8 == 0:
 		_sample_social_support(terrain, workers)
 	for child: Brood in brood.duplicate():
-		var was_callow := child.stage() == "callow"
+		var was_callow := child.ant.stage == Ant.Stage.CALLOW
 		child.tick(tick, temperature)
-		if not was_callow and child.stage() == "callow" and first_hatch < 0:
+		if not was_callow and child.ant.stage == Ant.Stage.CALLOW and first_hatch < 0:
 			first_hatch = tick
-		if child.ready() and workers.size() < max_workers and child.id != working_brood:
-			var worker := Worker.new(workers.size(), BodyDesign.new(child.body), den(), terrain.cell_size())
-			var size := roundi(child.adult_size() * 1000)
-			worker.founder_size = size / 1000.0
-			workers.append(worker)
-			adult_sizes.append(size)
-			adult_ids.append(child.id)
+		if child.ready() and workers.size() < max_workers and child.ant.id != working_brood:
+			workers.append(Worker.new(workers.size(), child.mature(), den(), terrain.cell_size()))
 			brood.erase(child)
 			born += 1
 			if first_worker < 0:
@@ -147,14 +141,13 @@ func _complete_action(terrain: Terrain, tick: int, design: BodyDesign, workers: 
 			if queen.y == CHAMBER:
 				queen.water = mini(Queen.WATER_CAPACITY, queen.water + 160)
 		"receive":
-			if worker_partner >= 0 and worker_partner < workers.size():
-				var donor := workers[worker_partner]
-				if donor.cell.distance_squared_to(queen_cell()) <= 1 and terrain.clear_contact(donor.cell, queen_cell()):
-					var kind := donor.food_kind()
-					if kind >= 0 and queen.accept_food(kind):
-						donor.give_food_unit()
-						if first_food < 0 and kind != FoodStock.Kind.INSECT:
-							first_food = tick
+			var donor := _find_worker(workers, worker_partner)
+			if donor != null and donor.cell.distance_squared_to(queen_cell()) <= 1 and terrain.clear_contact(donor.cell, queen_cell()):
+				var kind := donor.food_kind()
+				if kind >= 0 and queen.accept_food(kind):
+					donor.give_food_unit()
+					if first_food < 0 and kind != FoodStock.Kind.INSECT:
+						first_food = tick
 			worker_partner = -1
 	working_brood = -1
 
@@ -214,14 +207,14 @@ func _tend(tick: int, design: BodyDesign, nursery: Nursery) -> void:
 	if child != null and (priority > 27 or demand >= 92):
 		if not _approach(child.location, CHAMBER):
 			return
-		working_brood = child.id
+		working_brood = child.ant.id
 		if child.location == site + 1:
 			queen.travel(site + 2, CHAMBER, "move_brood")
-			queen.brood_target = child.id
+			queen.brood_target = child.ant.id
 		elif child.needs_food(_ration()) and (queen.protein > 0 or (reopened and nursery.has_protein())):
-			queen.begin("feed", 18, child.id)
+			queen.begin("feed", 18, child.ant.id)
 		else:
-			queen.begin("groom", 15, child.id)
+			queen.begin("groom", 15, child.ant.id)
 		return
 	if queen.hygiene > 100:
 		queen.begin("self_groom", 14)
@@ -231,8 +224,8 @@ func _tend(tick: int, design: BodyDesign, nursery: Nursery) -> void:
 			queen.begin("lay", 20)
 		return
 	if child != null and demand >= 22 and child.location == queen.x and queen.support < 15 and tick % 39 < 12:
-		working_brood = child.id
-		queen.begin("inspect", 11, child.id)
+		working_brood = child.ant.id
+		queen.begin("inspect", 11, child.ant.id)
 		return
 	queen.begin("rest", Queen.REST_TICKS)
 
@@ -267,15 +260,22 @@ func _care_target(nursery: Nursery) -> Brood:
 
 func _find_brood(identity: int) -> Brood:
 	for child: Brood in brood:
-		if child.id == identity:
+		if child.ant.id == identity:
 			return child
+	return null
+
+
+func _find_worker(workers: Array[Worker], identity: int) -> Worker:
+	for worker: Worker in workers:
+		if worker.ant.id == identity:
+			return worker
 	return null
 
 
 func direct_worker(worker: Worker, terrain: Terrain, nursery: Nursery) -> bool:
 	if worker.food_kind() >= 0 and queen.activity == "rest" and not queen.moving() and worker.cell.distance_squared_to(queen_cell()) <= 1 and terrain.clear_contact(worker.cell, queen_cell()):
 		if queen.wants_food(worker.food_kind()):
-			worker_partner = worker.id
+			worker_partner = worker.ant.id
 			queen.heading_x = signi(worker.cell.x - queen.x) if worker.cell.x != queen.x else -1
 			queen.heading_y = 0
 			queen.begin("receive", Worker.CONTACT_TICKS)
@@ -284,10 +284,10 @@ func direct_worker(worker: Worker, terrain: Terrain, nursery: Nursery) -> bool:
 			return true
 	if worker.is_returning():
 		return false
-	if first_food >= 0 and worker.cell == den() and worker.id % 2 == 0:
+	if first_food >= 0 and worker.cell == den() and worker.slot % 2 == 0:
 		worker.seeks_protein = not nursery.has_protein() or queen.protein < 30
 	for child: Brood in brood:
-		if worker.cell != Vector3i(child.location, CHAMBER, DEPTH) or child.id == working_brood:
+		if worker.cell != Vector3i(child.location, CHAMBER, DEPTH) or child.ant.id == working_brood:
 			continue
 		if child.needs_food():
 			var amount := nursery.take_protein(mini(3, Brood.GOOD_NUTRITION - child.nutrition))
@@ -317,6 +317,7 @@ func worker_stimulus(worker: Worker, terrain: Terrain) -> Vector3i:
 func observe() -> Observation:
 	var view := Observation.new()
 	var pose := Observation.QueenPose.new()
+	pose.id = queen.ant.id
 	pose.moving = queen.moving()
 	pose.progress = queen.progress()
 	var weight := smoothstep(0.0, 1.0, pose.progress) if pose.moving else 0.0
@@ -326,15 +327,14 @@ func observe() -> Observation:
 	pose.activity = queen.activity
 	pose.carries_earth = queen.earth
 	pose.brood_target = working_brood
-	if worker_partner >= 0:
-		pose.food_donor = adult_ids[worker_partner]
+	pose.food_donor = worker_partner
 	view.queen = pose
 	for child: Brood in brood:
 		var item := Observation.BroodPose.new()
-		item.id = child.id
-		item.stage = child.stage()
+		item.id = child.ant.id
+		item.stage = child.ant.stage_name()
 		item.size = child.adult_size()
-		item.carried = child.id == working_brood and queen.activity == "move_brood"
+		item.carried = child.ant.id == working_brood and queen.activity == "move_brood"
 		item.position = Observation.Point.new(child.location, CHAMBER, DEPTH)
 		if item.carried:
 			item.position = Observation.Point.new(pose.position.x + 0.33, pose.position.y + 0.10 + sin(weight * PI) * 0.16, DEPTH)
@@ -362,7 +362,7 @@ func read_milestone() -> int:
 	return int(site >= 0)
 
 
-func capture(workers: Array[Worker]) -> Dictionary:
+func capture() -> Dictionary:
 	var state := State.new()
 	for key: String in State.COUNTERS:
 		state.counters[key] = get(key)
@@ -373,14 +373,11 @@ func capture(workers: Array[Worker]) -> Dictionary:
 	state.reopened = reopened
 	for child: Brood in brood:
 		var values: Dictionary[String, int] = {}
-		for key: String in State.CHILD_VALUES:
+		values["id"] = child.ant.id
+		values["body"] = child.ant.body.design.mode
+		for key: String in ["location", "development", "nutrition", "care"]:
 			values[key] = child.get(key)
 		state.children.append(values)
-	state.adult_ids.assign(adult_ids)
-	state.adult_sizes.assign(adult_sizes)
-	for worker: Worker in workers:
-		if worker.seeks_protein:
-			state.protein_foragers.append(worker.id)
 	return state.to_record()
 
 
@@ -399,11 +396,11 @@ func restore(state: State, tick: int, worker_count: int) -> bool:
 		or (first_hatch >= 0 and (seal_at < 0 or first_hatch <= seal_at))
 		or (first_worker >= 0 and (first_hatch < 0 or first_worker <= first_hatch))
 		or (state.reopened and worker_count == 0) or (first_food >= 0 and first_food <= first_worker)
-		or born != worker_count or born != state.adult_ids.size() or born != state.adult_sizes.size()
+		or born != worker_count
 		or next_egg < 0 or next_egg > tick + EGG_INTERVAL
 		or next_id != born + state.children.size() or temperature < 0 or temperature > 50
 		or working_brood < -1 or working_brood >= next_id
-		or worker_partner < -1 or worker_partner >= worker_count
+		or worker_partner < -1 or worker_partner >= next_id
 		or (seal_at < 0 and next_id > 0)
 	):
 		return false
@@ -428,14 +425,7 @@ func restore(state: State, tick: int, worker_count: int) -> bool:
 		or (queen.activity == "dig" and dug >= DIGS)
 	):
 		return false
-	adult_ids.assign(state.adult_ids)
-	adult_sizes.assign(state.adult_sizes)
 	var identities: Dictionary[int, bool] = {}
-	for index: int in born:
-		var identity := adult_ids[index]
-		if identity < 0 or identity >= next_id or identities.has(identity) or adult_sizes[index] < 790 or adult_sizes[index] > 1230:
-			return false
-		identities[identity] = true
 	for entry: Dictionary in state.children:
 		if (
 			entry.id < 0 or entry.id >= next_id or identities.has(entry.id)
@@ -445,20 +435,21 @@ func restore(state: State, tick: int, worker_count: int) -> bool:
 			or entry.care < 0 or entry.care > 100
 		):
 			return false
-		var child := Brood.new(entry.id, entry.body, entry.location)
-		child.development = entry.development
+		var child := Brood.new(entry.id, entry.body, entry.location, entry.development)
 		child.nutrition = entry.nutrition
 		child.care = entry.care
 		brood.append(child)
-		identities[child.id] = true
+		identities[child.ant.id] = true
 	return working_brood < 0 or _find_brood(working_brood) != null
 
 
-func restore_workers(workers: Array[Worker], protein_foragers: Array[int]) -> bool:
-	for id: int in protein_foragers:
-		if id < 0 or id >= workers.size() or workers[id].seeks_protein:
+func accepts_workers(workers: Array[Worker]) -> bool:
+	var identities: Dictionary[int, bool] = {}
+	for child: Brood in brood:
+		identities[child.ant.id] = true
+	for worker: Worker in workers:
+		var identity := worker.ant.id
+		if identity >= next_id or identities.has(identity) or not worker.ant.body.was_raised():
 			return false
-		workers[id].seeks_protein = true
-	for index: int in workers.size():
-		workers[index].founder_size = adult_sizes[index] / 1000.0
-	return true
+		identities[identity] = true
+	return worker_partner < 0 or _find_worker(workers, worker_partner) != null

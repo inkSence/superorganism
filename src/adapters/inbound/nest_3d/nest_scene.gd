@@ -152,7 +152,7 @@ func present(view: Dictionary) -> void:
 				pose.position += heading * 0.17
 				break
 		poses.append({
-			"id": -1, "position": point, "heading": heading,
+				"id": queen.id, "position": point, "heading": heading,
 			"up": Vector3.RIGHT if queen.heading_y != 0 else Vector3.UP,
 			"activity": queen.activity, "moving": queen.moving,
 			"cargo": 3 if queen.carries_earth else -1, "size": 1.45,

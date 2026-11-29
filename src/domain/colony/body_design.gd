@@ -2,22 +2,23 @@ extends RefCounted
 
 enum Mode { LIGHT, CARRIER }
 
-var mode: int
-var capacity: int
-var energy_cost: float
-var movement_interval: int
-var brood_cost: int
-var development_ticks: int
+var mode: int:
+	get: return _mode
+var capacity: int:
+	get: return 2 if _mode == Mode.CARRIER else 1
+var energy_cost: float:
+	get: return 0.00155 if _mode == Mode.CARRIER else 0.0011
+var brood_cost: int:
+	get: return 7 if _mode == Mode.CARRIER else 5
+var development_ticks: int:
+	get: return 104 if _mode == Mode.CARRIER else 76
+
+var _mode: Mode
 
 
 func _init(selected: int) -> void:
-	mode = selected
-	var carrier := mode == Mode.CARRIER
-	capacity = 2 if carrier else 1
-	energy_cost = 0.00155 if carrier else 0.0011
-	movement_interval = 2 if carrier else 1
-	brood_cost = 7 if carrier else 5
-	development_ticks = 104 if carrier else 76
+	assert(accepts(selected))
+	_mode = selected as Mode
 
 
 static func accepts(value: Variant) -> bool:

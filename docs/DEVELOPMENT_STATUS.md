@@ -1,6 +1,36 @@
 # Entwicklungsstand
 
-## Aktuell · Selbstorganisierter 3D-Nestbau
+## Aktuell · Individuelle Ameisen und fachliche Zustandsmodelle
+
+- Die Königin, die Gründungsbrut und die aktiven Arbeiterinnen verwenden
+  `Ant`. Die Gründungsbrut behält dieselbe Entität vom Ei bis zur
+  Arbeiterin. `AntBody` verbindet Körperentwurf, individuell erreichte
+  Körpergröße sowie Grab- und Tragfähigkeit.
+- Futterquelle, Futterladung und Verhaltensprofil haben eigene fachliche
+  Modelle. Grabreiz, Teilabtrag und getragene Erdportion werden
+  ebenfalls fachlich modelliert. Der laufende Grabauftrag und die
+  Arbeiterin verwenden dieselbe Portion.
+- JSON v4 speichert pro Arbeiterin die stabile ID. Der Datei-Adapter
+  übersetzt Versionen 1 bis 3. Die Gründungstests verfolgen das erste
+  Individuum für Seeds 17, 42 und 73 bis zur laufenden Arbeiterin.
+  Der Migrationstest ordnet einen Futterkontakt einer Ameise zu, deren
+  ID vom Simulationsslot abweicht. Ein Originalspielstand aus v3
+  stimmt für Seed 42 nach Migration bei Tick 9.000 und nach weiteren
+  100 Ticks mit einem neuen Lauf überein.
+- Die Headless-Suiten für Gründung, Nestbau, 3D-Domäne und den
+  regulären Spieleinstieg liefen erfolgreich. Sie prüfen auch
+  Futterentnahme, Kapazität, die aktive Erdladung und Spielstände.
+  Im abschließenden Desktop-Vergleich über je 360 Ticks sank p95
+  von 10,76 auf 9,49 ms bei 100 und von 40,44 auf 35,60 ms bei
+  1.000 Arbeiterinnen. Der höchste Einzelwert bei 1.000 lag bei
+  89,54 ms nach dem Umbau und 78,78 ms davor.
+- Linux- und Webexport wurden erzeugt. Das Linux-Grabdemo startete aus
+  dem exportierten Programm im Headless-Smoke-Test.
+  Die nächste fachliche Vertiefung sind klare Zuständigkeiten für
+  Koloniemitgliedschaft und Nachwuchs. Messungen auf dem iPhone stehen aus.
+  [Architektur](ARCHITECTURE.md#fachliches-modell-und-modellgrenzen)
+
+## Selbstorganisierter 3D-Nestbau
 
 - Grabfronten bleiben nach Teilabtrag attraktiv. Arbeiterinnen folgen
   benachbarten Fronten und bevorzugen Flächen, an denen sich ein Gang

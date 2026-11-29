@@ -3,6 +3,9 @@ extends RefCounted
 const Terrain = preload("res://src/domain/nest_3d/volume_terrain.gd")
 const Worker = preload("res://src/domain/nest_3d/nest_worker.gd")
 const Soil = preload("res://src/domain/nest_3d/soil.gd")
+const SoilPortion = preload("res://src/domain/nest_3d/soil_portion.gd")
+const ExcavationFace = preload("res://src/domain/nest_3d/excavation_face.gd")
+const DiggingStimulus = preload("res://src/domain/nest_3d/digging_stimulus.gd")
 const NO_CELL := Terrain.NO_CELL
 const HORIZONTAL: Array[Vector3i] = [Vector3i.RIGHT, Vector3i.LEFT, Vector3i.FORWARD, Vector3i.BACK]
 enum Phase { INSPECT, BRACE, CUT, LOAD, HAUL, UNLOAD }
@@ -16,7 +19,9 @@ class Job:
 	var phase := Phase.INSPECT
 	var left := 0
 	var duration := 0
-	var load := 0
+	var portion: SoilPortion
+	var load: int:
+		get: return portion.mass if portion != null else 0
 	var kind := 0
 	var pressure := 0
 
@@ -27,7 +32,7 @@ class Job:
 
 
 # A face keeps its removed and currently loose mass, even after it opens.
-var _faces: Dictionary[Vector3i, Vector2i] = {}
+var _faces: Dictionary[Vector3i, ExcavationFace] = {}
 var _opened: Array[Vector3i] = []
 var _piles: Dictionary[Vector4i, int] = {}
 # Interrupted loads retain both their cell and material type.
@@ -37,7 +42,8 @@ var _exit_gradient: Dictionary[Vector3i, int] = {}
 var _gradient_revision := -1
 var _seen: Dictionary[int, bool] = {}
 var _restraints: Dictionary[String, int] = {}
-var _samples: Dictionary[Vector3i, Vector3i] = {}
+var _samples: Dictionary[Vector3i, DiggingStimulus] = {}
+var _untouched := ExcavationFace.new()
 var _speed: float
 var _depth_radius: int
 
@@ -64,7 +70,7 @@ func finish_tick() -> void:
 			_jobs.erase(id)
 
 
-func contact(stand: Vector3i, terrain: Terrain, occupants: Dictionary) -> Vector3i:
+func contact(stand: Vector3i, terrain: Terrain, occupants: Dictionary) -> DiggingStimulus:
 	if not _samples.has(stand):
 		var free := 1
 		var crowd: int = occupants.get(stand, []).size()
@@ -75,22 +81,17 @@ func contact(stand: Vector3i, terrain: Terrain, occupants: Dictionary) -> Vector
 			free += 1
 			crowd += occupants.get(neighbor, []).size()
 			active += _cutters_at(occupants.get(neighbor, []))
-		_samples[stand] = Vector3i(crowd, free, mini(active, 2))
+		_samples[stand] = DiggingStimulus.new(crowd, free, active)
 	return _samples[stand]
 
 
 func _cutters_at(workers: Array) -> int:
 	var total := 0
 	for worker: Worker in workers:
-		var job := _jobs.get(worker.id) as Job
+		var job := _jobs.get(worker.ant.id) as Job
 		if job != null and job.phase == Phase.CUT:
 			total += 1
 	return total
-
-
-static func pressure(sample: Vector3i) -> int:
-	var congestion := 3 * (sample.x - 1) - 2 * sample.y
-	return congestion + (sample.z if congestion > 0 else 0)
 
 
 func try_start(worker: Worker, terrain: Terrain, occupants: Dictionary, den: Vector3i, tick: int) -> bool:
@@ -103,16 +104,16 @@ func try_start(worker: Worker, terrain: Terrain, occupants: Dictionary, den: Vec
 	if worker.cell.y != den.y:
 		return false
 	var stimulus := contact(worker.cell, terrain, occupants)
-	var motivation := pressure(stimulus)
+	var motivation := stimulus.pressure()
 	var chosen := NO_CELL
 	var best := -1000
 	var saw_face := false
 	var workable := false
 	for offset_index: int in HORIZONTAL.size():
-		var offset := HORIZONTAL[posmod(offset_index + worker.id + floori(tick / 11.0), HORIZONTAL.size())]
+		var offset := HORIZONTAL[posmod(offset_index + worker.slot + floori(tick / 11.0), HORIZONTAL.size())]
 		var target := worker.cell + offset
-		var face := _faces.get(target, Vector2i.ZERO) as Vector2i
-		var loose := face.y > 0
+		var face := _faces.get(target, _untouched) as ExcavationFace
+		var loose := face.loose > 0
 		# Keep one continuous grip wall across the junction with the entrance shaft.
 		if target == _shaft_support(den):
 			continue
@@ -130,7 +131,7 @@ func try_start(worker: Worker, terrain: Terrain, occupants: Dictionary, den: Vec
 		if not loose and stimulus_at_face < worker.earth_response_threshold():
 			continue
 		# Favor finishing one face and extending a passage into solid ground.
-		var score := (100 if loose else 0) + 3 * face.x - soil.resistance()
+		var score := (100 if loose else 0) + 3 * face.removed - soil.resistance()
 		if _side_openings(worker.cell, target, terrain) == 0:
 			score += 6
 		if offset.x != 0:
@@ -147,10 +148,10 @@ func try_start(worker: Worker, terrain: Terrain, occupants: Dictionary, den: Vec
 	job.face = chosen
 	job.kind = Soil.at(chosen).kind
 	job.pressure = motivation + _front_stimulus(worker.cell, chosen, terrain)
-	_jobs[worker.id] = job
-	_seen[worker.id] = true
+	_jobs[worker.ant.id] = job
+	_seen[worker.ant.id] = true
 	worker.start_earthwork(chosen)
-	if _faces.get(chosen, Vector2i.ZERO).y > 0:
+	if _faces.get(chosen, _untouched).loose > 0:
 		job.next(Phase.LOAD, _work_ticks(5))
 	else:
 		job.next(Phase.INSPECT, _work_ticks(4))
@@ -163,7 +164,7 @@ func nearby_front(worker: Worker, options: Array[Vector3i], terrain: Terrain, oc
 	for stand: Vector3i in options:
 		if stand.y != den.y or not _faces.has(stand):
 			continue
-		var local_pressure := pressure(contact(stand, terrain, occupants))
+		var local_pressure := contact(stand, terrain, occupants).pressure()
 		for offset: Vector3i in HORIZONTAL:
 			var target := stand + offset
 			if target == _shaft_support(den) or absi(target.z - den.z) > _depth_radius:
@@ -177,8 +178,8 @@ func nearby_front(worker: Worker, options: Array[Vector3i], terrain: Terrain, oc
 
 
 func _front_stimulus(stand: Vector3i, target: Vector3i, terrain: Terrain) -> int:
-	var progress := _faces.get(target, Vector2i.ZERO) as Vector2i
-	if progress.x > 0 and progress.x < Soil.CELL_MASS:
+	var progress := _faces.get(target, _untouched) as ExcavationFace
+	if progress.removed > 0 and progress.removed < Soil.CELL_MASS:
 		return 5
 	if _faces.has(stand) and _side_openings(stand, target, terrain) == 0:
 		return 6
@@ -211,21 +212,23 @@ func _recover_drop(worker: Worker) -> bool:
 		job.last_cell = worker.cell
 		job.face = worker.cell
 		job.kind = kind
-		job.load = amount
+		job.portion = SoilPortion.new(kind, amount)
 		job.next(Phase.HAUL, 0)
-		_jobs[worker.id] = job
-		_seen[worker.id] = true
+		_jobs[worker.ant.id] = job
+		_seen[worker.ant.id] = true
 		worker.start_earthwork(worker.cell)
-		worker.set_earth_load(job.load)
+		worker.pick_up_soil(job.portion)
 		return true
 	return false
 
 
 func tick_worker(worker: Worker, terrain: Terrain) -> bool:
-	var job := _jobs.get(worker.id) as Job
+	if _jobs.is_empty():
+		return false
+	var job := _jobs.get(worker.ant.id) as Job
 	if job == null:
 		return false
-	_seen[worker.id] = true
+	_seen[worker.ant.id] = true
 	job.last_cell = worker.cell
 	if worker.earth_exhausted() and worker.on_waypoint() and job.phase < Phase.UNLOAD:
 		cancel(worker)
@@ -248,44 +251,46 @@ func tick_worker(worker: Worker, terrain: Terrain) -> bool:
 				_cut(worker, job, terrain)
 			job.next(Phase.LOAD, _work_ticks(5))
 		Phase.LOAD:
-			var face := _faces.get(job.face, Vector2i.ZERO) as Vector2i
-			job.load = mini(face.y, worker.earth_capacity())
-			if job.load == 0:
+			var face: ExcavationFace = _faces.get(job.face)
+			if face != null:
+				job.portion = face.take_loose(job.kind, worker.earth_capacity())
+			if job.portion == null:
 				cancel(worker)
 			else:
-				face.y -= job.load
-				_faces[job.face] = face
-				worker.set_earth_load(job.load)
+				worker.pick_up_soil(job.portion)
 				job.next(Phase.HAUL, 0)
 		Phase.HAUL:
 			if worker.on_waypoint():
 				_haul(worker, job, terrain)
 		Phase.UNLOAD:
-			var key := _drop_key(job.stamp, job.kind)
-			_piles[key] = _piles.get(key, 0) + job.load
-			job.load = 0
+			var key := _drop_key(job.stamp, job.portion.kind)
+			_piles[key] = _piles.get(key, 0) + job.portion.mass
+			job.portion = null
 			cancel(worker)
 	return true
 
 
 func _cut(worker: Worker, job: Job, terrain: Terrain) -> void:
-	var face := _faces.get(job.face, Vector2i.ZERO) as Vector2i
+	var face := _faces.get(job.face, _untouched) as ExcavationFace
 	# Commit against the current mass. Other workers may have worked this face
 	# since the action began. Leave existing loose soil for the loading phase.
-	if face.y > 0:
+	if face.loose > 0:
 		return
 	var resistance := Soil.at(job.face).resistance()
-	var amount := mini(Soil.CELL_MASS - face.x, worker.earth_cut_capacity(resistance))
+	var amount := mini(face.remaining(), worker.earth_cut_capacity(resistance))
 	if amount <= 0 or not worker.pay_earth_cost(amount, resistance):
 		return
-	face += Vector2i(amount, amount)
-	if face.x == Soil.CELL_MASS:
-		if not terrain.excavate(worker.cell, job.face):
-			return
+	var opens_cell := amount == face.remaining()
+	if opens_cell and not terrain.excavate(worker.cell, job.face):
+		return
+	if face == _untouched:
+		face = ExcavationFace.new()
+		_faces[job.face] = face
+	face.cut(amount)
+	if opens_cell:
 		_opened.append(job.face)
 	else:
-		terrain.note_erosion(job.face, face.x)
-	_faces[job.face] = face
+		terrain.note_erosion(job.face, face.removed)
 
 
 func _haul(worker: Worker, job: Job, terrain: Terrain) -> void:
@@ -350,18 +355,18 @@ func _pile_mass(cell: Vector3i) -> int:
 
 
 func _release_load(job: Job) -> void:
-	if job.load > 0:
-		var key := _drop_key(job.last_cell, job.kind)
-		_drops[key] = _drops.get(key, 0) + job.load
+	if job.portion != null:
+		var key := _drop_key(job.last_cell, job.portion.kind)
+		_drops[key] = _drops.get(key, 0) + job.portion.mass
 
 
 func cancel(worker: Worker) -> void:
-	var job := _jobs.get(worker.id) as Job
+	var job := _jobs.get(worker.ant.id) as Job
 	if job == null:
 		return
 	job.last_cell = worker.cell
 	_release_load(job)
-	_jobs.erase(worker.id)
+	_jobs.erase(worker.ant.id)
 	worker.stop_earthwork()
 
 
@@ -373,10 +378,10 @@ func read_view() -> Dictionary:
 	var view := {"removed": 0, "loose": 0, "carried": 0, "deposited": 0, "opened": _opened.size(), "piles": [], "jobs": [], "faces": [], "restraints": _restraints.duplicate()}
 	for cell: Vector3i in _faces:
 		var face := _faces[cell]
-		view.removed += face.x
-		view.loose += face.y
-		if face.y > 0:
-			view.faces.append({"cell": cell, "amount": face.y, "kind": Soil.at(cell).kind})
+		view.removed += face.removed
+		view.loose += face.loose
+		if face.loose > 0:
+			view.faces.append({"cell": cell, "amount": face.loose, "kind": Soil.at(cell).kind})
 	for key: Vector4i in _piles:
 		view.deposited += _piles[key]
 		view.piles.append({"cell": Vector3i(key.x, key.y, key.z), "amount": _piles[key], "kind": key.w})
@@ -395,7 +400,7 @@ func read_view() -> Dictionary:
 func capture() -> Dictionary:
 	var record := {"faces": [], "opened": [], "piles": [], "drops": [], "jobs": []}
 	for cell: Vector3i in _faces:
-		record.faces.append(_coordinates(cell) + [_faces[cell].x, _faces[cell].y])
+		record.faces.append(_coordinates(cell) + [_faces[cell].removed, _faces[cell].loose])
 	for cell: Vector3i in _opened:
 		record.opened.append(_coordinates(cell))
 	for key: Vector4i in _piles:
@@ -429,11 +434,11 @@ func restore_terrain(record: Dictionary, terrain: Terrain, den: Vector3i) -> boo
 	var completed := 0
 	for entry: Array in record.faces:
 		var cell := _cell(entry)
-		if not terrain.inside(cell) or cell.y != den.y or cell == _shaft_support(den) or _faces.has(cell) or entry[3] < 1 or entry[3] > Soil.CELL_MASS or entry[4] < 0 or entry[4] > entry[3]:
+		if not terrain.inside(cell) or cell.y != den.y or cell == _shaft_support(den) or _faces.has(cell) or entry[3] < 1 or not ExcavationFace.accepts(entry[3], entry[4]):
 			return false
 		if terrain.is_air(cell) != (entry[3] == Soil.CELL_MASS) or (terrain.is_air(cell) and cell not in _opened):
 			return false
-		_faces[cell] = Vector2i(entry[3], entry[4])
+		_faces[cell] = ExcavationFace.new(entry[3], entry[4])
 		if entry[3] < Soil.CELL_MASS:
 			terrain.note_erosion(cell, entry[3])
 		else:
@@ -454,26 +459,29 @@ func restore_loads(record: Dictionary, terrain: Terrain, workers: Array[Worker],
 		if not terrain.is_air(cell) or _drops.has(key) or entry[3] not in Soil.KINDS or entry[4] < 1:
 			return false
 		_drops[key] = entry[4]
+	var by_id: Dictionary[int, Worker] = {}
+	for worker: Worker in workers:
+		by_id[worker.ant.id] = worker
 	for entry: Array in record.jobs:
 		var id: int = entry[0]
-		if id < 0 or id >= workers.size() or _jobs.has(id) or entry[1] < 0 or entry[1] >= PHASES.size():
+		if not by_id.has(id) or _jobs.has(id) or entry[1] < 0 or entry[1] >= PHASES.size():
 			return false
 		var job := Job.new()
 		job.phase = entry[1] as Phase
 		job.left = entry[2]
 		job.duration = entry[3]
-		job.load = entry[4]
+		var carried_mass: int = entry[4]
 		job.kind = entry[5]
 		job.pressure = entry[6]
 		job.stand = _cell(entry, 7)
 		job.face = _cell(entry, 10)
 		job.stamp = _cell(entry, 13)
-		var worker := workers[id]
+		var worker := by_id[id]
 		job.last_cell = worker.cell
 		if (
 			job.duration < 0 or job.duration > 100 or job.left < 0 or job.left > job.duration
-			or job.kind not in Soil.KINDS or job.load < 0 or job.load > worker.earth_capacity()
-			or ((job.phase >= Phase.HAUL) != (job.load > 0)) or not worker.can_restore_earthwork()
+			or job.kind not in Soil.KINDS or carried_mass < 0 or carried_mass > worker.earth_capacity()
+			or ((job.phase >= Phase.HAUL) != (carried_mass > 0)) or not worker.can_restore_earthwork()
 			or not terrain.is_air(job.stand) or (job.face - job.stand).length_squared() > 1
 			or not (terrain.inside(job.face) or job.face == job.stand)
 			or (job.face != job.stand and (job.face.y != den.y or job.stand.y != den.y or job.face == _shaft_support(den)))
@@ -483,21 +491,24 @@ func restore_loads(record: Dictionary, terrain: Terrain, workers: Array[Worker],
 			or (job.phase != Phase.UNLOAD and job.stamp != NO_CELL)
 		):
 			return false
+		if carried_mass > 0:
+			job.portion = SoilPortion.new(job.kind, carried_mass)
 		_jobs[id] = job
-		worker.restore_earthwork(job.load)
+		worker.restore_earthwork(job.portion)
 	return _has_balanced_material()
 
 
 func _has_balanced_material() -> bool:
 	var balance := PackedInt32Array([0, 0, 0])
 	for face: Vector3i in _faces:
-		balance[Soil.at(face).kind] += _faces[face].x - _faces[face].y
+		balance[Soil.at(face).kind] += _faces[face].removed - _faces[face].loose
 	for key: Vector4i in _piles:
 		balance[key.w] -= _piles[key]
 	for key: Vector4i in _drops:
 		balance[key.w] -= _drops[key]
 	for job: Job in _jobs.values():
-		balance[job.kind] -= job.load
+		if job.portion != null:
+			balance[job.portion.kind] -= job.portion.mass
 	return balance == PackedInt32Array([0, 0, 0])
 
 

@@ -1,6 +1,7 @@
 extends RefCounted
 
 const FoodStock = preload("res://src/domain/colony/food_stock.gd")
+const Ant = preload("res://src/domain/colony/ant.gd")
 const INITIAL_ENERGY := 2600
 const INITIAL_FAT := 1450
 const INITIAL_MUSCLE := 150
@@ -13,6 +14,9 @@ const DIG_TICKS := 20
 const REST_TICKS := 18
 
 # Integer quantities keep transfers and saved state exact. The nest supplies local observations.
+var ant: Ant:
+	get: return _ant
+var _ant := Ant.new(Ant.QUEEN_ID, Ant.Body.new(), Ant.Stage.ADULT, Ant.Role.QUEEN)
 var energy := INITIAL_ENERGY
 var fat := INITIAL_FAT
 var muscle := INITIAL_MUSCLE

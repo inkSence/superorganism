@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Ant = preload("res://src/domain/colony/ant.gd")
 const Snapshot = preload("res://src/domain/nest_3d/colony_snapshot.gd")
 const Earthworks = preload("res://src/domain/nest_3d/earthworks.gd")
 const Checkpoint = preload("res://src/domain/nest_3d/spatial_checkpoint.gd")
@@ -9,7 +10,9 @@ const Worker = preload("res://src/domain/nest_3d/nest_worker.gd")
 const Trail = preload("res://src/domain/nest_3d/trail_volume.gd")
 const Nursery = preload("res://src/domain/nest_3d/nursery.gd")
 const FoodStock = preload("res://src/domain/colony/food_stock.gd")
+const FoodSource = preload("res://src/domain/colony/food_source.gd")
 const BodyDesign = preload("res://src/domain/colony/body_design.gd")
+const BehaviorProfile = preload("res://src/domain/colony/behavior_profile.gd")
 
 const DEPOT := Vector3i(10, 2, 2)
 const NURSERY := Vector3i(12, 2, 2)
@@ -32,16 +35,13 @@ var _terrain: Terrain
 var _founding: Founding
 var _depot: Vector3i
 var _nursery_cell: Vector3i
-var _source_cells: Array[Vector3i]
 var _shaft: Array[Vector3i]
 var _schema: int
 var _range_scale_squared: int
 var _trail := Trail.new()
 var _nursery: Nursery = Nursery.new()
 var _workers: Array[Worker] = []
-var _sources: Array[FoodStock] = [
-	FoodStock.new(), FoodStock.new(), FoodStock.new(FoodStock.CAPACITY, 0),
-]
+var _sources: Dictionary[Vector3i, FoodSource] = {}
 var _occupants: Dictionary[Vector3i, Array] = {}
 var _walk_cache: Dictionary[Vector3i, Array] = {}
 # Per-tick observations shared by workers standing at the same waypoint.
@@ -49,7 +49,7 @@ var _movement_samples: Dictionary[Vector3i, Array] = {}
 var _stimulus_visibility: Dictionary[Vector3i, Dictionary] = {}
 var _random := RandomNumberGenerator.new()
 var _future_body := BodyDesign.new(BodyDesign.Mode.LIGHT)
-var _behavior := 0
+var _behavior := BehaviorProfile.new()
 var _tick := 0
 var _marked := false
 var _loose := 0
@@ -64,28 +64,35 @@ func _init(earthworks: Earthworks, seed: int = 42, population: int = INITIAL_WOR
 	_depot = LEGACY_DEPOT if legacy else DEPOT
 	_nursery_cell = LEGACY_NURSERY if legacy else NURSERY
 	_shaft = LEGACY_SHAFT if legacy else SHAFT
+	var source_cells: Array[Vector3i]
 	match layout:
 		Terrain.FOUNDING_LAYOUT:
 			_founding = Founding.new(14 + posmod(seed, 6))
-			_source_cells = [Vector3i(24, 20, 6), Vector3i(13, 20, 6), Vector3i(28, 20, 6)]
+			source_cells = [Vector3i(24, 20, 6), Vector3i(13, 20, 6), Vector3i(28, 20, 6)]
 			_shaft = []
 			population = 0
 		Terrain.FINE_LAYOUT:
 			_depot = FINE_DEPOT
 			_nursery_cell = FINE_NURSERY
-			_source_cells = FINE_SOURCES
+			source_cells = FINE_SOURCES
 			_shaft = Terrain.FINE_SHAFT
 		Terrain.DEEP_LAYOUT:
-			_source_cells = LEGACY_SOURCES
+			source_cells = LEGACY_SOURCES
 		Terrain.SURFACE_LAYOUT, Terrain.CONNECTED_LAYOUT:
-			_source_cells = SURFACE_SOURCES
+			source_cells = SURFACE_SOURCES
 		_:
-			_source_cells = SOURCE_CELLS
+			source_cells = SOURCE_CELLS
+	# Layout slots follow the food-kind order used in existing save records.
+	for kind: FoodStock.Kind in FoodStock.Kind.values():
+		var cell := source_cells[kind]
+		var source := FoodSource.new(kind, cell.x, cell.y, cell.z)
+		_sources[Vector3i(source.column, source.height, source.depth)] = source
 	_range_scale_squared = 4 if layout in [Terrain.FINE_LAYOUT, Terrain.FOUNDING_LAYOUT] else 1
 	_schema = layout
 	_random.seed = seed
 	for index: int in clampi(population, 0, MAX_WORKERS):
-		_workers.append(Worker.new(index, _future_body, _depot, _terrain.cell_size()))
+		var individual := Ant.adult_worker(index, _future_body)
+		_workers.append(Worker.new(index, individual, _depot, _terrain.cell_size()))
 
 
 static func founding(earthworks: Earthworks, seed: int) -> RefCounted:
@@ -127,8 +134,8 @@ func _set_founder_interior() -> void:
 
 
 func set_behavior(mode: int) -> void:
-	if mode >= 0 and mode <= 2:
-		_behavior = mode
+	if BehaviorProfile.accepts(mode):
+		_behavior = BehaviorProfile.new(mode)
 
 
 func set_morphology(mode: int) -> void:
@@ -148,8 +155,8 @@ func step() -> void:
 		_occupants[worker.cell].append(worker)
 	if _tick % 9 == 0:
 		_trail.diffuse(_terrain)
-	for source: FoodStock in _sources:
-		source.regrow(_tick)
+	for cell: Vector3i in _sources:
+		_sources[cell].regrow(_tick)
 	if _founding != null:
 		var before := _terrain.topology_revision()
 		_founding.step(_terrain, _tick, _future_body, _workers, _nursery, MAX_WORKERS)
@@ -168,8 +175,8 @@ func step() -> void:
 		_decide(worker)
 	_earthworks.finish_tick()
 	if _founding == null:
-		for design: BodyDesign in _nursery.tick(_future_body, MAX_WORKERS - _workers.size()):
-			_workers.append(Worker.new(_workers.size(), design, _depot, _terrain.cell_size()))
+		for individual: Ant in _nursery.tick(_future_body, MAX_WORKERS - _workers.size()):
+			_workers.append(Worker.new(_workers.size(), individual, _depot, _terrain.cell_size()))
 
 
 func _finish_dig(worker: Worker) -> void:
@@ -196,16 +203,17 @@ func _decide(worker: Worker) -> void:
 		return
 	if worker.cell == _depot:
 		if worker.is_returning():
-			var delivery := worker.take_delivery()
-			match delivery.x:
-				Worker.EARTH:
-					_loose += delivery.y
-				FoodStock.Kind.INSECT:
-					_nursery.accept_protein(delivery.y if _founding == null else delivery.y * Founding.Queen.INSECT_NUTRITION)
-					_delivered += delivery.y
-				FoodStock.Kind.HONEYDEW, FoodStock.Kind.NECTAR:
-					_nursery.accept_sugar(delivery.y)
-					_delivered += delivery.y
+			if worker.deliver_shaft_earth():
+				_loose += 1
+				return
+			var delivery := worker.deliver_food()
+			if delivery != null:
+				if delivery.is_liquid():
+					_nursery.accept_sugar(delivery.units)
+				else:
+					var nutrition := 1 if _founding == null else Founding.Queen.INSECT_NUTRITION
+					_nursery.accept_protein(delivery.units * nutrition)
+				_delivered += delivery.units
 			return
 		if worker.needs_nursery_food():
 			if _nursery.feed_worker():
@@ -216,9 +224,9 @@ func _decide(worker: Worker) -> void:
 				return
 	if worker.can_offer_sugar() and _share_nearby(worker):
 		return
-	var kind := _source_cells.find(worker.cell)
-	if kind >= 0 and worker.responds_to_food(kind) and worker.can_collect(_occupants[worker.cell].size() - 1) and _sources[kind].stock() > 0:
-		worker.collect(kind, _sources[kind])
+	var food: FoodSource = _sources.get(worker.cell)
+	if food != null and worker.responds_to_food(food.kind) and worker.can_collect(_occupants[worker.cell].size() - 1) and food.stock() > 0:
+		worker.collect(food)
 		return
 	if _founding != null and _terrain.surface_exit() != Terrain.NO_CELL and _earthworks.try_start(worker, _terrain, _occupants, _depot, _tick):
 		return
@@ -282,15 +290,18 @@ func _sense_target(worker: Worker) -> Vector3i:
 			return stand
 	var nearest := Terrain.NO_CELL
 	var nearest_distance := 9 * _range_scale_squared + 1
-	for kind: int in _source_cells.size():
-		var source := _source_cells[kind]
-		var distance := (worker.cell - source).length_squared()
+	for cell: Vector3i in _sources:
+		var distance := (worker.cell - cell).length_squared()
+		if distance > nearest_distance or distance > 9 * _range_scale_squared:
+			continue
+		var source := _sources[cell]
+		var kind := source.kind
 		if (
-			(distance < nearest_distance or (distance == nearest_distance and kind == FoodStock.Kind.INSECT))
-			and distance <= 9 * _range_scale_squared and worker.responds_to_food(kind) and _sources[kind].stock() > 0
-			and worker.can_collect(_occupants.get(source, []).size()) and _sees_stimulus(worker.cell, source)
+			(distance < nearest_distance or kind == FoodStock.Kind.INSECT)
+			and worker.responds_to_food(kind) and source.stock() > 0
+			and worker.can_collect(_occupants.get(cell, []).size()) and _sees_stimulus(worker.cell, cell)
 		):
-			nearest = source
+			nearest = cell
 			nearest_distance = distance
 	return nearest
 
@@ -325,17 +336,17 @@ func read_view() -> Dictionary:
 	var earth := read_construction()
 	if _founding != null and _founding.reopened:
 		var sample := _earthworks.contact(_depot, _terrain, _occupants)
-		earth["occupancy"] = sample.x
-		earth["space"] = sample.y
-		earth["pressure"] = Earthworks.pressure(sample)
+		earth["occupancy"] = sample.occupants
+		earth["space"] = sample.free_cells
+		earth["pressure"] = sample.pressure()
 	var construction_by_worker := {}
 	for job: Dictionary in earth.jobs:
 		construction_by_worker[job.worker] = job
 	var poses: Array[Dictionary] = []
 	for worker: Worker in _workers:
 		var pose := worker.read_pose()
-		if construction_by_worker.has(worker.id):
-			var job: Dictionary = construction_by_worker[worker.id]
+		if construction_by_worker.has(worker.ant.id):
+			var job: Dictionary = construction_by_worker[worker.ant.id]
 			pose.activity = job.phase
 			pose.action_progress = job.progress
 			pose["soil_load"] = job.load
@@ -345,19 +356,19 @@ func read_view() -> Dictionary:
 			pose["soil_pressure"] = job.pressure
 			job["position"] = worker.cell
 			var sample := _earthworks.contact(worker.cell, _terrain, _occupants)
-			job["contacts"] = maxi(0, sample.x - 1)
-			job["clearance"] = sample.y
+			job["contacts"] = maxi(0, sample.occupants - 1)
+			job["clearance"] = sample.free_cells
 			if job.load > 0:
 				pose.cargo = Worker.EARTH
 		if _founding != null:
-			pose["size"] = worker.founder_size
-			pose["id"] = _founding.adult_ids[worker.id]
+			pose["size"] = worker.ant.body.scale()
 		poses.append(pose)
 	var food: Array[Dictionary] = []
-	for index: int in _source_cells.size():
-		var stock := _sources[index].stock()
+	for cell: Vector3i in _sources:
+		var source := _sources[cell]
+		var stock := source.stock()
 		food.append({
-			"cell": _source_cells[index], "kind": index, "stock": stock,
+			"cell": cell, "kind": source.kind, "stock": stock,
 			"fullness": float(stock) / FoodStock.CAPACITY,
 		})
 	var progress := _shaft_progress()
@@ -366,7 +377,7 @@ func read_view() -> Dictionary:
 		"tick": _tick, "workers": poses, "food": food, "nursery": _nursery.read_view(), "nursery_cell": _nursery_cell,
 		"depot": _depot, "shared": _shared, "delivered": _delivered, "opened": progress,
 		"loose": _loose, "shaft": _shaft.size(), "mark": _shaft[progress] if _marked else Terrain.NO_CELL,
-		"behavior": _behavior, "morphology": _future_body.mode, "earthworks": earth,
+		"behavior": _behavior.mode, "morphology": _future_body.mode, "earthworks": earth,
 	}
 	if _founding != null:
 		var observation := _founding.observe()
@@ -437,19 +448,19 @@ func capture() -> Dictionary:
 	for worker: Worker in _workers:
 		workers.append(worker.capture())
 	var stock: Array[int] = []
-	for source: FoodStock in _sources:
-		stock.append(source.stock())
+	for cell: Vector3i in _sources:
+		stock.append(_sources[cell].stock())
 	var opened := _terrain.openings()
 	for cell: Vector3i in _earthworks.opened_cells():
 		opened.erase(cell)
 	var state := {
 		"schema": _schema, "tick": _tick, "random": _random.state, "marked": _marked,
 		"opened": opened, "loose": _loose, "shared": _shared, "delivered": _delivered,
-		"behavior": _behavior, "morphology": _future_body.mode, "trails": _trail.read_values(),
+		"behavior": _behavior.mode, "morphology": _future_body.mode, "trails": _trail.read_values(),
 		"stock": stock, "nursery": _nursery.capture(), "workers": workers,
 	}
 	if _founding != null:
-		state["founding"] = _founding.capture(_workers)
+		state["founding"] = _founding.capture()
 		state["earthworks"] = _earthworks.capture()
 	return state
 
@@ -465,13 +476,13 @@ static func restore(earthworks: Earthworks, data: Dictionary) -> RefCounted:
 	for key: String in ["tick", "loose", "shared", "delivered", "behavior"]:
 		if not data.get(key) is int or data[key] < 0:
 			return null
-	if data.behavior > 2 or not BodyDesign.accepts(data.get("morphology")):
+	if not BehaviorProfile.accepts(data.behavior) or not BodyDesign.accepts(data.get("morphology")):
 		return null
 	var world := new(earthworks, 42, 0, data.schema)
 	if (
 		not data.get("opened") is Array or data.loose > data.opened.size()
 		or not data.get("trails") is Dictionary or not data.get("nursery") is Dictionary
-		or not data.get("stock") is Array or data.stock.size() != world._source_cells.size()
+		or not data.get("stock") is Array or data.stock.size() != world._sources.size()
 		or not data.get("workers") is Array or data.workers.size() > MAX_WORKERS
 	):
 		return null
@@ -493,33 +504,41 @@ static func restore(earthworks: Earthworks, data: Dictionary) -> RefCounted:
 		return null
 	world._nursery = nursery
 	var carried := 0
+	var identities: Dictionary[int, bool] = {}
 	for record: Variant in data.workers:
 		if not record is Dictionary:
 			return null
 		var worker := Worker.restore(record, world._terrain, world._depot)
-		if worker == null or worker.id != world._workers.size():
+		if worker == null or worker.slot != world._workers.size() or identities.has(worker.ant.id):
 			return null
+		if founding == null and (
+			worker.ant.body.was_raised() or worker.seeks_protein
+			or (worker.ant.id != worker.slot and not nursery.recognizes_adult(worker.ant.id))
+		):
+			return null
+		identities[worker.ant.id] = true
 		carried += int(record.cargo == Worker.EARTH)
 		world._workers.append(worker)
 	var worker_excavations: int = data.opened.size()
 	if founding != null:
-		if not founding.restore_workers(world._workers, founding_state.protein_foragers):
+		if not founding.accepts_workers(world._workers):
 			return null
 		worker_excavations -= founding.dug
 	if data.has("earthworks") and not world._earthworks.restore_loads(data.earthworks, world._terrain, world._workers, world._depot):
 		return null
 	if data.loose + carried != worker_excavations:
 		return null
+	var source_cells := world._sources.keys()
 	for index: int in data.stock.size():
 		if not data.stock[index] is int or data.stock[index] < 0 or data.stock[index] > FoodStock.CAPACITY:
 			return null
-		world._sources[index].restore_stock(data.stock[index])
+		world._sources[source_cells[index]].restore_stock(data.stock[index])
 	world._tick = data.tick
 	world._random.state = data.random
 	world._marked = data.marked and founding == null
 	world._loose = data.loose
 	world._shared = data.shared
 	world._delivered = data.delivered
-	world._behavior = data.behavior
+	world._behavior = BehaviorProfile.new(data.behavior)
 	world._future_body = BodyDesign.new(data.morphology)
 	return world

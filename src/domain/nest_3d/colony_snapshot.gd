@@ -4,7 +4,7 @@ extends RefCounted
 const FoundingState = preload("res://src/domain/colony/founding_snapshot.gd")
 const MAX_SAFE_INTEGER := 9007199254740991
 const COLONY_INTS := ["layout", "tick", "loose", "shared", "delivered", "behavior", "morphology"]
-const WORKER_INTS := ["id", "body", "cargo", "units", "wait"]
+const WORKER_INTS := ["id", "ant_id", "body", "size", "cargo", "units", "wait"]
 const WORKER_NUMBERS := ["progress", "travel", "energy"]
 const WORKER_CELLS := ["cell", "target", "previous", "direction", "support", "dig"]
 const WORKER_PATHS := ["path", "memory"]
@@ -27,7 +27,10 @@ class Cell:
 
 class WorkerState:
 	var id: int
+	var ant_id: int
 	var body: int
+	var size: int
+	var seeks_protein: bool
 	var cell: Cell
 	var target: Cell
 	var previous: Cell
@@ -97,7 +100,7 @@ func to_record() -> Dictionary:
 		"stock": stock.duplicate(), "nursery": _nursery_record(nursery), "workers": [], "trails": [],
 	})
 	for worker: WorkerState in workers:
-		var record := _fields(worker, WORKER_INTS + WORKER_NUMBERS + ["returning", "activity"])
+		var record := _fields(worker, WORKER_INTS + WORKER_NUMBERS + ["returning", "activity", "seeks_protein"])
 		for key: String in WORKER_CELLS:
 			record[key] = worker.get(key).components()
 		for key: String in WORKER_PATHS:
@@ -226,7 +229,7 @@ static func _read_path(value: Variant, path: Array[Cell]) -> bool:
 
 
 static func _read_worker(record: Variant) -> WorkerState:
-	if not record is Dictionary or not record.get("returning") is bool or not record.get("activity") is String:
+	if not record is Dictionary or not record.get("returning") is bool or not record.get("activity") is String or not record.get("seeks_protein") is bool:
 		return null
 	var worker := WorkerState.new()
 	if not _read_integers(record, worker, WORKER_INTS):
@@ -246,6 +249,7 @@ static func _read_worker(record: Variant) -> WorkerState:
 			return null
 	worker.returning = record.returning
 	worker.activity = record.activity
+	worker.seeks_protein = record.seeks_protein
 	return worker
 
 

@@ -2,7 +2,7 @@ extends RefCounted
 
 const BodyDesign = preload("res://src/domain/colony/body_design.gd")
 const Brood = preload("res://src/domain/colony/brood.gd")
-const EGG_TICKS := 17
+const Ant = preload("res://src/domain/colony/ant.gd")
 const FEED_TICKS := 22
 const MAX_BROOD := 5
 
@@ -41,8 +41,8 @@ func feed_worker() -> bool:
 	return true
 
 
-func tick(future_body: BodyDesign, worker_slots: int) -> Array[BodyDesign]:
-	var matured: Array[BodyDesign] = []
+func tick(future_body: BodyDesign, worker_slots: int) -> Array[Ant]:
+	var matured: Array[Ant] = []
 	_queen_energy = maxf(0.0, _queen_energy - 0.0007)
 	_lay_delay = maxi(_lay_delay - 1, 0)
 	if _queen_energy < 0.72 and feed_worker():
@@ -53,20 +53,20 @@ func tick(future_body: BodyDesign, worker_slots: int) -> Array[BodyDesign]:
 		_brood.append(Brood.new(_next_brood, future_body))
 		_next_brood += 1
 	for larva: Brood in _brood.duplicate():
-		if _stage(larva) == "larva":
-			var remaining: int = _growth.get(larva.id, 0)
+		if larva.ant.stage == Ant.Stage.LARVA:
+			var remaining: int = _growth.get(larva.ant.id, 0)
 			if remaining == 0:
 				if _protein == 0:
 					continue
 				_protein -= 1
 				remaining = FEED_TICKS
-			_growth[larva.id] = remaining - 1
-		if larva.age == larva.body.development_ticks - 1 and matured.size() >= worker_slots:
+			_growth[larva.ant.id] = remaining - 1
+		if larva.age == larva.ant.body.design.development_ticks - 1 and matured.size() >= worker_slots:
 			continue
 		if larva.develop():
-			_growth.erase(larva.id)
+			_growth.erase(larva.ant.id)
 			_brood.erase(larva)
-			matured.append(larva.body)
+			matured.append(larva.ant)
 			_grown += 1
 	return matured
 
@@ -74,14 +74,14 @@ func tick(future_body: BodyDesign, worker_slots: int) -> Array[BodyDesign]:
 func read_view() -> Dictionary:
 	var stages: Array[String] = []
 	for individual: Brood in _brood:
-		stages.append(_stage(individual))
+		stages.append(individual.ant.stage_name())
 	return {"sugar": _sugar, "protein": _protein, "stages": stages, "grown": _grown}
 
 
 func capture() -> Dictionary:
 	var individuals: Array[Dictionary] = []
 	for individual: Brood in _brood:
-		individuals.append(individual.capture().merged({"growth": _growth.get(individual.id, 0)}))
+		individuals.append(individual.capture().merged({"growth": _growth.get(individual.ant.id, 0)}))
 	return {
 		"sugar": _sugar, "protein": _protein, "queen": _queen_energy, "delay": _lay_delay,
 		"grown": _grown, "next_brood": _next_brood, "brood": individuals,
@@ -114,18 +114,15 @@ static func restore(data: Dictionary) -> RefCounted:
 		):
 			return null
 		var design := BodyDesign.new(item.body)
-		if item.age >= design.development_ticks or (item.age < EGG_TICKS and item.growth != 0):
+		if item.age >= design.development_ticks or (item.age < Brood.EGG_TICKS and item.growth != 0):
 			return null
 		nursery._brood.append(Brood.new(item.id, design, item.age))
-		if item.age > EGG_TICKS:
-			nursery._growth[item.id] = item.growth
+		if item.age > Brood.EGG_TICKS:
+			nursery._growth[Brood.FIRST_ID + item.id] = item.growth
 		last_id = item.id
 	return nursery
 
 
-static func _stage(individual: Brood) -> String:
-	if individual.age < EGG_TICKS:
-		return "egg"
-	if individual.age < int(individual.body.development_ticks * 0.73):
-		return "larva"
-	return "pupa"
+func recognizes_adult(identity: int) -> bool:
+	return identity >= Brood.FIRST_ID and identity < Brood.FIRST_ID + _next_brood and _brood.all(
+		func(individual: Brood) -> bool: return individual.ant.id != identity)

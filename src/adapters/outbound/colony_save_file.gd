@@ -1,6 +1,6 @@
 extends "res://src/application/colony_save_port.gd"
 
-const FORMAT_VERSION := 3
+const FORMAT_VERSION := 4
 const MAX_FILE_BYTES := 2 * 1024 * 1024
 
 var _path: String
@@ -53,7 +53,7 @@ func read() -> LoadResult:
 	var record: Variant = document.data
 	if not record is Dictionary or not Snapshot.is_safe_integer(record.get("version")):
 		return LoadResult.new(ERR_FILE_CORRUPT)
-	if int(record.version) not in [1, 2, FORMAT_VERSION]:
+	if int(record.version) < 1 or int(record.version) > FORMAT_VERSION:
 		return LoadResult.new(ERR_UNAVAILABLE)
 	var colony: Variant = record.get("colony")
 	if (
@@ -65,12 +65,62 @@ func read() -> LoadResult:
 	if not random is String or not random.is_valid_int() or str(random.to_int()) != random:
 		return LoadResult.new(ERR_FILE_CORRUPT)
 	colony.random = random.to_int()
-	if not _decode_numbers(colony):
+	if not _decode_numbers(colony) or (int(record.version) < 4 and not _migrate_individuals(colony)):
 		return LoadResult.new(ERR_FILE_CORRUPT)
 	var snapshot: Snapshot = Snapshot.from_record(colony)
 	if snapshot == null:
 		return LoadResult.new(ERR_FILE_CORRUPT)
 	return LoadResult.new(OK, snapshot)
+
+
+static func _migrate_individuals(colony: Dictionary) -> bool:
+	var workers: Array = colony.workers
+	var founding: Variant = colony.get("founding")
+	if not colony.has("founding"):
+		for worker: Dictionary in workers:
+			worker["ant_id"] = worker.get("id")
+			worker["size"] = 0
+			worker["seeks_protein"] = false
+		return true
+	if not founding is Dictionary or workers.size() > 1000:
+		return false
+	var ids: Variant = founding.get("adult_ids")
+	var sizes: Variant = founding.get("adult_sizes")
+	var seekers: Variant = founding.get("protein_foragers")
+	var counters: Variant = founding.get("counters")
+	if (
+		not ids is Array or not sizes is Array or not seekers is Array or not counters is Dictionary
+		or ids.size() != workers.size() or sizes.size() != workers.size() or seekers.size() > workers.size()
+	):
+		return false
+	for slot: int in workers.size():
+		workers[slot]["ant_id"] = ids[slot]
+		workers[slot]["size"] = sizes[slot]
+		workers[slot]["seeks_protein"] = false
+	for slot: Variant in seekers:
+		if not _legacy_slot(slot, workers.size()) or workers[int(slot)].seeks_protein:
+			return false
+		workers[int(slot)].seeks_protein = true
+	var partner: Variant = counters.get("worker_partner")
+	if not Snapshot.is_safe_integer(partner):
+		return false
+	if int(partner) != -1:
+		if not _legacy_slot(partner, workers.size()):
+			return false
+		counters.worker_partner = ids[int(partner)]
+	if colony.has("earthworks"):
+		var earthworks: Variant = colony.earthworks
+		if not earthworks is Dictionary or not earthworks.get("jobs") is Array:
+			return false
+		for job: Variant in earthworks.jobs:
+			if not job is Array or job.is_empty() or not _legacy_slot(job[0], workers.size()):
+				return false
+			job[0] = ids[int(job[0])]
+	return true
+
+
+static func _legacy_slot(value: Variant, count: int) -> bool:
+	return Snapshot.is_safe_integer(value) and value >= 0 and value < count
 
 
 static func _encode_numbers(colony: Dictionary) -> void:

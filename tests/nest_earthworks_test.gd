@@ -3,6 +3,7 @@ extends SceneTree
 const World = preload("res://src/domain/nest_3d/nest_world.gd")
 const Earthworks = preload("res://src/domain/nest_3d/earthworks.gd")
 const Terrain = preload("res://src/domain/nest_3d/volume_terrain.gd")
+const Ant = preload("res://src/domain/colony/ant.gd")
 const Worker = preload("res://src/domain/nest_3d/nest_worker.gd")
 const Design = preload("res://src/domain/colony/body_design.gd")
 const Soil = preload("res://src/domain/nest_3d/soil.gd")
@@ -129,8 +130,9 @@ func _check_local_regulation() -> void:
 	var occupants := {stand: workers}
 	var narrow_contact := narrow_jobs.contact(stand, crowded, occupants)
 	var roomy_contact := roomy_jobs.contact(stand, roomy, occupants)
-	_expect(narrow_contact.x == roomy_contact.x and narrow_contact.y < roomy_contact.y, "Both fixtures have the same local contacts")
-	_expect(Earthworks.pressure(narrow_contact) > Earthworks.pressure(roomy_contact), "Extra space reduces the local stimulus")
+	_expect(narrow_contact.occupants == roomy_contact.occupants and narrow_contact.free_cells < roomy_contact.free_cells,
+		"Both fixtures have the same local contacts")
+	_expect(narrow_contact.pressure() > roomy_contact.pressure(), "Extra space reduces the local stimulus")
 	_expect(not roomy_jobs.try_start(workers[0], roomy, occupants, stand, 0), "A roomy chamber does not trigger new work")
 	_expect(narrow_jobs.try_start(workers[0], crowded, occupants, stand, 0), "The same worker responds to crowding")
 
@@ -145,8 +147,8 @@ func _check_depth_limit() -> void:
 		_expect(terrain.excavate(stand, stand + Vector3i.LEFT), "Fixture opens the western face")
 		_expect(terrain.can_excavate(stand, outside), "The depth restriction is a worker rule, not a terrain boundary")
 		var workers := _test_workers(stand, 12)
-		workers[0].body = Design.new(Design.Mode.CARRIER)
-		workers[9].body = workers[0].body
+		workers[0] = _test_worker(0, stand, Design.Mode.CARRIER)
+		workers[9] = _test_worker(9, stand, Design.Mode.CARRIER)
 		_expect(workers[9].can_cut_soil(Soil.at(outside).resistance()), "The excluded face would be workable")
 		var earth := Earthworks.new(2.0, 1)
 		_expect(earth.try_start(workers[0], terrain, {stand: workers}, den, 0), "Workers can still dig sideways at either depth limit")
@@ -165,9 +167,9 @@ func _check_soil_contention() -> void:
 	var workers := _test_workers(stand, 6)
 	var earth := Earthworks.new(2.0, 1)
 	var occupants := {stand: workers}
-	var light := workers[0]
-	var carrier := Worker.new(99, Design.new(Design.Mode.CARRIER), stand, terrain.cell_size())
-	light.founder_size = 0.81
+	var light := _test_worker(0, stand, Design.Mode.LIGHT, 810)
+	workers[0] = light
+	var carrier := _test_worker(99, stand, Design.Mode.CARRIER)
 	_expect(carrier.earth_capacity() > light.earth_capacity(), "The larger morphology supports a heavier load")
 	_expect(light.earth_cut_duration(Soil.at(Vector3i(20, 16, 5)).resistance()) > light.earth_cut_duration(4), "Harder substrate requires more work")
 	# Leave only one contact face so both workers independently select it.
@@ -191,6 +193,9 @@ func _check_soil_contention() -> void:
 				if worker.carries_earth():
 					_expect(holder == null, "One worker owns the portion")
 					holder = worker
+			var job: Earthworks.Job = earth._jobs[holder.ant.id]
+			_expect(holder._soil_load == job.portion and job.portion.mass == totals.carried,
+				"Movement and the material balance refer to the same carried portion")
 			_expect(totals.opened == 0 and terrain.is_earth(target), "A single portion does not open a passage")
 			earth.begin_tick()
 			for worker: Worker in workers:
@@ -212,8 +217,12 @@ func _check_soil_contention() -> void:
 func _test_workers(stand: Vector3i, count: int) -> Array[Worker]:
 	var workers: Array[Worker] = []
 	for id: int in count:
-		workers.append(Worker.new(id, Design.new(Design.Mode.LIGHT), stand, 0.5))
+		workers.append(_test_worker(id, stand))
 	return workers
+
+
+func _test_worker(id: int, stand: Vector3i, design: int = Design.Mode.LIGHT, raised_size: int = 0) -> Worker:
+	return Worker.new(id, Ant.adult_worker(id, Design.new(design), raised_size), stand, 0.5)
 
 
 func _test_terrain() -> Terrain:

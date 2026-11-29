@@ -76,6 +76,23 @@ Hosting für Safari liefert lediglich Exportdateien aus.
   interpolierte Positionen oder formatierte Anzeigewerte. Die Trennung kann
   über kleine Übergabetypen ausgedrückt werden, wenn sie gebraucht werden.
 
+`Ant` trägt die stabile Identität, biologische Rolle, Lebensstadium und
+den individuellen Körper. Beim Heranwachsen übergibt das Brutmodell
+dieselbe Entität an das Arbeiterinnenmodell. Das Königinnenmodell
+verwendet dieselbe Identitäts- und Körperstruktur. Spezialisierte Regeln
+für Entwicklung, Stoffwechsel und Bewegung liegen in den jeweils
+zuständigen Modellen. Der separat gespeicherte Simulationsslot erhält
+die bisherige deterministische Verhaltensvariation.
+
+| Domänenmodell | Zuständigkeit |
+| --- | --- |
+| `AntBody` und `BodyDesign` | Individuell erreichte Körpergröße, Körperentwurf und daraus abgeleitete Grab- und Tragfähigkeit. |
+| `FoodSource` und `FoodStock` | Ort, Futterart, Vorrat, Entnahme und Regeneration einer Quelle. |
+| `CarriedFood` | Futterart, Tragkapazität und noch mitgeführte Menge. Flüssige Ladung bildet den Sozialmagen ab. |
+| `BehaviorProfile` | Gewichtung von Duftspur und erlerntem Weg für die drei wählbaren Verhaltensprofile. |
+| `DiggingStimulus` | Gemessene lokale Enge und Grabaktivität als Reiz für die Arbeiterin. |
+| `ExcavationFace` und `SoilPortion` | Teilabtrag und lose Masse an der Grabfront. Die getragene Portion verbindet Bewegung, Materialbilanz und Darstellung. |
+
 Die spielbare Kolonie sichert über einen Ausgangsport einen fachlichen
 Zustandsabzug. Der Datei-Adapter verpackt ihn in ein versioniertes
 Speicherformat und ersetzt den vorhandenen Spielstand erst nach vollständigem

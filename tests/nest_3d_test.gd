@@ -4,6 +4,7 @@ const Terrain = preload("res://src/domain/nest_3d/volume_terrain.gd")
 const Trail = preload("res://src/domain/nest_3d/trail_volume.gd")
 const World = preload("res://src/domain/nest_3d/nest_world.gd")
 const Earthworks = preload("res://src/domain/nest_3d/earthworks.gd")
+const Ant = preload("res://src/domain/colony/ant.gd")
 const Worker = preload("res://src/domain/nest_3d/nest_worker.gd")
 const BodyDesign = preload("res://src/domain/colony/body_design.gd")
 const Mesher = preload("res://src/adapters/inbound/nest_3d/terrain_mesh.gd")
@@ -18,6 +19,8 @@ func _initialize() -> void:
 	_check_surface_connection()
 	_check_fine_volume()
 	_check_continuous_steering()
+	_check_food_models()
+	_check_test_nest_maturation()
 	_check_simulation()
 	_check_persistence()
 	if _failed == 0:
@@ -141,14 +144,15 @@ func _check_continuous_steering() -> void:
 	var shaft := terrain.surface_exit()
 	var lip := shaft + Vector3i.UP
 	var home := lip + Vector3i.RIGHT
-	var worker := Worker.new(0, BodyDesign.new(BodyDesign.Mode.LIGHT), home)
+	var worker := Worker.new(0, Ant.adult_worker(0, BodyDesign.new(BodyDesign.Mode.LIGHT)), home)
+	var behavior := Worker.BehaviorProfile.new()
 	var random := RandomNumberGenerator.new()
 	random.seed = 17
-	worker.move([lip], [], [], lip, 0, random, terrain)
+	worker.move([lip], [], [], lip, behavior, random, terrain)
 	for tick: int in 5:
 		worker.tick()
 	var at_lip := worker.read_pose()
-	worker.move([shaft], [], [], shaft, 0, random, terrain)
+	worker.move([shaft], [], [], shaft, behavior, random, terrain)
 	_expect(at_lip.heading.is_equal_approx(worker.read_pose().heading)
 		and at_lip.up.is_equal_approx(worker.read_pose().up),
 		"The worker starts turning at the shaft without snapping to its vertical heading")
@@ -178,6 +182,53 @@ func _check_continuous_steering() -> void:
 		"The actual turn contains several distinct oblique directions in the side section")
 	_expect(worker.position.is_equal_approx(Vector3(shaft))
 		and worker.read_pose().heading.is_equal_approx(Vector3.DOWN), "The curve rejoins the vertical shaft")
+
+
+func _check_food_models() -> void:
+	var home := Vector3i(20, 4, 5)
+	var design := BodyDesign.new(BodyDesign.Mode.LIGHT)
+	var worker := Worker.new(0, Ant.adult_worker(0, design), home, 0.5)
+	var source := Worker.FoodSource.new(Worker.FoodStock.Kind.HONEYDEW, home.x, home.y, home.z)
+	var insect := Worker.FoodSource.new(Worker.FoodStock.Kind.INSECT, home.x + 1, home.y, home.z)
+	worker.collect(insect)
+	_expect(insect.stock() == Worker.FoodStock.CAPACITY and worker.food_kind() == Worker.EMPTY,
+		"A worker cannot harvest a different cell")
+	worker.collect(source)
+	_expect(source.stock() == Worker.FoodStock.CAPACITY - 2 and worker.read_pose().crop == 2,
+		"Harvesting debits the source and fills the crop up to the worker's capacity")
+	var snapshot := worker.capture()
+	var restored := Worker.restore(snapshot, Terrain.new(), home)
+	_expect(restored != null and restored.capture() == snapshot, "A carried food load survives a round trip")
+	worker.give_food_unit()
+	worker.give_food_unit()
+	_expect(worker.read_pose().crop == 0 and worker.deliver_food() == null, "Giving away the last unit leaves an empty crop")
+	source.regrow(Worker.FoodStock.RENEWAL_INTERVAL)
+	insect.harvest(Worker.FoodStock.CAPACITY)
+	insect.regrow(Worker.FoodStock.RENEWAL_INTERVAL)
+	_expect(source.stock() == Worker.FoodStock.CAPACITY - 1 and insect.stock() == 0,
+		"Liquid sources replenish, and consumed insect material stays consumed")
+
+
+func _check_test_nest_maturation() -> void:
+	var world := World.new(Earthworks.new(2.0, 1), 42, 0)
+	world._nursery.accept_sugar(4)
+	world._nursery.accept_protein(20)
+	for tick: int in 60:
+		world.step()
+	_expect(world._nursery._brood.size() == 1, "The test nest has one individual egg")
+	if world._nursery._brood.size() != 1:
+		return
+	var individual: Ant = world._nursery._brood[0].ant
+	for tick: int in 100:
+		if not world._workers.is_empty():
+			break
+		world.step()
+	_expect(world._workers.size() == 1 and world._workers[0].ant == individual
+		and individual.stage == Ant.Stage.ADULT, "The test nest keeps the same Ant from the nursery to the world")
+	var state := world.capture_snapshot()
+	var restored := World.restore_snapshot(Earthworks.new(2.0, 1), state)
+	_expect(restored != null and restored.capture_snapshot().to_record() == state.to_record(),
+		"An individual born in a test layout retains its identity on load")
 
 
 func _check_simulation() -> void:
@@ -289,6 +340,9 @@ func _check_persistence() -> void:
 		legacy.step()
 	var previous_format := document.duplicate(true)
 	previous_format.version = 1
+	for worker: Dictionary in previous_format.colony.workers:
+		for key: String in ["ant_id", "size", "seeks_protein"]:
+			worker.erase(key)
 	_put_save_text(file_path, JSON.stringify(previous_format, "", true, true))
 	_expect(loaded.load_saved() == OK and loaded._world.capture() == state,
 		"The previous JSON format remains readable for existing test nests")

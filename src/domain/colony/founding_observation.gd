@@ -13,6 +13,7 @@ class Point:
 
 
 class QueenPose:
+	var id: int
 	var position: Point
 	var heading_x: int
 	var heading_y: int
