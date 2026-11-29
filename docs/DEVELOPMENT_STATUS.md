@@ -1,6 +1,38 @@
 # Entwicklungsstand
 
-## Aktuell · Koloniegründung im räumlichen Seitenquerschnitt
+## Aktuell · Selbstorganisierter 3D-Nestbau
+
+- Arbeiterinnen erweitern nach der Nestöffnung erreichbare Seitenwände
+  am unteren Nestniveau. Der lokale Platzreiz nimmt mit begehbarer
+  Fläche ab. Energie, Körperbau, Bodentyp und konkurrierende Tätigkeiten
+  beeinflussen die Arbeit. Gelöste Portionen gehen in individuelle
+  Ladungen und oberirdische Ablagen über. Abbruch oder Entfernen der
+  Trägerin legt die Ladung als rückgewinnbares Material ab.
+- **Nestbau** folgt einer Arbeiterin und zeigt Arbeitsschritt, lokalen
+  Reiz, Grabstelle, Transport und Materialmenge. Der Tiefenregler legt
+  die jeweils interessante 3D-Ebene frei. `-- --earthworks-demo`
+  startet an einer Seitenwandgrabung. Die Nahansicht wurde bei 960 × 540
+  für sämtliche Phasen, den Haufen und die Öffnung geprüft.
+- Im vorherigen Stand öffneten die Seeds 17, 42 und 73 bei Tick 9.000
+  keine Erweiterung. Jetzt lagen die Werte bei 7, 5 und 5 neu
+  begehbaren Zellen und 67, 49 und 48 abgelagerten Masseneinheiten.
+  Bis Tick 15.000 wuchs die Zahl auf 11, 8 und 7 Zellen. Der kontrollierte
+  Vergleich verwendet identische Arbeiterinnen und beobachtet bei mehr
+  Platz einen geringeren Reiz. Die Messwerte beschreiben das Spielmodell.
+- Godot 4.7.2 führte `nest_earthworks_test.gd`, `colony_founding_test.gd`,
+  `nest_3d_test.gd` und `nest_3d_game_test.gd` erfolgreich aus. Die Tests
+  prüfen unter anderem konkurrierenden Zugriff, Ladungsverlust bei
+  Abbruch oder Entfernung, Teilabtrag und JSON-Fortsetzung während des
+  Transports. JSON v3 ergänzt Boden, Haufen und Grabzustände.
+- Linux- und Webexport sind aktualisiert. Das Linux-Demo startete und
+  der Webexport erreichte in Chromium die Spielszene. Im Headless-Testbau
+  über 360 Ticks lag p95 bei 6,35 ms für 100 und 29,84 ms für 1.000
+  Arbeiterinnen. Vier lokale Mesh-Aktualisierungen pro Lauf lagen
+  zwischen 5,25 und 13,16 ms. Das sind Desktopwerte aus dem vorgegrabenen
+  Testbau. Messungen im Safari-Webexport auf dem iPhone stehen aus.
+  [Nestbau](NEST_CONSTRUCTION.md)
+
+## Koloniegründung im räumlichen Seitenquerschnitt
 
 - Ein neues Spiel beginnt mit einer begatteten Königin über geschlossenem
   Erdreich. Sie gräbt, trägt Erde ab, verschließt den Eingang und pflegt
@@ -11,8 +43,10 @@
 - In den Tests für die Seeds 17, 42 und 73 lag der Verschluss bei Tick
   533/539/533, der erste Schlupf bei 1809/1815/1809, die Öffnung bei
   1989/1995/1989 und die erste flüssige Futterübergabe an die Königin bei
-  2196/2286/2165. Nach 5.000 Ticks lebten je neun Arbeiterinnen.
+  2196/2286/2165. Im damaligen Stand lebten nach 5.000 Ticks je neun Arbeiterinnen.
   Gemessen wurden 384/168/270 Arbeiterinnen-Ticks mit Brutpflege.
+  Die zusätzlichen Grabhandlungen verändern inzwischen die Verteilung
+  der Aufgaben.
   Die Werte gelten für das Spielmodell.
 - `colony_founding_test.gd`, `nest_3d_test.gd` und
   `nest_3d_game_test.gd` prüfen Gründung, Pflege bei fehlender Unterstützung,
@@ -136,10 +170,12 @@ Koloniegründung und speichert in `user://colony-3d.json`.
   stehen auf dem physischen iPhone SE 2020 zur Abnahme aus.
 - Der räumliche Testbau besitzt eine vorgegebene Grabstelle und vereinfachte
   Bewegungs- und Ernährungsregeln. Die Gründung nutzt ein begrenztes lokales
-  Grabmuster. Die Standortvielfalt und organischer Ausbau jenseits der ersten
-  Kammer bleiben der nächste Entwicklungsschritt.
+  Grabmuster. Der neue Ausbau erweitert die untere Ebene in X und Z. Weitere
+  Gründungstypen, zusätzliche Ebenen und gezielte Reparaturen bleiben
+  offene Erweiterungen.
 
 ## Nächster Schritt
 
-Die Gründung in Safari auf dem Referenzgerät prüfen und das Tempo beim
-ersten Schlupf und der ersten Futterübergabe anhand eines Playtests kalibrieren. [3D-Entscheidung](adr/0007-volumetric-nest.md)
+Gründung, Grab-Nahansicht und Terrain-Aktualisierung in Safari auf dem
+Referenzgerät prüfen. Im Playtest Dauer und Sichtbarkeit der ersten
+Arbeiterinnengrabung bewerten. [3D-Entscheidung](adr/0007-volumetric-nest.md)

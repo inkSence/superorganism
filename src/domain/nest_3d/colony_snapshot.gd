@@ -83,12 +83,15 @@ var stock: Array[int]
 var nursery: NurseryState
 var workers: Array[WorkerState]
 var founding: FoundingState
+var earthworks: Dictionary
 
 
 func to_record() -> Dictionary:
 	var result := _fields(self, COLONY_INTS)
 	if founding != null:
 		result["founding"] = founding.to_record()
+	if not earthworks.is_empty():
+		result["earthworks"] = earthworks.duplicate(true)
 	result.merge({
 		"random": random, "marked": marked, "opened": _path_record(opened),
 		"stock": stock.duplicate(), "nursery": _nursery_record(nursery), "workers": [], "trails": [],
@@ -117,6 +120,10 @@ static func from_record(record: Variant) -> RefCounted:
 		snapshot.founding = FoundingState.from_record(record.founding)
 		if snapshot.founding == null:
 			return null
+	if record.has("earthworks"):
+		snapshot.earthworks = _read_earthworks(record.earthworks)
+		if snapshot.earthworks.is_empty():
+			return null
 	if not _read_path(record.get("opened"), snapshot.opened) or not record.get("stock") is Array:
 		return null
 	for amount: Variant in record.stock:
@@ -141,6 +148,28 @@ static func from_record(record: Variant) -> RefCounted:
 		sample.strength = float(entry.strength)
 		snapshot.trails.append(sample)
 	return snapshot
+
+
+static func _read_earthworks(value: Variant) -> Dictionary:
+	if not value is Dictionary:
+		return {}
+	var widths := {"opened": 3, "faces": 5, "piles": 5, "drops": 5, "jobs": 16}
+	var result := {}
+	for key: String in widths:
+		if not value.get(key) is Array or value[key].size() > 8000:
+			return {}
+		var entries: Array[Array] = []
+		for row: Variant in value[key]:
+			if not row is Array or row.size() != widths[key]:
+				return {}
+			var entry: Array[int] = []
+			for number: Variant in row:
+				if not is_safe_integer(number) or number < -100000 or number > 100000:
+					return {}
+				entry.append(int(number))
+			entries.append(entry)
+		result[key] = entries
+	return result
 
 
 static func is_safe_integer(value: Variant) -> bool:

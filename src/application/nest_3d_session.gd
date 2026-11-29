@@ -20,6 +20,15 @@ func start_founding(seed: int = 42) -> void:
 	_world = World.founding(seed)
 
 
+func start_earthworks_demo() -> void:
+	start_founding(42)
+	for tick: int in 7000:
+		_world.step()
+		for job: Dictionary in _world.read_construction().jobs:
+			if job.phase == "inspect" and job.stand.z == job.face.z:
+				return
+
+
 func milestone() -> int:
 	return _world.founding_milestone()
 

@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Snapshot = preload("res://src/domain/nest_3d/colony_snapshot.gd")
+const Earthworks = preload("res://src/domain/nest_3d/earthworks.gd")
 const Checkpoint = preload("res://src/domain/nest_3d/spatial_checkpoint.gd")
 const Founding = preload("res://src/domain/nest_3d/colony_founding.gd")
 const Terrain = preload("res://src/domain/nest_3d/volume_terrain.gd")
@@ -26,6 +27,7 @@ const INITIAL_WORKERS := 22
 const MAX_WORKERS := 1000
 const SAVE_SCHEMA := Terrain.FINE_LAYOUT
 
+var _earthworks := Earthworks.new()
 var _terrain: Terrain
 var _founding: Founding
 var _depot: Vector3i
@@ -89,12 +91,16 @@ static func founding(seed: int) -> RefCounted:
 	return new(seed, 0, Terrain.FOUNDING_LAYOUT)
 
 
+func read_construction() -> Dictionary:
+	return _earthworks.read_view()
+
+
 func founding_milestone() -> int:
 	return _founding.read_milestone() if _founding != null else -1
 
 
 func set_marked(marked: bool) -> void:
-	_marked = marked and _shaft_progress() < _shaft.size() and (_founding == null or _founding.reopened)
+	_marked = marked and _founding == null and _shaft_progress() < _shaft.size()
 
 
 func _shaft_progress() -> int:
@@ -144,15 +150,22 @@ func step() -> void:
 	for source: FoodStock in _sources:
 		source.regrow(_tick)
 	if _founding != null:
-		var before := _terrain.revision()
+		var before := _terrain.topology_revision()
 		_founding.step(_terrain, _tick, _future_body, _workers, _nursery, MAX_WORKERS)
 		if _founding.site >= 0 and _shaft.is_empty():
 			_set_founder_interior()
-		if _terrain.revision() != before:
+		if _terrain.topology_revision() != before:
 			_reset_terrain_queries()
+	_earthworks.begin_tick()
 	for worker: Worker in _workers:
+		var topology := _terrain.topology_revision()
+		if _earthworks.tick_worker(worker, _terrain):
+			if _terrain.topology_revision() != topology:
+				_reset_terrain_queries()
+			continue
 		_finish_dig(worker)
 		_decide(worker)
+	_earthworks.finish_tick()
 	if _founding == null:
 		for design: BodyDesign in _nursery.tick(_future_body, MAX_WORKERS - _workers.size()):
 			_workers.append(Worker.new(_workers.size(), design, _depot, _terrain.cell_size()))
@@ -205,6 +218,8 @@ func _decide(worker: Worker) -> void:
 	var kind := _source_cells.find(worker.cell)
 	if kind >= 0 and worker.responds_to_food(kind) and worker.can_collect(_occupants[worker.cell].size() - 1) and _sources[kind].stock() > 0:
 		worker.collect(kind, _sources[kind])
+		return
+	if _founding != null and _terrain.surface_exit() != Terrain.NO_CELL and _earthworks.try_start(worker, _terrain, _occupants, _depot, _tick):
 		return
 	if not _walk_cache.has(worker.cell):
 		_walk_cache[worker.cell] = _terrain.neighbors(worker.cell)
@@ -304,9 +319,33 @@ func _step_toward(cell: Vector3i, target: Vector3i, options: Array[Vector3i]) ->
 
 
 func read_view() -> Dictionary:
+	var earth := read_construction()
+	if _founding != null and _founding.reopened:
+		var sample := _earthworks.contact(_depot, _terrain, _occupants)
+		earth["occupancy"] = sample.x
+		earth["space"] = sample.y
+		earth["pressure"] = Earthworks.pressure(sample)
+	var construction_by_worker := {}
+	for job: Dictionary in earth.jobs:
+		construction_by_worker[job.worker] = job
 	var poses: Array[Dictionary] = []
 	for worker: Worker in _workers:
 		var pose := worker.read_pose()
+		if construction_by_worker.has(worker.id):
+			var job: Dictionary = construction_by_worker[worker.id]
+			pose.activity = job.phase
+			pose.action_progress = job.progress
+			pose["soil_load"] = job.load
+			pose["soil_kind"] = job.kind
+			pose["soil_face"] = job.face
+			pose["soil_route"] = worker.next_waypoint()
+			pose["soil_pressure"] = job.pressure
+			job["position"] = worker.cell
+			var sample := _earthworks.contact(worker.cell, _terrain, _occupants)
+			job["contacts"] = maxi(0, sample.x - 1)
+			job["clearance"] = sample.y
+			if job.load > 0:
+				pose.cargo = Worker.EARTH
 		if _founding != null:
 			pose["size"] = worker.founder_size
 			pose["id"] = _founding.adult_ids[worker.id]
@@ -324,7 +363,7 @@ func read_view() -> Dictionary:
 		"tick": _tick, "workers": poses, "food": food, "nursery": _nursery.read_view(), "nursery_cell": _nursery_cell,
 		"depot": _depot, "shared": _shared, "delivered": _delivered, "opened": progress,
 		"loose": _loose, "shaft": _shaft.size(), "mark": _shaft[progress] if _marked else Terrain.NO_CELL,
-		"behavior": _behavior, "morphology": _future_body.mode,
+		"behavior": _behavior, "morphology": _future_body.mode, "earthworks": earth,
 	}
 	if _founding != null:
 		var observation := _founding.observe()
@@ -397,14 +436,18 @@ func capture() -> Dictionary:
 	var stock: Array[int] = []
 	for source: FoodStock in _sources:
 		stock.append(source.stock())
+	var opened := _terrain.openings()
+	for cell: Vector3i in _earthworks.opened_cells():
+		opened.erase(cell)
 	var state := {
 		"schema": _schema, "tick": _tick, "random": _random.state, "marked": _marked,
-		"opened": _terrain.openings(), "loose": _loose, "shared": _shared, "delivered": _delivered,
+		"opened": opened, "loose": _loose, "shared": _shared, "delivered": _delivered,
 		"behavior": _behavior, "morphology": _future_body.mode, "trails": _trail.read_values(),
 		"stock": stock, "nursery": _nursery.capture(), "workers": workers,
 	}
 	if _founding != null:
 		state["founding"] = _founding.capture(_workers)
+		state["earthworks"] = _earthworks.capture()
 	return state
 
 
@@ -437,6 +480,11 @@ static func restore(data: Dictionary) -> RefCounted:
 		return null
 	if not world._restore_excavations(data.opened) or (data.marked and (world._shaft_progress() >= world._shaft.size() or (founding != null and not founding.reopened))):
 		return null
+	if data.has("earthworks"):
+		if founding == null or (not founding.reopened and data.earthworks.values().any(func(entries: Array) -> bool: return not entries.is_empty())):
+			return null
+		if not world._earthworks.restore_terrain(data.earthworks, world._terrain, world._depot):
+			return null
 	var nursery: Nursery = Nursery.restore(data.nursery)
 	if nursery == null or not world._trail.restore(data.trails, world._terrain):
 		return null
@@ -448,13 +496,15 @@ static func restore(data: Dictionary) -> RefCounted:
 		var worker := Worker.restore(record, world._terrain, world._depot)
 		if worker == null or worker.id != world._workers.size():
 			return null
-		carried += int(worker.carries_earth())
+		carried += int(record.cargo == Worker.EARTH)
 		world._workers.append(worker)
 	var worker_excavations: int = data.opened.size()
 	if founding != null:
 		if not founding.restore_workers(world._workers, founding_state.protein_foragers):
 			return null
 		worker_excavations -= founding.dug
+	if data.has("earthworks") and not world._earthworks.restore_loads(data.earthworks, world._terrain, world._workers, world._depot):
+		return null
 	if data.loose + carried != worker_excavations:
 		return null
 	for index: int in data.stock.size():
@@ -463,7 +513,7 @@ static func restore(data: Dictionary) -> RefCounted:
 		world._sources[index].restore_stock(data.stock[index])
 	world._tick = data.tick
 	world._random.state = data.random
-	world._marked = data.marked
+	world._marked = data.marked and founding == null
 	world._loose = data.loose
 	world._shared = data.shared
 	world._delivered = data.delivered

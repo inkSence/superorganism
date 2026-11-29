@@ -18,8 +18,11 @@ schaltet bei Schlupf, Nestöffnung und erster Futterübergabe auf Normaltempo.
 Der ursprüngliche vorgegrabene Bau mit 22 Arbeiterinnen bleibt als
 Testszenario verfügbar. Aufruf unter Linux mit
 `godot --path . -- --test-nest`. Dort öffnet **Schacht graben** eine zweite
-Verbindung zwischen den Ebenen. Im Gründungsszenario erweitern Arbeiterinnen
-die Kammer, sobald der erste Zugang offen ist.
+Verbindung zwischen den Ebenen. Im normalen Spiel reagieren Arbeiterinnen
+nach der Nestöffnung auf lokale Enge. Sie tragen Erdportionen zur Oberfläche
+und erweitern den räumlichen Bau. **Nestbau** verfolgt die Arbeit in Nahansicht.
+Mit `godot --path . -- --earthworks-demo` springst du zur ersten geeigneten
+Grabung in Seitenansicht. [Nestbau](docs/NEST_CONSTRUCTION.md)
 Rechts zeigt **Kolonieziel** den Stand der Gründung oder den Grabungsfortschritt.
 Unter **Verhalten** und **Körperbau** stehen die Einstellungen mit kurzen
 Beschreibungen. Änderungen am Körperbau gelten für neue Brut.
@@ -29,7 +32,7 @@ Die Vorräte zeigen die aktuell im Nest gelagerten Einheiten.
 Die Farblegende für Nektar, Honigtau, Insekt und Pheromonspur steht unten
 links unter dem Querschnitt. Der Schalter neben **Pheromonspur** blendet
 die mintfarbene Duftspur ein oder aus. Daneben bietet die Ansichtenauswahl
-**Natur**, **Pheromonspuren**, **Aktivitäten** und **Sozialmagen**.
+**Natur**, **Pheromonspuren**, **Aktivitäten**, **Sozialmagen** und **Nestbau**.
 **Futtersymbole** markiert bei Bedarf Arbeiterinnen auf dem Rückweg
 mit Nektar, Honigtau oder Insektennahrung.
 **Speichern** und **Laden** verwenden einen lokalen JSON-Spielstand.
@@ -69,6 +72,7 @@ Im Linux-Export liegt der Einstieg unter `build/linux/superorganism.x86_64`.
 | [Vision](docs/VISION.md) | Spielerlebnis, Alleinstellungsmerkmal und Designprioritäten |
 | [Spieldesign](docs/GAME_DESIGN.md) | Spielschleife, Verhaltensregeln, Körpergestaltung und Bedienung |
 | [Architektur](docs/ARCHITECTURE.md) | Schichten, Zustandsbesitz, Datenmodell und technische Risiken |
+| [Nestbau](docs/NEST_CONSTRUCTION.md) | Lokale Grabregeln, Materialfluss und Darstellung |
 | [Biologie](docs/BIOLOGY.md) | Abstraktion von Körper, Entwicklung und Umwelt |
 | [Technologie](docs/TECHNOLOGY.md) | Plattformen, Toolchain und lokale Umgebungsprüfung |
 | [Anforderungen](docs/REQUIREMENTS.md) | Verbindliche Vorgaben, Zielwerte und Abnahmegrundlagen |

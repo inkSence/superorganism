@@ -136,7 +136,7 @@ Verhaltenssprache ist für diesen Ausbau nicht erforderlich.
 - Der inkrementelle Aufbau erweitert den versionierten JSON-Spielstand um
   Königin, individuelle Brut, laufende Handlungen, relevantes
   Unterstützungsgedächtnis und Terrainzustand. Die Anwendung speichert die
-  Simulationsdaten getrennt vom Lesemodell. Das JSON-Format in Version 2 kann Gründungszustände speichern. JSON v1
+  Simulationsdaten getrennt vom Lesemodell. Das JSON-Format ab Version 2 kann Gründungszustände speichern. JSON v1
   bleibt für den bisherigen Testbau lesbar. Der Zeitraffer kehrt beim
   Laden zu Normaltempo zurück. Laufende Aktionen setzen am gesicherten
   Tick fort. [Technologiegrenze](adr/0003-hexagonal-architecture.md) ·
@@ -186,3 +186,5 @@ Seeds 17, 42 und 73. Erfasst werden simulierter Zeitpunkt je Meilenstein,
 Anzahl und Größe geschlüpfter Tiere, Pflegezeit je Individuum in einem
 festen Fenster, Nährstoffflüsse und Erdmenge. Vor dem ersten Playtest sind
 keine absoluten Pflegequoten oder Entwicklungsdauern festgelegt.
+
+Nach der Öffnung führt der lokale [Nestbau](NEST_CONSTRUCTION.md) die Entwicklung weiter.

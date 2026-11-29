@@ -40,6 +40,8 @@ var _wait: int
 var _dig_target := Terrain.NO_CELL
 var _path: Array[Vector3i] = []
 var _memory: Array[Vector3i] = []
+var _building := false
+var _earth_load := 0
 
 
 func _init(individual_id: int, design: BodyDesign, home: Vector3i, cell_size: float = 1.0) -> void:
@@ -66,6 +68,8 @@ func tick() -> bool:
 		return false
 	var distance := Vector3(cell).distance_to(Vector3(_target))
 	var stride := (0.23 if body.mode == BodyDesign.Mode.LIGHT else 0.18) / _cell_size
+	if _earth_load > 0:
+		stride /= 1.0 + float(_earth_load) * 0.16
 	if founder_size > 0.0:
 		stride *= clampf(founder_size, 0.82, 1.10)
 	if _cell_size < 1.0:
@@ -88,7 +92,83 @@ func tick() -> bool:
 
 
 func available() -> bool:
-	return _wait == 0 and _target == cell and _dig_target == Terrain.NO_CELL
+	return not _building and _wait == 0 and on_waypoint() and _dig_target == Terrain.NO_CELL
+
+
+func can_begin_earthwork() -> bool:
+	return available() and not _returning and _units == 0 and _energy > 0.37
+
+
+func can_restore_earthwork() -> bool:
+	return not _building and _wait == 0 and _dig_target == Terrain.NO_CELL and not _returning and _units == 0
+
+
+func earth_response_threshold() -> int:
+	return 1 + id % 5 + (2 if seeks_protein else 0)
+
+
+func earth_capacity() -> int:
+	return clampi(roundi(body.capacity * 1.5 * _earth_body_scale()), 1, 3)
+
+
+func _earth_body_scale() -> float:
+	return founder_size if founder_size > 0.0 else 1.0
+
+
+func can_cut_soil(resistance: int) -> bool:
+	return resistance <= 4 + roundi((1.0 + body.capacity) * _earth_body_scale())
+
+
+func earth_cut_duration(resistance: int) -> int:
+	return maxi(5, 5 + resistance * 2 - earth_capacity() * 2)
+
+
+func earth_exhausted() -> bool:
+	return _energy < 0.24
+
+
+func pay_earth_cost(amount: int, resistance: int) -> bool:
+	var cost := body.energy_cost * amount * resistance * 4.0
+	if _energy < 0.20 + cost:
+		return false
+	_energy -= cost
+	return true
+
+
+func on_waypoint() -> bool:
+	return _target == cell
+
+
+func start_earthwork(face: Vector3i) -> void:
+	_building = true
+	if face != cell:
+		_direction = face - cell
+		_support = Vector3i.UP
+	_activity = "rest"
+
+
+func restore_earthwork(load: int) -> void:
+	_building = true
+	_earth_load = load
+
+
+func set_earth_load(load: int) -> void:
+	_earth_load = load
+
+
+func haul_earth(destination: Vector3i, terrain: Terrain) -> void:
+	_depart(destination, terrain, "carry")
+
+
+func face_deposit() -> void:
+	# The worker has stepped onto the surface and braces on the ground.
+	_support = Vector3i.UP
+
+
+func stop_earthwork() -> void:
+	_building = false
+	_earth_load = 0
+	_activity = "rest"
 
 
 func wants_to_mine() -> bool:
@@ -222,7 +302,7 @@ func is_returning() -> bool:
 
 
 func carries_earth() -> bool:
-	return _cargo == EARTH
+	return _cargo == EARTH or _earth_load > 0
 
 
 func service(activity: String) -> void:
@@ -310,6 +390,10 @@ func _remove_unit() -> void:
 	_units -= 1
 	if _units == 0:
 		_cargo = EMPTY
+
+
+func next_waypoint() -> Vector3i:
+	return _target
 
 
 func read_pose() -> Dictionary:

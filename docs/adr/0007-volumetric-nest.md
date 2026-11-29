@@ -57,7 +57,9 @@ Grabstellen und Erdmaterialtypen können die räumlichen
 Regeln ausbauen. Webexport und das Geräteziel werden für 3D neu überprüft.
 
 Im Gründungsbau kann der Eingang wieder mit Erde gefüllt und später geöffnet
-werden. Die Geländerevision steigt für beide Änderungen. Der Grabungsfortschritt
-einer geplanten Erweiterung wird getrennt aus ihren Zellen ermittelt. Der
-seitliche Schnitt zeigt die Ebene der ersten Kammer. Die feinere Geometrie
-bleibt im Darstellungsadapter. [Koloniegründung](../COLONY_FOUNDING.md)
+werden. Die Geländerevision steigt für beide Änderungen. Im regulären Spiel lösen Arbeiterinnen nach der Öffnung kleinere Portionen
+an erreichbaren Erdflächen im unteren Nestniveau. Die Belegung ändert sich
+nach vollständigem Abtrag. Teilabtrag verändert bereits das Relief im
+Darstellungsadapter. Der bewegliche seitliche Schnitt zeigt die Tiefe der
+jeweiligen Arbeit. [Koloniegründung](../COLONY_FOUNDING.md) ·
+[Nestbau](../NEST_CONSTRUCTION.md)

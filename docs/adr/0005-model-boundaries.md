@@ -26,7 +26,12 @@ der Reihenfolge X, Y, Z. Pheromonproben stehen in einem geordneten Array, weil
 die Diffusion Werte in dieser Reihenfolge aufsummiert. Version 2 ergänzt
 für die Koloniegründung das Feld `colony.founding` mit Königin, Stand der
 Geländeänderungen, individueller Brut und laufenden Handlungen. Version 1
-bleibt für die bisherigen räumlichen Testbauten lesbar.
+bleibt für die bisherigen räumlichen Testbauten lesbar. Version 3 ergänzt
+`colony.earthworks` für Teilabtrag, geöffnete Zellen, Ablagen, gelöste
+Portionen und Handlungszustände. Die geordnete Liste fertig gegrabener Zellen
+wird nach der Gründungsgeometrie rekonstruiert. Der Zustand wird nur
+übernommen, wenn die Bilanz nach Materialtyp aufgeht. Spielstände aus
+Version 2 laden mit ihren bisherigen Geländeänderungen.
 
 `colony.random` enthält den vorzeichenbehafteten 64-Bit-Zustand des
 Zufallsgenerators als Dezimaltext. Gleitkommawerte stehen als 16 hexadezimale

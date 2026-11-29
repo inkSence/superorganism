@@ -42,6 +42,7 @@ var _caps: Dictionary[Vector3i, MeshInstance3D] = {}
 var _landscape: Landscape
 var _brood: Array[MeshInstance3D] = []
 var _surface_pile: MeshInstance3D
+var _excavated_soil: Array[MeshInstance3D] = []
 var _pile: MeshInstance3D
 var _mark: MeshInstance3D
 var _trail: PheromoneOverlay
@@ -130,6 +131,9 @@ func present(view: Dictionary) -> void:
 	for worker: Dictionary in view.workers:
 		var pose := worker.duplicate()
 		pose.position = _world_point(pose.position)
+		if pose.has("soil_load"):
+			pose["soil_face_point"] = _world_point(Vector3(pose.soil_face))
+			pose["soil_route_point"] = _world_point(Vector3(pose.soil_route))
 		poses.append(pose)
 	var founding: FoundingView = view.get("founding")
 	if founding == null:
@@ -203,6 +207,54 @@ func _update_props() -> void:
 	_mark.position = _world_point(Vector3(view.mark)) + Vector3(0, -half_cell - 0.02, -0.01)
 	# The marker is attached to the exposed underside of the marked voxel.
 	_mark.visible = view.mark.x >= 0 and _mark.position.z <= _cut_z()
+	_present_excavated_soil(view.earthworks, half_cell)
+
+
+func _present_excavated_soil(earth: Dictionary, half_cell: float) -> void:
+	var slot := 0
+	for pile: Dictionary in earth.piles:
+		var point := _world_point(Vector3(pile.cell))
+		if point.y < _ground_y() and point.z > _cut_z():
+			continue
+		slot = _show_soil(slot, point - Vector3.UP * half_cell, pile.amount, pile.kind, false)
+	var visible_faces := {}
+	for job: Dictionary in earth.jobs:
+		if job.phase == "load":
+			visible_faces[job.face] = job.stand
+	for face: Dictionary in earth.faces:
+		if not visible_faces.has(face.cell):
+			continue
+		var stand: Vector3i = visible_faces[face.cell]
+		var point := _world_point(Vector3(stand).lerp(Vector3(face.cell), 0.35))
+		if point.z <= _cut_z():
+			slot = _show_soil(slot, point - Vector3.UP * half_cell, face.amount, face.kind, true)
+	for index: int in range(slot, _excavated_soil.size()):
+		_excavated_soil[index].hide()
+
+
+func _show_soil(slot: int, point: Vector3, amount: int, kind: int, portion: bool) -> int:
+	var pieces := 1 if portion else mini(4, 1 + int(amount / 4.0))
+	for index: int in pieces:
+		if slot == _excavated_soil.size():
+			var node := MeshInstance3D.new()
+			node.mesh = Ants._clod()
+			node.material_override = _material(Color.WHITE, false)
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_root.add_child(node)
+			_excavated_soil.append(node)
+		var soil := _excavated_soil[slot]
+		var colour: Color = Ants.SOIL_COLOURS[kind]
+		var material := soil.material_override as StandardMaterial3D
+		material.albedo_color = colour.darkened(0.10 * index)
+		var size := minf(0.16, (0.028 if portion else 0.046) + pow(float(amount) / pieces, 1.0 / 3.0) * 0.027)
+		var angle := index * 2.4 + kind
+		var spread := 0.0 if portion else size * (0.4 + index * 0.4)
+		soil.position = point + Vector3(cos(angle) * spread, size * 0.40, sin(angle) * spread)
+		soil.rotation.y = angle
+		soil.scale = Vector3(size * 1.18, size * 0.62, size)
+		soil.show()
+		slot += 1
+	return slot
 
 
 func _present_founding_brood(children: Array[FoundingView.BroodPose], half_cell: float) -> void:
@@ -288,6 +340,12 @@ func set_slice(value: int) -> void:
 	_update_props()
 	_draw_trail()
 	slice_changed.emit(_slice)
+
+
+func focus_earthwork(cell: Vector3i, height: float) -> void:
+	if _slice != cell.z:
+		set_slice(cell.z)
+	focus_at(cell, height, 0.05)
 
 
 func focus_at(cell: Vector3i, height: float, vertical_offset: float = 0.0) -> void:

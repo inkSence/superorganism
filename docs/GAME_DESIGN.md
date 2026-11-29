@@ -55,6 +55,19 @@ einzeln ab und bringen die Erde in die Kammer.
 Nektar und Honigtau übernehmen beim Transport die Farbtöne der
 Legende. [ADR 0007](adr/0007-volumetric-nest.md)
 
+## Mit dem Bau wachsen
+
+Nach der Nestöffnung entsteht zusätzlicher Platz durch die Arbeit der
+Arbeiterinnen. Sie unterbrechen die Nahrungssuche und Brutpflege nur,
+wenn lokale Enge, eine erreichbare Erdfläche und ihr eigener Zustand
+das Graben begünstigen. Eine Portion Erde ist zwischen den Mandibeln
+sichtbar. Oben wächst durch die Ablagen ein Haufen. In der Nahansicht
+**Nestbau** folgt die Kamera einer arbeitenden Ameise bis zur Ablage.
+Der Tiefenregler bewegt den seitlichen Schnitt durch den 3D-Bau.
+Die Analyseansicht zeigt Platzreiz, Arbeitsphase, Ladung und die
+Grabstelle oder den nächsten Schritt des Transportwegs.
+[Nestbau](NEST_CONSTRUCTION.md)
+
 ## Spieleinstieg
 
 Eine einzelne Königin gründet einen Bau und zieht die ersten Arbeiterinnen auf.

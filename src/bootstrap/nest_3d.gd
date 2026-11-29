@@ -35,6 +35,16 @@ const QUEEN_ACTIVITIES := {
 	"receive": "Erhält Futter",
 	"rest": "Ruht",
 }
+const EARTH_ACTIONS := {
+	"inspect": "Untersucht die Erdfläche", "brace": "Stützt sich ab",
+	"cut": "Löst Erde", "load": "Nimmt Erde auf", "haul": "Trägt Erde", "unload": "Legt Erde ab",
+}
+const EARTH_RESTRAINTS := {
+	"needs": "Ladung oder knappe Reserven",
+	"room": "Platzreiz unter der individuellen Schwelle",
+	"hard": "Boden für die erreichenden Arbeiterinnen zu hart",
+	"reach": "Keine bearbeitbare Erdfläche in Reichweite",
+}
 const SPEEDS := [1, 8, 24]
 const TRAIL_REFRESH_TICKS := 4
 const BEHAVIOR_DETAILS := [
@@ -66,6 +76,10 @@ var _speed: OptionButton
 var _reserves_metric: ColonyMetric
 var _follow_queen := false
 var _test_nest := false
+var _earth_demo := false
+var _follow_earth := false
+var _earth_worker := -1
+var _earth_details: Label
 var _previous_milestone := -1
 var _queen_point: FoundingView.Point
 var _queen_button: Button
@@ -91,13 +105,19 @@ var _last_trail_tick := -TRAIL_REFRESH_TICKS
 func _ready() -> void:
 	_session = Session.new(SaveFile.new("user://colony-3d.json"))
 	_test_nest = "--test-nest" in OS.get_cmdline_user_args()
-	if not _test_nest:
+	_earth_demo = "--earthworks-demo" in OS.get_cmdline_user_args()
+	if _earth_demo:
+		_session.start_earthworks_demo()
+	elif not _test_nest:
 		_session.start_founding()
 	_foreground = ForegroundState.new()
 	add_child(_foreground)
 	_foreground.changed.connect(_reset_time)
 	_build_ui()
 	_refresh(true)
+	if _earth_demo:
+		_trails.button_pressed = false
+		_focus_shaft()
 	_reset_time(true)
 
 
@@ -133,13 +153,14 @@ func _check_milestone() -> bool:
 
 func _refresh(reset: bool = false) -> void:
 	if reset:
+		_follow_earth = false
 		_clock = Clock.new()
 		_scene.reset()
 	var geometry := _session.read_geometry(_scene.revision)
 	if geometry.revision != _scene.revision:
 		_slice.max_value = geometry.size.z - 1
 		_scene.present_geometry(geometry)
-		_legacy_cut.visible = not _scene.is_shallow()
+
 	var view := _session.read_view()
 	_scene.present(view)
 	var observation: FoundingView = view.get("founding")
@@ -151,12 +172,14 @@ func _refresh(reset: bool = false) -> void:
 		_previous_milestone = milestone
 	_queen_button.visible = founding
 	_shaft_button.visible = not early
+	_shaft_button.text = "Nestbau" if founding else "Schacht"
+	_legacy_cut.visible = view.earthworks.has("pressure") or not _scene.is_shallow()
 	_reserves_metric.visible = early
 	_sugar_metric.visible = not early
 	_protein_metric.visible = not early
 	_sharing_metric.visible = not early
 	_hatched_metric.visible = not early
-	_dig.visible = not early
+	_dig.visible = not founding
 	if founding:
 		_queen_point = observation.queen.position
 		_reserves_metric.value.text = "%d %%" % roundi(observation.reserves * 100.0)
@@ -178,7 +201,7 @@ func _refresh(reset: bool = false) -> void:
 	_goal_progress.max_value = view.shaft
 	_goal_progress.value = view.opened
 	_goal.text = "Zweiter Schacht geöffnet" if _dig.disabled else "Öffne den zweiten Schacht zwischen den Ebenen."
-	_goal_progress.visible = not founding or milestone >= 6
+	_goal_progress.visible = not founding
 	_queen_activity.visible = founding
 	if founding:
 		var action: String = QUEEN_ACTIVITIES.get(observation.queen.activity, "")
@@ -189,24 +212,51 @@ func _refresh(reset: bool = false) -> void:
 			roundi(observation.hydration * 100.0), observation.social_support,
 		]
 		_goal.text = FOUNDING_STEPS[milestone]
-		if milestone == 6 and view.opened > 0:
-			_goal.text = "Die Arbeiterinnen erweitern ihre Kammer."
+		if milestone == 6 and view.earthworks.removed > 0:
+			_goal.text = "Freigelegt: %d Zellen · Aushub oben: %d" % [view.earthworks.opened, view.earthworks.deposited]
 	_goal.add_theme_color_override("font_color", UIStyle.MINT if _dig.disabled else UIStyle.INK)
-	if founding:
-		_dig.text = "Kammer erweitern" if view.mark.x < 0 else "Erweiterung stoppen"
-	elif _dig.disabled:
+	if _dig.disabled:
 		_dig.text = "Schacht offen · Erde %d" % view.loose
 	elif view.mark.x >= 0:
 		_dig.text = "Grabung stoppen (%d/%d)" % [view.opened, view.shaft]
 	else:
 		_dig.text = "Schacht graben (%d/%d)" % [view.opened, view.shaft]
 	_dig.set_pressed_no_signal(view.mark.x >= 0)
+	_refresh_earth(view, view.earthworks.has("pressure"))
 	_behavior.select(view.behavior)
 	_behavior_detail.text = BEHAVIOR_DETAILS[view.behavior]
 	_body.select(view.morphology)
 	_body_detail.text = BODY_DETAILS[view.morphology]
 	if reset:
 		_reset_time(_foreground.active)
+
+
+func _refresh_earth(view: Dictionary, available: bool) -> void:
+	_earth_details.visible = available and _analysis.selected == Annotations.Mode.EARTHWORKS
+	if not available or not (_earth_details.visible or _follow_earth):
+		return
+	var earth: Dictionary = view.earthworks
+	var job: Dictionary = {}
+	for candidate: Dictionary in earth.jobs:
+		if candidate.worker == _earth_worker:
+			job = candidate
+			break
+		if job.is_empty() or (job.stand.z != job.face.z and candidate.stand.z == candidate.face.z):
+			job = candidate
+	if job.is_empty():
+		_earth_details.text = "Kammer · %d Kontakte, %d freie Zellen
+%s" % [
+			earth.occupancy, earth.space,
+			"Wenig Platzdruck" if earth.pressure <= 0 else "Ausbau möglich, sobald eine freie Arbeiterin eine Erdfläche erreicht",
+		]
+		return
+	_earth_worker = job.worker
+	_earth_details.text = "%s · %d %%
+Platzreiz %d · Ladung %d · Lose Erde %d" % [
+		EARTH_ACTIONS[job.phase], roundi(job.progress * 100), job.pressure, job.load, earth.loose,
+	]
+	if _follow_earth:
+		_scene.focus_earthwork(job.position, 2.1)
 
 
 func _build_ui() -> void:
@@ -220,7 +270,10 @@ func _build_ui() -> void:
 	layout.add_child(observation)
 	_build_metrics(observation)
 	_scene = NestScene.new()
-	_scene.camera_moved.connect(func() -> void: _follow_queen = false)
+	_scene.camera_moved.connect(func() -> void:
+		_follow_queen = false
+		_follow_earth = false
+	)
 	_scene.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	observation.add_child(_scene)
 	_build_map_legend(observation)
@@ -248,11 +301,13 @@ func _build_ui() -> void:
 	_button("Bau", _overview, presets)
 	_queen_button = _button("Königin", _focus_queen, presets)
 	_shaft_button = _button("Schacht", _focus_shaft, presets)
+	_earth_details = UIStyle.label("", 13, UIStyle.MUTED, true)
+	_panel.add_child(_earth_details)
 	_button("Brut", _focus_nursery, presets)
 	_legacy_cut = VBoxContainer.new()
 	_panel.add_child(_legacy_cut)
 	var cut_label := Label.new()
-	cut_label.text = "Schnitttiefe · alter Bau"
+	cut_label.text = "Schnitttiefe"
 	_legacy_cut.add_child(cut_label)
 	_slice = HSlider.new()
 	_slice.custom_minimum_size.y = 27.0
@@ -260,7 +315,10 @@ func _build_ui() -> void:
 	_slice.max_value = 17
 	_slice.step = 1
 	_legacy_cut.add_child(_slice)
-	_slice.value_changed.connect(func(value: float) -> void: _scene.set_slice(roundi(value)))
+	_slice.value_changed.connect(func(value: float) -> void:
+		_follow_earth = false
+		_scene.set_slice(roundi(value))
+	)
 	_scene.slice_changed.connect(func(value: int) -> void: _slice.set_value_no_signal(value))
 	var save := HBoxContainer.new()
 	_panel.add_child(save)
@@ -314,6 +372,7 @@ func _build_colony_settings() -> void:
 
 
 func _overview() -> void:
+	_follow_earth = false
 	_follow_queen = false
 	_scene.overview()
 
@@ -321,16 +380,27 @@ func _overview() -> void:
 func _focus_queen() -> void:
 	if _queen_point == null:
 		return
+	_follow_earth = false
 	_follow_queen = true
 	_scene.track_queen(_queen_point, 3.0)
 
 
 func _focus_shaft() -> void:
 	_follow_queen = false
-	_scene.focus_at(_session.read_view().shaft_base, 7.4, 0.9)
+	var view := _session.read_view()
+	if view.has("founding"):
+		_follow_earth = true
+		_earth_worker = -1
+		_analysis.select(Annotations.Mode.EARTHWORKS)
+		_set_analysis(Annotations.Mode.EARTHWORKS)
+		_scene.focus_earthwork(view.depot, 2.1)
+		_refresh_earth(view, true)
+	else:
+		_scene.focus_at(view.shaft_base, 7.4, 0.9)
 
 
 func _focus_nursery() -> void:
+	_follow_earth = false
 	_follow_queen = false
 	_scene.focus_at(_session.read_view().nursery_cell, 4.3, 0.7)
 
@@ -352,6 +422,9 @@ func _set_analysis(index: int) -> void:
 	_scene.set_analysis(index as Annotations.Mode)
 	_activity_legend.visible = index == Annotations.Mode.ACTIVITIES
 	_crop_legend.visible = index == Annotations.Mode.CROP
+	if _earth_details != null:
+		var view := _session.read_view()
+		_refresh_earth(view, view.earthworks.has("pressure"))
 
 
 func _toggle_pause() -> void:
@@ -360,7 +433,10 @@ func _toggle_pause() -> void:
 
 
 func _restart() -> void:
-	if _test_nest:
+	_follow_earth = false
+	if _earth_demo:
+		_session.start_earthworks_demo()
+	elif _test_nest:
 		_session.start()
 	else:
 		_session.start_founding()
@@ -368,9 +444,15 @@ func _restart() -> void:
 		_toggle_pause()
 	_speed.select(0)
 	_refresh(true)
-	if _test_nest:
+	if _earth_demo:
+		_focus_shaft()
+	elif _test_nest:
 		_scene.overview()
-	_feedback.text = "Neuer 3D-Bau gestartet." if _test_nest else "Eine neue Königin sucht einen Nistplatz."
+	_feedback.text = "Eine neue Königin sucht einen Nistplatz."
+	if _earth_demo:
+		_feedback.text = "Nestbau beginnt an einer erreichbaren Erdfläche."
+	elif _test_nest:
+		_feedback.text = "Neuer 3D-Bau gestartet."
 
 
 func _save() -> void:
@@ -481,7 +563,7 @@ func _build_map_legend(parent: VBoxContainer) -> void:
 	_analysis.clip_text = true
 	_analysis.custom_minimum_size = Vector2(148, 30)
 	_analysis.size_flags_horizontal = Control.SIZE_FILL
-	for title: String in ["Ansicht: Natur", "Pheromonspuren", "Aktivitäten", "Sozialmagen"]:
+	for title: String in ["Ansicht: Natur", "Pheromonspuren", "Aktivitäten", "Sozialmagen", "Nestbau"]:
 		_analysis.add_item(title)
 	toolbar.add_child(_analysis)
 	_analysis.item_selected.connect(_set_analysis)

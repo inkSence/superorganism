@@ -68,7 +68,6 @@ func _check_lifecycle(seed: int) -> void:
 		if colony.first_food >= 0 and first_return == 0:
 			first_return = tick + 1
 			_expect(previous_action == "receive", "The milestone coincides with a local transfer")
-			world.set_marked(true)
 		for worker: Worker in world._workers:
 			worker_care += int(worker.current_activity() == "care")
 	_expect(seen_transport and seen_feeding and claustral_excursions == 0, "The queen carries earth, feeds brood and stays inside")
@@ -79,7 +78,7 @@ func _check_lifecycle(seed: int) -> void:
 	_expect(colony.adult_sizes.size() > 4 and colony.adult_sizes.max() > colony.adult_sizes[0]
 		and colony.adult_ids.size() == world._workers.size() and colony.next_id == colony.brood.size() + world._workers.size(),
 		"Development yields small first workers and larger later workers")
-	_expect(worker_care > 0 and world._shaft_progress() > 0, "Workers later care for brood and expand the chamber")
+	_expect(worker_care > 0 and world.read_view().earthworks.removed > 0, "Workers later care for brood and expand the chamber")
 	print("Seed %d · closure %d · hatch %d · mobile %d · open %d · feed %d · workers %d · care ticks %d"
 		% [seed, closed_time, colony.first_hatch, colony.first_worker, reopen_time, first_return, colony.born, worker_care])
 

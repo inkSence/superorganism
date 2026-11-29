@@ -1,6 +1,8 @@
 extends Node3D
 
 const BODY_COLOURS := [Color("#291813"), Color("#40241a"), Color("#35201b")]
+const SOIL_COLOURS := [Color("#875839"), Color("#a46140"), Color("#aa8a66")]
+const SOIL_ACTIONS := ["inspect", "brace", "cut", "load", "unload"]
 const CALLOW_COLOURS := [Color("#ecd4a0"), Color("#d5b688"), Color("#ead5a8")]
 const Annotations := preload("res://src/adapters/inbound/nest_3d/ant_annotations.gd")
 
@@ -27,7 +29,7 @@ func _ready() -> void:
 	_limbs = _batch(rod, Color.WHITE, true)
 	_overview = _batch(_overview_mesh(rod), Color.WHITE, true)
 	for colour: Color in [Color("#b4dc9c"), Color("#e3ac6f"), Color("#636b46"), Color("#78533b")]:
-		_cargo.append(_batch(_sphere(), colour))
+		_cargo.append(_batch(_clod() if _cargo.size() == 3 else _sphere(), Color.WHITE if _cargo.size() == 3 else colour, _cargo.size() == 3))
 
 
 func present(items: Array, reset: bool = false) -> void:
@@ -72,6 +74,8 @@ func draw(blend: float, animate: bool, camera: Camera3D, ant_pixels: float, anno
 		var point: Vector3 = before.position.lerp(item.position, blend)
 		var size_factor := float(item.get("size", 1.23 if item.get("body", 0) == 1 else 1.12))
 		var pose := Transform3D(basis, point - basis.y * (support_distance - 0.04 - size_factor * 0.19))
+		if item.activity == "unload":
+			pose.origin -= basis.y * 0.035 * float(item.action_progress)
 		pose.basis = pose.basis.scaled(Vector3.ONE * size_factor)
 		if detailed:
 			_draw_detail(index, pose, item, before, blend, animate)
@@ -84,8 +88,10 @@ func draw(blend: float, animate: bool, camera: Camera3D, ant_pixels: float, anno
 			var slot := cargo_counts[item.cargo]
 			var scale_factor := 0.050 if item.cargo < 2 else 0.075
 			if item.cargo == 3:
-				scale_factor *= support_distance * 2.0
-			_cargo[item.cargo].set_instance_transform(slot, _ellipsoid(pose, Vector3(0, -0.018, 0.24), Vector3.ONE * scale_factor))
+				var mass := float(item.get("soil_load", 0))
+				scale_factor = (0.033 + pow(mass, 1.0 / 3.0) * 0.028) if mass > 0.0 else 0.075 * support_distance * 2.0
+				_cargo[3].set_instance_color(slot, SOIL_COLOURS[item.get("soil_kind", 0)])
+			_cargo[item.cargo].set_instance_transform(slot, _ellipsoid(pose, Vector3(0, -0.018, 0.24) + _head_motion(item, before, blend), Vector3.ONE * scale_factor))
 			cargo_counts[item.cargo] += 1
 
 
@@ -96,21 +102,43 @@ func _draw_detail(index: int, pose: Transform3D, item: Dictionary, before: Dicti
 		_body[part].set_instance_color(index, CALLOW_COLOURS[part] if callow else BODY_COLOURS[part])
 	for limb: int in 18:
 		_limbs.set_instance_color(index * 18 + limb, CALLOW_COLOURS[1] if callow else Color("#472b1b"))
+	var head_motion := _head_motion(item, before, blend)
 	var gaster := Vector3(0.109, 0.088, 0.162) if queen else Vector3(0.093, 0.073, 0.145)
 	var thorax := Vector3(0.083, 0.073, 0.113) if queen else Vector3(0.068, 0.057, 0.105)
 	_body[0].set_instance_transform(index, _ellipsoid(pose, Vector3(0, 0, -0.175), gaster))
 	_body[1].set_instance_transform(index, _ellipsoid(pose, Vector3.ZERO, thorax))
-	_body[2].set_instance_transform(index, _ellipsoid(pose, Vector3(0, 0.008, 0.117), Vector3(0.086, 0.057, 0.085)))
+	_body[2].set_instance_transform(index, _ellipsoid(pose, Vector3(0, 0.008, 0.117) + head_motion, Vector3(0.086, 0.057, 0.085)))
 	var phase := float(item.id % 7) + float(item.get("travel", 0.0)) * 15.0
 	if item.moving and animate:
 		phase = float(item.id % 7) + lerpf(before.get("travel", 0.0), item.get("travel", 0.0), blend) * 15.0
-	if item.activity in ["dig", "seal", "groom", "feed", "receive", "share", "care", "lay", "inspect", "self_groom"]:
+	if item.activity in SOIL_ACTIONS or item.activity in ["dig", "seal", "groom", "feed", "receive", "share", "care", "lay", "self_groom"]:
 		var progress := lerpf(before.get("action_progress", before.get("dig_progress", 0.0)), item.get("action_progress", item.get("dig_progress", 0.0)), blend)
 		phase = progress * TAU * 2.0
-	_draw_limbs(index, pose, phase, item.moving, item.activity)
+	_draw_limbs(index, pose, phase, item.moving, item.activity, head_motion)
 
 
-func _draw_limbs(index: int, pose: Transform3D, phase: float, moving: bool, activity: String) -> void:
+func _head_motion(item: Dictionary, before: Dictionary, blend: float) -> Vector3:
+	var action: String = item.activity
+	if not action in SOIL_ACTIONS:
+		return Vector3.ZERO
+	var progress := float(item.get("action_progress", 0.0))
+	if before.activity == action:
+		progress = lerpf(before.get("action_progress", progress), progress, blend)
+	match action:
+		"inspect":
+			return Vector3(0.014 * sin(progress * TAU), 0.003, 0.016 * sin(progress * PI))
+		"brace":
+			return Vector3(0, -0.008, 0.025 * progress)
+		"cut":
+			return Vector3(0, -0.016 * absf(sin(progress * TAU * 2.0)), 0.03 * absf(cos(progress * TAU * 2.0)))
+		"load":
+			return Vector3(0, -0.05 * sin(progress * PI), 0.015)
+		"unload":
+			return Vector3(0, -0.069 * smoothstep(0.0, 0.82, progress), 0.012)
+	return Vector3.ZERO
+
+
+func _draw_limbs(index: int, pose: Transform3D, phase: float, moving: bool, activity: String, head_motion: Vector3 = Vector3.ZERO) -> void:
 	var slot := index * 18
 	for side: int in [-1, 1]:
 		for leg: int in 3:
@@ -118,16 +146,21 @@ func _draw_limbs(index: int, pose: Transform3D, phase: float, moving: bool, acti
 			var joint := Vector3(side * 0.042, 0.015, (1 - leg) * 0.07)
 			var knee := Vector3(side * 0.117, 0.040, (1 - leg) * 0.123 + step * 0.034)
 			var foot := Vector3(side * 0.173, -0.19 + maxf(step, 0.0) * 0.052, (1 - leg) * 0.16 + step * 0.050)
+			if leg == 0 and activity in ["brace", "cut", "load"]:
+				knee.z += 0.035
+				foot.z += 0.055 + 0.018 * sin(phase)
 			_rod(slot, pose * joint, pose * knee, 0.025)
 			_rod(slot + 1, pose * knee, pose * foot, 0.020)
 			slot += 2
-		var angle := sin(phase * 0.6 + side) * 0.035 if moving or activity in ["dig", "seal", "groom", "feed", "receive", "share", "care", "inspect", "self_groom"] else 0.0
+		var angle := sin(phase * 0.6 + side) * 0.035 if moving or activity in SOIL_ACTIONS or activity in ["dig", "seal", "groom", "feed", "receive", "share", "care", "self_groom"] else 0.0
 		var antenna := Vector3(side * 0.083, 0.048, 0.206)
 		var tip := Vector3(side * (0.158 + angle), 0.026, 0.265)
-		_rod(slot, pose * Vector3(side * 0.045, 0.039, 0.161), pose * antenna, 0.018)
-		_rod(slot + 1, pose * antenna, pose * tip, 0.015)
-		var jaw := 0.027 + sin(phase) * 0.018 if activity in ["dig", "seal", "groom", "feed", "receive", "share", "care", "inspect", "self_groom"] else 0.027
-		_rod(slot + 2, pose * Vector3(side * 0.057, -0.01, 0.153), pose * Vector3(side * jaw, -0.022, 0.228), 0.027)
+		_rod(slot, pose * (Vector3(side * 0.045, 0.039, 0.161) + head_motion), pose * (antenna + head_motion), 0.018)
+		_rod(slot + 1, pose * (antenna + head_motion), pose * (tip + head_motion), 0.015)
+		var jaw := 0.027 + sin(phase) * 0.018 if activity in SOIL_ACTIONS or activity in ["dig", "seal", "groom", "feed", "receive", "share", "care", "self_groom"] else 0.027
+		if activity == "unload":
+			jaw += 0.023
+		_rod(slot + 2, pose * (Vector3(side * 0.057, -0.01, 0.153) + head_motion), pose * (Vector3(side * jaw, -0.022, 0.228) + head_motion), 0.027)
 		slot += 3
 
 
@@ -195,6 +228,15 @@ func _size(batch: MultiMesh, count: int) -> void:
 	if count > batch.instance_count:
 		batch.instance_count = maxi(8, count * 2)
 	batch.visible_instance_count = count
+
+
+static func _clod() -> SphereMesh:
+	var mesh := SphereMesh.new()
+	mesh.radial_segments = 6
+	mesh.rings = 3
+	mesh.radius = 1.0
+	mesh.height = 1.65
+	return mesh
 
 
 func _sphere() -> SphereMesh:

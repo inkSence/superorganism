@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Soil = preload("res://src/domain/nest_3d/soil.gd")
 const SIZE := Vector3i(20, 10, 5)
 const LEGACY_SIZE := Vector3i(20, 10, 18)
 const FINE_SIZE := SIZE * 2
@@ -34,6 +35,8 @@ var _layout: int
 var _size: Vector3i
 var _opened: Array[Vector3i] = []
 var _changes: Array[Vector3i] = []
+var _erosion: Dictionary[Vector3i, int] = {}
+var _topology_revision := 0
 var _founding_exit := NO_CELL
 var _openings: Dictionary[Vector3i, bool] = {}
 var _link_support: Dictionary[Vector3i, Dictionary] = {}
@@ -90,6 +93,8 @@ func can_excavate(stand: Vector3i, target: Vector3i) -> bool:
 func excavate(stand: Vector3i, target: Vector3i) -> bool:
 	if not can_excavate(stand, target):
 		return false
+	_erosion.erase(target)
+	_topology_revision += 1
 	_openings[target] = true
 	_opened.append(target)
 	_changes.append(target)
@@ -102,6 +107,7 @@ func excavate(stand: Vector3i, target: Vector3i) -> bool:
 func close_foundation_exit(stand: Vector3i) -> bool:
 	if _layout != FOUNDING_LAYOUT or _founding_exit != stand + Vector3i.UP or not is_air(stand):
 		return false
+	_topology_revision += 1
 	_openings.erase(_founding_exit)
 	_changes.append(_founding_exit)
 	_founding_exit = NO_CELL
@@ -214,6 +220,15 @@ func clear_contact(from: Vector3i, to: Vector3i) -> bool:
 	return true
 
 
+func note_erosion(cell: Vector3i, removed: int) -> void:
+	_erosion[cell] = removed
+	_changes.append(cell)
+
+
+func topology_revision() -> int:
+	return _topology_revision
+
+
 func revision() -> int:
 	return _changes.size()
 
@@ -251,13 +266,18 @@ func read_block(block: Vector3i) -> Dictionary:
 	var extent := (_size - origin).min(Vector3i.ONE * BLOCK_SIZE)
 	var samples := extent + Vector3i.ONE * 2
 	var earth := PackedByteArray()
+	var erosion := PackedByteArray()
 	earth.resize(samples.x * samples.y * samples.z)
+	erosion.resize(earth.size())
 	for z: int in samples.z:
 		for y: int in samples.y:
 			for x: int in samples.x:
-				if is_earth(origin + Vector3i(x, y, z) - Vector3i.ONE):
-					earth[x + samples.x * (y + samples.y * z)] = 1
-	return {"block": block, "origin": origin, "extent": extent, "earth": earth}
+				var cell := origin + Vector3i(x, y, z) - Vector3i.ONE
+				if is_earth(cell):
+					var index := x + samples.x * (y + samples.y * z)
+					earth[index] = 1
+					erosion[index] = roundi(255.0 * _erosion.get(cell, 0) / Soil.CELL_MASS)
+	return {"block": block, "origin": origin, "extent": extent, "earth": earth, "erosion": erosion}
 
 
 static func _block_of(cell: Vector3i) -> Vector3i:
