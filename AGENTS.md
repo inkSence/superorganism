@@ -40,6 +40,16 @@ Diese Hinweise gelten für das gesamte Projekt Superorganism.
   über Ports. Definiere Ausgangsports in der inneren Schicht, die sie benötigt.
   Verdrahte Implementierungen in der expliziten Composition Root. Lies vor
   Änderungen an Architekturgrenzen die zugehörigen [ADRs](docs/adr/).
+- Halte Godot austauschbar. Verwende für neue Domänen- und Anwendungslogik
+  sowie ihre Ports engine-neutrale Verträge und Datentypen. Halte
+  Godot-spezifische APIs, Szenen, Ressourcen und Engine-Typen in den Adaptern
+  und der Composition Root. Übersetze Engine-Typen an der Adaptergrenze in
+  fachliche Werte oder einfache Daten. Führe Eingabe, Rendering, Engine-Zeit
+  und Dateizugriff über diese Grenze.
+- Baue bereits vorhandene Godot-spezifische Typen und APIs im Kern bei
+  fachlich passenden Änderungen schrittweise ab. Halte die Spielregeln und
+  ihre Tests so, dass sie sich beim Wechsel der Engine übernehmen lassen.
+  [ADR 0003](docs/adr/0003-hexagonal-architecture.md)
 - Lege biologische Regeln und Invarianten in die zuständigen Entities,
   Value Objects oder Aggregates. Bevorzuge fachliche Operationen nach Tell, Don't
   Ask und Komposition gegenüber Vererbung. Vermeide rein datenhaltende Entitäten

@@ -18,6 +18,12 @@ An relevanten technischen Grenzen definiert die benötigende innere Schicht die
 Ports. Adapter implementieren die technischen Verträge. Eine explizite
 Composition Root stellt die Komponenten zusammen und injiziert sie.
 
+Godot bleibt die aktuelle Plattform gemäß [ADR 0001](0001-godot-and-gdscript.md).
+Ein Engine-Wechsel soll die fachlichen Regeln und Anwendungsfälle erhalten
+können. Neue Verträge von Domain und Application verwenden engine-neutrale
+Daten. Engine-spezifische APIs und Typen liegen in Adaptern und Composition
+Root. Die Adapter übersetzen an der Grenze zwischen Engine und Kern.
+
 ## Folgen
 
 Godot-Szenen, Renderer, Speicheradapter und Headless-Treiber lassen sich an der
@@ -25,3 +31,9 @@ Anwendungsgrenze austauschen. Die Entscheidung betrifft Abhängigkeiten im Code.
 Ein modularer Monolith bleibt als Auslieferungsform möglich. Ports entstehen
 dort, wo ein relevanter Übergang zu einem Anwendungsfall oder einer technischen
 Abhängigkeit existiert.
+
+Der bestehende Kern verwendet GDScript und Godot-Basistypen, etwa
+`Vector3i` für Rasterkoordinaten. Diese Kopplung wird schrittweise abgebaut.
+Die Regeln sollen sich ohne fachliche Neuentwicklung auf eine andere
+Laufzeit übertragen lassen. Bei einem Wechsel kann eine Portierung des
+GDScript-Codes erforderlich sein.
