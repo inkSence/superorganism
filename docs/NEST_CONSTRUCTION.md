@@ -39,9 +39,15 @@ vor Ort entdeckten Flächen statt.
 
 Neue Grabstellen der Arbeiterinnen reichen in Bildtiefe höchstens eine
 Rasterzelle vor und hinter die Gründungskammer. Im Standardbau umfasst
-der Korridor `z = 5–7`. Der Radius steht als `EXCAVATION_DEPTH_RADIUS`
-in [earthworks.gd](../src/domain/nest_3d/earthworks.gd). Ältere Spielstände
-behalten bereits gegrabene Gänge und laufende Arbeiten.
+der Korridor `z = 5–7`. `EXCAVATION_DEPTH_RADIUS` und `EARTHWORK_SPEED`
+stehen in [construction_settings.gd](../src/domain/nest_3d/construction_settings.gd).
+`EARTHWORK_SPEED` verkürzt die Dauer von Untersuchen, Abstützen, Graben,
+Aufnehmen und Abladen. `2.0` halbiert diese Zeiten, auf ganze Ticks
+aufgerundet. `1.0` entspricht dem bisherigen Tempo, der Mindestwert ist
+`0.5`. Der Transport dazwischen hat seine eigene Laufgeschwindigkeit.
+Vorhandene Gänge bleiben beim Laden erhalten. Geladene Arbeitsphasen
+behalten die gespeicherten Restticks. Der neue
+Faktor greift beim nächsten Phasenwechsel.
 
 ## Darstellung und Bedienung
 

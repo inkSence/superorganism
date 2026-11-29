@@ -3,9 +3,9 @@ extends RefCounted
 const Terrain = preload("res://src/domain/nest_3d/volume_terrain.gd")
 const Worker = preload("res://src/domain/nest_3d/nest_worker.gd")
 const Soil = preload("res://src/domain/nest_3d/soil.gd")
+const Settings = preload("res://src/domain/nest_3d/construction_settings.gd")
 const NO_CELL := Terrain.NO_CELL
 const HORIZONTAL: Array[Vector3i] = [Vector3i.RIGHT, Vector3i.LEFT, Vector3i.FORWARD, Vector3i.BACK]
-const EXCAVATION_DEPTH_RADIUS := 1
 enum Phase { INSPECT, BRACE, CUT, LOAD, HAUL, UNLOAD }
 const PHASES := ["inspect", "brace", "cut", "load", "haul", "unload"]
 
@@ -15,16 +15,16 @@ class Job:
 	var stamp: Vector3i = Terrain.NO_CELL
 	var last_cell: Vector3i
 	var phase := Phase.INSPECT
-	var left := 4
-	var duration := 4
+	var left := 0
+	var duration := 0
 	var load := 0
 	var kind := 0
 	var pressure := 0
 
-	func next(stage: int, ticks: int) -> void:
+	func next(stage: int, base_ticks: int) -> void:
 		phase = stage
-		left = ticks
-		duration = ticks
+		duration = ceili(float(base_ticks) / maxf(0.5, Settings.EARTHWORK_SPEED))
+		left = duration
 
 
 # A face keeps its removed and currently loose mass, even after it opens.
@@ -106,7 +106,7 @@ func try_start(worker: Worker, terrain: Terrain, occupants: Dictionary, den: Vec
 		if target == _shaft_support(den):
 			continue
 		# Already loosened soil can still be collected from older excavations.
-		if not loose and absi(target.z - den.z) > EXCAVATION_DEPTH_RADIUS:
+		if not loose and absi(target.z - den.z) > Settings.EXCAVATION_DEPTH_RADIUS:
 			continue
 		if not loose and not terrain.can_excavate(worker.cell, target):
 			continue
@@ -135,6 +135,8 @@ func try_start(worker: Worker, terrain: Terrain, occupants: Dictionary, den: Vec
 	worker.start_earthwork(chosen)
 	if _faces.get(chosen, Vector2i.ZERO).y > 0:
 		job.next(Phase.LOAD, 5)
+	else:
+		job.next(Phase.INSPECT, 4)
 	return true
 
 

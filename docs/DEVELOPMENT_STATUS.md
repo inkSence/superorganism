@@ -2,6 +2,12 @@
 
 ## Aktuell · Selbstorganisierter 3D-Nestbau
 
+- `EARTHWORK_SPEED = 2.0` in `construction_settings.gd` verkürzt die
+  zeitgesteuerten Arbeitsschritte der Arbeiterinnen. Bei Seed 42 waren
+  die erste Erweiterung und alle sechs Arbeitsphasen bis Tick 4.276
+  beobachtet, zuvor bis Tick 5.094. Bei Tick 9.000 trugen die Seeds
+  17, 42 und 73 jetzt 60, 44 und 48 Masseneinheiten ab, zuvor 64, 40
+  und 42. Grab-, Gründungs-, 3D-Domänen- und 3D-Starttests bestanden.
 - Neue Grabstellen sind auf drei Zellen in Bildtiefe um die
   Gründungskammer begrenzt. Der Grabtest prüfte beide Grenzen, die
   seitliche Erweiterung am Rand und den vollständigen Grabzyklus mit
