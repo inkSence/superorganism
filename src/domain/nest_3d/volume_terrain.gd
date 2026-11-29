@@ -6,7 +6,9 @@ const DEEP_LAYOUT := 1
 const GALLERIES_LAYOUT := 2
 const CHAMBERS_LAYOUT := 3
 const SURFACE_LAYOUT := 4
+const CONNECTED_LAYOUT := 5
 const SURFACE_EXIT := Vector3i(11, 9, 3)
+const EXTENSION_SHAFT: Array[Vector3i] = [Vector3i(8, 4, 3), Vector3i(8, 5, 3)]
 const BLOCK_SIZE := 6
 const BODY_RADIUS := 0.32
 const NO_CELL := Vector3i(-1, -1, -1)
@@ -27,7 +29,7 @@ var _opened: Array[Vector3i] = []
 var _openings: Dictionary[Vector3i, bool] = {}
 
 
-func _init(layout: int = SURFACE_LAYOUT) -> void:
+func _init(layout: int = CONNECTED_LAYOUT) -> void:
 	_layout = layout
 	_size = LEGACY_SIZE if layout == DEEP_LAYOUT else SIZE
 
@@ -37,7 +39,7 @@ func dimensions() -> Vector3i:
 
 
 func surface_exit() -> Vector3i:
-	return SURFACE_EXIT if _layout == SURFACE_LAYOUT else NO_CELL
+	return SURFACE_EXIT if _layout in [SURFACE_LAYOUT, CONNECTED_LAYOUT] else NO_CELL
 
 
 func inside(cell: Vector3i) -> bool:
@@ -86,7 +88,7 @@ func movement_support(from: Vector3i, to: Vector3i) -> Vector3i:
 		# The swept body overlaps both side cells at a diagonal corner.
 		if is_air(first) and is_air(second):
 			for cell: Vector3i in [from, first, second, to]:
-				if not is_earth(cell + Vector3i.DOWN):
+				if not _is_movement_support(cell + Vector3i.DOWN):
 					return Vector3i.ZERO
 			return Vector3i.UP
 	if offset.length_squared() != 1:
@@ -103,9 +105,14 @@ func movement_support(from: Vector3i, to: Vector3i) -> Vector3i:
 				return Vector3i.UP
 	# The two air cells contain the full swept body. Both need a common support.
 	for normal: Vector3i in SUPPORT_NORMALS:
-		if Vector3(normal).dot(Vector3(offset)) == 0 and is_earth(from - normal) and is_earth(to - normal):
+		if Vector3(normal).dot(Vector3(offset)) == 0 and _is_movement_support(from - normal) and _is_movement_support(to - normal):
 			return normal
 	return Vector3i.ZERO
+
+
+func _is_movement_support(cell: Vector3i) -> bool:
+	# Workers must be able to retrace their route after the optional shaft opens.
+	return is_earth(cell) and not (_layout == CONNECTED_LAYOUT and cell in EXTENSION_SHAFT)
 
 
 func neighbors(cell: Vector3i) -> Array[Vector3i]:
@@ -203,10 +210,11 @@ static func _block_of(cell: Vector3i) -> Vector3i:
 func _initial_air(cell: Vector3i) -> bool:
 	if _layout == DEEP_LAYOUT:
 		return _legacy_air(cell)
-	if _layout == SURFACE_LAYOUT:
+	if _layout in [SURFACE_LAYOUT, CONNECTED_LAYOUT]:
 		if cell.y == _size.y:
 			return inside(cell + Vector3i.DOWN)
-		if cell.x == SURFACE_EXIT.x and cell.z == SURFACE_EXIT.z and cell.y in [7, 8, 9]:
+		var lowest := 3 if _layout == CONNECTED_LAYOUT else 7
+		if cell.x == SURFACE_EXIT.x and cell.z == SURFACE_EXIT.z and cell.y >= lowest and cell.y <= SURFACE_EXIT.y:
 			return true
 	if cell.z < 1 or cell.z > 3:
 		return false

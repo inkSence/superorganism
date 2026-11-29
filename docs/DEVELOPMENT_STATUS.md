@@ -9,25 +9,22 @@
   wieder an der Oberfläche. Futtervorräte erscheinen am tatsächlichen
   Sammelort an der Pflanze, als farbiger Tropfen oder als Insektenkörper.
   Ziehen verschiebt den Ausschnitt, Mausrad oder Pinch zoomt. **Schacht** und **Brut** öffnen Nahansichten.
-- Unterer und oberer Gang bleiben getrennt, bis Arbeiterinnen nach
-  **Schacht graben** zwei Erdblöcke lösen. Die Front des Schachts ist
-  einsehbar. Die Domäne behält Tiefenbewegung, Kollisionen und lokale
+- Ein durchgehender, im Querschnitt sichtbarer Gang verbindet den
+  unteren Startbereich mit der oberen Ebene und der Oberfläche.
+  **Schacht graben** öffnet eine zweite Verbindung zwischen den
+  Ebenen. Bestehende Wege bleiben auch nach dem Aushub begehbar.
+  Die Domäne behält Tiefenbewegung, Kollisionen und lokale
   Diffusion. Die Darstellung unterteilt die Zellflächen in feinere
   Dreiecke und aktualisiert nur die betroffenen Gelände-Meshes.
 - Frühere 3D-Spielstände laden ihre ursprüngliche Geometrie. Das tiefe
   Layout hat weiterhin einen Tiefenregler. **Neustart** öffnet den neuen
   Bau mit schmalen Gängen und Kammern. **Zur 2D-Kolonie** führt zur
   bisherigen 2D-Version.
-- Ein Ausgang verbindet den oberen Gang mit der begehbaren Bodenschicht
-  oberhalb des Baus. Honigtau lässt sich dort an einer Blattlauspflanze
-  sammeln. Die Vorderansicht zeigt die Öffnung und Ameisen oberhalb der
-  Schnittkante. Frühere Spielstände behalten ihr ursprüngliches Layout
-  und ihre Futterstellen.
-- Für die Seeds 17, 42 und 73 wurde der untere Schacht in Tick 176/236/161
-  geöffnet. Arbeiterinnen erreichten die Oberfläche zum ersten Mal in Tick
-  321/981/671 und brachten Honigtau nach unten. Die Tests prüfen den
-  Rückweg, Körperfreiheit, die Erdbilanz und das Speichern mit einer
-  Arbeiterin an der Oberfläche.
+- Im neuen Startbau erreichten Arbeiterinnen für die Seeds 17, 42 und 73
+  ohne Grabung in Tick 58/47/59 zum ersten Mal die Oberfläche. Honigtau
+  erreichte den unteren Gang in Tick 116/397/117. Die Tests prüfen den
+  Rückweg, Körperfreiheit, den Erhalt der Wege bei Grabung, die Erdbilanz
+  und ältere Spielstände.
 - Alle 16 Headless-Tests bestanden. Unter Linux wurde der Ausgang mit
   einer Honigtau tragenden Arbeiterin im laufenden Spiel geprüft. In Chromium
   bestanden Webstart, Grabung, Zwei-Finger-Zoom sowie Speichern und Laden.

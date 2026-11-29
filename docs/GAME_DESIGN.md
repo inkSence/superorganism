@@ -39,12 +39,14 @@ Schatten an den Kanten machen die Öffnungen sichtbar. Über dem Erdreich
 stehen Gräser, Blüten und Blattlauspflanzen. Die sammelbaren Vorräte sind
 dort dargestellt, wo sie im Bau tatsächlich aufgenommen werden. Ziehen verschiebt den Ausschnitt, Mausrad und Pinch zoomen.
 Touch im iPhone-Querformat ist die primäre Eingabe.
-Ein markierter Schacht verbindet zwei übereinanderliegende Gänge. Arbeiterinnen tragen
-beide Erdschichten einzeln ab und bringen die Erde in die Kammer.
-Beim Durchbruch erreichen sie Insektenstücke und den Ausgang nach oben.
-An der Oberfläche können die Arbeiterinnen zur Honigtaupflanze laufen und
-über denselben Gang zurückkehren. Nektar ist bereits im unteren Gang
-zugänglich. Nektar und Honigtau übernehmen beim Transport die Farbtöne der
+Vom unteren Startbereich führt ein offener Gang über die obere Ebene
+bis an die Oberfläche. Arbeiterinnen finden dort eine Honigtaupflanze
+und können mit Honigtau bis in den unteren Gang zurückkehren.
+Insektenstücke liegen im oberen Gang, Nektar im unteren.
+Mit **Schacht graben** lässt sich eine zweite Verbindung zwischen
+den beiden Ebenen öffnen. Arbeiterinnen tragen die beiden Erdschichten
+einzeln ab und bringen die Erde in die Kammer.
+Nektar und Honigtau übernehmen beim Transport die Farbtöne der
 Legende. [ADR 0007](adr/0007-volumetric-nest.md)
 
 ### Detailregeln der 2D-Kolonie

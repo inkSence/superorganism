@@ -41,6 +41,21 @@ func _run() -> void:
 	var ants: MultiMesh = scene._ants._body[0]
 	_expect(ants.visible_instance_count == nest._session.read_view().workers.size() + 1,
 		"The side cut includes every worker and the queen")
+	var reached_surface := false
+	var returned_with_honeydew := false
+	for tick: int in 450:
+		nest._session.step()
+		nest._refresh()
+		var view: Dictionary = nest._session.read_view()
+		for pose: Dictionary in view.workers:
+			reached_surface = reached_surface or pose.position.y >= 9.9
+			returned_with_honeydew = returned_with_honeydew or (pose.cargo == 0 and pose.position.y < 3.0)
+		if returned_with_honeydew:
+			break
+	_expect(reached_surface and returned_with_honeydew and scene.revision == 0,
+		"The default game exposes a working route from the starting gallery to the surface and back without digging")
+	nest._restart()
+	nest._toggle_pause()
 	nest._mark_shaft(true)
 	_expect(scene._camera.size < radius and scene._slice == 3, "The construction action zooms in without changing the cut")
 	for tick: int in 180:

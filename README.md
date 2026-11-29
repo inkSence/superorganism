@@ -7,9 +7,10 @@ selbstständig. [Spielvision](docs/VISION.md)
 
 **Projektstand** · Das Spiel startet mit einem geraden Seitenquerschnitt
 durch den räumlichen Testbau. Schmale Gänge verbinden größere Kammern,
-über dem Bau wachsen Gräser und Blüten. Ein Ausgang führt vom oberen Gang
-an die Oberfläche zur Honigtaupflanze. Mit **Schacht graben** lässt du
-Arbeiterinnen den unteren Gang mit diesem Weg verbinden. **Bau**, **Schacht** und **Brut**
+über dem Bau wachsen Gräser und Blüten. Ein begehbarer Gang führt vom
+unteren Startbereich bis zur Honigtaupflanze an der Oberfläche.
+Mit **Schacht graben** lässt du Arbeiterinnen eine zweite Verbindung
+zwischen den Ebenen öffnen. **Bau**, **Schacht** und **Brut**
 setzen die Kamera. Ziehen verschiebt die Ansicht, Mausrad oder Pinch zoomt.
 Ältere 3D-Spielstände öffnen ihr bisheriges Layout. Die tiefe Variante
 verfügt über einen Tiefenregler. **Neustart** öffnet den neuen Bau. **Zur 2D-Kolonie** öffnet die

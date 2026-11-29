@@ -22,7 +22,7 @@ func _initialize() -> void:
 
 
 func _check_volume_and_mesh() -> void:
-	var terrain := Terrain.new()
+	var terrain := Terrain.new(Terrain.SURFACE_LAYOUT)
 	var trail := Trail.new()
 	var lower := Vector3i(8, 3, 3)
 	var upper := Vector3i(8, 6, 3)
@@ -81,22 +81,35 @@ func _check_surface_connection() -> void:
 	var mouth := exit + Vector3i.UP
 	var food := World.SURFACE_SOURCES[0]
 	var upper := Vector3i(8, 6, 3)
-	var lower := Vector3i(8, 2, 3)
+	var lower := World.DEPOT
 	_expect(terrain.is_air(exit) and terrain.is_earth(exit + Vector3i.RIGHT),
 		"The side cut opens through the roof only at the entrance")
 	_expect(terrain.movement_support(exit, mouth) != Vector3i.ZERO and terrain.movement_support(mouth, food) == Vector3i.UP,
 		"The shaft connects to walking on topsoil")
 	_expect(_reachable(terrain, upper, food) and _reachable(terrain, food, upper),
 		"The surface source is reachable in both directions")
-	_expect(not _reachable(terrain, lower, food), "The closed lower shaft still blocks access")
+	_expect(_reachable(terrain, lower, food) and _reachable(terrain, food, lower),
+		"The starting chamber connects to the surface in both directions without excavation")
 	_expect(not terrain.clear_contact(exit, food), "Soil shields the surface source from the underground segment")
 	_expect(not terrain.is_air(mouth + Vector3i.UP), "The simulated surface is bounded vertically")
+	var upper_route := {}
+	for x: int in range(7, 10):
+		for z: int in range(1, 4):
+			var cell := Vector3i(x, 6, z)
+			upper_route[cell] = terrain.neighbors(cell)
+	for target: Vector3i in World.SHAFT:
+		_expect(terrain.excavate(target + Vector3i.DOWN, target), "The optional shaft is still excavatable")
+	for cell: Vector3i in upper_route:
+		for neighbor: Vector3i in upper_route[cell]:
+			_expect(terrain.movement_support(cell, neighbor) != Vector3i.ZERO,
+				"Existing routes in the upper gallery stay usable after excavation")
 
 
 func _check_simulation() -> void:
 	for seed: int in [17, 42, 73]:
-		var world := World.new(seed)
-		var terrain := Terrain.new()
+		_check_starter_route(seed)
+		var world := World.new(seed, World.INITIAL_WORKERS, Terrain.SURFACE_LAYOUT)
+		var terrain := Terrain.new(Terrain.SURFACE_LAYOUT)
 		var started := Time.get_ticks_usec()
 		for tick: int in 110:
 			world.step()
@@ -149,6 +162,25 @@ func _check_simulation() -> void:
 		])
 
 
+func _check_starter_route(seed: int) -> void:
+	var world := World.new(seed)
+	var terrain := Terrain.new()
+	var reached_surface := 0
+	var carried_back := 0
+	for tick: int in 500:
+		world.step()
+		for pose: Dictionary in world.read_view().workers:
+			if reached_surface == 0 and pose.position.y >= 9.9:
+				reached_surface = tick + 1
+			if carried_back == 0 and pose.cargo == 0 and pose.position.y < 3.0:
+				carried_back = tick + 1
+			_expect(_has_body_clearance(terrain, pose.position), "Workers stay in open terrain on the starter route")
+	_expect(reached_surface > 0 and reached_surface <= 100 and carried_back > reached_surface,
+		"Without a dig command, workers reach the surface within 5 seconds and return with honeydew")
+	_expect(world.read_view().opened == 0, "The starter route requires no excavation")
+	print("3D starter route seed %d · surface tick %d · honeydew in starting gallery tick %d" % [seed, reached_surface, carried_back])
+
+
 func _check_persistence() -> void:
 	var file_path := "user://nest-3d-test-%d.save" % OS.get_process_id()
 	var session := Session.new(SaveFile.new(file_path))
@@ -187,6 +219,10 @@ func _check_persistence() -> void:
 	_expect(old_chambers != null and old_chambers.capture() == chambers_state
 		and old_chambers.read_geometry(-1).surface_exit == Terrain.NO_CELL,
 		"Earlier shallow chamber saves keep their original map and food locations")
+	var surface_world := World.new(42, 22, Terrain.SURFACE_LAYOUT)
+	var old_surface := World.restore(surface_world.capture())
+	_expect(old_surface != null and old_surface.capture() == surface_world.capture(),
+		"Earlier surface maps still restore with their original excavation state")
 	state.loose = -1
 	_expect(World.restore(state) == null, "Impossible soil totals are rejected")
 	DirAccess.remove_absolute(file_path)
