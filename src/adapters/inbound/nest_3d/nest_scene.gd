@@ -3,6 +3,7 @@ extends SubViewportContainer
 signal slice_changed(slice: int)
 
 const Mesher = preload("res://src/adapters/inbound/nest_3d/terrain_mesh.gd")
+const Landscape = preload("res://src/adapters/inbound/nest_3d/landscape_art.gd")
 const Ants = preload("res://src/adapters/inbound/nest_3d/ant_instances.gd")
 const Soil = preload("res://src/adapters/inbound/nest_3d/soil.gdshader")
 const FOOD_COLOURS := [Color("#b4dc9c"), Color("#e3ac6f"), Color("#929666")]
@@ -30,7 +31,7 @@ var _builder := Mesher.new()
 var _blocks: Dictionary[Vector3i, Dictionary] = {}
 var _surfaces: Dictionary[Vector3i, MeshInstance3D] = {}
 var _caps: Dictionary[Vector3i, MeshInstance3D] = {}
-var _food: Array[MeshInstance3D] = []
+var _landscape: Landscape
 var _brood: Array[MeshInstance3D] = []
 var _pile: MeshInstance3D
 var _mark: MeshInstance3D
@@ -61,6 +62,8 @@ func _ready() -> void:
 	_make_environment()
 	_ants = Ants.new()
 	_root.add_child(_ants)
+	_landscape = Landscape.new()
+	_root.add_child(_landscape)
 	_make_props()
 	resized.connect(_update_camera)
 
@@ -81,8 +84,8 @@ func present_geometry(update: Dictionary) -> void:
 	revision = update.revision
 	if _extent != update.size:
 		_extent = update.size
+		_landscape.present_surface(_extent)
 		_front_offset = 0.49 if is_shallow() else 0.0
-		_faces.set_shader_parameter("shallow", is_shallow())
 		overview()
 	for block: Dictionary in update.blocks:
 		var key: Vector3i = block.block
@@ -116,11 +119,7 @@ func _update_props() -> void:
 	if _last_view.is_empty():
 		return
 	var view := _last_view
-	for index: int in _food.size():
-		var food: Dictionary = view.food[index]
-		_food[index].position = Vector3(food.cell) + Vector3.DOWN * 0.38
-		_food[index].scale = Vector3.ONE * (0.65 + float(food.stock) / 40.0)
-		_food[index].visible = food.cell.z < _cut_z() and food.stock > 0
+	_landscape.present_food(view.food, _cut_z())
 	for index: int in _brood.size():
 		_brood[index].visible = view.nursery_cell.z < _cut_z() and index < view.nursery.stages.size()
 		_brood[index].position = Vector3(view.nursery_cell) + Vector3((index % 3 - 1) * 0.21, -0.36, float(index) * 0.14)
@@ -241,13 +240,13 @@ func _zoom_by(factor: float) -> void:
 
 
 func _center() -> Vector3:
-	return Vector3((_extent.x - 1) * 0.5, (_extent.y - 1) * 0.5, 0.0)
+	return Vector3((_extent.x - 1) * 0.5, (_extent.y - 1) * 0.5 + 0.8, 0.0)
 
 
 func _update_camera() -> void:
 	if _overview:
 		var aspect := size.x / maxf(1.0, size.y)
-		_zoom = maxf(float(_extent.y) + 0.7, 17.1 / maxf(0.5, aspect))
+		_zoom = maxf(float(_extent.y) + 2.3, 17.1 / maxf(0.5, aspect))
 	_camera.position = _center() + _pan + Vector3.BACK * 35.0
 	_camera.size = _zoom
 	_last_draw_blend = -1.0
@@ -300,8 +299,6 @@ func show_trails(visible_trails: bool) -> void:
 
 
 func _make_props() -> void:
-	for colour: Color in FOOD_COLOURS:
-		_food.append(_prop(Vector3(0.18, 0.12, 0.24), colour))
 	for index: int in 5:
 		_brood.append(_prop(Vector3(0.065, 0.060, 0.109), Color("#f6daba")))
 	_pile = _prop(Vector3(0.24, 0.11, 0.21), Color("#966647"))
@@ -356,7 +353,7 @@ func _material(colour: Color, bright: bool) -> StandardMaterial3D:
 func _make_environment() -> void:
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color("#263734")
+	environment.background_color = Color("#302116")
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color("#e7d7bc")
 	environment.ambient_light_energy = 0.75

@@ -3,31 +3,32 @@
 ## Aktuell · Räumlicher Bau im Seitenquerschnitt
 
 - Der Standardbau hat 20 × 10 × 5 Domänenzellen. Drei Tiefenzellen liegen
-  zwischen Vorder- und Rückwand. Die orthografische Kamera zeigt beide
-  Gänge von der Seite. Helleres Erdreich hinter den Gängen hebt die
-  Arbeiterinnen ab. Ziehen verschiebt den Ausschnitt, Mausrad oder Pinch
-  zoomt. **Schacht** und **Brut** öffnen Nahansichten.
+  zwischen Vorder- und Rückwand. Die orthografische Kamera zeigt schmale
+  Gänge, höhere Kammern und die beschatteten Innenkanten der Öffnungen.
+  Die Gräser, Blüten und Blattlauspflanzen der bisherigen Ansicht stehen
+  wieder an der Oberfläche. Futtervorräte erscheinen am tatsächlichen
+  Sammelort als farbiger Tropfen oder Insektenkörper. Ziehen verschiebt den
+  Ausschnitt, Mausrad oder Pinch zoomt. **Schacht** und **Brut** öffnen Nahansichten.
 - Unterer und oberer Gang bleiben getrennt, bis Arbeiterinnen nach
   **Schacht graben** zwei Erdblöcke lösen. Die Front des Schachts ist
   einsehbar. Die Domäne behält Tiefenbewegung, Kollisionen und lokale
   Diffusion. Die Darstellung unterteilt die Zellflächen in feinere
   Dreiecke und aktualisiert nur die betroffenen Gelände-Meshes.
-- Frühere 3D-Spielstände laden ihre ursprüngliche Geometrie mit einem
-  Tiefenregler in derselben Seitenkamera. **Neustart** öffnet den flachen
-  Bau. **Zur 2D-Kolonie** führt zur bisherigen 2D-Version.
-- Für die Seeds 17, 42 und 73 öffnete sich der Schacht in Tick 156/161/161.
-  Nach 1.500 Ticks lieferten die Arbeiterinnen 132/110/125 Einheiten Nahrung,
-  teilten 38/33/36 Portionen Zucker direkt und zogen 5/6/5 Arbeiterinnen auf.
-  Die Tests prüfen unter anderem den offenen Schacht, den Duftpfad, die
-  Erdbilanz, beide 3D-Spielstandformate und deterministisches Fortsetzen.
-- Alle 16 Headless-Tests bestanden. Im Webexport unter Chromium wurden
-  der Start im Seitenquerschnitt, die Schachtgrabung, Zwei-Finger-Zoom und
-  lokales Speichern und Laden geprüft.
-- Im Linux-Grafiktest erschienen Arbeiterinnen in der Übersicht, beim
-  Klettern im offenen Schacht und in der Brutkammer. Im Messlauf mit 1.000
-  Arbeiterinnen bei 960 × 540 auf Intel UHD 620 lief der flache Bau bei 86,5
-  FPS, 26,9 ms Bildzeit im 95. Perzentil und 60 von 60 geplanten Ticks.
-  Der separate Headless-Lauf ergab 15,53 ms pro Tick im 95. Perzentil.
+- Frühere 3D-Spielstände laden ihre ursprüngliche Geometrie. Das tiefe
+  Layout hat weiterhin einen Tiefenregler. **Neustart** öffnet den neuen
+  Bau mit schmalen Gängen und Kammern. **Zur 2D-Kolonie** führt zur
+  bisherigen 2D-Version.
+- Für die Seeds 17, 42 und 73 öffnete sich der neue Schacht in Tick
+  176/236/161. Nach 1.500 Ticks lieferten die Arbeiterinnen 96/81/121
+  Einheiten Nahrung, teilten 36/32/47 Portionen Zucker direkt und zogen
+  2/3/7 Arbeiterinnen auf. Die Tests prüfen das Gelände, den Duftpfad, die
+  Erdbilanz, alle drei 3D-Kartenformate und deterministisches Fortsetzen.
+- Alle 16 Headless-Tests bestanden. Im Linux-Grafikbenchmark bei 960 × 540
+  auf Intel UHD 620 erreichte der neue Bau 139,1 FPS mit 100 und 61,5 FPS
+  mit 1.000 Arbeiterinnen. Im größeren Lauf betrug die Bildzeit 35,7 ms im
+  95. Perzentil und die Simulation arbeitete ohne Tick-Rückstand.
+  In Chromium liefen Webstart, Schachtgrabung, Zwei-Finger-Zoom sowie
+  lokales Speichern und Laden.
   Die Abnahme in Safari auf dem iPhone SE 2020 steht aus.
   [Messaufrufe](TECHNOLOGY.md#prototyp-starten-und-prüfen)
 

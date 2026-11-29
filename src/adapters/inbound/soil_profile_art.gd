@@ -65,7 +65,7 @@ static func _draw_roots(canvas: CanvasItem, soil: Rect2, cell_size: float) -> vo
 		var x := soil.position.x + soil.size.x * random.randf_range(0.034, 0.966)
 		var crown := Vector2(x, soil.position.y)
 		var extent := cell_size * random.randf_range(0.32, 1.38)
-		_draw_grass(canvas, crown, extent, random)
+		draw_grass(canvas, crown, extent, random)
 		for branch in random.randi_range(2, 5):
 			var start := crown + Vector2(random.randf_range(-0.38, 0.38) * extent, 0)
 			var reach := minf(soil.size.y * 0.29, extent * random.randf_range(0.85, 3.6))
@@ -83,7 +83,7 @@ static func _draw_roots(canvas: CanvasItem, soil: Rect2, cell_size: float) -> vo
 				root_color.darkened(0.13), maxf(0.4, extent * 0.024), true)
 
 
-static func _draw_grass(canvas: CanvasItem, crown: Vector2, extent: float, random: RandomNumberGenerator) -> void:
+static func draw_grass(canvas: CanvasItem, crown: Vector2, extent: float, random: RandomNumberGenerator) -> void:
 	for blade in random.randi_range(3, 6):
 		var base := crown + Vector2(random.randf_range(-0.26, 0.26) * extent, 0)
 		var tip := base + Vector2(random.randf_range(-0.58, 0.58), random.randf_range(-0.86, -0.23)) * extent

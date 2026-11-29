@@ -6,11 +6,12 @@ und verändert Körpermerkmale oder Verhaltensregeln. Die Ameisen handeln
 selbstständig. [Spielvision](docs/VISION.md)
 
 **Projektstand** · Das Spiel startet mit einem geraden Seitenquerschnitt
-durch den räumlichen Testbau. Mit **Schacht graben** lässt du Arbeiterinnen
-zwei übereinanderliegende Gänge verbinden. **Bau**, **Schacht** und **Brut**
+durch den räumlichen Testbau. Schmale Gänge verbinden größere Kammern,
+über dem Bau wachsen Gräser und Blüten. Mit **Schacht graben** lässt du
+Arbeiterinnen zwei übereinanderliegende Gänge verbinden. **Bau**, **Schacht** und **Brut**
 setzen die Kamera. Ziehen verschiebt die Ansicht, Mausrad oder Pinch zoomt.
-Ältere 3D-Spielstände öffnen ihren bisherigen Bau mit einem Tiefenregler.
-**Neustart** öffnet das neue, flache Layout. **Zur 2D-Kolonie** öffnet die
+Ältere 3D-Spielstände öffnen ihr bisheriges Layout. Die tiefe Variante
+verfügt über einen Tiefenregler. **Neustart** öffnet den neuen Bau. **Zur 2D-Kolonie** öffnet die
 bisherige 2D-Version und ihre Spielstände.
 [Entwicklungsstand](docs/DEVELOPMENT_STATUS.md)
 

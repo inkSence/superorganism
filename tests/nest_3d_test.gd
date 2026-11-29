@@ -30,6 +30,10 @@ func _check_volume_and_mesh() -> void:
 	var dirty_upper_block := Vector3i(1, 1, 0)
 	var mesher := Mesher.new()
 	_expect(terrain.dimensions().z == 5, "The default volume has three walkable depth layers and two soil walls")
+	_expect(terrain.is_earth(Vector3i(7, 7, 3)) and terrain.is_air(Vector3i(12, 7, 3)),
+		"The upper gallery narrows between chambers")
+	_expect(terrain.is_earth(Vector3i(6, 3, 3)) and terrain.is_air(Vector3i(12, 4, 3)),
+		"The lower tunnel connects to a taller nursery")
 	_expect(terrain.neighbors(Vector3i(13, 2, 2)).has(Vector3i(13, 2, 3)), "Workers can still move in depth")
 	_expect(not _reachable(terrain, lower, upper), "Overhead galleries are initially disconnected")
 	_expect(not terrain.clear_contact(lower, upper), "The earth suppresses straight-line contact")
@@ -79,7 +83,7 @@ func _check_simulation() -> void:
 			world.step()
 		var before := world.read_view()
 		_expect(before.opened == 0 and before.delivered > 0, "Nectar is collected before marking construction")
-		_expect(before.workers.all(func(pose: Dictionary) -> bool: return pose.position.y < 4.0), "The upper level is inaccessible before digging")
+		_expect(before.workers.all(func(pose: Dictionary) -> bool: return pose.position.y < 5.0), "The upper level is inaccessible before digging")
 		_expect(world.read_trails().keys().all(func(cell: Vector3i) -> bool: return cell.y < 5), "The trail stays in the lower level")
 		world.set_marked(true)
 		var crossed := false
@@ -132,7 +136,7 @@ func _check_persistence() -> void:
 		session.step()
 		loaded.step()
 	_expect(session._world.capture() == loaded._world.capture(), "The same state resumes deterministically")
-	var legacy := World.new(42, 22, true)
+	var legacy := World.new(42, 22, Terrain.DEEP_LAYOUT)
 	legacy.set_marked(true)
 	for tick: int in 120:
 		legacy.step()
@@ -140,6 +144,13 @@ func _check_persistence() -> void:
 	_expect(old_state.schema == 1 and old_state.opened.size() == 2, "The old layout save fixture includes excavated tunnels")
 	var old_world := World.restore(old_state)
 	_expect(old_world != null and old_world.capture() == old_state, "Existing deep nest saves retain their original map and worker paths")
+	var gallery_world := World.new(42, 22, Terrain.GALLERIES_LAYOUT)
+	for tick: int in 120:
+		gallery_world.step()
+	var gallery_state := gallery_world.capture()
+	var old_gallery := World.restore(gallery_state)
+	_expect(old_gallery != null and old_gallery.capture() == gallery_state,
+		"Earlier shallow map saves preserve worker routes through the original galleries")
 	state.loose = -1
 	_expect(World.restore(state) == null, "Impossible soil totals are rejected")
 	DirAccess.remove_absolute(file_path)

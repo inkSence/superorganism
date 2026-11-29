@@ -17,7 +17,7 @@ const LEGACY_SOURCES: Array[Vector3i] = [Vector3i(9, 6, 7), Vector3i(9, 2, 15), 
 const LEGACY_SHAFT: Array[Vector3i] = [Vector3i(8, 4, 7), Vector3i(8, 5, 7)]
 const INITIAL_WORKERS := 22
 const MAX_WORKERS := 1000
-const SAVE_SCHEMA := 2
+const SAVE_SCHEMA := Terrain.CHAMBERS_LAYOUT
 
 var _terrain: Terrain
 var _depot: Vector3i
@@ -43,13 +43,14 @@ var _shared := 0
 var _delivered := 0
 
 
-func _init(seed: int = 42, population: int = INITIAL_WORKERS, legacy: bool = false) -> void:
-	_terrain = Terrain.new(legacy)
+func _init(seed: int = 42, population: int = INITIAL_WORKERS, layout: int = SAVE_SCHEMA) -> void:
+	_terrain = Terrain.new(layout)
+	var legacy := layout == Terrain.DEEP_LAYOUT
 	_depot = LEGACY_DEPOT if legacy else DEPOT
 	_nursery_cell = LEGACY_NURSERY if legacy else NURSERY
 	_source_cells = LEGACY_SOURCES if legacy else SOURCE_CELLS
 	_shaft = LEGACY_SHAFT if legacy else SHAFT
-	_schema = 1 if legacy else SAVE_SCHEMA
+	_schema = layout
 	_random.seed = seed
 	for index: int in clampi(population, 0, MAX_WORKERS):
 		_workers.append(Worker.new(index, _future_body, _depot))
@@ -209,7 +210,11 @@ func read_view() -> Dictionary:
 		poses.append(worker.read_pose())
 	var food: Array[Dictionary] = []
 	for index: int in _source_cells.size():
-		food.append({"cell": _source_cells[index], "kind": index, "stock": _sources[index].stock()})
+		var stock := _sources[index].stock()
+		food.append({
+			"cell": _source_cells[index], "kind": index, "stock": stock,
+			"fullness": float(stock) / FoodStock.CAPACITY,
+		})
 	return {
 		"shaft_base": _shaft[0], "tick": _tick, "workers": poses, "food": food, "nursery": _nursery.read_view(), "nursery_cell": _nursery_cell,
 		"depot": _depot, "shared": _shared, "delivered": _delivered, "opened": _terrain.revision(),
@@ -245,14 +250,16 @@ func capture() -> Dictionary:
 
 
 static func restore(data: Dictionary) -> RefCounted:
-	if data.get("schema") not in [1, SAVE_SCHEMA] or not data.get("random") is int or not data.get("marked") is bool:
+	if not data.get("schema") is int or data.schema not in [Terrain.DEEP_LAYOUT, Terrain.GALLERIES_LAYOUT, SAVE_SCHEMA]:
+		return null
+	if not data.get("random") is int or not data.get("marked") is bool:
 		return null
 	for key: String in ["tick", "loose", "shared", "delivered", "behavior"]:
 		if not data.get(key) is int or data[key] < 0:
 			return null
 	if data.behavior > 2 or not BodyDesign.accepts(data.get("morphology")):
 		return null
-	var world := new(42, 0, data.schema == 1)
+	var world := new(42, 0, data.schema)
 	if (
 		not data.get("opened") is Array or data.opened.size() > world._shaft.size()
 		or data.loose > data.opened.size() or (data.marked and data.opened.size() == world._shaft.size())

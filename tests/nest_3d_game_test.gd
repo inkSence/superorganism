@@ -22,6 +22,10 @@ func _run() -> void:
 	await _frames()
 	_expect(nest._session.read_view().tick == frozen_tick, "Pause stops only the simulation")
 	var scene = nest._scene
+	_expect(scene._landscape._surface != null and scene._landscape._stocks.size() == 3,
+		"The 3D scene mounts the original plant art and each of the food types")
+	_expect(scene._landscape._stock_canvases[0].fraction == nest._session.read_view().food[0].fullness,
+		"Food appearance reflects the stored quantity")
 	var camera_position: Vector3 = scene._camera.position
 	var radius: float = scene._camera.size
 	_touch(scene, 0, Vector2(180, 160))
@@ -49,7 +53,7 @@ func _run() -> void:
 	game._legacy._view.spatial_requested.emit()
 	await _frames()
 	_expect(nest.visible and nest._session.read_view().tick == finished_tick, "Switching back preserves the paused 3D world")
-	nest._session._world = World.new(42, 22, true)
+	nest._session._world = World.new(42, 22, 1)
 	nest._refresh(true)
 	_expect(nest._legacy_cut.visible and nest._slice.value == 13, "A deep-layout save opens with a depth selector")
 	nest._slice.value = 7

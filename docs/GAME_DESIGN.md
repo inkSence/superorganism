@@ -34,8 +34,10 @@ begonnener Brut.
 ## Darstellung und Bedienung
 
 Eine orthografische Seitenkamera zeigt den Innenraum des räumlichen Baus
-im Querschnitt. Die Gänge sind bis zu drei Zellen tief und vor einer helleren
-Rückwand sichtbar. Ziehen verschiebt den Ausschnitt, Mausrad und Pinch zoomen.
+im Querschnitt. Die bis zu drei Zellen tiefen Gänge verbinden höhere Kammern.
+Schatten an den Kanten machen die Öffnungen sichtbar. Über dem Erdreich
+stehen Gräser, Blüten und Blattlauspflanzen. Die sammelbaren Vorräte sind
+dort dargestellt, wo sie im Bau tatsächlich aufgenommen werden. Ziehen verschiebt den Ausschnitt, Mausrad und Pinch zoomen.
 Touch im iPhone-Querformat ist die primäre Eingabe.
 Ein markierter Schacht verbindet zwei übereinanderliegende Gänge. Arbeiterinnen tragen
 beide Erdschichten einzeln ab und bringen die Erde in die Kammer.

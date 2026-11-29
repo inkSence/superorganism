@@ -3,7 +3,6 @@ render_mode cull_back, diffuse_lambert, specular_disabled;
 
 uniform float cut_z = 10.002;
 uniform bool cut_face = false;
-uniform bool shallow = false;
 varying vec3 world_point;
 
 void vertex() {
@@ -27,9 +26,10 @@ void fragment() {
 	soil *= 0.70 + 0.23 * band + 0.20 * fine + 0.23 * coarse;
 	float grass = smoothstep(9.21, 9.42, world_point.y + 0.045 * sin(world_point.x * 2.7 + world_point.z * 3.0));
 	soil = mix(soil, vec3(0.22, 0.29, 0.13) * (0.7 + fine * 0.4), grass * 0.85);
-	// The exposed rear wall of the shallow gallery provides a warm backdrop.
-	float rear_wall = (shallow && !cut_face) ? 1.0 - smoothstep(0.63, 0.85, world_point.z) : 0.0;
-	vec3 gallery = mix(vec3(0.49, 0.31, 0.20), vec3(0.73, 0.52, 0.35), band * 0.45 + fine * 0.30 + coarse * 0.25);
-	ALBEDO = mix(soil * (cut_face ? 0.77 : 1.07), gallery, rear_wall);
+	// Vertex colours describe the walls bounding the actual air cells.
+	float contact = smoothstep(0.0, 0.58, COLOR.g);
+	vec3 gallery = mix(vec3(0.33, 0.24, 0.17), vec3(0.57, 0.45, 0.33), band * 0.4 + fine * 0.25 + coarse * 0.35);
+	gallery *= mix(1.18, 0.51, contact);
+	ALBEDO = mix(soil * (cut_face ? 1.02 : 1.08), gallery, COLOR.r);
 	ROUGHNESS = 1.0;
 }

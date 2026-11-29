@@ -2,6 +2,9 @@ extends RefCounted
 
 const SIZE := Vector3i(20, 10, 5)
 const LEGACY_SIZE := Vector3i(20, 10, 18)
+const DEEP_LAYOUT := 1
+const GALLERIES_LAYOUT := 2
+const CHAMBERS_LAYOUT := 3
 const BLOCK_SIZE := 6
 const BODY_RADIUS := 0.32
 const NO_CELL := Vector3i(-1, -1, -1)
@@ -16,13 +19,15 @@ const DIAGONALS: Array[Vector3i] = [
 ]
 
 # Revision zero is the seeded test layout. Each later revision adds one excavation.
+var _layout: int
 var _size: Vector3i
 var _opened: Array[Vector3i] = []
 var _openings: Dictionary[Vector3i, bool] = {}
 
 
-func _init(legacy: bool = false) -> void:
-	_size = LEGACY_SIZE if legacy else SIZE
+func _init(layout: int = CHAMBERS_LAYOUT) -> void:
+	_layout = layout
+	_size = LEGACY_SIZE if layout == DEEP_LAYOUT else SIZE
 
 
 func dimensions() -> Vector3i:
@@ -180,14 +185,22 @@ static func _block_of(cell: Vector3i) -> Vector3i:
 
 
 func _initial_air(cell: Vector3i) -> bool:
-	if _size == LEGACY_SIZE:
+	if _layout == DEEP_LAYOUT:
 		return _legacy_air(cell)
 	if cell.z < 1 or cell.z > 3:
 		return false
-	var upper := cell.y in [6, 7] and cell.x >= 2 and cell.x <= 17
-	var lower := cell.y in [2, 3] and cell.x >= 2 and cell.x <= 17
-	var nursery := cell.y == 4 and cell.x >= 11 and cell.x <= 14
-	return upper or lower or nursery
+	if cell.x < 2 or cell.x > 17:
+		return false
+	if cell.y in [2, 6]:
+		return true
+	if _layout == GALLERIES_LAYOUT:
+		return cell.y in [3, 7] or (cell.y == 4 and cell.x >= 11 and cell.x <= 14)
+	var nursery := cell.x >= 10 and cell.x <= 14 and cell.y == 3
+	var nursery_crown := cell.x >= 11 and cell.x <= 13 and cell.y == 4
+	var upper_pockets := cell.y == 7 and (cell.x in [4, 5, 6] or cell.x in [10, 11, 12, 13])
+	var shaft_approach := cell.y == 3 and cell.x == 8
+	var lower_pocket := cell.y == 3 and cell.x in [3, 4, 5]
+	return nursery or nursery_crown or upper_pockets or shaft_approach or lower_pocket
 
 
 static func _legacy_air(cell: Vector3i) -> bool:
