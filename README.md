@@ -21,7 +21,10 @@ Oberhalb des Querschnitts stehen **Arbeiterinnen**, **Zuckervorrat**, **Brut**,
 Die Vorräte zeigen die aktuell im Nest gelagerten Einheiten.
 Die Farblegende für Nektar, Honigtau, Insekt und Pheromonspur steht unten
 links unter dem Querschnitt. Der Schalter neben **Pheromonspur** blendet
-die mintfarbene Duftspur ein oder aus.
+die mintfarbene Duftspur ein oder aus. Daneben bietet die Ansichtenauswahl
+**Natur**, **Pheromonspuren**, **Aktivitäten** und **Sozialmagen**.
+**Futtersymbole** markiert bei Bedarf Arbeiterinnen auf dem Rückweg
+mit Nektar, Honigtau oder Insektennahrung.
 Ältere 3D-Spielstände öffnen ihr bisheriges Layout. Die tiefe Variante
 verfügt über einen Tiefenregler. **Neustart** öffnet den neuen Bau. **Zur 2D-Kolonie** öffnet die
 bisherige 2D-Version und ihre Spielstände.

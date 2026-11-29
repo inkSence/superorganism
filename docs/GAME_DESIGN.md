@@ -116,6 +116,14 @@ und kehren mit einem sichtbaren blauen Ring zurück. Erfahrene Tiere nutzen gele
 Ansichten **Pheromonspuren**, **Aktivitäten** und **Sozialmagen** helfen dabei,
 diese Entscheidungen zu verfolgen.
 
+Im 3D-Querschnitt verstärkt **Pheromonspuren** die eingeblendete Spur.
+**Aktivitäten** markiert die Tätigkeit jeder sichtbaren Arbeiterin mit
+einem Farbring. **Sozialmagen** zeigt mit der Helligkeit des Rings an,
+wie viele Einheiten flüssiger Nahrung die Arbeiterin bei sich hat.
+**Futtersymbole** markiert den Rückweg mit einem Tropfen oder einem
+Insektenfragment. Der aktivierbare Hinweis ergänzt die sichtbare Fracht
+an der Ameise.
+
 Die Bilanz zeigt Zuckerzufluss und -verbrauch im Nest sowie leere Rückwege
 der vergangenen sechs Sekunden. **Zucker heim** zählt die bei der Rückkehr
 von einer Zuckersammelfahrt vorhandenen Einheiten. Arbeiterinnen können

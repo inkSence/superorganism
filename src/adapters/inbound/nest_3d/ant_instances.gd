@@ -1,5 +1,7 @@
 extends Node3D
 
+const Annotations := preload("res://src/adapters/inbound/nest_3d/ant_annotations.gd")
+
 var cut_z := 3.49
 var ground_y := INF
 var support_distance := 0.5
@@ -36,7 +38,7 @@ func present(items: Array, reset: bool = false) -> void:
 		_previous.clear()
 
 
-func draw(blend: float, animate: bool, camera: Camera3D, ant_pixels: float) -> void:
+func draw(blend: float, animate: bool, camera: Camera3D, ant_pixels: float, annotations: Annotations = null) -> void:
 	var visible: Array[Dictionary] = []
 	var cargo_counts := PackedInt32Array([0, 0, 0, 0])
 	for item: Dictionary in _current.values():
@@ -73,6 +75,8 @@ func draw(blend: float, animate: bool, camera: Camera3D, ant_pixels: float) -> v
 			_draw_detail(index, pose, item, before, blend, animate)
 		else:
 			_overview.set_instance_transform(index, pose)
+		if annotations != null:
+			annotations.mark(item, pose.origin, camera, maxf(6, ant_pixels * size_factor * 0.56))
 		if item.cargo >= 0:
 			var slot := cargo_counts[item.cargo]
 			var scale_factor := 0.050 if item.cargo < 2 else 0.075

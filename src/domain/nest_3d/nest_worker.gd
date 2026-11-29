@@ -301,7 +301,8 @@ func read_pose() -> Dictionary:
 		up = frame.y
 	return {
 		"id": id, "position": position, "heading": heading,
-		"up": up, "activity": _activity, "cargo": _cargo,
+		"up": up, "activity": _activity, "cargo": _cargo, "returning": _returning,
+		"crop": _units if _cargo in [FoodStock.Kind.NECTAR, FoodStock.Kind.HONEYDEW] else 0,
 		"moving": moving, "energy": _energy, "body": body.mode, "travel": _travel,
 		"dig_progress": 1.0 - float(_wait) / DIG_TICKS if _activity == "dig" else 0.0,
 	}

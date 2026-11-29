@@ -5,6 +5,7 @@ signal slice_changed(slice: int)
 const Mesher = preload("res://src/adapters/inbound/nest_3d/terrain_mesh.gd")
 const Landscape = preload("res://src/adapters/inbound/nest_3d/landscape_art.gd")
 const Ants = preload("res://src/adapters/inbound/nest_3d/ant_instances.gd")
+const Annotations = preload("res://src/adapters/inbound/nest_3d/ant_annotations.gd")
 const Soil = preload("res://src/adapters/inbound/nest_3d/soil.gdshader")
 const PheromoneOverlay = preload("res://src/adapters/inbound/nest_3d/pheromone_overlay.gd")
 const TRAIL_COLOUR := PheromoneOverlay.COLOUR
@@ -28,6 +29,7 @@ var _root: Node3D
 var _terrain: Node3D
 var _camera: Camera3D
 var _ants: Ants
+var _annotations: Annotations
 var _faces := ShaderMaterial.new()
 var _cross_section := ShaderMaterial.new()
 var _builder := Mesher.new()
@@ -45,12 +47,15 @@ var _last_view := {}
 
 func _ready() -> void:
 	stretch = true
+	clip_contents = true
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var viewport := SubViewport.new()
 	viewport.gui_disable_input = true
 	viewport.own_world_3d = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	add_child(viewport)
+	_annotations = Annotations.new()
+	add_child(_annotations)
 	_root = Node3D.new()
 	viewport.add_child(_root)
 	_terrain = Node3D.new()
@@ -163,7 +168,11 @@ func present_trails(values: Dictionary) -> void:
 func animate(delta: float, running: bool) -> void:
 	_blend = minf(1.0, _blend + delta / TICK_SECONDS) if running else 1.0
 	if _last_draw_blend != _blend:
-		_ants.draw(_blend, running, _camera, size.y * 0.60 / _zoom)
+		var annotations: Annotations = null
+		if _annotations.enabled():
+			_annotations.clear()
+			annotations = _annotations
+		_ants.draw(_blend, running, _camera, size.y * 0.60 / _zoom, annotations)
 		_last_draw_blend = _blend
 
 
@@ -312,6 +321,19 @@ func _draw_trail() -> void:
 
 func show_trails(visible_trails: bool) -> void:
 	_trail.visible = visible_trails
+
+
+func set_analysis(mode: Annotations.Mode) -> void:
+	_annotations.mode = mode
+	_trail.highlight(mode == Annotations.Mode.PHEROMONES)
+	_annotations.clear()
+	_last_draw_blend = -1.0
+
+
+func show_food_badges(enabled: bool) -> void:
+	_annotations.food_badges = enabled
+	_annotations.clear()
+	_last_draw_blend = -1.0
 
 
 func _make_props() -> void:

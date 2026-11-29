@@ -1,0 +1,74 @@
+extends Node2D
+
+enum Mode { NATURAL, PHEROMONES, ACTIVITIES, CROP }
+
+const FoodStock := preload("res://src/domain/colony/food_stock.gd")
+const FoodReturnBadge := preload("res://src/adapters/inbound/food_return_badge.gd")
+const MapLegend := preload("res://src/adapters/inbound/map_legend.gd")
+const FOOD_COLOURS := [MapLegend.HONEYDEW, MapLegend.NECTAR, MapLegend.INSECT]
+const SEARCH := Color("#f3d6a5")
+const TRANSPORT := Color("#e3ad63")
+const CONTACT := Color("#75c9b1")
+const REST := Color("#aba49a")
+
+var mode := Mode.NATURAL
+var food_badges := false
+var _marks: Array[Dictionary] = []
+
+
+func enabled() -> bool:
+	return food_badges or mode == Mode.ACTIVITIES or mode == Mode.CROP
+
+
+func clear() -> void:
+	_marks.clear()
+	queue_redraw()
+
+
+func mark(item: Dictionary, position: Vector3, camera: Camera3D, radius: float) -> void:
+	if item.id < 0:
+		return
+	var crop: int = item.crop
+	var cargo: int = item.cargo
+	var badge: bool = (
+		food_badges and item.returning and cargo >= 0 and cargo < FOOD_COLOURS.size()
+		and item.activity != "drink" and item.activity != "gather"
+	)
+	if not badge and mode != Mode.ACTIVITIES and (mode != Mode.CROP or crop == 0):
+		return
+	var point := camera.unproject_position(position)
+	if not camera.get_viewport().get_visible_rect().has_point(point):
+		return
+	_marks.append({
+		"point": point, "radius": radius, "activity": item.activity,
+		"crop": crop, "badge": cargo if badge else -1,
+	})
+
+
+func _draw() -> void:
+	for entry: Dictionary in _marks:
+		var point: Vector2 = entry.point
+		var radius: float = entry.radius
+		if mode == Mode.ACTIVITIES:
+			draw_arc(point, radius, 0, TAU, 24, Color("#26211b"), 3.2, true)
+			draw_arc(point, radius, 0, TAU, 24, _activity_colour(entry.activity), 1.5, true)
+		elif mode == Mode.CROP and entry.crop > 0:
+			var glow := Color(TRANSPORT, minf(0.26 + entry.crop * 0.22, 1.0))
+			draw_arc(point, radius + 1.5, 0, TAU, 24, Color(glow, glow.a * 0.3), 6, true)
+			draw_arc(point, radius, 0, TAU, 24, glow, 2, true)
+	for entry: Dictionary in _marks:
+		if entry.badge >= 0:
+			FoodReturnBadge.draw(self, entry.point, entry.radius + 9, entry.radius * 0.7,
+				FOOD_COLOURS[entry.badge], entry.badge == FoodStock.Kind.INSECT)
+
+
+func _activity_colour(activity: String) -> Color:
+	match activity:
+		"drink", "gather", "share", "care":
+			return CONTACT
+		"return", "carry":
+			return TRANSPORT
+		"rest":
+			return REST
+		_:
+			return SEARCH

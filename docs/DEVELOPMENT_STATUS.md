@@ -2,6 +2,13 @@
 
 ## Aktuell · Räumlicher Bau im Seitenquerschnitt
 
+- Unter dem 3D-Querschnitt lassen sich die natürliche Ansicht, verstärkte
+  Pheromonspuren, farbige Tätigkeitsringe und der Füllstand des Sozialmagens
+  auswählen. Der Spurenschalter und die standardmäßig ausgeschalteten
+  Futtersymbole lassen sich unabhängig von der Ansicht schalten.
+  `nest_3d_game`, `nest_3d`, `colony_view` und `colony_game` sind
+  bestanden. Tätigkeitsringe, Sozialmagen und Futtersymbole wurden im
+  Linux-Spiel bei 960 × 540 geprüft.
 - Die 3D-Seitenleiste übernimmt die Gestaltung von **Kolonieziel**,
   **Verhalten** und **Körperbau** aus der 2D-Kolonie. Der Balken zeigt
   die ausgegrabenen Abschnitte des zweiten Schachts. Die Beschreibungen

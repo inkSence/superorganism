@@ -331,6 +331,7 @@ func _button(parent: Control, caption: String, on_press: Callable) -> Button:
 
 class ColonyBoard extends Control:
 	const AntPose := preload("res://src/adapters/inbound/ant_presentation.gd")
+	const FoodReturnBadge := preload("res://src/adapters/inbound/food_return_badge.gd")
 	const SoilProfileArt := preload("res://src/adapters/inbound/soil_profile_art.gd")
 	const SOIL_PROFILE := preload("res://src/adapters/inbound/soil_profile.gdshader")
 	const TUNNEL_RELIEF := preload("res://src/adapters/inbound/tunnel_relief.gdshader")
@@ -849,23 +850,8 @@ class ColonyBoard extends Control:
 
 	func _draw_food_return_badge(location: Vector2, cell_size: float, insect: bool) -> void:
 		var tint := Color("#ffaf96") if insect else Color("#ffdb83")
-		var center := location - Vector2(0, maxf(12.0, cell_size * 0.37 + 7.0))
-		_canvas.draw_line(center + Vector2(0, 5.0),
-			location - Vector2(0, maxf(2.8, cell_size * 0.25)), tint, 1.3, true)
-		_canvas.draw_circle(center, 7.2, Color("#24221b"), true, -1.0, true)
-		_canvas.draw_circle(center, 6.4, tint, false, 1.25, true)
-		if insect:
-			_canvas.draw_colored_polygon(PackedVector2Array([
-				center + Vector2(-3.5, 1.0), center + Vector2(-1.0, -2.8), center + Vector2(3.7, -1.3),
-				center + Vector2(2.2, 1.8), center + Vector2(-0.5, 3.2),
-			]), tint)
-			_canvas.draw_line(center + Vector2(0.0, -1.8), center + Vector2(1.6, 1.4),
-				Color("#59352c"), 1.2, true)
-		else:
-			_canvas.draw_colored_polygon(PackedVector2Array([
-				center + Vector2(0.0, -4.0), center + Vector2(-2.6, 0.3), center + Vector2(2.6, 0.3),
-			]), tint)
-			_canvas.draw_circle(center + Vector2(0, 1.0), 2.7, tint, true, -1.0, true)
+		FoodReturnBadge.draw(_canvas, location, maxf(12.0, cell_size * 0.37 + 7.0),
+			maxf(2.8, cell_size * 0.25), tint, insect)
 
 	func _sharing_partner(pose: AntPose) -> AntPose:
 		if pose.activity != "share" or pose.partner_id < 0:

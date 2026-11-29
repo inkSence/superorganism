@@ -10,6 +10,7 @@ const ColonyMetric = preload("res://src/adapters/inbound/colony_metric.gd")
 const UIStyle = preload("res://src/adapters/inbound/colony_ui_style.gd")
 const MapLegend = preload("res://src/adapters/inbound/map_legend.gd")
 const NestScene = preload("res://src/adapters/inbound/nest_3d/nest_scene.gd")
+const Annotations = preload("res://src/adapters/inbound/nest_3d/ant_annotations.gd")
 const TRAIL_REFRESH_TICKS := 4
 const BEHAVIOR_DETAILS := [
 	"Erkundung und Duftspuren im Gleichgewicht.",
@@ -44,6 +45,10 @@ var _behavior_detail: Label
 var _body: OptionButton
 var _body_detail: Label
 var _trails: CheckButton
+var _analysis: OptionButton
+var _food_badges: CheckButton
+var _activity_legend: HBoxContainer
+var _crop_legend: Label
 var _paused := false
 var _active := true
 var _last_time := 0
@@ -233,6 +238,12 @@ func _toggle_trails(enabled: bool) -> void:
 		_scene.present_trails(_session.read_trails())
 
 
+func _set_analysis(index: int) -> void:
+	_scene.set_analysis(index as Annotations.Mode)
+	_activity_legend.visible = index == Annotations.Mode.ACTIVITIES
+	_crop_legend.visible = index == Annotations.Mode.CROP
+
+
 func _toggle_pause() -> void:
 	_paused = not _paused
 	_pause.text = "Weiter" if _paused else "Pause"
@@ -323,10 +334,17 @@ func _build_map_legend(parent: VBoxContainer) -> void:
 		background.set_content_margin(side, 3)
 	footer.add_theme_stylebox_override("panel", background)
 	parent.add_child(footer)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 3)
+	footer.add_child(column)
+	var toolbar := HBoxContainer.new()
+	toolbar.add_theme_constant_override("separation", 6)
+	column.add_child(toolbar)
 	var row := HBoxContainer.new()
 	row.name = "MapLegend"
-	row.add_theme_constant_override("separation", 14)
-	footer.add_child(row)
+	row.add_theme_constant_override("separation", 12)
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	toolbar.add_child(row)
 	MapLegend.add_item(row, "Nektar", MapLegend.NECTAR)
 	MapLegend.add_item(row, "Honigtau", MapLegend.HONEYDEW)
 	MapLegend.add_item(row, "Insekt", MapLegend.INSECT)
@@ -338,3 +356,34 @@ func _build_map_legend(parent: VBoxContainer) -> void:
 	_trails.button_pressed = true
 	trail_entry.add_child(_trails)
 	_trails.toggled.connect(_toggle_trails)
+
+	_analysis = OptionButton.new()
+	_analysis.accessibility_name = "Analyseansicht"
+	UIStyle.style_button(_analysis)
+	_analysis.fit_to_longest_item = false
+	_analysis.clip_text = true
+	_analysis.custom_minimum_size = Vector2(148, 30)
+	_analysis.size_flags_horizontal = Control.SIZE_FILL
+	for title: String in ["Ansicht: Natur", "Pheromonspuren", "Aktivitäten", "Sozialmagen"]:
+		_analysis.add_item(title)
+	toolbar.add_child(_analysis)
+	_analysis.item_selected.connect(_set_analysis)
+
+	_food_badges = CheckButton.new()
+	_food_badges.text = "Futtersymbole"
+	_food_badges.tooltip_text = "Markiert Arbeiterinnen auf dem Rückweg mit Nahrung"
+	_food_badges.add_theme_font_size_override("font_size", 13)
+	toolbar.add_child(_food_badges)
+	_food_badges.toggled.connect(_scene.show_food_badges)
+
+	_activity_legend = HBoxContainer.new()
+	_activity_legend.add_theme_constant_override("separation", 14)
+	column.add_child(_activity_legend)
+	MapLegend.add_item(_activity_legend, "Suche und Graben", Annotations.SEARCH)
+	MapLegend.add_item(_activity_legend, "Rückweg und Transport", Annotations.TRANSPORT)
+	MapLegend.add_item(_activity_legend, "Nahrung und Pflege", Annotations.CONTACT)
+	MapLegend.add_item(_activity_legend, "Ruhe", Annotations.REST)
+	_activity_legend.hide()
+	_crop_legend = UIStyle.label("Je heller der Ring, desto voller der Sozialmagen.", 13, Annotations.TRANSPORT)
+	column.add_child(_crop_legend)
+	_crop_legend.hide()

@@ -15,6 +15,11 @@ func _ready() -> void:
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
+func highlight(enabled: bool) -> void:
+	var material := material_override as ShaderMaterial
+	material.set_shader_parameter("opacity", 0.88 if enabled else 0.57)
+
+
 func present(values: Dictionary, cut_z: float, ground_y: float, cell_size: float = 1.0) -> void:
 	if not visible:
 		return

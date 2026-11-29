@@ -100,9 +100,52 @@ func _run() -> void:
 	_check_trail_cut(nest)
 	nest._restart()
 	_expect(not nest._legacy_cut.visible and scene._slice == 7, "Restart returns to the shallow side cut")
+	_check_analysis(nest)
 	if _failed == 0:
 		print("3D game entry and observation tests passed.")
 	quit(0 if _failed == 0 else 1)
+
+
+func _check_analysis(nest: Control) -> void:
+	nest._toggle_pause()
+	var view: Dictionary = nest._session.read_view()
+	var fixture := {
+		"id": 0, "position": Vector3(20, 4, 5), "heading": Vector3.RIGHT, "up": Vector3.UP,
+		"activity": "return", "moving": false, "returning": true, "cargo": 0, "crop": 2,
+	}
+	var insect := fixture.merged({"id": 1, "position": Vector3(21, 4, 5), "cargo": 2, "crop": 0}, true)
+	var earth := fixture.merged({"id": 2, "position": Vector3(22, 4, 5), "cargo": 3, "crop": 0}, true)
+	var behind_cut := fixture.merged({"id": 3, "position": Vector3(20, 4, 8)}, true)
+	nest._scene.present(view.merged({"workers": [fixture, insect, earth, behind_cut]}, true))
+	nest._scene.animate(0.0, false)
+	var overlay: Node2D = nest._scene._annotations
+	_expect(overlay._marks.is_empty() and not nest._food_badges.button_pressed, "Food badges are off in the default view")
+
+	nest._food_badges.button_pressed = true
+	nest._scene.animate(0.0, false)
+	var badges: Array = overlay._marks.map(func(mark: Dictionary) -> int: return mark.badge)
+	_expect(badges == [0, 2], "Only visible workers returning with food receive badges")
+	_expect(nest._scene._ants._cargo[3].visible_instance_count == 1, "The earth load remains visible on the ant")
+
+	nest._analysis.item_selected.emit(2)
+	nest._scene.animate(0.0, false)
+	_expect(nest._activity_legend.visible and overlay._marks.size() == 3, "Activity colours mark each visible worker")
+	nest._food_badges.button_pressed = false
+	nest._analysis.item_selected.emit(3)
+	nest._scene.animate(0.0, false)
+	_expect(nest._crop_legend.visible and not nest._activity_legend.visible
+		and overlay._marks.size() == 1 and overlay._marks[0].crop == 2,
+		"The crop view marks the actual liquid load even with badges turned off")
+
+	nest._trails.button_pressed = false
+	nest._analysis.item_selected.emit(1)
+	var material: ShaderMaterial = nest._scene._trail.material_override
+	_expect(not nest._scene._trail.visible and is_equal_approx(material.get_shader_parameter("opacity"), 0.88),
+		"Trail analysis heightens contrast independently of the trail visibility switch")
+	nest._analysis.item_selected.emit(0)
+	nest._scene.animate(0.0, false)
+	_expect(overlay._marks.is_empty() and not nest._crop_legend.visible and nest._session.read_view() == view,
+		"Returning to the natural view clears analysis while preserving colony state")
 
 
 func _check_colony_settings(nest: Control) -> void:
@@ -155,6 +198,10 @@ func _check_map_legend(nest: Control) -> void:
 	_expect(nest._trails.get_parent() == trail_entry and nest._trails.is_visible_in_tree()
 		and nest._trails.get_global_rect().position.x >= trail_label.get_global_rect().end.x,
 		"The trail switch sits directly after its legend label")
+	var sidebar_scroll: Control = nest._panel.get_parent()
+	_expect(nest._food_badges.get_global_rect().end.x <= scene_rect.end.x
+		and sidebar_scroll.get_global_rect().end.x <= nest.get_global_rect().end.x,
+		"The overlay controls fit underneath the map while the sidebar fits the window")
 
 
 func _check_trail_cut(nest: Control) -> void:
