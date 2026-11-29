@@ -17,6 +17,7 @@ var _saved := false
 
 func _initialize() -> void:
 	_check_local_regulation()
+	_check_depth_limit()
 	_check_soil_contention()
 	for seed: int in [17, 42, 73]:
 		_check_excavation(seed)
@@ -49,6 +50,9 @@ func _check_excavation(seed: int) -> void:
 		for job: Dictionary in earth.jobs:
 			var worker: int = job.worker
 			var phase: String = job.phase
+			if phase in ["inspect", "brace", "cut"]:
+				var face: Vector3i = job.face
+				_expect(face.z in [5, 6, 7], "New excavation stays within the founding corridor")
 			_expect(not active.has(worker), "A worker has at most one excavation job")
 			active[worker] = true
 			_expect(phase in PHASES, "Excavation phase is recognized: " + phase)
@@ -111,6 +115,28 @@ func _check_local_regulation() -> void:
 	_expect(Earthworks.pressure(narrow_contact) > Earthworks.pressure(roomy_contact), "Extra space reduces the local stimulus")
 	_expect(not roomy_jobs.try_start(workers[0], roomy, occupants, stand, 0), "A roomy chamber does not trigger new work")
 	_expect(narrow_jobs.try_start(workers[0], crowded, occupants, stand, 0), "The same worker responds to crowding")
+
+
+func _check_depth_limit() -> void:
+	var den := Vector3i(19, 16, 6)
+	for direction: Vector3i in [Vector3i.FORWARD, Vector3i.BACK]:
+		var terrain := _test_terrain()
+		var stand := den + direction
+		var outside := stand + direction
+		_expect(terrain.excavate(den, stand), "The edge of the corridor is accessible")
+		_expect(terrain.excavate(stand, stand + Vector3i.LEFT), "Fixture opens the western face")
+		_expect(terrain.can_excavate(stand, outside), "The depth restriction is a worker rule, not a terrain boundary")
+		var workers := _test_workers(stand, 12)
+		workers[0].body = Design.new(Design.Mode.CARRIER)
+		workers[9].body = workers[0].body
+		_expect(workers[9].can_cut_soil(Soil.at(outside).resistance()), "The excluded face would be workable")
+		var earth := Earthworks.new()
+		_expect(earth.try_start(workers[0], terrain, {stand: workers}, den, 0), "Workers can still dig sideways at either depth limit")
+		var jobs: Array = earth.read_view().jobs
+		_expect(jobs.size() == 1 and jobs[0].face == stand + Vector3i.RIGHT, "Only the eastern face remains eligible")
+		_expect(terrain.excavate(stand, stand + Vector3i.RIGHT), "Fixture leaves only the face beyond the depth limit")
+		earth = Earthworks.new()
+		_expect(not earth.try_start(workers[9], terrain, {stand: workers}, den, 0), "Workers do not dig further into depth even under pressure")
 
 
 func _check_soil_contention() -> void:

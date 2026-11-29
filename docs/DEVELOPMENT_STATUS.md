@@ -2,6 +2,11 @@
 
 ## Aktuell · Selbstorganisierter 3D-Nestbau
 
+- Neue Grabstellen sind auf drei Zellen in Bildtiefe um die
+  Gründungskammer begrenzt. Der Grabtest prüfte beide Grenzen, die
+  seitliche Erweiterung am Rand und den vollständigen Grabzyklus mit
+  drei Seeds. Die Gründungs- und 3D-Regressionstests liefen erfolgreich.
+
 - Arbeiterinnen erweitern nach der Nestöffnung erreichbare Seitenwände
   am unteren Nestniveau. Der lokale Platzreiz nimmt mit begehbarer
   Fläche ab. Energie, Körperbau, Bodentyp und konkurrierende Tätigkeiten

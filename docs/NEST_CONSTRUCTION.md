@@ -37,6 +37,12 @@ Die erste Gründungskammer und ihre Öffnung verwenden weiterhin den
 festgelegten Gründungsablauf. Die nachfolgende Erweiterung findet an
 vor Ort entdeckten Flächen statt.
 
+Neue Grabstellen der Arbeiterinnen reichen in Bildtiefe höchstens eine
+Rasterzelle vor und hinter die Gründungskammer. Im Standardbau umfasst
+der Korridor `z = 5–7`. Der Radius steht als `EXCAVATION_DEPTH_RADIUS`
+in [earthworks.gd](../src/domain/nest_3d/earthworks.gd). Ältere Spielstände
+behalten bereits gegrabene Gänge und laufende Arbeiten.
+
 ## Darstellung und Bedienung
 
 Die Kamera blickt seitlich in den volumetrischen 3D-Bau. Die gewählte

@@ -5,6 +5,7 @@ const Worker = preload("res://src/domain/nest_3d/nest_worker.gd")
 const Soil = preload("res://src/domain/nest_3d/soil.gd")
 const NO_CELL := Terrain.NO_CELL
 const HORIZONTAL: Array[Vector3i] = [Vector3i.RIGHT, Vector3i.LEFT, Vector3i.FORWARD, Vector3i.BACK]
+const EXCAVATION_DEPTH_RADIUS := 1
 enum Phase { INSPECT, BRACE, CUT, LOAD, HAUL, UNLOAD }
 const PHASES := ["inspect", "brace", "cut", "load", "haul", "unload"]
 
@@ -103,6 +104,9 @@ func try_start(worker: Worker, terrain: Terrain, occupants: Dictionary, den: Vec
 		var loose: bool = _faces.get(target, Vector2i.ZERO).y > 0
 		# Keep one continuous grip wall across the junction with the entrance shaft.
 		if target == _shaft_support(den):
+			continue
+		# Already loosened soil can still be collected from older excavations.
+		if not loose and absi(target.z - den.z) > EXCAVATION_DEPTH_RADIUS:
 			continue
 		if not loose and not terrain.can_excavate(worker.cell, target):
 			continue
