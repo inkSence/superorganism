@@ -12,13 +12,16 @@ const NURSERY := Vector3i(12, 2, 2)
 const SOURCE_CELLS: Array[Vector3i] = [Vector3i(11, 6, 2), Vector3i(13, 2, 2), Vector3i(5, 6, 2)]
 const SURFACE_SOURCES: Array[Vector3i] = [Terrain.SURFACE_EXIT + Vector3i(1, 1, 0), Vector3i(13, 2, 2), Vector3i(5, 6, 2)]
 const SHAFT := Terrain.EXTENSION_SHAFT
+const FINE_DEPOT := Vector3i(20, 4, 5)
+const FINE_NURSERY := Vector3i(24, 4, 5)
+const FINE_SOURCES: Array[Vector3i] = [Vector3i(25, 20, 7), Vector3i(26, 4, 5), Vector3i(10, 12, 5)]
 const LEGACY_DEPOT := Vector3i(10, 2, 12)
 const LEGACY_NURSERY := Vector3i(12, 2, 12)
 const LEGACY_SOURCES: Array[Vector3i] = [Vector3i(9, 6, 7), Vector3i(9, 2, 15), Vector3i(7, 6, 7)]
 const LEGACY_SHAFT: Array[Vector3i] = [Vector3i(8, 4, 7), Vector3i(8, 5, 7)]
 const INITIAL_WORKERS := 22
 const MAX_WORKERS := 1000
-const SAVE_SCHEMA := Terrain.CONNECTED_LAYOUT
+const SAVE_SCHEMA := Terrain.FINE_LAYOUT
 
 var _terrain: Terrain
 var _depot: Vector3i
@@ -26,6 +29,7 @@ var _nursery_cell: Vector3i
 var _source_cells: Array[Vector3i]
 var _shaft: Array[Vector3i]
 var _schema: int
+var _range_scale_squared: int
 var _trail := Trail.new()
 var _nursery: Nursery = Nursery.new()
 var _workers: Array[Worker] = []
@@ -34,6 +38,9 @@ var _sources: Array[FoodStock] = [
 ]
 var _occupants: Dictionary[Vector3i, Array] = {}
 var _walk_cache: Dictionary[Vector3i, Array] = {}
+# Per-tick observations shared by workers standing at the same waypoint.
+var _movement_samples: Dictionary[Vector3i, Array] = {}
+var _stimulus_visibility: Dictionary[Vector3i, Dictionary] = {}
 var _random := RandomNumberGenerator.new()
 var _future_body := BodyDesign.new(BodyDesign.Mode.LIGHT)
 var _behavior := 0
@@ -49,18 +56,24 @@ func _init(seed: int = 42, population: int = INITIAL_WORKERS, layout: int = SAVE
 	var legacy := layout == Terrain.DEEP_LAYOUT
 	_depot = LEGACY_DEPOT if legacy else DEPOT
 	_nursery_cell = LEGACY_NURSERY if legacy else NURSERY
+	_shaft = LEGACY_SHAFT if legacy else SHAFT
 	match layout:
+		Terrain.FINE_LAYOUT:
+			_depot = FINE_DEPOT
+			_nursery_cell = FINE_NURSERY
+			_source_cells = FINE_SOURCES
+			_shaft = Terrain.FINE_SHAFT
 		Terrain.DEEP_LAYOUT:
 			_source_cells = LEGACY_SOURCES
 		Terrain.SURFACE_LAYOUT, Terrain.CONNECTED_LAYOUT:
 			_source_cells = SURFACE_SOURCES
 		_:
 			_source_cells = SOURCE_CELLS
-	_shaft = LEGACY_SHAFT if legacy else SHAFT
+	_range_scale_squared = 4 if layout == Terrain.FINE_LAYOUT else 1
 	_schema = layout
 	_random.seed = seed
 	for index: int in clampi(population, 0, MAX_WORKERS):
-		_workers.append(Worker.new(index, _future_body, _depot))
+		_workers.append(Worker.new(index, _future_body, _depot, _terrain.cell_size()))
 
 
 func set_marked(marked: bool) -> void:
@@ -80,6 +93,7 @@ func set_morphology(mode: int) -> void:
 func step() -> void:
 	_tick += 1
 	_occupants.clear()
+	_movement_samples.clear()
 	for worker: Worker in _workers:
 		if worker.tick() and worker.leaves_trail():
 			_trail.deposit(worker.cell)
@@ -94,7 +108,7 @@ func step() -> void:
 		_finish_dig(worker)
 		_decide(worker)
 	for design: BodyDesign in _nursery.tick(_future_body, MAX_WORKERS - _workers.size()):
-		_workers.append(Worker.new(_workers.size(), design, _depot))
+		_workers.append(Worker.new(_workers.size(), design, _depot, _terrain.cell_size()))
 
 
 func _finish_dig(worker: Worker) -> void:
@@ -106,6 +120,8 @@ func _finish_dig(worker: Worker) -> void:
 		# Existing paths stay intact at this test site. Recompute the affected edges
 		# lazily after the soil face becomes a floor opening.
 		_walk_cache.clear()
+		_stimulus_visibility.clear()
+		_movement_samples.clear()
 		if _terrain.revision() == _shaft.size():
 			_marked = false
 
@@ -146,12 +162,19 @@ func _decide(worker: Worker) -> void:
 		worker.dig(_shaft[_terrain.revision()])
 		return
 	var next := _step_toward(worker.cell, stimulus, options)
-	var scents := PackedFloat32Array()
-	var crowd := PackedFloat32Array()
-	for neighbor: Vector3i in options:
-		scents.append(_trail.at(neighbor))
-		crowd.append(float(_occupants.get(neighbor, []).size()))
-	worker.move(options, scents, crowd, next, _behavior, _random, _terrain)
+	var samples := _sample_movement(worker.cell, options)
+	worker.move(options, samples[0], samples[1], next, _behavior, _random, _terrain)
+
+
+func _sample_movement(cell: Vector3i, options: Array[Vector3i]) -> Array:
+	if not _movement_samples.has(cell):
+		var scents := PackedFloat32Array()
+		var crowd := PackedFloat32Array()
+		for neighbor: Vector3i in options:
+			scents.append(_trail.at(neighbor))
+			crowd.append(float(_occupants.get(neighbor, []).size()))
+		_movement_samples[cell] = [scents, crowd]
+	return _movement_samples[cell]
 
 
 func _share_nearby(worker: Worker) -> bool:
@@ -181,14 +204,14 @@ func _sense_target(worker: Worker) -> Vector3i:
 		if _can_sense(worker.cell, stand, 25):
 			return stand
 	var nearest := Terrain.NO_CELL
-	var nearest_distance := 10
+	var nearest_distance := 9 * _range_scale_squared + 1
 	for kind: int in _source_cells.size():
 		var source := _source_cells[kind]
 		var distance := (worker.cell - source).length_squared()
 		if (
 			(distance < nearest_distance or (distance == nearest_distance and kind == FoodStock.Kind.INSECT))
-			and distance <= 9 and worker.responds_to_food(kind) and _sources[kind].stock() > 0
-			and worker.can_collect(_occupants.get(source, []).size()) and _terrain.clear_contact(worker.cell, source)
+			and distance <= 9 * _range_scale_squared and worker.responds_to_food(kind) and _sources[kind].stock() > 0
+			and worker.can_collect(_occupants.get(source, []).size()) and _sees_stimulus(worker.cell, source)
 		):
 			nearest = source
 			nearest_distance = distance
@@ -196,7 +219,17 @@ func _sense_target(worker: Worker) -> Vector3i:
 
 
 func _can_sense(from: Vector3i, to: Vector3i, range_squared: int) -> bool:
-	return (from - to).length_squared() <= range_squared and _terrain.clear_contact(from, to)
+	return (from - to).length_squared() <= range_squared * _range_scale_squared and _sees_stimulus(from, to)
+
+
+func _sees_stimulus(from: Vector3i, target: Vector3i) -> bool:
+	# The food and active dig face stay at fixed sites between excavations.
+	if not _stimulus_visibility.has(target):
+		_stimulus_visibility[target] = {}
+	var visibility: Dictionary = _stimulus_visibility[target]
+	if not visibility.has(from):
+		visibility[from] = _terrain.clear_contact(from, target)
+	return visibility[from]
 
 
 func _step_toward(cell: Vector3i, target: Vector3i, options: Array[Vector3i]) -> Vector3i:
@@ -238,7 +271,7 @@ func read_geometry(after: int) -> Dictionary:
 	var blocks: Array[Dictionary] = []
 	for block: Vector3i in _terrain.changed_blocks(after):
 		blocks.append(_terrain.read_block(block))
-	return {"size": _terrain.dimensions(), "revision": _terrain.revision(), "blocks": blocks, "surface_exit": _terrain.surface_exit()}
+	return {"size": _terrain.dimensions(), "revision": _terrain.revision(), "blocks": blocks, "surface_exit": _terrain.surface_exit(), "cell_size": _terrain.cell_size()}
 
 
 func capture() -> Dictionary:
@@ -258,7 +291,8 @@ func capture() -> Dictionary:
 
 static func restore(data: Dictionary) -> RefCounted:
 	if not data.get("schema") is int or data.schema not in [
-		Terrain.DEEP_LAYOUT, Terrain.GALLERIES_LAYOUT, Terrain.CHAMBERS_LAYOUT, Terrain.SURFACE_LAYOUT, SAVE_SCHEMA,
+		Terrain.DEEP_LAYOUT, Terrain.GALLERIES_LAYOUT, Terrain.CHAMBERS_LAYOUT, Terrain.SURFACE_LAYOUT,
+		Terrain.CONNECTED_LAYOUT, SAVE_SCHEMA,
 	]:
 		return null
 	if not data.get("random") is int or not data.get("marked") is bool:

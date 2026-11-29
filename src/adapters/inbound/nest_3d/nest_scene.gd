@@ -13,6 +13,7 @@ const TICK_SECONDS := 0.05
 
 var revision := -1
 var _extent := Vector3i.ONE
+var _cell_size := 1.0
 var _surface_exit := Vector3i(-1, -1, -1)
 var _slice := 3
 var _front_offset := 0.49
@@ -87,11 +88,14 @@ func reset() -> void:
 
 func present_geometry(update: Dictionary) -> void:
 	revision = update.revision
-	if _extent != update.size or _surface_exit != update.surface_exit:
+	if _extent != update.size or _surface_exit != update.surface_exit or _cell_size != update.cell_size:
 		_extent = update.size
+		_cell_size = update.cell_size
 		_surface_exit = update.surface_exit
-		_landscape.present_surface(_extent, _surface_exit)
+		var mouth_x := _world_point(Vector3(_surface_exit)).x + (_cell_size - 1.0) * 0.5
+		_landscape.present_surface(_extent.x * _cell_size, _ground_y(), mouth_x if _surface_exit.x >= 0 else -1000.0)
 		_ants.ground_y = _ground_y()
+		_ants.support_distance = _cell_size * 0.5
 		_front_offset = 0.49 if is_shallow() else 0.0
 		overview()
 	for block: Dictionary in update.blocks:
@@ -101,7 +105,7 @@ func present_geometry(update: Dictionary) -> void:
 		if instance == null:
 			instance = _surface_node(_faces)
 			_surfaces[key] = instance
-		instance.mesh = _builder.build(block)
+		instance.mesh = _builder.build(block, -1, 0.0, _cell_size)
 		_update_cap(key)
 	_update_camera()
 
@@ -109,9 +113,13 @@ func present_geometry(update: Dictionary) -> void:
 func present(view: Dictionary) -> void:
 	var restored: bool = _tick < 0 or view.tick < _tick
 	_tick = view.tick
-	var poses: Array = view.workers.duplicate()
+	var poses: Array[Dictionary] = []
+	for worker: Dictionary in view.workers:
+		var pose := worker.duplicate()
+		pose.position = _world_point(pose.position)
+		poses.append(pose)
 	poses.append({
-		"id": -1, "position": Vector3(view.nursery_cell) + Vector3(0.47, 0, 0.25),
+		"id": -1, "position": _world_point(Vector3(view.nursery_cell)) + Vector3(0.47, 0, 0.15),
 		"heading": Vector3.RIGHT, "up": Vector3.UP, "activity": "rest",
 		"cargo": -1, "moving": false, "size": 1.55,
 	})
@@ -126,18 +134,26 @@ func _update_props() -> void:
 	if _last_view.is_empty():
 		return
 	var view := _last_view
-	_landscape.present_food(view.food, _cut_z(), _ground_y())
+	var half_cell := _cell_size * 0.5
+	var food: Array[Dictionary] = []
+	for source: Dictionary in view.food:
+		food.append({
+			"position": _world_point(Vector3(source.cell)), "stock": source.stock, "fullness": source.fullness,
+		})
+	_landscape.present_food(food, _cut_z(), _ground_y(), half_cell)
+	var nursery := _world_point(Vector3(view.nursery_cell))
+	var depot := _world_point(Vector3(view.depot))
 	for index: int in _brood.size():
-		_brood[index].visible = view.nursery_cell.z < _cut_z() and index < view.nursery.stages.size()
-		_brood[index].position = Vector3(view.nursery_cell) + Vector3((index % 3 - 1) * 0.21, -0.36, float(index) * 0.14)
+		_brood[index].visible = nursery.z < _cut_z() and index < view.nursery.stages.size()
+		_brood[index].position = nursery + Vector3((index % 3 - 1) * 0.21, 0.14 - half_cell, float(index) * 0.10)
 		if index < view.nursery.stages.size():
 			_brood[index].scale = Vector3.ONE * (0.55 if view.nursery.stages[index] == "egg" else 1.0)
-	_pile.position = Vector3(view.depot) + Vector3(0.36, -0.42, 0.23)
-	_pile.scale = Vector3.ONE * (0.45 + view.loose * 0.32)
-	_pile.visible = view.depot.z < _cut_z() and view.loose > 0
-	_mark.position = Vector3(view.mark) + Vector3(0, -0.52, -0.01)
+	_pile.position = depot + Vector3(0.36, 0.08 - half_cell, 0.23)
+	_pile.scale = Vector3.ONE * (0.45 + view.loose * 0.32) * _cell_size
+	_pile.visible = depot.z < _cut_z() and view.loose > 0
+	_mark.position = _world_point(Vector3(view.mark)) + Vector3(0, -half_cell - 0.02, -0.01)
 	# The marker is attached to the exposed underside of the marked voxel.
-	_mark.visible = view.mark.x >= 0 and view.mark.z <= _cut_z()
+	_mark.visible = view.mark.x >= 0 and _mark.position.z <= _cut_z()
 
 
 func present_trails(values: Dictionary) -> void:
@@ -153,15 +169,19 @@ func animate(delta: float, running: bool) -> void:
 
 
 func is_shallow() -> bool:
-	return _extent.z <= 5
+	return _extent.z * _cell_size <= 5.0
 
 
 func _ground_y() -> float:
-	return float(_extent.y) - 0.5
+	return _extent.y * _cell_size - 0.5
 
 
 func _cut_z() -> float:
-	return float(_slice) + _front_offset
+	return _world_point(Vector3(0, 0, _slice + _front_offset)).z
+
+
+func _world_point(point: Vector3) -> Vector3:
+	return (point + Vector3.ONE * 0.5) * _cell_size - Vector3.ONE * 0.5
 
 
 func set_slice(value: int) -> void:
@@ -179,7 +199,8 @@ func set_slice(value: int) -> void:
 
 func focus_at(cell: Vector3i, height: float, vertical_offset: float = 0.0) -> void:
 	_overview = false
-	_pan = Vector3(cell.x, cell.y + vertical_offset, 0.0) - _center()
+	var point := _world_point(Vector3(cell))
+	_pan = Vector3(point.x, point.y + vertical_offset, 0.0) - _center()
 	_zoom = height
 	if not is_shallow():
 		set_slice(mini(cell.z + 1, _extent.z - 1))
@@ -189,7 +210,7 @@ func focus_at(cell: Vector3i, height: float, vertical_offset: float = 0.0) -> vo
 func overview() -> void:
 	_pan = Vector3.ZERO
 	_overview = true
-	var default_slice := _extent.z - 2 if is_shallow() else 13
+	var default_slice := _extent.z - roundi(1.0 / _cell_size) - 1 if is_shallow() else 13
 	set_slice(default_slice)
 	_update_camera()
 
@@ -251,13 +272,13 @@ func _zoom_by(factor: float) -> void:
 
 
 func _center() -> Vector3:
-	return Vector3((_extent.x - 1) * 0.5, (_extent.y - 1) * 0.5 + 0.8, 0.0)
+	return Vector3((_extent.x * _cell_size - 1.0) * 0.5, (_extent.y * _cell_size - 1.0) * 0.5 + 0.8, 0.0)
 
 
 func _update_camera() -> void:
 	if _overview:
 		var aspect := size.x / maxf(1.0, size.y)
-		_zoom = maxf(float(_extent.y) + 2.3, 17.1 / maxf(0.5, aspect))
+		_zoom = maxf(_extent.y * _cell_size + 2.3, 17.1 / maxf(0.5, aspect))
 	_camera.position = _center() + _pan + Vector3.BACK * 35.0
 	_camera.size = _zoom
 	_last_draw_blend = -1.0
@@ -281,12 +302,13 @@ func _update_cap(key: Vector3i) -> void:
 	if cap == null:
 		cap = _surface_node(_cross_section)
 		_caps[key] = cap
-	cap.mesh = _builder.build(block, _slice, _front_offset)
+	cap.mesh = _builder.build(block, _slice, _front_offset, _cell_size)
 	cap.show()
 
 
 func _draw_trail() -> void:
-	_trail.present(_trails, _cut_z(), _ground_y())
+	var cut_cell := _slice + _front_offset
+	_trail.present(_trails, cut_cell, _extent.y - 0.5, _cell_size)
 
 
 func show_trails(visible_trails: bool) -> void:

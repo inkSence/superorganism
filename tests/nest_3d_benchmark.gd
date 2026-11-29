@@ -24,7 +24,7 @@ func _measure(population: int) -> void:
 	var mesher := Mesher.new()
 	var before := Time.get_ticks_usec()
 	var initial := world.read_geometry(-1)
-	var triangles := _mesh(initial.blocks, mesher)
+	var triangles := _mesh(initial, mesher)
 	var initial_ms := (Time.get_ticks_usec() - before) / 1000.0
 	var step_times := PackedInt64Array()
 	var geometry_times := PackedFloat64Array()
@@ -38,7 +38,7 @@ func _measure(population: int) -> void:
 		if update.revision != revision:
 			revision = update.revision
 			before = Time.get_ticks_usec()
-			_mesh(update.blocks, mesher)
+			_mesh(update, mesher)
 			geometry_times.append((Time.get_ticks_usec() - before) / 1000.0)
 	step_times.sort()
 	print("3D · %d workers · %d ticks · p50 %.2f ms · p95 %.2f ms · max %.2f ms" % [
@@ -50,10 +50,10 @@ func _measure(population: int) -> void:
 	])
 
 
-func _mesh(blocks: Array, mesher: Mesher) -> int:
+func _mesh(geometry: Dictionary, mesher: Mesher) -> int:
 	var triangles := 0
-	for block: Dictionary in blocks:
-		var mesh := mesher.build(block)
+	for block: Dictionary in geometry.blocks:
+		var mesh := mesher.build(block, -1, 0.0, geometry.cell_size)
 		if mesh.get_surface_count() != 0:
 			triangles += int(mesh.surface_get_array_index_len(0) / 3.0)
 	return triangles

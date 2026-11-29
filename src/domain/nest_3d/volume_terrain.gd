@@ -2,13 +2,19 @@ extends RefCounted
 
 const SIZE := Vector3i(20, 10, 5)
 const LEGACY_SIZE := Vector3i(20, 10, 18)
+const FINE_SIZE := SIZE * 2
 const DEEP_LAYOUT := 1
 const GALLERIES_LAYOUT := 2
 const CHAMBERS_LAYOUT := 3
 const SURFACE_LAYOUT := 4
 const CONNECTED_LAYOUT := 5
+const FINE_LAYOUT := 6
 const SURFACE_EXIT := Vector3i(11, 9, 3)
 const EXTENSION_SHAFT: Array[Vector3i] = [Vector3i(8, 4, 3), Vector3i(8, 5, 3)]
+const FINE_EXIT := Vector3i(23, 19, 7)
+const FINE_SHAFT: Array[Vector3i] = [
+	Vector3i(16, 8, 7), Vector3i(16, 9, 7), Vector3i(16, 10, 7), Vector3i(16, 11, 7),
+]
 const BLOCK_SIZE := 6
 const BODY_RADIUS := 0.32
 const NO_CELL := Vector3i(-1, -1, -1)
@@ -27,11 +33,22 @@ var _layout: int
 var _size: Vector3i
 var _opened: Array[Vector3i] = []
 var _openings: Dictionary[Vector3i, bool] = {}
+var _link_support: Dictionary[Vector3i, Dictionary] = {}
 
 
-func _init(layout: int = CONNECTED_LAYOUT) -> void:
+func _init(layout: int = FINE_LAYOUT) -> void:
 	_layout = layout
-	_size = LEGACY_SIZE if layout == DEEP_LAYOUT else SIZE
+	match layout:
+		DEEP_LAYOUT:
+			_size = LEGACY_SIZE
+		FINE_LAYOUT:
+			_size = FINE_SIZE
+		_:
+			_size = SIZE
+
+
+func cell_size() -> float:
+	return 0.5 if _layout == FINE_LAYOUT else 1.0
 
 
 func dimensions() -> Vector3i:
@@ -39,6 +56,8 @@ func dimensions() -> Vector3i:
 
 
 func surface_exit() -> Vector3i:
+	if _layout == FINE_LAYOUT:
+		return FINE_EXIT
 	return SURFACE_EXIT if _layout in [SURFACE_LAYOUT, CONNECTED_LAYOUT] else NO_CELL
 
 
@@ -68,6 +87,7 @@ func excavate(stand: Vector3i, target: Vector3i) -> bool:
 		return false
 	_openings[target] = true
 	_opened.append(target)
+	_link_support.clear()
 	return true
 
 
@@ -79,6 +99,15 @@ func support_at(cell: Vector3i) -> Vector3i:
 
 
 func movement_support(from: Vector3i, to: Vector3i) -> Vector3i:
+	if not _link_support.has(from):
+		_link_support[from] = {}
+	var links: Dictionary = _link_support[from]
+	if not links.has(to):
+		links[to] = _compute_movement_support(from, to)
+	return links[to]
+
+
+func _compute_movement_support(from: Vector3i, to: Vector3i) -> Vector3i:
 	var offset := to - from
 	if not is_air(from) or not is_air(to):
 		return Vector3i.ZERO
@@ -93,16 +122,9 @@ func movement_support(from: Vector3i, to: Vector3i) -> Vector3i:
 			return Vector3i.UP
 	if offset.length_squared() != 1:
 		return Vector3i.ZERO
-	var exit := surface_exit()
-	if exit != NO_CELL:
-		var mouth := exit + Vector3i.UP
-		if from == mouth or to == mouth:
-			var other := to if from == mouth else from
-			# The lip joins a climb on the shaft wall to movement on the ground.
-			if other == exit:
-				return support_at(exit)
-			if other.y == mouth.y and is_earth(other + Vector3i.DOWN):
-				return Vector3i.UP
+	var lip := _surface_support(from, to)
+	if lip != Vector3i.ZERO:
+		return lip
 	# The two air cells contain the full swept body. Both need a common support.
 	for normal: Vector3i in SUPPORT_NORMALS:
 		if Vector3(normal).dot(Vector3(offset)) == 0 and _is_movement_support(from - normal) and _is_movement_support(to - normal):
@@ -110,8 +132,26 @@ func movement_support(from: Vector3i, to: Vector3i) -> Vector3i:
 	return Vector3i.ZERO
 
 
+func _surface_support(from: Vector3i, to: Vector3i) -> Vector3i:
+	if from.y != _size.y and to.y != _size.y:
+		return Vector3i.ZERO
+	var mouth := from if from.y == _size.y else to
+	if not is_air(mouth + Vector3i.DOWN):
+		mouth = to
+	if mouth.y != _size.y or not is_air(mouth + Vector3i.DOWN):
+		return Vector3i.ZERO
+	var other := to if from == mouth else from
+	# Traverse the lip from a supported shaft wall onto solid ground.
+	if other == mouth + Vector3i.DOWN:
+		return support_at(other)
+	if other.y == mouth.y and is_earth(other + Vector3i.DOWN):
+		return Vector3i.UP
+	return Vector3i.ZERO
+
+
 func _is_movement_support(cell: Vector3i) -> bool:
-	# Workers must be able to retrace their route after the optional shaft opens.
+	if _layout == FINE_LAYOUT and cell in FINE_SHAFT:
+		return false
 	return is_earth(cell) and not (_layout == CONNECTED_LAYOUT and cell in EXTENSION_SHAFT)
 
 
@@ -210,10 +250,31 @@ static func _block_of(cell: Vector3i) -> Vector3i:
 func _initial_air(cell: Vector3i) -> bool:
 	if _layout == DEEP_LAYOUT:
 		return _legacy_air(cell)
-	if _layout in [SURFACE_LAYOUT, CONNECTED_LAYOUT]:
-		if cell.y == _size.y:
-			return inside(cell + Vector3i.DOWN)
-		var lowest := 3 if _layout == CONNECTED_LAYOUT else 7
+	if _layout == FINE_LAYOUT:
+		return _fine_air(cell)
+	return _shallow_air(cell, _layout)
+
+
+func _fine_air(cell: Vector3i) -> bool:
+	if cell.y == _size.y:
+		return inside(cell + Vector3i.DOWN)
+	if not inside(cell):
+		return false
+	# Half-cell shoulders where the narrow passage opens into each chamber.
+	if cell.z >= 3 and cell.z <= 6:
+		if cell.y == 6 and cell.x in [5, 12, 19, 30]:
+			return true
+		if cell.y == 14 and cell.x in [7, 14, 19, 28]:
+			return true
+	@warning_ignore("integer_division")
+	return _shallow_air(cell / 2, CONNECTED_LAYOUT)
+
+
+static func _shallow_air(cell: Vector3i, layout: int) -> bool:
+	if layout in [SURFACE_LAYOUT, CONNECTED_LAYOUT]:
+		if cell.y == SIZE.y:
+			return cell.x >= 0 and cell.x < SIZE.x and cell.z >= 0 and cell.z < SIZE.z
+		var lowest := 3 if layout == CONNECTED_LAYOUT else 7
 		if cell.x == SURFACE_EXIT.x and cell.z == SURFACE_EXIT.z and cell.y >= lowest and cell.y <= SURFACE_EXIT.y:
 			return true
 	if cell.z < 1 or cell.z > 3:
@@ -222,7 +283,7 @@ func _initial_air(cell: Vector3i) -> bool:
 		return false
 	if cell.y in [2, 6]:
 		return true
-	if _layout == GALLERIES_LAYOUT:
+	if layout == GALLERIES_LAYOUT:
 		return cell.y in [3, 7] or (cell.y == 4 and cell.x >= 11 and cell.x <= 14)
 	var nursery := cell.x >= 10 and cell.x <= 14 and cell.y == 3
 	var nursery_crown := cell.x >= 11 and cell.x <= 13 and cell.y == 4

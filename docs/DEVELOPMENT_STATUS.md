@@ -2,17 +2,21 @@
 
 ## Aktuell · Räumlicher Bau im Seitenquerschnitt
 
-- Der Standardbau hat 20 × 10 × 5 Domänenzellen. Drei Tiefenzellen liegen
-  zwischen Vorder- und Rückwand. Die orthografische Kamera zeigt schmale
-  Gänge, höhere Kammern und die beschatteten Innenkanten der Öffnungen.
+- Der Standardbau hat 40 × 20 × 10 Domänenzellen bei gleicher Ausdehnung.
+  Jede Zelle hat die halbe Kantenlänge des früheren Standardrasters. Sechs
+  begehbare Tiefenzellen liegen zwischen Vorder- und Rückwand. Die
+  orthografische Kamera zeigt schmale Gänge, höhere Kammern und die
+  beschatteten Innenkanten der Öffnungen.
   Die Gräser, Blüten und Blattlauspflanzen der bisherigen Ansicht stehen
   wieder an der Oberfläche. Futtervorräte erscheinen am tatsächlichen
   Sammelort an der Pflanze, als farbiger Tropfen oder als Insektenkörper.
-  Ziehen verschiebt den Ausschnitt, Mausrad oder Pinch zoomt. **Schacht** und **Brut** öffnen Nahansichten.
+  Ziehen verschiebt den Ausschnitt, Mausrad oder Pinch zoomt.
+  **Schacht** und **Brut** öffnen Nahansichten.
 - Ein durchgehender, im Querschnitt sichtbarer Gang verbindet den
   unteren Startbereich mit der oberen Ebene und der Oberfläche.
   **Schacht graben** öffnet eine zweite Verbindung zwischen den
-  Ebenen. Bestehende Wege bleiben auch nach dem Aushub begehbar.
+  Ebenen in vier einzelnen Schritten. Bestehende Wege bleiben auch nach
+  dem Aushub begehbar.
   Die Domäne behält Tiefenbewegung, Kollisionen und lokale
   Diffusion. Die Darstellung unterteilt die Zellflächen in feinere
   Dreiecke und aktualisiert nur die betroffenen Gelände-Meshes.
@@ -23,30 +27,34 @@
   und die Darstellung am Tiefenschnitt. Die Anzeige wurde im laufenden
   Linux-Spiel und im Chromium-Webexport ein- und ausgeschaltet.
 - Die Arbeiterinnen folgen zwischen den Wegpunkten gekrümmten Bahnen.
-  Laufspuren variieren individuell. An der Schachtkante zeigen die
+  Laufspuren variieren individuell. Auf kurzen Verbindungen verteilen sich
+  die Schritte gleichmäßig über die Ticks. An der Schachtkante zeigen die
   tatsächliche Bewegung und die Körperausrichtung schräge Zwischenwinkel.
   Der Regressionstest prüft diese Winkel, den freien Raum im Schacht und
-  das Wiederherstellen einer laufenden Bewegung. Ein Spielstand aus dem
-  vorigen Commit ließ sich laden und weitere 120 Ticks simulieren.
-- Frühere 3D-Spielstände laden ihre ursprüngliche Geometrie. Das tiefe
-  Layout hat weiterhin einen Tiefenregler. **Neustart** öffnet den neuen
+  das Wiederherstellen einer laufenden Bewegung.
+- Frühere 3D-Spielstände laden ihr ursprüngliches Raster samt Geometrie.
+  Das tiefe Layout hat weiterhin einen Tiefenregler. **Neustart** öffnet den neuen
   Bau mit schmalen Gängen und Kammern. **Zur 2D-Kolonie** führt zur
   bisherigen 2D-Version.
 - Im neuen Startbau erreichten Arbeiterinnen für die Seeds 17, 42 und 73
-  ohne Grabung in Tick 58/47/59 zum ersten Mal die Oberfläche. Honigtau
-  erreichte den unteren Gang in Tick 116/397/117. Die Tests prüfen den
-  Rückweg, Körperfreiheit, den Erhalt der Wege bei Grabung, die Erdbilanz
+  ohne Grabung in Tick 196/63/131 zum ersten Mal die Oberfläche. Honigtau
+  erreichte den unteren Gang in Tick 255/108/220. Die Tests prüfen den
+  Rückweg, Körperfreiheit, das Öffnen einzelner Zellen, die Erdbilanz
   und ältere Spielstände.
-- Alle 16 Headless-Tests bestanden. Im laufenden Linux-Spiel wurden
-  Zwischenwinkel am Übergang zur Galerie und an der Oberfläche beobachtet.
-  Der Linux-Export startet. In Chromium bestanden Webstart, Grabung,
+- Alle 16 Headless-Tests bestanden. Der feinere
+  Querschnitt und der ausgegrabene Schacht wurden im laufenden Linux-Spiel
+  geprüft. Der Linux-Export startet. In Chromium bestanden Webstart, Grabung,
   Zwei-Finger-Zoom sowie Speichern und Laden.
-- Im Headless-Benchmark mit 1.000 Arbeiterinnen und je 360 Ticks lag
-  p95 der Simulationszeit in zwei Durchläufen bei 19,0–19,1 ms pro Tick
-  gegenüber 15,0–15,7 ms vor der Änderung. Das Tickbudget beträgt 50 ms.
-- Der vorige Linux-Grafikbenchmark bei 960 × 540 auf Intel UHD 620
-  erreichte 61,5 FPS mit 1.000 Arbeiterinnen. Die Abnahme in Safari auf dem
-  iPhone SE 2020 steht aus.
+- Im Headless-Benchmark über 360 Ticks lag p95 bei 8,3 ms für 100 und
+  31,4 ms für 1.000 Arbeiterinnen. Der höchste Einzelwert bei 1.000
+  Arbeiterinnen lag bei 73,6 ms gegen ein Tickbudget von 50 ms. Mit dem
+  vorherigen Raster lag p95 bei 19,0–19,1 ms. Die Simulation verwendet
+  Sichtlinien, begehbare Kanten und Nachbarn für die Diffusion bis zur
+  nächsten Geländeänderung wieder. Lokale Bewegungsreize werden pro
+  Zelle und Tick einmal berechnet.
+- Das Linux-Grafikergebnis von 61,5 FPS mit 1.000 Arbeiterinnen auf
+  Intel UHD 620 gilt für das vorherige Raster bei 960 × 540. Die Abnahme
+  des feineren Baus in Safari auf dem iPhone SE 2020 steht aus.
   [Messaufrufe](TECHNOLOGY.md#prototyp-starten-und-prüfen)
 
 ## Bisheriger Querschnitt · 2D

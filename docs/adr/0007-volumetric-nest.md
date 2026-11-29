@@ -41,10 +41,15 @@ die Spieloberfläche erreichbar und verwendet ihre bisherigen Spielstände.
 Der 3D-Bau nutzt einen separaten Spielstand. Eine Übersetzung gespeicherter
 2D-Kolonien erfordert Entscheidungen über Ganglage, Tiefe und Kontakte.
 
-Der Standardbau hat zwei sichtbare Gänge, maximal drei begehbare
-Tiefenzellen und einen markierbaren Schacht. Gespeicherte 3D-Bauten aus dem
-ersten Layout behalten ihre tiefere Geometrie und erhalten einen Schnittregler.
-Zellgröße,
-Blockgröße und Körperabstände sind Arbeitswerte des Prototyps. Weitere
+Der Standardbau verwendet 40 × 20 × 10 Zellen mit halber Kantenlänge
+bei konstanter Kartengröße. Zwischen Vorder- und Rückwand liegen maximal
+sechs begehbare Tiefenzellen. Der markierbare Schacht öffnet sich in vier
+Zellschritten. Wegpunkte, Aushub und Pheromone verwenden das feinere Raster.
+Die Geländeabfrage gibt die Zellgröße mit. Der Adapter nutzt diese für
+die Position der Ameisen, die Darstellung der Pheromone und den
+Geländeschnitt, während Figuren und Kamera in derselben Weltgröße bleiben.
+Bestehende 3D-Spielstände behalten ihr Raster und ihre Topologie. Das erste,
+tiefere Layout hat weiterhin einen Schnittregler. Zellgröße, Blockgröße und
+Körperabstände sind Arbeitswerte des Prototyps. Weitere
 Grabstellen und Erdmaterialtypen können die räumlichen
 Regeln ausbauen. Webexport und das Geräteziel werden für 3D neu überprüft.

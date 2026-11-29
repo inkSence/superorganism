@@ -6,7 +6,7 @@ const FACES: Array[Vector3i] = [
 ]
 
 
-func build(block: Dictionary, slice: int = -1, front_offset: float = 0.0) -> ArrayMesh:
+func build(block: Dictionary, slice: int = -1, front_offset: float = 0.0, cell_size: float = 1.0) -> ArrayMesh:
 	var origin: Vector3i = block.origin
 	var extent: Vector3i = block.extent
 	var samples := extent + Vector3i.ONE * 2
@@ -46,7 +46,8 @@ func build(block: Dictionary, slice: int = -1, front_offset: float = 0.0) -> Arr
 							if not displacements.has(point):
 								displacements[point] = _displacement(point, origin, samples, filled)
 							var offset: Vector3 = displacements[point]
-							vertices.append(point + (Vector3(offset.x, offset.y, 0) if slice_enabled else offset))
+							var displaced := point + (Vector3(offset.x, offset.y, 0) if slice_enabled else offset)
+							vertices.append((displaced + Vector3.ONE * 0.5) * cell_size - Vector3.ONE * 0.5)
 							normals.append(normal if slice_enabled else (normal - offset * 3.0).normalized())
 							var contact := _gallery_contact(point, cell.z + 1, origin, samples, filled) if gallery else 0.0
 							colours.append(Color(float(gallery), contact, 0.0, 1.0))

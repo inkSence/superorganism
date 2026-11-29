@@ -1,6 +1,7 @@
 extends SceneTree
 
 const World = preload("res://src/domain/nest_3d/nest_world.gd")
+const Terrain = preload("res://src/domain/nest_3d/volume_terrain.gd")
 const Game = preload("res://src/bootstrap/game_modes.tscn")
 
 var _failed := 0
@@ -27,8 +28,11 @@ func _run() -> void:
 		"The 3D scene mounts the original plant art and each of the food types")
 	_expect(scene._landscape._stock_canvases[0].fraction == nest._session.read_view().food[0].fullness,
 		"Food appearance reflects the stored quantity")
-	_expect(scene._surface_exit.y == 9 and scene._landscape._stock_canvases[0].surface_plant,
+	_expect(scene._surface_exit == Terrain.FINE_EXIT and scene._landscape._stock_canvases[0].surface_plant,
 		"The normal side cut includes the exit and the surface honeydew plant")
+	_expect(scene._cell_size == 0.5 and scene._ground_y() == 9.5
+		and is_equal_approx(scene._cut_z(), 3.495),
+		"Rendering preserves the physical dimensions of the side cut")
 	var camera_position: Vector3 = scene._camera.position
 	var radius: float = scene._camera.size
 	_touch(scene, 0, Vector2(180, 160))
@@ -38,7 +42,7 @@ func _run() -> void:
 	_drag(scene, 1, Vector2(300, 160), Vector2(50, 10))
 	_expect(scene._camera.size < radius, "Pinch zoom works on the 3D scene")
 	_expect(scene._camera.basis.is_equal_approx(Basis.IDENTITY), "The camera stays perpendicular to the side during touch input")
-	_expect(scene._slice == 3 and not nest._legacy_cut.visible, "The standard cut exposes all three air layers without a depth selector")
+	_expect(scene._slice == 7 and not nest._legacy_cut.visible, "The standard cut exposes all six air layers without a depth selector")
 	var ants: MultiMesh = scene._ants._body[0]
 	_expect(ants.visible_instance_count == nest._session.read_view().workers.size() + 1,
 		"The side cut includes every worker and the queen")
@@ -49,8 +53,8 @@ func _run() -> void:
 		nest._refresh()
 		var view: Dictionary = nest._session.read_view()
 		for pose: Dictionary in view.workers:
-			reached_surface = reached_surface or pose.position.y >= 9.9
-			returned_with_honeydew = returned_with_honeydew or (pose.cargo == 0 and pose.position.y < 3.0)
+			reached_surface = reached_surface or pose.position.y >= 19.9
+			returned_with_honeydew = returned_with_honeydew or (pose.cargo == 0 and pose.position.y < 6.0)
 		if returned_with_honeydew:
 			break
 	_expect(reached_surface and returned_with_honeydew and scene.revision == 0,
@@ -64,11 +68,12 @@ func _run() -> void:
 	_expect(scene._trail.mesh == null, "Starting a new colony clears the old trail")
 	nest._toggle_pause()
 	nest._mark_shaft(true)
-	_expect(scene._camera.size < radius and scene._slice == 3, "The construction action zooms in without changing the cut")
-	for tick: int in 180:
+	_expect(scene._camera.size < radius and scene._slice == 7, "The construction action zooms in without changing the cut")
+	for tick: int in 300:
 		nest._session.step()
 	nest._refresh()
-	_expect(nest._session.read_view().opened == 2 and scene.revision == 2, "The rendered geometry follows both domain excavations")
+	_expect(nest._session.read_view().opened == Terrain.FINE_SHAFT.size() and scene.revision == Terrain.FINE_SHAFT.size(),
+		"The rendered geometry follows each fine excavation")
 	_expect(nest._dig.disabled, "The digging control shows that the shaft is open")
 	var finished_tick: int = nest._session.read_view().tick
 	nest.legacy_requested.emit()
@@ -84,7 +89,7 @@ func _run() -> void:
 	_expect(scene._slice == 7, "Older maps can expose another layer in the side view")
 	_check_trail_cut(nest)
 	nest._restart()
-	_expect(not nest._legacy_cut.visible and scene._slice == 3, "Restart returns to the shallow side cut")
+	_expect(not nest._legacy_cut.visible and scene._slice == 7, "Restart returns to the shallow side cut")
 	if _failed == 0:
 		print("3D game entry and observation tests passed.")
 	quit(0 if _failed == 0 else 1)

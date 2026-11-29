@@ -6,11 +6,12 @@ und verändert Körpermerkmale oder Verhaltensregeln. Die Ameisen handeln
 selbstständig. [Spielvision](docs/VISION.md)
 
 **Projektstand** · Das Spiel startet mit einem geraden Seitenquerschnitt
-durch den räumlichen Testbau. Schmale Gänge verbinden größere Kammern,
+durch den räumlichen Testbau. Das Gelände nutzt 40 × 20 × 10 Zellen
+bei gleicher Kartengröße. Schmale Gänge verbinden größere Kammern,
 über dem Bau wachsen Gräser und Blüten. Ein begehbarer Gang führt vom
 unteren Startbereich bis zur Honigtaupflanze an der Oberfläche.
 Mit **Schacht graben** lässt du Arbeiterinnen eine zweite Verbindung
-zwischen den Ebenen öffnen. **Bau**, **Schacht** und **Brut**
+zwischen den Ebenen in vier kleinen Grabungsschritten öffnen. **Bau**, **Schacht** und **Brut**
 setzen die Kamera. Ziehen verschiebt die Ansicht, Mausrad oder Pinch zoomt.
 Der Schalter **Pheromonspur** blendet die mintfarbene Duftspur ein oder aus.
 Ältere 3D-Spielstände öffnen ihr bisheriges Layout. Die tiefe Variante

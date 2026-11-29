@@ -15,6 +15,7 @@ var _failed := 0
 func _initialize() -> void:
 	_check_volume_and_mesh()
 	_check_surface_connection()
+	_check_fine_volume()
 	_check_continuous_steering()
 	_check_simulation()
 	_check_persistence()
@@ -78,7 +79,7 @@ func _check_volume_and_mesh() -> void:
 
 
 func _check_surface_connection() -> void:
-	var terrain := Terrain.new()
+	var terrain := Terrain.new(Terrain.CONNECTED_LAYOUT)
 	var exit := terrain.surface_exit()
 	var mouth := exit + Vector3i.UP
 	var food := World.SURFACE_SOURCES[0]
@@ -107,8 +108,35 @@ func _check_surface_connection() -> void:
 				"Existing routes in the upper gallery stay usable after excavation")
 
 
-func _check_continuous_steering() -> void:
+func _check_fine_volume() -> void:
 	var terrain := Terrain.new()
+	_expect(terrain.dimensions() == Terrain.FINE_SIZE and terrain.cell_size() == 0.5,
+		"The default terrain doubles the resolution on all three axes")
+	_expect(Vector3(terrain.dimensions()) * terrain.cell_size() == Vector3(Terrain.SIZE),
+		"The refined map keeps the same physical extent")
+	_expect(terrain.is_air(Vector3i(5, 6, 4)) and terrain.is_earth(Vector3i(5, 7, 4)),
+		"A chamber shoulder occupies half of an original cell height")
+	_expect(terrain.is_air(Vector3i(5, 6, 4)) and terrain.is_earth(Vector3i(5, 6, 7)),
+		"The chamber can vary in depth at the finer resolution")
+	var food := World.FINE_SOURCES[0]
+	_expect(_reachable(terrain, World.FINE_DEPOT, food) and _reachable(terrain, food, World.FINE_DEPOT),
+		"The finer starter passage connects the depot to the surface in both directions")
+	var lower := Vector3i(16, 7, 7)
+	var upper := Vector3i(16, 12, 7)
+	for target: Vector3i in Terrain.FINE_SHAFT:
+		_expect(terrain.movement_support(target + Vector3i.DOWN, target) == Vector3i.ZERO,
+			"An unexcavated face blocks movement")
+		_expect(terrain.excavate(target + Vector3i.DOWN, target), "Workers can excavate each fine voxel individually")
+	_expect(terrain.clear_contact(lower, upper), "The small shaft opens a direct passage between galleries")
+	_expect(_reachable(terrain, lower, upper), "The direct passage is walkable")
+	_expect(terrain.movement_support(upper, Terrain.FINE_SHAFT.back()) != Vector3i.ZERO,
+		"Workers can enter the newly opened shaft from above")
+	_expect(terrain.changed_blocks(0).size() < terrain.changed_blocks(-1).size(),
+		"Fine excavations rebuild only the affected blocks")
+
+
+func _check_continuous_steering() -> void:
+	var terrain := Terrain.new(Terrain.CONNECTED_LAYOUT)
 	var shaft := terrain.surface_exit()
 	var lip := shaft + Vector3i.UP
 	var home := lip + Vector3i.RIGHT
@@ -216,13 +244,13 @@ func _check_starter_route(seed: int) -> void:
 	for tick: int in 500:
 		world.step()
 		for pose: Dictionary in world.read_view().workers:
-			if reached_surface == 0 and pose.position.y >= 9.9:
+			if reached_surface == 0 and pose.position.y >= 19.9:
 				reached_surface = tick + 1
-			if carried_back == 0 and pose.cargo == 0 and pose.position.y < 3.0:
+			if carried_back == 0 and pose.cargo == 0 and pose.position.y < 6.0:
 				carried_back = tick + 1
 			_expect(_has_body_clearance(terrain, pose.position), "Workers stay in open terrain on the starter route")
-	_expect(reached_surface > 0 and reached_surface <= 100 and carried_back > reached_surface,
-		"Without a dig command, workers reach the surface within 5 seconds and return with honeydew")
+	_expect(reached_surface > 0 and reached_surface <= 260 and carried_back > reached_surface,
+		"Without a dig command, workers reach the surface within 13 seconds and return with honeydew")
 	_expect(world.read_view().opened == 0, "The starter route requires no excavation")
 	print("3D starter route seed %d · surface tick %d · honeydew in starting gallery tick %d" % [seed, reached_surface, carried_back])
 
@@ -231,10 +259,10 @@ func _check_persistence() -> void:
 	var file_path := "user://nest-3d-test-%d.save" % OS.get_process_id()
 	var session := Session.new(SaveFile.new(file_path))
 	session.set_marked(true)
-	for tick: int in 120:
+	for tick: int in 350:
 		session.step()
 	var state := session._world.capture()
-	_expect(state.opened.size() == 2, "The save fixture contains both excavations")
+	_expect(state.opened.size() == Terrain.FINE_SHAFT.size(), "The save fixture contains all four excavations")
 	_expect(session.save() == OK, "The 3D save adapter writes the test colony")
 	var loaded := Session.new(SaveFile.new(file_path))
 	_expect(loaded.load_saved() == OK and state == loaded._world.capture(), "Save/load preserves the terrain, memory and state")
@@ -269,6 +297,15 @@ func _check_persistence() -> void:
 	var old_surface := World.restore(surface_world.capture())
 	_expect(old_surface != null and old_surface.capture() == surface_world.capture(),
 		"Earlier surface maps still restore with their original excavation state")
+	var connected_world := World.new(42, 22, Terrain.CONNECTED_LAYOUT)
+	connected_world.set_marked(true)
+	for tick: int in 230:
+		connected_world.step()
+	var connected_state := connected_world.capture()
+	var restored_connected := World.restore(connected_state)
+	_expect(restored_connected != null and restored_connected.capture() == connected_state
+		and restored_connected.read_geometry(-1).cell_size == 1.0,
+		"The previous connected layout retains its exact excavation and worker coordinates")
 	state.loose = -1
 	_expect(World.restore(state) == null, "Impossible soil totals are rejected")
 	DirAccess.remove_absolute(file_path)

@@ -75,28 +75,28 @@ func _ready() -> void:
 		_stocks.append(_make_sprite(Vector2i(80, 48), drawing, FOOD_SCALE))
 
 
-func present_surface(extent: Vector3i, exit: Vector3i) -> void:
+func present_surface(width: float, ground_y: float, mouth_x: float) -> void:
 	if _surface != null:
 		_surface.hide()
 		_surface.queue_free()
 	var drawing := SurfaceDrawing.new()
-	drawing.width = roundi(extent.x * SURFACE_SCALE)
-	if exit.x >= 0:
-		drawing.mouth_x = (exit.x + 0.5) * SURFACE_SCALE
+	drawing.width = roundi(width * SURFACE_SCALE)
+	if mouth_x >= 0.0:
+		drawing.mouth_x = (mouth_x + 0.5) * SURFACE_SCALE
 	_surface = _make_sprite(Vector2i(drawing.width, SURFACE_HEIGHT), drawing, SURFACE_SCALE)
-	_surface.position = Vector3((extent.x - 1) * 0.5,
-		extent.y - 0.5 + (SURFACE_HEIGHT * 0.5 - 6) / SURFACE_SCALE, -0.8)
+	_surface.position = Vector3((width - 1.0) * 0.5,
+		ground_y + (SURFACE_HEIGHT * 0.5 - 6) / SURFACE_SCALE, -0.8)
 
 
-func present_food(food: Array, cut_z: float, ground_y: float) -> void:
+func present_food(food: Array, cut_z: float, ground_y: float, half_cell: float) -> void:
 	for index: int in _stocks.size():
 		var source: Dictionary = food[index]
 		var prop := _stocks[index]
 		# Anchor the original drawing's baseline to the tunnel floor.
-		prop.position = Vector3(source.cell) + Vector3(0, -0.44 + 12.0 / FOOD_SCALE, -0.18)
-		var above := float(source.cell.y) > ground_y
+		prop.position = Vector3(source.position) + Vector3(0, 0.06 - half_cell + 12.0 / FOOD_SCALE, -0.18)
+		var above := float(source.position.y) > ground_y
 		var surface_plant := index == 0 and above
-		prop.visible = surface_plant or ((above or source.cell.z < cut_z) and source.stock > 0)
+		prop.visible = surface_plant or ((above or source.position.z < cut_z) and source.stock > 0)
 		var fraction: float = source.fullness
 		var drawing := _stock_canvases[index]
 		if drawing.fraction != fraction or drawing.surface_plant != surface_plant:

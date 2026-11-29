@@ -7,6 +7,9 @@ const FADE := 0.96
 const MIN_STRENGTH := 0.0001
 
 var _strength: Dictionary[Vector3i, float] = {}
+var _air_neighbors: Dictionary[Vector3i, Array] = {}
+var _terrain: Terrain
+var _terrain_revision := -1
 
 
 func at(cell: Vector3i) -> float:
@@ -19,15 +22,17 @@ func deposit(cell: Vector3i) -> void:
 
 
 func diffuse(terrain: Terrain) -> void:
+	if terrain != _terrain or terrain.revision() != _terrain_revision:
+		_air_neighbors.clear()
+		_terrain = terrain
+		_terrain_revision = terrain.revision()
 	var next: Dictionary[Vector3i, float] = {}
 	for cell: Vector3i in _strength:
 		var portion := _strength[cell] * FADE
 		var retained := portion
-		for offset: Vector3i in Terrain.FACES:
-			var neighbor := cell + offset
-			if terrain.is_air(neighbor):
-				next[neighbor] = next.get(neighbor, 0.0) + portion * SPREAD
-				retained -= portion * SPREAD
+		for neighbor: Vector3i in _neighbors(cell, terrain):
+			next[neighbor] = next.get(neighbor, 0.0) + portion * SPREAD
+			retained -= portion * SPREAD
 		next[cell] = next.get(cell, 0.0) + retained
 	for cell: Vector3i in next.keys():
 		if next[cell] < MIN_STRENGTH:
@@ -35,6 +40,17 @@ func diffuse(terrain: Terrain) -> void:
 		else:
 			next[cell] = minf(next[cell], MAX_STRENGTH)
 	_strength = next
+
+
+func _neighbors(cell: Vector3i, terrain: Terrain) -> Array[Vector3i]:
+	if not _air_neighbors.has(cell):
+		var adjacent: Array[Vector3i] = []
+		for offset: Vector3i in Terrain.FACES:
+			var neighbor := cell + offset
+			if terrain.is_air(neighbor):
+				adjacent.append(neighbor)
+		_air_neighbors[cell] = adjacent
+	return _air_neighbors[cell]
 
 
 func read_values() -> Dictionary[Vector3i, float]:

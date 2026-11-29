@@ -20,6 +20,7 @@ var position: Vector3:
 		var remaining := 1.0 - _progress
 		return Vector3(cell) + Vector3(_target - cell) * _progress + _bend * (3.0 * _progress * remaining * remaining)
 
+var _cell_size: float
 var _target: Vector3i
 var _previous: Vector3i
 var _progress := 0.0
@@ -39,7 +40,8 @@ var _path: Array[Vector3i] = []
 var _memory: Array[Vector3i] = []
 
 
-func _init(individual_id: int, design: BodyDesign, home: Vector3i) -> void:
+func _init(individual_id: int, design: BodyDesign, home: Vector3i, cell_size: float = 1.0) -> void:
+	_cell_size = cell_size
 	id = individual_id
 	body = design
 	cell = home
@@ -61,10 +63,13 @@ func tick() -> bool:
 	if cell == _target:
 		return false
 	var distance := Vector3(cell).distance_to(Vector3(_target))
-	var stride := minf(0.23 if body.mode == BodyDesign.Mode.LIGHT else 0.18, distance * (1.0 - _progress))
+	var stride := (0.23 if body.mode == BodyDesign.Mode.LIGHT else 0.18) / _cell_size
+	if _cell_size < 1.0:
+		# Use equal strides over short links, so the last tick does not look like a stop.
+		stride = distance / maxf(1.0, roundf(distance / stride))
 	var before := position
 	_progress = minf(1.0, _progress + stride / distance)
-	_travel += before.distance_to(position)
+	_travel += before.distance_to(position) * _cell_size
 	if _progress < 1.0 - 0.000001:
 		return false
 	_previous = cell
@@ -349,7 +354,7 @@ static func restore(data: Dictionary, terrain: Terrain, home: Vector3i) -> Spati
 		or not _valid_path(data.get("memory"), terrain, home)
 	):
 		return null
-	var worker := new(data.id, BodyDesign.new(data.body), home)
+	var worker := new(data.id, BodyDesign.new(data.body), home, terrain.cell_size())
 	worker.cell = data.cell
 	worker._target = data.target
 	worker._previous = data.previous

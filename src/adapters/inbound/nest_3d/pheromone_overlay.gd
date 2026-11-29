@@ -15,7 +15,7 @@ func _ready() -> void:
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-func present(values: Dictionary, cut_z: float, ground_y: float) -> void:
+func present(values: Dictionary, cut_z: float, ground_y: float, cell_size: float = 1.0) -> void:
 	if not visible:
 		return
 	var shown: Dictionary[Vector3i, float] = {}
@@ -27,11 +27,12 @@ func present(values: Dictionary, cut_z: float, ground_y: float) -> void:
 		mesh = null
 		return
 
+	var half_cell := cell_size * 0.5
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for cell: Vector3i in shown:
 		var intensity := shown[cell]
-		var center := Vector3(cell)
+		var center := (Vector3(cell) + Vector3.ONE * 0.5) * cell_size - Vector3.ONE * 0.5
 		for index: int in SECTION_AXES.size():
 			var side := SECTION_AXES[index]
 			var next := SECTION_AXES[(index + 1) % SECTION_AXES.size()]
@@ -41,11 +42,11 @@ func present(values: Dictionary, cut_z: float, ground_y: float) -> void:
 			# empty neighbors, with no overlay geometry crossing into rock.
 			var corner := minf(minf(edge, next_edge), shown.get(cell + side + next, 0.0))
 			_add_vertex(surface, center, intensity)
-			_add_vertex(surface, center + Vector3(side) * 0.5, edge)
-			_add_vertex(surface, center + Vector3(side + next) * 0.5, corner)
+			_add_vertex(surface, center + Vector3(side) * half_cell, edge)
+			_add_vertex(surface, center + Vector3(side + next) * half_cell, corner)
 			_add_vertex(surface, center, intensity)
-			_add_vertex(surface, center + Vector3(side + next) * 0.5, corner)
-			_add_vertex(surface, center + Vector3(next) * 0.5, next_edge)
+			_add_vertex(surface, center + Vector3(side + next) * half_cell, corner)
+			_add_vertex(surface, center + Vector3(next) * half_cell, next_edge)
 	mesh = surface.commit()
 
 

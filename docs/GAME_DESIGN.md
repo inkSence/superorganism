@@ -34,7 +34,9 @@ begonnener Brut.
 ## Darstellung und Bedienung
 
 Eine orthografische Seitenkamera zeigt den Innenraum des räumlichen Baus
-im Querschnitt. Die bis zu drei Zellen tiefen Gänge verbinden höhere Kammern.
+im Querschnitt. Schmale Gänge verbinden höhere Kammern. Die Zellen des
+Standardbaus haben auf jeder Achse die halbe Kantenlänge des früheren
+Rasters. Damit lassen sich Gangränder und Grabstellen feiner abstufen.
 Schatten an den Kanten machen die Öffnungen sichtbar. Über dem Erdreich
 stehen Gräser, Blüten und Blattlauspflanzen. Die sammelbaren Vorräte sind
 dort dargestellt, wo sie im Bau tatsächlich aufgenommen werden. Ziehen verschiebt den Ausschnitt, Mausrad und Pinch zoomen.
@@ -49,7 +51,7 @@ Die mintfarbene **Pheromonspur** ist standardmäßig sichtbar. Sie wird
 heller, wo mehr Pheromone vorhanden sind, und verblasst mit abnehmender
 Konzentration. Der Schalter blendet sie bei Bedarf aus.
 Mit **Schacht graben** lässt sich eine zweite Verbindung zwischen
-den beiden Ebenen öffnen. Arbeiterinnen tragen die beiden Erdschichten
+den beiden Ebenen öffnen. Arbeiterinnen tragen vier kleine Erdschichten
 einzeln ab und bringen die Erde in die Kammer.
 Nektar und Honigtau übernehmen beim Transport die Farbtöne der
 Legende. [ADR 0007](adr/0007-volumetric-nest.md)

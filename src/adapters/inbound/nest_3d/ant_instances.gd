@@ -2,6 +2,7 @@ extends Node3D
 
 var cut_z := 3.49
 var ground_y := INF
+var support_distance := 0.5
 var _previous: Dictionary[int, Dictionary] = {}
 var _current: Dictionary[int, Dictionary] = {}
 var _body: Array[MultiMesh] = []
@@ -66,7 +67,7 @@ func draw(blend: float, animate: bool, camera: Camera3D, ant_pixels: float) -> v
 		var basis := first.slerp(second, blend)
 		var point: Vector3 = before.position.lerp(item.position, blend)
 		var size_factor := float(item.get("size", 1.23 if item.get("body", 0) == 1 else 1.12))
-		var pose := Transform3D(basis, point - basis.y * (0.46 - size_factor * 0.19))
+		var pose := Transform3D(basis, point - basis.y * (support_distance - 0.04 - size_factor * 0.19))
 		pose.basis = pose.basis.scaled(Vector3.ONE * size_factor)
 		if detailed:
 			_draw_detail(index, pose, item, before, blend, animate)
@@ -75,6 +76,8 @@ func draw(blend: float, animate: bool, camera: Camera3D, ant_pixels: float) -> v
 		if item.cargo >= 0:
 			var slot := cargo_counts[item.cargo]
 			var scale_factor := 0.050 if item.cargo < 2 else 0.075
+			if item.cargo == 3:
+				scale_factor *= support_distance * 2.0
 			_cargo[item.cargo].set_instance_transform(slot, _ellipsoid(pose, Vector3(0, -0.018, 0.24), Vector3.ONE * scale_factor))
 			cargo_counts[item.cargo] += 1
 
