@@ -257,13 +257,19 @@ func _check_starter_route(seed: int) -> void:
 
 func _check_persistence() -> void:
 	var file_path := "user://nest-3d-test-%d.save" % OS.get_process_id()
-	var session := Session.new(SaveFile.new(file_path))
+	var save_file := SaveFile.new(file_path)
+	var session := Session.new(save_file)
+	_expect(session.load_saved() == ERR_FILE_NOT_FOUND, "Missing slot returns an error")
+	_expect(session.save() == OK, "The 3D save adapter writes an initial colony")
 	session.set_marked(true)
 	for tick: int in 350:
 		session.step()
 	var state := session._world.capture()
 	_expect(state.opened.size() == Terrain.FINE_SHAFT.size(), "The save fixture contains all four excavations")
-	_expect(session.save() == OK, "The 3D save adapter writes the test colony")
+	_expect(session.save() == OK, "A second save replaces the slot")
+	var oversized := PackedByteArray()
+	oversized.resize(SaveFile.MAX_FILE_BYTES)
+	_expect(save_file.write({"oversized": oversized}) == ERR_INVALID_DATA, "Oversize is rejected before replacement")
 	var loaded := Session.new(SaveFile.new(file_path))
 	_expect(loaded.load_saved() == OK and state == loaded._world.capture(), "Save/load preserves the terrain, memory and state")
 	for tick: int in 150:
@@ -276,8 +282,8 @@ func _check_persistence() -> void:
 		legacy.step()
 	var old_state := legacy.capture()
 	_expect(old_state.schema == 1 and old_state.opened.size() == 2, "The old layout save fixture includes excavated tunnels")
-	var old_world := World.restore(old_state)
-	_expect(old_world != null and old_world.capture() == old_state, "Existing deep nest saves retain their original map and worker paths")
+	_expect(save_file.write(old_state) == OK and loaded.load_saved() == OK and loaded._world.capture() == old_state,
+		"Loading an existing deep nest retains its original map and worker paths")
 	var gallery_world := World.new(42, 22, Terrain.GALLERIES_LAYOUT)
 	for tick: int in 120:
 		gallery_world.step()
@@ -308,6 +314,18 @@ func _check_persistence() -> void:
 		"The previous connected layout retains its exact excavation and worker coordinates")
 	state.loose = -1
 	_expect(World.restore(state) == null, "Impossible soil totals are rejected")
+	var prior := loaded._world.capture()
+	var file := FileAccess.open(file_path, FileAccess.WRITE)
+	file.store_var({"version": SaveFile.FORMAT_VERSION + 1, "colony": {}})
+	file.close()
+	_expect(loaded.load_saved() == ERR_UNAVAILABLE, "Unknown save format is rejected")
+	_expect(save_file.write(state) == OK and loaded.load_saved() == ERR_FILE_CORRUPT, "Invalid domain data is rejected")
+	file = FileAccess.open(file_path, FileAccess.WRITE)
+	file.store_32(100)
+	file.store_32(1)
+	file.close()
+	_expect(loaded.load_saved() == ERR_FILE_CORRUPT, "Truncated data is rejected")
+	_expect(loaded._world.capture() == prior, "Failed loads preserve the running 3D colony")
 	DirAccess.remove_absolute(file_path)
 
 

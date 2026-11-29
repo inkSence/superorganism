@@ -26,14 +26,14 @@ die mintfarbene Duftspur ein oder aus. Daneben bietet die Ansichtenauswahl
 **Futtersymbole** markiert bei Bedarf Arbeiterinnen auf dem Rückweg
 mit Nektar, Honigtau oder Insektennahrung.
 Ältere 3D-Spielstände öffnen ihr bisheriges Layout. Die tiefe Variante
-verfügt über einen Tiefenregler. **Neustart** öffnet den neuen Bau. **Zur 2D-Kolonie** öffnet die
-bisherige 2D-Version und ihre Spielstände.
+verfügt über einen Tiefenregler. **Neustart** öffnet den neuen Bau.
+2D-Spielstände lassen sich weiterhin mit dem Git-Stand `last-2d` öffnen.
 [Entwicklungsstand](docs/DEVELOPMENT_STATUS.md)
 
 Entwickelt wird auf Linux mit Godot 4 und typisiertem GDScript. Der technische
 Prototyp soll auf Linux und als Webexport in Safari auf dem iPhone SE 2020
-laufen. In der 2D-Kolonie öffnet **Techniktest** den bisherigen Benchmark. Das
-vorläufige Leistungsziel sind 1.000 individuell simulierte Ameisen bei
+laufen. Der 3D-Benchmark ist über den Editor aufrufbar. Das vorläufige
+Leistungsziel sind 1.000 individuell simulierte Ameisen bei
 mindestens 30 FPS. [Roadmap und Abnahme](docs/ROADMAP.md)
 
 Mit Godot 4.7.2 startest du im Projektverzeichnis mit `godot --path .`.

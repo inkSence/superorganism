@@ -6,7 +6,7 @@ const MAX_FILE_BYTES := 2 * 1024 * 1024
 var _path: String
 
 
-func _init(path: String = "user://colony.save") -> void:
+func _init(path: String) -> void:
 	_path = path
 
 

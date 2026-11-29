@@ -24,7 +24,7 @@
 
 | Etappe | Umfang |
 | --- | --- |
-| Technischer Prototyp | Einfache 2D-Welt, individuelle Ameisen, Bewegung mit lokalen Regeln, ein Pheromonfeld, rudimentäre Grafik, Touch zum Verschieben und Zoomen und konfigurierbare Population. Simulation und Rendering messen. Ausführung unter Linux und als Godot-Webexport auf dem iPhone SE 2020. |
+| Technischer Prototyp | Einfacher räumlicher Testbau, individuelle Ameisen, Bewegung mit lokalen Regeln, ein Pheromonfeld, rudimentäre Grafik, Touch zum Verschieben und Zoomen und konfigurierbare Population. Simulation und Rendering messen. Ausführung unter Linux und als Godot-Webexport auf dem iPhone SE 2020. |
 | Erste spielbare Version | Nahrungssuche und Transport, individuelle Energie, Pheromonkommunikation, Fortpflanzung und individuelle Entwicklung. Einfache Änderungen an Körpermerkmalen und Verhaltensregeln. Ein lokaler Spielstand. Ziel ist Wachstum bei nachhaltig gesicherter Versorgung. |
 
 Das vorläufige Leistungsziel des technischen Prototyps sind 1.000 individuell

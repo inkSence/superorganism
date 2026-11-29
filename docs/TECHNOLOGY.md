@@ -44,31 +44,15 @@ für den lokalen Pfad zum Editor. Vom Projektverzeichnis aus starten und prüfen
 
 ```bash
 godot --path .
-godot --headless --path . --script res://tests/simulation_test.gd
-godot --headless --path . --script res://tests/view_test.gd
-godot --headless --path . --script res://tests/colony_domain_test.gd
-godot --headless --path . --script res://tests/colony_view_test.gd
-godot --headless --path . --script res://tests/colony_save_test.gd
-godot --headless --path . --script res://tests/colony_game_test.gd
-godot --headless --path . --script res://tests/natural_worker_test.gd
-godot --headless --path . --script res://tests/p1_individuals_test.gd
-godot --headless --path . --script res://tests/excavation_test.gd
-godot --headless --path . --script res://tests/nest_life_test.gd
-godot --headless --path . --script res://tests/terrain_fine_test.gd
-godot --headless --path . --script res://tests/nutrition_test.gd
-godot --headless --path . --script res://tests/fine_colony_test.gd
-godot --headless --path . --script res://tests/micro_colony_test.gd
 godot --headless --path . --script res://tests/nest_3d_test.gd
 godot --headless --path . --script res://tests/nest_3d_game_test.gd
 godot --headless --path . --script res://tests/nest_3d_benchmark.gd
 godot --path . --script res://tests/nest_3d_benchmark.gd -- --render
-godot --headless --path . --script res://tests/biological_experiments.gd -- --ticks=2400 --strict
-godot --headless --path . --script res://tests/simulation_benchmark.gd
 ```
 
-Der Offline-Benchmark misst für 100 und 1.000 Ameisen jeweils drei Fenster
-zu 1.200 Ticks und verarbeitet sie ohne Echtzeitdrossel. `-- --smoke` führt
-stattdessen einen kurzen Lauf zu je 200 Messticks aus.
+Der 3D-Benchmark misst für je 100 und 1.000 Arbeiterinnen die Tickzeiten
+über 360 Ticks sowie den Mesh-Aufbau. Der optionale grafische Lauf misst
+in der normalen Spielszene Bildzeiten, abgeschlossene Ticks und Rückstand.
 
 ```bash
 mkdir -p build/linux build/web
@@ -79,11 +63,9 @@ godot --headless --path . --export-release Web build/web/index.html
 
 Der gesamte Ordner `build/web/` wird statisch ausgeliefert. Für das iPhone
 eine dort erreichbare HTTPS-Adresse verwenden und die Seite in Safari im
-Querformat öffnen. Im Spiel führt **Techniktest** zur Messansicht. Sie misst
-nach ihrem Start automatisch. Für die Vergleichsmessung einmal normal und
-einmal mit **Nur Darstellung** starten.
-Kameraänderungen und Hintergrundwechsel unterbrechen die Messung. Ein neuer
-Start stellt die Gesamtansicht wieder her. [Messprotokoll](ROADMAP.md#messprotokoll)
+Querformat öffnen. Der reguläre Export dient dem Test von Start, Touch und
+Speichern. Die Abnahmemessung auf dem Gerät erfordert einen instrumentierten
+3D-Webbuild. [Messprotokoll](ROADMAP.md#messprotokoll)
 
 Für einen Desktop-Browsertest lokal ausführen und `http://127.0.0.1:8000/`
 öffnen.

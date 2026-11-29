@@ -36,10 +36,11 @@ Der Adapter kann die Oberfläche daraus erneut erzeugen.
 ## Folgen
 
 Diese Entscheidung ersetzt die frühere 2D- und 2.5D-Festlegung für die
-Weiterentwicklung der Spielwelt. Die bestehende 2D-Kolonie bleibt über
-die Spieloberfläche erreichbar und verwendet ihre bisherigen Spielstände.
-Der 3D-Bau nutzt einen separaten Spielstand. Eine Übersetzung gespeicherter
-2D-Kolonien erfordert Entscheidungen über Ganglage, Tiefe und Kontakte.
+Weiterentwicklung der Spielwelt. Der räumliche Bau ist der einzige
+Spielmodus. Der Git-Tag `last-2d` markiert die letzte Fassung mit beiden
+Modi und den zugehörigen Tests. Der räumliche Bau lädt weiterhin
+`user://colony-3d.save`. Frühere 2D-Spielstände in `user://colony.save`
+bleiben mit dem archivierten Stand nutzbar.
 
 Der Standardbau verwendet 40 × 20 × 10 Zellen mit halber Kantenlänge
 bei konstanter Kartengröße. Zwischen Vorder- und Rückwand liegen maximal

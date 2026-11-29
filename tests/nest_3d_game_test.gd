@@ -2,7 +2,7 @@ extends SceneTree
 
 const World = preload("res://src/domain/nest_3d/nest_world.gd")
 const Terrain = preload("res://src/domain/nest_3d/volume_terrain.gd")
-const Game = preload("res://src/bootstrap/game_modes.tscn")
+const SimulationClock = preload("res://src/application/simulation_clock.gd")
 
 var _failed := 0
 
@@ -12,9 +12,14 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var game := Game.instantiate()
-	root.add_child(game)
-	var nest = game._spatial
+	_check_fixed_step_clock()
+	var error := change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+	if error != OK:
+		push_error("The configured main scene could not start.")
+		quit(1)
+		return
+	await scene_changed
+	var nest = current_scene
 	await _frames()
 	_expect(nest._session.read_view().tick > 0, "The normal entry starts the 3D nest")
 	_expect(nest._scene.revision == 0 and not nest._scene._surfaces.is_empty(), "The 3D adapter receives initial block geometry")
@@ -83,13 +88,6 @@ func _run() -> void:
 		"The objective shows the completed excavation")
 	_check_colony_metrics(nest)
 	_expect(nest._sugar_metric.value.text != initial_sugar, "Sugar deliveries update the displayed reserve")
-	var finished_tick: int = nest._session.read_view().tick
-	nest.legacy_requested.emit()
-	await _frames()
-	_expect(game._legacy.visible and game._legacy._session.read_view().tick > 0, "The previous colony is accessible")
-	game._legacy._view.spatial_requested.emit()
-	await _frames()
-	_expect(nest.visible and nest._session.read_view().tick == finished_tick, "Switching back preserves the paused 3D world")
 	nest._session._world = World.new(42, 22, 1)
 	nest._refresh(true)
 	_expect(nest._legacy_cut.visible and nest._slice.value == 13, "A deep-layout save opens with a depth selector")
@@ -104,6 +102,21 @@ func _run() -> void:
 	if _failed == 0:
 		print("3D game entry and observation tests passed.")
 	quit(0 if _failed == 0 else 1)
+
+
+func _check_fixed_step_clock() -> void:
+	var clock := SimulationClock.new()
+	var ticks: Array[int] = []
+	var advance_tick := func() -> void: ticks.append(ticks.size())
+	var tick_seconds := SimulationClock.TICK_SECONDS
+	_expect(clock.advance(tick_seconds * 0.75, advance_tick) == 0, "Partial time does not advance.")
+	_expect(clock.advance(tick_seconds * 9.5, advance_tick) == 8, "A stalled frame advances at most eight ticks.")
+	_expect(clock.backlog() == 2 and ticks.size() == 8, "The unprocessed whole ticks stay pending.")
+	_expect(clock.advance(0.0, advance_tick) == 2, "An update can process retained ticks without new time.")
+	_expect(clock.backlog() == 0 and ticks.size() == 10, "Draining pending ticks preserves the fractional remainder.")
+	_expect(clock.advance(tick_seconds * 0.5, advance_tick) == 0, "The remaining fraction does not overspend.")
+	_expect(clock.advance(tick_seconds * 0.25, advance_tick) == 1, "Fractions accumulate to a whole tick.")
+	_expect(ticks.size() == 11 and clock.backlog() == 0, "Each due tick executes exactly once.")
 
 
 func _check_analysis(nest: Control) -> void:

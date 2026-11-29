@@ -1,6 +1,6 @@
 extends SceneTree
 
-const Game = preload("res://src/bootstrap/game_modes.tscn")
+const Game = preload("res://src/bootstrap/nest_3d.tscn")
 const World = preload("res://src/domain/nest_3d/nest_world.gd")
 const Mesher = preload("res://src/adapters/inbound/nest_3d/terrain_mesh.gd")
 const TICKS := 360
@@ -65,7 +65,7 @@ func _render() -> void:
 	var game := Game.instantiate()
 	root.add_child(game)
 	for count: int in [100, 1000]:
-		await _measure_render(game._spatial, count)
+		await _measure_render(game, count)
 	quit()
 
 

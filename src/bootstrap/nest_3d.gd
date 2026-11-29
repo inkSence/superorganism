@@ -1,7 +1,5 @@
 extends Control
 
-signal legacy_requested
-
 const Session = preload("res://src/application/nest_3d_session.gd")
 const SaveFile = preload("res://src/adapters/outbound/colony_save_file.gd")
 const Clock = preload("res://src/application/simulation_clock.gd")
@@ -50,7 +48,6 @@ var _food_badges: CheckButton
 var _activity_legend: HBoxContainer
 var _crop_legend: Label
 var _paused := false
-var _active := true
 var _last_time := 0
 var _last_trail_tick := -TRAIL_REFRESH_TICKS
 
@@ -65,13 +62,6 @@ func _ready() -> void:
 	_reset_time(true)
 
 
-func activate(enabled: bool) -> void:
-	_active = enabled
-	visible = enabled
-	set_process(enabled)
-	_reset_time(enabled)
-
-
 func _reset_time(active: bool) -> void:
 	_last_time = Time.get_ticks_usec()
 	if not active:
@@ -82,7 +72,7 @@ func _process(delta: float) -> void:
 	var now := Time.get_ticks_usec()
 	var seconds := (now - _last_time) / 1000000.0
 	_last_time = now
-	var running := _foreground.active and _active and not _paused
+	var running := _foreground.active and not _paused
 	if running and _clock.advance(seconds, _session.step) > 0:
 		_refresh()
 	_scene.animate(delta, running)
@@ -186,7 +176,6 @@ func _build_ui() -> void:
 	_panel.add_child(time_controls)
 	_pause = _button("Pause", _toggle_pause, time_controls)
 	_button("Neustart", _restart, time_controls)
-	_button("Zur 2D-Kolonie", legacy_requested.emit)
 	_feedback = UIStyle.label("Ziehen verschiebt den Schnitt.\nMausrad oder Pinch zoomt.", 13, UIStyle.MUTED, true)
 	_panel.add_child(_feedback)
 
