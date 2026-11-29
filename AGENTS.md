@@ -33,41 +33,64 @@ Diese Hinweise gelten für das gesamte Projekt Superorganism.
 
 ## Architektur und Domänenmodell
 
-- Befolge die [hexagonale Architektur](docs/ARCHITECTURE.md). Abhängigkeiten
-  zeigen von Adaptern zur Anwendung und von der Anwendung zur Domäne. Die Domäne
-  kennt weder Anwendung noch UI, Rendering, Persistenz, konkrete Adapter oder den
-  Godot-Szenenbaum. Invertiere technische Abhängigkeiten an den relevanten Grenzen
-  über Ports. Definiere Ausgangsports in der inneren Schicht, die sie benötigt.
-  Verdrahte Implementierungen in der expliziten Composition Root. Lies vor
-  Änderungen an Architekturgrenzen die zugehörigen [ADRs](docs/adr/).
+### Hexagonale Architektur und Ports
+
+- Halte die Quellcodeabhängigkeiten nach innen gerichtet. Eingangsadapter
+  nutzen den öffentlichen Anwendungsvertrag. Die Anwendung ruft die Domäne
+  auf. Der Kern ruft technische Dienste zur Laufzeit über Ausgangsports auf.
+  Im Quellcode hängt der Kern vom Port ab. Der Ausgangsadapter implementiert
+  ihn. Verdrahte konkrete technische Implementierungen in der Composition Root.
+  Lies vor Änderungen an Architekturgrenzen die zugehörigen ADRs.
+  [Architektur](docs/ARCHITECTURE.md) · [ADR 0003](docs/adr/0003-hexagonal-architecture.md)
+- Definiere Eingangsports in der Application-Schicht. Godot-UI und
+  Headless-Treiber nutzen für denselben Anwendungsfall denselben Vertrag.
+  Übersetze Eingaben und Lebenszyklusaufrufe im Adapter in Anwendungsaufrufe.
+  Trenne zustandsändernde Kommandos von lesenden Abfragen. Eine öffentliche
+  Anwendungsmethode kann als Port dienen. Führe Command- oder Query-Busse nur
+  bei konkretem Bedarf ein.
+- Definiere Ausgangsports in der inneren Schicht, die den Dienst benötigt.
+  Formuliere ihre Operationen nach dem Bedarf des Kerns, etwa einen
+  Spielstand lesen und schreiben. Halte Dateipfade, JSON, Formatversionen
+  und Dateizugriff beim Speicheradapter. Übergib der Anwendung die für den
+  Anwendungsfall relevanten Ergebnisse über den Port.
 - Lege sämtliche Konfigurationsdateien des Spiels unter
   `src/application/config/` ab. Die Application-Schicht übergibt die Werte
   der Domäne beim Erzeugen und Wiederherstellen. Werkzeugeigene Dateien wie
   `project.godot`, `export_presets.cfg` und `.gitignore` bleiben an den von den
   jeweiligen Werkzeugen vorgesehenen Orten.
 - Halte Godot austauschbar. Verwende für neue Domänen- und Anwendungslogik
-  sowie ihre Ports engine-neutrale Verträge und Datentypen. Halte
-  Godot-spezifische APIs, Szenen, Ressourcen und Engine-Typen in den Adaptern
-  und der Composition Root. Übersetze Engine-Typen an der Adaptergrenze in
-  fachliche Werte oder einfache Daten. Führe Eingabe, Rendering, Engine-Zeit
-  und Dateizugriff über diese Grenze.
+  sowie ihre Ports engine-neutrale Ein- und Ausgabetypen, einschließlich
+  Fehlern und Statuswerten. Halte Godot-spezifische APIs, Szenen, Ressourcen
+  und Engine-Typen in den Adaptern und der Composition Root.
+  Übersetze Engine-Typen an der Adaptergrenze in fachliche Werte oder einfache
+  Daten. Führe Eingabe, Rendering, Engine-Zeit und Dateizugriff über diese Grenze.
 - Baue bereits vorhandene Godot-spezifische Typen und APIs im Kern bei
   fachlich passenden Änderungen schrittweise ab. Halte die Spielregeln und
   ihre Tests so, dass sie sich beim Wechsel der Engine übernehmen lassen.
   [ADR 0003](docs/adr/0003-hexagonal-architecture.md)
+
+### Fachliches Verhalten und Zustandsbesitz
+
+- Application Services koordinieren Anwendungsfälle und delegieren
+  Fachregeln an die Domäne. Die Domäne bleibt unabhängig von Anwendung, UI,
+  Rendering, Speicherformaten, konkreten Adaptern und Godot-Szenenbaum.
+  Der Darstellungsadapter übersetzt Abfragedaten in Anzeige und Animation.
 - Lege biologische Regeln und Invarianten in die zuständigen Entities,
   Value Objects oder Aggregates. Bevorzuge fachliche Operationen nach Tell, Don't
   Ask und Komposition gegenüber Vererbung. Vermeide rein datenhaltende Entitäten
   und überflüssige Getter und Setter. Nutze Domain Services nur für fachliche
-  Regeln ohne passenden Besitzer. Application Services koordinieren Anwendungsfälle.
+  Regeln ohne passenden Besitzer.
 - Nutze taktische DDD-Pattern gezielt, einschließlich Domain Events, Factories
   und Repositories, wenn sie konkrete Modellierungsaufgaben lösen. Trenne
   Domain Models, Persistence Models, Read Models und Presentation Models. Mappe
-  bei Bedarf an der zuständigen Grenze und halte Persistenzlogik aus der Domäne.
-- Der Simulationskern besitzt den autoritativen Zustand. Liefere an UI und
-  Renderer gezielte Lesedaten ohne veränderbare Referenzen auf den Kernzustand.
-  Leite Änderungswünsche als Kommandos an die Anwendung weiter. Führe fachliche
-  Änderungen über das zuständige Domänenobjekt aus.
+  bei Bedarf an der zuständigen Grenze. Der Speicheradapter prüft Struktur und
+  Format, die Domäne prüft die fachliche Gültigkeit des wiederhergestellten
+  Zustands. [ADR 0005](docs/adr/0005-model-boundaries.md)
+- Gib jedem fachlichen Zustand einen eindeutigen Besitzer. Führe Änderungen
+  über dessen fachliche Operationen aus. Halte etwa den individuellen
+  Energiehaushalt bei der Ameise und die Bilanz für Erdmaterial beim Nestbau.
+  Liefere UI und Renderer gezielte Lesedaten über den Eingangsport ohne
+  veränderbare Referenzen auf den Simulationszustand.
 - Modelliere biologische Zustände und Entwicklung pro Individuum.
   Das Rich Domain Model hat zunächst Vorrang vor einem generischen ECS. Nutze
   datenorientierte Verfahren, wo sie fachlich passen oder reproduzierbare
@@ -105,7 +128,9 @@ Diese Hinweise gelten für das gesamte Projekt Superorganism.
   eine geänderte Spielregel oder ein konkreter Fehler durch die vorhandenen
   Tests nicht abgedeckt ist.
 - Prüfe Fachregeln und Invarianten ohne Godot-Szenenbaum. Prüfe bei Änderungen
-  an Anwendungsgrenzen den betroffenen Anwendungsfall mit geeigneten Testadaptern.
+  an Architekturgrenzen die Abhängigkeitsrichtung und die Engine-Neutralität
+  der Vertragsdaten. Rufe den betroffenen Anwendungsfall im Test über seinen
+  Eingangsport auf und ersetze externe Dienste bei Bedarf durch Testadapter.
 - Mache automatisierte Simulationstests reproduzierbar. Vergleiche vor und nach
   einer Optimierung Laufzeiten und fachliche Referenzwerte unter vergleichbaren
   Bedingungen. Prüfe mobile Annahmen früh auf dem Referenzgerät.
