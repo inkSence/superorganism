@@ -2,6 +2,9 @@
 
 ## Aktuell · Selbstorganisierter 3D-Nestbau
 
+- Das konfigurierte Grabtempo `EARTHWORK_SPEED = 1000.0` setzt die
+  zeitgesteuerten Nestbauschritte auf je einen Simulationstick. Der
+  Erdtransport folgt seiner eigenen Laufgeschwindigkeit.
 - Die Nestbau-Konfiguration liegt unter `src/application/config/`.
   Die Anwendung übergibt Tempo und Grabtiefe beim Start und beim Laden.
   Der 3D-Starttest prüft beide Pfade. Grab-, Gründungs- und 3D-Domänentests
