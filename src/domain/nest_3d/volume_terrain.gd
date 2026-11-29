@@ -1,0 +1,176 @@
+extends RefCounted
+
+const SIZE := Vector3i(20, 10, 18)
+const BLOCK_SIZE := 6
+const BODY_RADIUS := 0.32
+const NO_CELL := Vector3i(-1, -1, -1)
+const FACES: Array[Vector3i] = [
+	Vector3i.RIGHT, Vector3i.LEFT, Vector3i.FORWARD, Vector3i.BACK, Vector3i.UP, Vector3i.DOWN,
+]
+const SUPPORT_NORMALS: Array[Vector3i] = [
+	Vector3i.UP, Vector3i.RIGHT, Vector3i.LEFT, Vector3i.FORWARD, Vector3i.BACK,
+]
+const DIAGONALS: Array[Vector3i] = [
+	Vector3i(1, 0, 1), Vector3i(-1, 0, 1), Vector3i(1, 0, -1), Vector3i(-1, 0, -1),
+]
+
+# Revision zero is the seeded test layout. Each later revision adds one excavation.
+var _opened: Array[Vector3i] = []
+var _openings: Dictionary[Vector3i, bool] = {}
+
+
+func inside(cell: Vector3i) -> bool:
+	return cell.x >= 0 and cell.y >= 0 and cell.z >= 0 and cell.x < SIZE.x and cell.y < SIZE.y and cell.z < SIZE.z
+
+
+func is_air(cell: Vector3i) -> bool:
+	return _initial_air(cell) or _openings.has(cell)
+
+
+func is_earth(cell: Vector3i) -> bool:
+	return inside(cell) and not is_air(cell)
+
+
+func can_excavate(stand: Vector3i, target: Vector3i) -> bool:
+	return (
+		target.y < SIZE.y - 1 and target.y > 0
+		and target.x > 0 and target.x < SIZE.x - 1 and target.z > 0 and target.z < SIZE.z - 1
+		and is_earth(target) and (target - stand).length_squared() == 1
+		and is_air(stand) and support_at(stand) != Vector3i.ZERO
+	)
+
+
+func excavate(stand: Vector3i, target: Vector3i) -> bool:
+	if not can_excavate(stand, target):
+		return false
+	_openings[target] = true
+	_opened.append(target)
+	return true
+
+
+func support_at(cell: Vector3i) -> Vector3i:
+	for normal: Vector3i in SUPPORT_NORMALS:
+		if is_earth(cell - normal):
+			return normal
+	return Vector3i.ZERO
+
+
+func movement_support(from: Vector3i, to: Vector3i) -> Vector3i:
+	var offset := to - from
+	if not is_air(from) or not is_air(to):
+		return Vector3i.ZERO
+	if offset.length_squared() == 2 and offset.y == 0:
+		var first := from + Vector3i(offset.x, 0, 0)
+		var second := from + Vector3i(0, 0, offset.z)
+		# The swept body overlaps both side cells at a diagonal corner.
+		if is_air(first) and is_air(second):
+			for cell: Vector3i in [from, first, second, to]:
+				if not is_earth(cell + Vector3i.DOWN):
+					return Vector3i.ZERO
+			return Vector3i.UP
+	if offset.length_squared() != 1:
+		return Vector3i.ZERO
+	# The two air cells contain the full swept body. Both need a common support.
+	for normal: Vector3i in SUPPORT_NORMALS:
+		if Vector3(normal).dot(Vector3(offset)) == 0 and is_earth(from - normal) and is_earth(to - normal):
+			return normal
+	return Vector3i.ZERO
+
+
+func neighbors(cell: Vector3i) -> Array[Vector3i]:
+	var result: Array[Vector3i] = []
+	for offset: Vector3i in FACES:
+		if movement_support(cell, cell + offset) != Vector3i.ZERO:
+			result.append(cell + offset)
+	for offset: Vector3i in DIAGONALS:
+		if movement_support(cell, cell + offset) != Vector3i.ZERO:
+			result.append(cell + offset)
+	return result
+
+
+func clear_contact(from: Vector3i, to: Vector3i) -> bool:
+	# Exact voxel supercover for the local ray, including edge and corner contacts.
+	if not is_air(from) or not is_air(to):
+		return false
+	var delta := to - from
+	var cell := from
+	var increment := delta.sign()
+	var stride := Vector3(INF, INF, INF)
+	for axis: int in 3:
+		if delta[axis] != 0:
+			stride[axis] = 1.0 / absf(delta[axis])
+	var boundary := stride * 0.5
+	while cell != to:
+		var next := minf(boundary.x, minf(boundary.y, boundary.z))
+		var entered: Array[Vector3i] = [cell]
+		for axis: int in 3:
+			if absf(boundary[axis] - next) > 0.00001 or increment[axis] == 0:
+				continue
+			var step := Vector3i.ZERO
+			step[axis] = increment[axis]
+			for index: int in entered.size():
+				var touched := entered[index] + step
+				if not is_air(touched):
+					return false
+				entered.append(touched)
+			boundary[axis] += stride[axis]
+		cell = entered.back()
+	return true
+
+
+func revision() -> int:
+	return _opened.size()
+
+
+func openings() -> Array[Vector3i]:
+	return _opened.duplicate()
+
+
+func changed_blocks(after: int) -> Array[Vector3i]:
+	var result: Array[Vector3i] = []
+	if after < 0:
+		var counts := _block_of(SIZE - Vector3i.ONE) + Vector3i.ONE
+		for z: int in counts.z:
+			for y: int in counts.y:
+				for x: int in counts.x:
+					result.append(Vector3i(x, y, z))
+		return result
+	for index: int in range(after, _opened.size()):
+		var cell := _opened[index]
+		# Meshing reads a one-cell halo, including diagonal blocks at corners.
+		for z: int in range(cell.z - 1, cell.z + 2):
+			for y: int in range(cell.y - 1, cell.y + 2):
+				for x: int in range(cell.x - 1, cell.x + 2):
+					var sample := Vector3i(x, y, z)
+					if not inside(sample):
+						continue
+					var block := _block_of(sample)
+					if block not in result:
+						result.append(block)
+	return result
+
+
+func read_block(block: Vector3i) -> Dictionary:
+	var origin := block * BLOCK_SIZE
+	var extent := (SIZE - origin).min(Vector3i.ONE * BLOCK_SIZE)
+	var samples := extent + Vector3i.ONE * 2
+	var earth := PackedByteArray()
+	earth.resize(samples.x * samples.y * samples.z)
+	for z: int in samples.z:
+		for y: int in samples.y:
+			for x: int in samples.x:
+				if is_earth(origin + Vector3i(x, y, z) - Vector3i.ONE):
+					earth[x + samples.x * (y + samples.y * z)] = 1
+	return {"block": block, "origin": origin, "extent": extent, "earth": earth}
+
+
+static func _block_of(cell: Vector3i) -> Vector3i:
+	@warning_ignore("integer_division")
+	return cell / BLOCK_SIZE
+
+
+static func _initial_air(cell: Vector3i) -> bool:
+	var upper := cell.y in [6, 7] and cell.x >= 2 and cell.x <= 17 and cell.z >= 7 and cell.z <= 9
+	var shaft_approach := cell.y in [2, 3] and cell.x >= 8 and cell.x <= 10 and cell.z >= 2 and cell.z <= 16
+	var chamber := cell.y in [2, 3] and cell.x >= 8 and cell.x <= 14 and cell.z >= 9 and cell.z <= 14
+	return upper or shaft_approach or chamber

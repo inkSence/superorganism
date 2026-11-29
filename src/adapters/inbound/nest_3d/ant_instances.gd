@@ -1,0 +1,185 @@
+extends Node3D
+
+var cut_z := 8.0
+var _previous: Dictionary[int, Dictionary] = {}
+var _current: Dictionary[int, Dictionary] = {}
+var _body: Array[MultiMesh] = []
+var _limbs: MultiMesh
+var _overview: MultiMesh
+var _cargo: Array[MultiMesh] = []
+
+
+func _ready() -> void:
+	for colour: Color in [Color("#291813"), Color("#40241a"), Color("#35201b")]:
+		_body.append(_batch(_sphere(), colour))
+	var rod := CylinderMesh.new()
+	rod.radial_segments = 4
+	rod.rings = 0
+	rod.top_radius = 0.5
+	rod.bottom_radius = 0.5
+	rod.height = 1.0
+	_limbs = _batch(rod, Color("#472b1b"))
+	_overview = _batch(_overview_mesh(rod), Color("#352019"))
+	for colour: Color in [Color("#b4dc9c"), Color("#e3ac6f"), Color("#636b46"), Color("#78533b")]:
+		_cargo.append(_batch(_sphere(), colour))
+
+
+func present(items: Array, reset: bool = false) -> void:
+	var frames: Dictionary[int, Dictionary] = {}
+	for item: Dictionary in items:
+		frames[item.id] = item
+	_previous = _current
+	_current = frames
+	if reset:
+		_previous.clear()
+
+
+func draw(blend: float, animate: bool, camera: Camera3D, ant_pixels: float) -> void:
+	var visible: Array[Dictionary] = []
+	var cargo_counts := PackedInt32Array([0, 0, 0, 0])
+	for item: Dictionary in _current.values():
+		var before: Dictionary = _previous.get(item.id, item)
+		var point: Vector3 = before.position.lerp(item.position, blend)
+		if point.z > cut_z + 0.04:
+			continue
+		if _current.size() > 120 and not camera.is_position_in_frustum(point):
+			continue
+		visible.append(item)
+		if item.cargo >= 0:
+			cargo_counts[item.cargo] += 1
+	# Small figures use a single rigid silhouette with legs and antennae.
+	# A close camera restores articulated animation for the visible group.
+	var detailed := visible.size() <= 120 or (ant_pixels >= 28.0 and visible.size() <= 240)
+	for batch: MultiMesh in _body:
+		_size(batch, visible.size() if detailed else 0)
+	_size(_limbs, visible.size() * 18 if detailed else 0)
+	_size(_overview, 0 if detailed else visible.size())
+	for index: int in _cargo.size():
+		_size(_cargo[index], cargo_counts[index])
+		cargo_counts[index] = 0
+	for index: int in visible.size():
+		var item := visible[index]
+		var before: Dictionary = _previous.get(item.id, item)
+		var first := _pose_basis(before)
+		var second := _pose_basis(item)
+		var basis := first.slerp(second, blend)
+		var point: Vector3 = before.position.lerp(item.position, blend)
+		var pose := Transform3D(basis, point - basis.y * 0.28)
+		var size_factor := float(item.get("size", 1.12 if item.get("body", 0) == 1 else 1.0))
+		pose.basis = pose.basis.scaled(Vector3.ONE * size_factor)
+		if detailed:
+			_draw_detail(index, pose, item, before, blend, animate)
+		else:
+			_overview.set_instance_transform(index, pose)
+		if item.cargo >= 0:
+			var slot := cargo_counts[item.cargo]
+			var scale_factor := 0.050 if item.cargo < 2 else 0.075
+			_cargo[item.cargo].set_instance_transform(slot, _ellipsoid(pose, Vector3(0, -0.018, 0.24), Vector3.ONE * scale_factor))
+			cargo_counts[item.cargo] += 1
+
+
+func _draw_detail(index: int, pose: Transform3D, item: Dictionary, before: Dictionary, blend: float, animate: bool) -> void:
+	_body[0].set_instance_transform(index, _ellipsoid(pose, Vector3(0, 0, -0.175), Vector3(0.093, 0.073, 0.145)))
+	_body[1].set_instance_transform(index, _ellipsoid(pose, Vector3.ZERO, Vector3(0.068, 0.057, 0.105)))
+	_body[2].set_instance_transform(index, _ellipsoid(pose, Vector3(0, 0.008, 0.117), Vector3(0.086, 0.057, 0.085)))
+	var phase := float(item.id % 7) + float(item.get("travel", 0.0)) * 15.0
+	if item.moving and animate:
+		phase = float(item.id % 7) + lerpf(before.get("travel", 0.0), item.get("travel", 0.0), blend) * 15.0
+	if item.activity == "dig":
+		var progress := lerpf(before.get("dig_progress", 0.0), item.get("dig_progress", 0.0), blend)
+		phase = progress * TAU * 2.0
+	_draw_limbs(index, pose, phase, item.moving, item.activity)
+
+
+func _draw_limbs(index: int, pose: Transform3D, phase: float, moving: bool, activity: String) -> void:
+	var slot := index * 18
+	for side: int in [-1, 1]:
+		for leg: int in 3:
+			var step := sin(phase + PI * float(leg + (side + 1) / 2.0)) if moving else 0.0
+			var joint := Vector3(side * 0.042, 0.015, (1 - leg) * 0.07)
+			var knee := Vector3(side * 0.117, 0.040, (1 - leg) * 0.123 + step * 0.034)
+			var foot := Vector3(side * 0.173, -0.19 + maxf(step, 0.0) * 0.052, (1 - leg) * 0.16 + step * 0.050)
+			_rod(slot, pose * joint, pose * knee, 0.025)
+			_rod(slot + 1, pose * knee, pose * foot, 0.020)
+			slot += 2
+		var angle := sin(phase * 0.6 + side) * 0.035 if moving or activity == "dig" else 0.0
+		var antenna := Vector3(side * 0.083, 0.048, 0.206)
+		var tip := Vector3(side * (0.158 + angle), 0.026, 0.265)
+		_rod(slot, pose * Vector3(side * 0.045, 0.039, 0.161), pose * antenna, 0.018)
+		_rod(slot + 1, pose * antenna, pose * tip, 0.015)
+		var jaw := 0.027 + sin(phase) * 0.018 if activity == "dig" else 0.027
+		_rod(slot + 2, pose * Vector3(side * 0.057, -0.01, 0.153), pose * Vector3(side * jaw, -0.022, 0.228), 0.027)
+		slot += 3
+
+
+func _rod(slot: int, first: Vector3, second: Vector3, width: float) -> void:
+	_limbs.set_instance_transform(slot, _rod_pose(first, second, width))
+
+
+func _rod_pose(first: Vector3, second: Vector3, width: float) -> Transform3D:
+	var delta := second - first
+	var axis := delta.normalized()
+	var right := axis.cross(Vector3.FORWARD).normalized() if absf(axis.z) < 0.95 else axis.cross(Vector3.RIGHT).normalized()
+	var basis := Basis(right * width, delta, right.cross(axis) * width)
+	return Transform3D(basis, first.lerp(second, 0.5))
+
+
+func _pose_basis(item: Dictionary) -> Basis:
+	var up: Vector3 = item.up
+	var heading: Vector3 = item.heading
+	return Basis(up.cross(heading).normalized(), up, heading)
+
+
+func _ellipsoid(parent_pose: Transform3D, offset: Vector3, radii: Vector3) -> Transform3D:
+	return parent_pose * Transform3D(Basis.from_scale(radii), offset)
+
+
+func _overview_mesh(rod: Mesh) -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var part := _sphere()
+	part.radial_segments = 6
+	part.rings = 3
+	var base := Transform3D.IDENTITY
+	surface.append_from(part, 0, _ellipsoid(base, Vector3(0, 0, -0.175), Vector3(0.093, 0.073, 0.145)))
+	surface.append_from(part, 0, _ellipsoid(base, Vector3.ZERO, Vector3(0.068, 0.057, 0.105)))
+	surface.append_from(part, 0, _ellipsoid(base, Vector3(0, 0.008, 0.117), Vector3(0.086, 0.057, 0.085)))
+	for side: int in [-1, 1]:
+		for leg: int in 3:
+			var joint := Vector3(side * 0.036, 0.014, (1 - leg) * 0.07)
+			var foot := Vector3(side * 0.17, -0.17, (1 - leg) * 0.15)
+			surface.append_from(rod, 0, _rod_pose(joint, foot, 0.023))
+		var base_antenna := Vector3(side * 0.040, 0.036, 0.154)
+		var tip := Vector3(side * 0.15, 0.035, 0.25)
+		surface.append_from(rod, 0, _rod_pose(base_antenna, tip, 0.018))
+	return surface.commit()
+
+
+func _batch(mesh: Mesh, colour: Color) -> MultiMesh:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = colour
+	material.roughness = 0.63
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.mesh = mesh
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = batch
+	node.material_override = material
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(node)
+	return batch
+
+
+func _size(batch: MultiMesh, count: int) -> void:
+	if count > batch.instance_count:
+		batch.instance_count = maxi(8, count * 2)
+	batch.visible_instance_count = count
+
+
+func _sphere() -> SphereMesh:
+	var mesh := SphereMesh.new()
+	mesh.radial_segments = 8
+	mesh.rings = 5
+	mesh.radius = 1.0
+	mesh.height = 2.0
+	return mesh

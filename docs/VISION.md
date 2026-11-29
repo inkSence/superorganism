@@ -24,7 +24,8 @@ erleben.
   Körperbau, Physiologie und Verhalten greifen ineinander.
 - Der Spieler soll verstehen können, welche Änderung welche Folge hatte.
 
-Die Spielwelt erscheint als seitlicher Querschnitt durch Erdoberfläche und Bau.
-Die Simulation ist zweidimensional. Die Darstellung erzeugt räumliche Tiefe
-im Sinne von 2.5D. Die Bedienung wird primär für Touch auf dem iPhone im
-Querformat entwickelt. [Spieldesign](GAME_DESIGN.md)
+Der Bau und seine Erweiterungen werden in drei Dimensionen simuliert. Ein
+beweglicher Querschnitt legt Kammern, übereinanderliegende Gänge und das
+umgebende Erdreich frei. Die Darstellung nutzt eine feinere Oberfläche als
+das Domänenraster. Die Bedienung wird primär für Touch auf dem iPhone im
+Querformat entwickelt. [Spieldesign](GAME_DESIGN.md) · [ADR 0007](adr/0007-volumetric-nest.md)

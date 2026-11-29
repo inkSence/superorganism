@@ -8,6 +8,18 @@ Der modulare Monolith bleibt der Vorschlag für die Auslieferung als einzelner
 Prozess. Die [Plattformbasis](adr/0001-godot-and-gdscript.md) bleibt Godot 4 mit
 typisiertem GDScript.
 
+## Räumlicher Nestbau
+
+[ADR 0007](adr/0007-volumetric-nest.md) unterscheidet die autoritative
+Volumenbelegung von der feineren Darstellung. Der Zugriff auf Geometrie
+liefert eine Revision und die seit der letzten gelesenen Revision veränderten
+Blöcke. Jeder Block enthält einen Rand von einer Zelle, damit benachbarte
+Meshes dieselben Randpunkte rechnen. Die Bewegungsabfrage liest dieselben
+Geländeregeln und berechnet nutzbare Nachbarn nach einer Grabung erneut.
+Die Ameisenentscheidung erhält nur lokale Optionen, lokale Reize und
+individuelles Gedächtnis. Godot-Physics, Kamera, Schnitt und Dreiecksnetz
+sind für diese Entscheidungen ohne Bedeutung.
+
 ## Zuständigkeiten und Datenfluss
 
 | Bereich | Zuständigkeit |

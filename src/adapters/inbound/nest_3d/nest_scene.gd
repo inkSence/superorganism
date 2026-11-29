@@ -1,0 +1,369 @@
+extends SubViewportContainer
+
+signal slice_changed(slice: int)
+
+const Mesher = preload("res://src/adapters/inbound/nest_3d/terrain_mesh.gd")
+const Ants = preload("res://src/adapters/inbound/nest_3d/ant_instances.gd")
+const Soil = preload("res://src/adapters/inbound/nest_3d/soil.gdshader")
+const FOOD_COLOURS := [Color("#b4dc9c"), Color("#e3ac6f"), Color("#929666")]
+const TICK_SECONDS := 0.05
+
+var revision := -1
+var _extent := Vector3i.ONE
+var _slice := 8
+var _yaw := 0.58
+var _pitch := 0.37
+var _zoom := 15.0
+var _pan := Vector3.ZERO
+var _blend := 1.0
+var _tick := -1
+var _last_draw_blend := -1.0
+var _dragging := false
+var _touches: Dictionary[int, Vector2] = {}
+var _root: Node3D
+var _terrain: Node3D
+var _camera: Camera3D
+var _ants: Ants
+var _faces := ShaderMaterial.new()
+var _cross_section := ShaderMaterial.new()
+var _builder := Mesher.new()
+var _blocks: Dictionary[Vector3i, Dictionary] = {}
+var _surfaces: Dictionary[Vector3i, MeshInstance3D] = {}
+var _caps: Dictionary[Vector3i, MeshInstance3D] = {}
+var _food: Array[MeshInstance3D] = []
+var _brood: Array[MeshInstance3D] = []
+var _pile: MeshInstance3D
+var _mark: MeshInstance3D
+var _trail: MultiMeshInstance3D
+var _trails := {}
+var _last_view := {}
+
+
+func _ready() -> void:
+	stretch = true
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	var viewport := SubViewport.new()
+	viewport.gui_disable_input = true
+	viewport.own_world_3d = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
+	add_child(viewport)
+	_root = Node3D.new()
+	viewport.add_child(_root)
+	_terrain = Node3D.new()
+	_root.add_child(_terrain)
+	_faces.shader = Soil
+	_cross_section.shader = Soil
+	_cross_section.set_shader_parameter("cut_face", true)
+	_camera = Camera3D.new()
+	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	_root.add_child(_camera)
+	_camera.make_current()
+	_make_environment()
+	_ants = Ants.new()
+	_root.add_child(_ants)
+	_make_props()
+	set_slice(_slice)
+	resized.connect(_update_camera)
+
+
+func reset() -> void:
+	revision = -1
+	_tick = -1
+	_last_draw_blend = -1.0
+	for node: MeshInstance3D in _surfaces.values() + _caps.values():
+		node.hide()
+		node.queue_free()
+	_surfaces.clear()
+	_caps.clear()
+	_blocks.clear()
+
+
+func present_geometry(update: Dictionary) -> void:
+	revision = update.revision
+	_extent = update.size
+	for block: Dictionary in update.blocks:
+		var key: Vector3i = block.block
+		_blocks[key] = block
+		var instance: MeshInstance3D = _surfaces.get(key)
+		if instance == null:
+			instance = _surface_node(_faces)
+			_surfaces[key] = instance
+		instance.mesh = _builder.build(block)
+		_update_cap(key)
+	_update_camera()
+
+
+func present(view: Dictionary) -> void:
+	var restored: bool = _tick < 0 or view.tick < _tick
+	_tick = view.tick
+	var poses: Array = view.workers.duplicate()
+	poses.append({
+		"id": -1, "position": Vector3(view.nursery_cell) + Vector3(0.47, 0, 0.25),
+		"heading": Vector3.FORWARD, "up": Vector3.UP, "activity": "rest",
+		"cargo": -1, "moving": false, "size": 1.55,
+	})
+	_ants.present(poses, restored)
+	_blend = 1.0 if restored else 0.0
+	_last_draw_blend = -1.0
+	_last_view = view
+	_update_props()
+
+
+func _update_props() -> void:
+	if _last_view.is_empty():
+		return
+	var view := _last_view
+	for index: int in _food.size():
+		var food: Dictionary = view.food[index]
+		_food[index].position = Vector3(food.cell) + Vector3.DOWN * 0.38
+		_food[index].scale = Vector3.ONE * (0.65 + float(food.stock) / 40.0)
+		_food[index].visible = food.cell.z <= _slice and food.stock > 0
+	for index: int in _brood.size():
+		_brood[index].visible = view.nursery_cell.z < _slice and index < view.nursery.stages.size()
+		_brood[index].position = Vector3(view.nursery_cell) + Vector3((index % 3 - 1) * 0.21, -0.36, float(index) * 0.14)
+		if index < view.nursery.stages.size():
+			_brood[index].scale = Vector3.ONE * (0.55 if view.nursery.stages[index] == "egg" else 1.0)
+	_pile.position = Vector3(view.depot) + Vector3(0.36, -0.42, 0.23)
+	_pile.scale = Vector3.ONE * (0.45 + view.loose * 0.32)
+	_pile.visible = view.depot.z < _slice and view.loose > 0
+	_mark.position = Vector3(view.mark) + Vector3(0, -0.52, -0.01)
+	# The marker is attached to the exposed underside of the marked voxel.
+	_mark.visible = view.mark.x >= 0 and view.mark.z <= _slice
+
+
+func present_trails(values: Dictionary) -> void:
+	_trails = values
+	_draw_trail()
+
+
+func animate(delta: float, running: bool) -> void:
+	_blend = minf(1.0, _blend + delta / TICK_SECONDS) if running else 1.0
+	if _last_draw_blend != _blend:
+		_ants.draw(_blend, running, _camera, size.y * 0.60 / _zoom)
+		_last_draw_blend = _blend
+
+
+func set_slice(value: int) -> void:
+	_slice = value
+	_faces.set_shader_parameter("cut_z", float(_slice) + 0.002)
+	_cross_section.set_shader_parameter("cut_z", float(_slice) + 0.002)
+	_ants.cut_z = float(_slice)
+	_last_draw_blend = -1.0
+	for key: Vector3i in _blocks:
+		_update_cap(key)
+	_update_props()
+	_draw_trail()
+	_update_camera()
+	slice_changed.emit(_slice)
+
+
+func focus_shaft() -> void:
+	_pan = Vector3(-1.15, -0.75, 0.0)
+	_yaw = 0.38
+	_pitch = 0.34
+	_zoom = 9.0
+	set_slice(7)
+
+
+func focus_nursery() -> void:
+	_pan = Vector3(1.0, -1.9, 0.0)
+	_yaw = 0.45
+	_pitch = 0.43
+	_zoom = 8.0
+	set_slice(13)
+
+
+func overview() -> void:
+	_pan = Vector3.ZERO
+	_yaw = 0.58
+	_pitch = 0.37
+	_zoom = 15.0
+	set_slice(8)
+
+
+func cancel_gestures() -> void:
+	_touches.clear()
+	_dragging = false
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		if event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
+			_dragging = event.pressed
+		elif event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			_zoom_by(0.86 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.16)
+		else:
+			return
+	elif event is InputEventMouseMotion and _dragging and _touches.is_empty():
+		if event.shift_pressed or event.button_mask & (MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_MIDDLE):
+			_pan_by(event.relative)
+		else:
+			_orbit(event.relative)
+	elif event is InputEventScreenTouch:
+		if event.pressed:
+			_touches[event.index] = event.position
+		else:
+			_touches.erase(event.index)
+	elif event is InputEventScreenDrag and _touches.has(event.index):
+		var old_position := _touches[event.index]
+		_touches[event.index] = event.position
+		if _touches.size() == 1:
+			_orbit(event.relative)
+		elif _touches.size() == 2:
+			for other: int in _touches:
+				if other == event.index:
+					continue
+				var before := old_position.distance_to(_touches[other])
+				var after: float = event.position.distance_to(_touches[other])
+				if minf(before, after) > 8.0:
+					_zoom_by(before / after)
+				_pan_by(event.relative * 0.5)
+	else:
+		return
+	accept_event()
+
+
+func _orbit(screen_delta: Vector2) -> void:
+	_yaw = clampf(_yaw - screen_delta.x * 0.009, -1.1, 1.1)
+	_pitch = clampf(_pitch + screen_delta.y * 0.008, -0.24, 0.92)
+	_update_camera()
+
+
+func _pan_by(screen_delta: Vector2) -> void:
+	if size.y == 0.0:
+		return
+	var scale_factor := _zoom / size.y
+	_pan += (-_camera.basis.x * screen_delta.x + _camera.basis.y * screen_delta.y) * scale_factor
+	_pan = _pan.clamp(Vector3(-10, -6, -6), Vector3(10, 6, 6))
+	_update_camera()
+
+
+func _zoom_by(factor: float) -> void:
+	_zoom = clampf(_zoom * factor, 2.2, 25.0)
+	_update_camera()
+
+
+func _update_camera() -> void:
+	var target := Vector3((_extent.x - 1) * 0.5, (_extent.y - 1) * 0.5, _slice - 0.9) + _pan
+	var axis := Vector3(sin(_yaw) * cos(_pitch), sin(_pitch), cos(_yaw) * cos(_pitch))
+	_camera.position = target + axis * 35.0
+	_camera.look_at(target)
+	_camera.size = _zoom
+	_last_draw_blend = -1.0
+
+
+func _surface_node(material: Material) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.material_override = material
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_terrain.add_child(instance)
+	return instance
+
+
+func _update_cap(key: Vector3i) -> void:
+	var block := _blocks[key]
+	var cap: MeshInstance3D = _caps.get(key)
+	if _slice < block.origin.z or _slice >= block.origin.z + block.extent.z:
+		if cap != null:
+			cap.hide()
+		return
+	if cap == null:
+		cap = _surface_node(_cross_section)
+		_caps[key] = cap
+	cap.mesh = _builder.build(block, _slice)
+	cap.show()
+
+
+func _draw_trail() -> void:
+	if _trail == null or not _trail.visible:
+		return
+	var shown: Array[Vector3i] = []
+	for cell: Vector3i in _trails:
+		if cell.z < _slice and _trails[cell] >= 0.055:
+			shown.append(cell)
+	var batch := _trail.multimesh
+	if shown.size() > batch.instance_count:
+		batch.instance_count = shown.size() * 2
+	batch.visible_instance_count = shown.size()
+	for index: int in shown.size():
+		var cell := shown[index]
+		var radius := sqrt(float(_trails[cell])) * 0.23
+		batch.set_instance_transform(index, Transform3D(
+			Basis.from_scale(Vector3(radius, 0.025, radius)), Vector3(cell) + Vector3.DOWN * 0.38
+		))
+
+
+func show_trails(visible_trails: bool) -> void:
+	_trail.visible = visible_trails
+	_draw_trail()
+
+
+func _make_props() -> void:
+	for colour: Color in FOOD_COLOURS:
+		_food.append(_prop(Vector3(0.18, 0.12, 0.24), colour))
+	for index: int in 5:
+		_brood.append(_prop(Vector3(0.065, 0.060, 0.109), Color("#f6daba")))
+	_pile = _prop(Vector3(0.24, 0.11, 0.21), Color("#966647"))
+	_mark = _prop(Vector3(0.075, 0.035, 0.15), Color("#f9bc69"), true)
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.mesh = _sphere()
+	_trail = MultiMeshInstance3D.new()
+	_trail.multimesh = batch
+	_trail.material_override = _material(Color("#94e8b0"), true)
+	_trail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_root.add_child(_trail)
+	_trail.hide()
+
+
+func _prop(radii: Vector3, colour: Color, bright: bool = false) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	var shape := _sphere()
+	shape.radius = 1.0
+	shape.height = 2.0
+	var arrays := shape.get_mesh_arrays()
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	for index: int in points.size():
+		points[index] *= radii
+	arrays[Mesh.ARRAY_VERTEX] = points
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	instance.mesh = mesh
+	instance.material_override = _material(colour, bright)
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_root.add_child(instance)
+	return instance
+
+
+func _sphere() -> SphereMesh:
+	var shape := SphereMesh.new()
+	shape.radial_segments = 10
+	shape.rings = 6
+	shape.radius = 1.0
+	shape.height = 2.0
+	return shape
+
+
+func _material(colour: Color, bright: bool) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = colour
+	if bright:
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	return material
+
+
+func _make_environment() -> void:
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color("#263734")
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color("#e7d7bc")
+	environment.ambient_light_energy = 0.75
+	var world := WorldEnvironment.new()
+	world.environment = environment
+	_root.add_child(world)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-47, -28, 0)
+	sun.light_color = Color("#ffeed8")
+	sun.light_energy = 0.9
+	_root.add_child(sun)

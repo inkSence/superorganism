@@ -7,6 +7,9 @@ signal new_requested
 signal save_requested
 signal load_requested
 signal benchmark_requested
+signal spatial_requested
+
+var show_spatial_entry := false
 
 const INK := Color("#eeeadc")
 const MUTED := Color("#bdbfae")
@@ -325,6 +328,8 @@ func _build_controls(layout: HBoxContainer) -> void:
 	_button(actions, "Speichern", save_requested.emit)
 	_button(actions, "Laden", load_requested.emit)
 	_button(column, "Techniktest", benchmark_requested.emit)
+	if show_spatial_entry:
+		_button(column, "Zum 3D-Bau", spatial_requested.emit)
 
 
 func _option(parent: Control, node_name: String, items: Array[String]) -> OptionButton:

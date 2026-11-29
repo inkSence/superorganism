@@ -58,6 +58,10 @@ godot --headless --path . --script res://tests/terrain_fine_test.gd
 godot --headless --path . --script res://tests/nutrition_test.gd
 godot --headless --path . --script res://tests/fine_colony_test.gd
 godot --headless --path . --script res://tests/micro_colony_test.gd
+godot --headless --path . --script res://tests/nest_3d_test.gd
+godot --headless --path . --script res://tests/nest_3d_game_test.gd
+godot --headless --path . --script res://tests/nest_3d_benchmark.gd
+godot --path . --script res://tests/nest_3d_benchmark.gd -- --render
 godot --headless --path . --script res://tests/biological_experiments.gd -- --ticks=2400 --strict
 godot --headless --path . --script res://tests/simulation_benchmark.gd
 ```

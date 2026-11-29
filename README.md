@@ -5,14 +5,16 @@ Superorganism ist ein biologisch inspiriertes Simulations- und Strategiespiel
 und verändert Körpermerkmale oder Verhaltensregeln. Die Ameisen handeln
 selbstständig. [Spielvision](docs/VISION.md)
 
-**Projektstand** · Im Formicarium suchen Ameisen selbstständig nach Futter,
-tragen Insektenstücke zur Brut und erweitern die Nestkammer. Zwei geschwungene
-Tunnel verbinden das Nest mit Nektar, Honigtau und Insekten an der Oberfläche. Die physische
-Safari-Abnahme steht aus. [Entwicklungsstand](docs/DEVELOPMENT_STATUS.md)
+**Projektstand** · Das Spiel startet im räumlichen Testbau. Mit **Schacht
+graben** lässt du Arbeiterinnen zwei zunächst getrennte Gänge verbinden.
+**Bau**, **Schacht** und **Brut** setzen die Kamera, der Schieberegler versetzt
+den Schnitt. Ziehen dreht die Ansicht, Mausrad oder Pinch zoomt. Die
+bisherige vollständige Querschnitt-Kolonie und ihre Spielstände sind über
+**Zur 2D-Kolonie** erreichbar. [Entwicklungsstand](docs/DEVELOPMENT_STATUS.md)
 
 Entwickelt wird auf Linux mit Godot 4 und typisiertem GDScript. Der technische
 Prototyp soll auf Linux und als Webexport in Safari auf dem iPhone SE 2020
-laufen. Im Spiel öffnet **Techniktest** den separaten Benchmark. Das
+laufen. In der 2D-Kolonie öffnet **Techniktest** den bisherigen Benchmark. Das
 vorläufige Leistungsziel sind 1.000 individuell simulierte Ameisen bei
 mindestens 30 FPS. [Roadmap und Abnahme](docs/ROADMAP.md)
 

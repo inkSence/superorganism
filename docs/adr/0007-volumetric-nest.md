@@ -1,0 +1,41 @@
+# ADR 0007 – Räumlicher Bau mit separater Geländeoberfläche
+
+**Status** · Akzeptiert
+
+## Kontext
+
+Im bisherigen Querschnitt teilen Ameisen, Erdreich und Pheromone eine
+zweidimensionale Welt. Zwei Gänge, die sich in der Draufsicht kreuzen, müssen
+in 3D unterschiedliche Höhen und unabhängige Verbindungen haben können.
+Arbeiterinnen sollen diese Verbindungen durch Grabungen verändern.
+
+## Entscheidung
+
+Der Bau liegt in einem autoritativen 3D-Volumen aus Erd- und Luftzellen.
+Positionen der Ameisen sind kontinuierlich. Die Domäne leitet erlaubte
+Strecken aus freien Zellen und tragenden Flächen ab. Horizontale Diagonalen
+verlangen zusätzliche Körperfreiheit an den beiden Eckzellen. Im Versuch
+können Ameisen mit seitlichem Halt einen senkrechten Schacht durchlaufen.
+Sicht und Diffusion berücksichtigen die räumliche Trennung durch Erde.
+
+Ein Lesezugriff gibt Belegung und Revisionen in begrenzten Blöcken aus. Der
+Godot-Adapter erzeugt daraus feinere Dreiecksnetze mit gemeinsam
+berechneten Randpunkten. Die sichtbare Fläche nutzt im ersten Inkrement
+zwei Unterteilungen je Achse einer Zellfläche und begrenztes Relief.
+Schnitt und Zoom verändern die Präsentation. Ein Geländeumbau aktualisiert
+die betroffenen Blöcke einschließlich der beim Meshing gelesenen Nachbarn.
+Der Spielstand enthält fachliche Geländeänderungen und Simulationszustände.
+Der Adapter kann die Oberfläche daraus erneut erzeugen.
+
+## Folgen
+
+Diese Entscheidung ersetzt die frühere 2D- und 2.5D-Festlegung für die
+Weiterentwicklung der Spielwelt. Die bestehende 2D-Kolonie bleibt über
+die Spieloberfläche erreichbar und verwendet ihre bisherigen Spielstände.
+Der 3D-Bau nutzt einen separaten Spielstand. Eine Übersetzung gespeicherter
+2D-Kolonien erfordert Entscheidungen über Ganglage, Tiefe und Kontakte.
+
+Das erste Layout hat zwei Gänge und einen markierbaren Schacht. Zellgröße,
+Blockgröße und Körperabstände sind Arbeitswerte des Prototyps. Weitere
+Grabstellen, Erdmaterialtypen und fließendere Lenkung können die räumlichen
+Regeln ausbauen. Webexport und das Geräteziel werden für 3D neu überprüft.

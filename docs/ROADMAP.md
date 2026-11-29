@@ -4,6 +4,18 @@
 2. Architektur, Browser-Kompatibilität und Performance am technischen Prototyp prüfen.
 3. Auf Basis der Ergebnisse den ersten spielbaren Prototyp ausarbeiten.
 
+## Wechsel auf den räumlichen Bau
+
+Der 3D-Testbau prüft zwei getrennte Gänge, einen zur Laufzeit gegrabenen
+Verbindungsschacht, lokale Erdbilanz und den rekonstruierbaren Spielstand.
+Danach folgen zusätzliche Grabstellen und Futterplätze an einer Oberfläche
+sowie die schrittweise Übertragung der detaillierten 2D-Regeln. Die
+ursprünglichen Messungen unten beziehen sich auf 2D. In 3D werden
+Simulationszeit, Mesh-Neuaufbau und integrierte Bildzeit getrennt gemessen.
+Die Abnahme auf dem iPhone SE 2020 bleibt ein eigener Meilenstein.
+[ADR 0007](adr/0007-volumetric-nest.md) · [Entwicklungsstand](DEVELOPMENT_STATUS.md)
+
+
 ## Entwicklungsstand
 
 Der fortlaufende Stand der ersten spielbaren Version, ihre Tests und offene

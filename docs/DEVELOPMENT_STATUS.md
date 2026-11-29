@@ -1,6 +1,41 @@
 # Entwicklungsstand
 
-## Aktuell
+## Aktuell · Räumlicher Testbau
+
+- Der Standardstart öffnet eine spielbare 3D-Kolonie. Oberer und unterer Gang
+  bleiben getrennt, bis Arbeiterinnen nach **Schacht graben** zwei Erdblöcke
+  lösen. Der offene Schacht ist begehbar und der Erdaushub wird zur Brutkammer
+  getragen. Schnitt, Rotation, Verschieben, Zoom und Pheromonansicht sind
+  verfügbar. **Zur 2D-Kolonie** öffnet die bisherige Version.
+- Der Testbau hat 20 × 10 × 18 Domänenzellen, in Blöcke mit bis zu 6 Zellen
+  Kantenlänge geteilt. Jede Zellfläche erhält in der Darstellung acht
+  Dreiecke und begrenztes Relief. Eine Grabung erzeugt nur betroffene
+  Block-Meshes neu. Der gesonderte 3D-Spielstand enthält Änderungen und
+  fachlichen Zustand. Beim Laden entsteht die Geometrie daraus neu.
+- Arbeiterinnen sammeln Nektar, Honigtau und Insektenstücke. Zielreize und
+  Kontakte sind lokal. Tests mit den Seeds 17, 42 und 73 beobachteten bei
+  1.500 Ticks 87/92/98 gelieferte Einheiten, 21/24/29 direkte Zuckertransfers
+  und 2/5/12 neu geschlüpfte Arbeiterinnen. Geprüft sind geschlossene und
+  offene Verbindung, Duftdiffusion, Körperfreiheit, Erdebilanz, gemeinsame
+  Mesh-Ränder und deterministisches Fortsetzen nach dem Laden.
+- 16 Headless-Tests, die strikten Biologieexperimente und der bisherige
+  Technikbenchmark bestanden. Der normale 3D-Einstieg lief mit dem
+  Linux-Grafiktreiber. Der Webexport lief in Chromium mit Schachtgrabung,
+  Zwei-Finger-Zoom sowie Speichern und Laden über IndexedDB.
+- Im 3D-Headless-Benchmark auf Linux brauchte ein Tick mit 1.000 Arbeiterinnen
+  im 95. Perzentil 10,7 bis 11,2 ms. Der Mesh-Neuaufbau nach einer Grabung
+  dauerte je nach Test 4,5 bis 8,1 ms ohne Renderzeit.
+- Im dreisekündigen Linux-Grafikvergleich bei 960 × 540 auf Intel UHD 620
+  stieg die Rate bei 1.000 Arbeiterinnen mit vereinfachten Modellen in der
+  Übersicht von 26,5 auf 85,9 FPS. Im optimierten Lauf lag die Bildzeit im
+  95. Perzentil bei 27,6 ms, und alle 60 geplanten Ticks wurden verarbeitet.
+  Der dokumentierte Grafikbenchmark wiederholte den optimierten Lauf mit
+  88,3 FPS und 25,8 ms im 95. Perzentil.
+  Die Nahansicht kleiner Gruppen verwendet weiterhin gegliederte Modelle.
+  Die Abnahme auf dem iPhone SE 2020 ist ein eigener Messlauf.
+  [Messaufrufe](TECHNOLOGY.md#prototyp-starten-und-prüfen)
+
+## Bisheriger Querschnitt · 2D
 
 Neue Kolonien starten mit 384 × 192 Geländezellen bei gleicher
 Kartengröße. Arbeiterinnen lenken frei durch die Tunnel und können auf
@@ -142,11 +177,15 @@ Intervention. Ob Spielende die Signale intuitiv deuten, bleibt offen.
 
 ## Offene Prüfungen
 
-- Auf dem physischen iPhone SE 2020 fehlen Safari-Start, Touch,
-  Hintergrundwechsel, lokale Persistenz und der Techniktest mit 1.000 Ameisen
-  bei mindestens 30 FPS.
+- Safari-Start des 3D-Webexports, Touch, Hintergrundwechsel, lokale
+  Persistenz und das Bildratenziel von 1.000 Ameisen bei mindestens 30 FPS
+  stehen auf dem physischen iPhone SE 2020 zur Abnahme aus.
+- Der räumliche Testbau besitzt eine vorgegebene Grabstelle und vereinfachte
+  Bewegungs- und Ernährungsregeln. Der Ausbau um weitere Grabstellen und
+  die Übertragung der detaillierten 2D-Regeln stehen noch aus.
 
 ## Nächster Schritt
 
-Die überarbeitete Kolonie im iPhone-Querformat prüfen und getrennt davon
-die Leistung des Techniktests auf dem Referenzgerät messen.
+Den 3D-Bau in Safari auf dem Referenzgerät prüfen. Unabhängig davon den
+Ausbau auf weitere Grabstellen und die Wege zu Futter an der Oberfläche
+vorbereiten. [3D-Entscheidung](adr/0007-volumetric-nest.md)

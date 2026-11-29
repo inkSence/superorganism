@@ -5,6 +5,25 @@ Individuelle Wahrnehmung, Gedächtnis und physiologischer Zustand begrenzen
 seine Entscheidungen. Die Kolonie entwickelt sich aus den Handlungen ihrer
 Individuen und deren Wechselwirkungen mit der Umgebung.
 
+## Vereinfachungen im räumlichen Testbau
+
+Arbeiterinnen nutzen kontinuierliche Positionen und lokal begehbare Strecken
+mit Halt am Boden oder an einer Wand. Das Aufsteigen im Versuchsschacht ist
+eine Spielapproximation. Freie Richtungswahl wie in der weiterentwickelten
+2D-Bewegung, detaillierte Klettermechanik und beidseitiges Abtasten mit den
+Fühlern sind separate Erweiterungen der 3D-Lokomotion.
+
+Die vorhandenen Nahrungsarten, der individuelle Energieverbrauch, die
+Futterweitergabe und individuelle Brutentwicklung sind im Testbau vereinfacht
+abgebildet. Die Brutkammer nutzt lokale Vorräte für die Königin und die Larven.
+Das ergänzt den Sozialmagen und direkte Futterkontakte der Arbeiterinnen.
+Grabungsmarkierungen sind ein Spielerreiz. Jede Arbeiterin nimmt ihn aus
+ihrer Nähe wahr und löst selbst eine Einheit Erde. Die Markierung ist eine
+Spielabstraktion, ebenso die fest angelegten Futterstellen im unterirdischen
+Versuchsbau. Pheromonwerte diffundieren ausschließlich zwischen benachbarten
+Luftzellen.
+
+
 ## Referenz und Umsetzung
 
 *Lasius niger* ist die biologische Referenz für neue Kolonien. Die technischen

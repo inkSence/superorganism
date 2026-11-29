@@ -26,16 +26,24 @@ Anatomische und physiologische Eigenschaften beeinflussen Fähigkeiten und
 Bedürfnisse. Größere Mandibeln können beispielsweise die Grableistung
 verbessern und in der Entwicklung zusätzliche Ressourcen kosten. Ein Merkmal
 soll im Spiel eine erklärbare Wirkung und einen Nachteil oder eine Grenze
-haben. Der Sozialmagen der leichten Arbeiterin fasst zwei Futtereinheiten.
+haben. In der 2D-Kolonie fasst der Sozialmagen der leichten Arbeiterin zwei Futtereinheiten.
 Die Trägerin fasst vier Einheiten, bewegt sich langsamer, verbraucht mehr Energie
 und kostet mehr in der Aufzucht. Ein ausgewählter Körperbau gilt ab neu
 begonnener Brut.
 
 ## Darstellung und Bedienung
 
-Der seitliche Querschnitt zeigt Oberfläche und Ameisenbau. Die Spielwelt ist
-zweidimensional, die Grafik vermittelt einen 2.5D-Eindruck. Touch-Bedienung im
-iPhone-Querformat ist der Ausgangspunkt, beginnend mit Verschieben und Zoomen.
+Die Welt besteht aus einem räumlichen Bau. Ein verschiebbarer Schnitt
+legt den Innenraum frei. Die Kamera lässt sich drehen, verschieben und
+stufenlos zoomen. Touch im iPhone-Querformat ist die primäre Eingabe.
+Im ersten 3D-Layout verbindet ein markierter Schacht einen unteren
+Gang mit einem quer darüber verlaufenden Gang. Arbeiterinnen tragen
+beide Erdschichten einzeln ab und bringen die Erde in die Kammer.
+Beim Durchbruch erreichen sie Honigtau und Insektenstücke. Nektar ist
+bereits im unteren Gang zugänglich. Nektar und Honigtau übernehmen auch
+beim Transport die Farbtöne der Legende. [ADR 0007](adr/0007-volumetric-nest.md)
+
+### Detailregeln der 2D-Kolonie
 
 Im Formicarium erkennt man beim Heranzoomen den gegliederten Körper,
 die sechs animierten Beine, die geknickten Fühler und die Mandibeln.

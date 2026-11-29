@@ -1,0 +1,176 @@
+extends SceneTree
+
+const Terrain = preload("res://src/domain/nest_3d/volume_terrain.gd")
+const Trail = preload("res://src/domain/nest_3d/trail_volume.gd")
+const World = preload("res://src/domain/nest_3d/nest_world.gd")
+const Worker = preload("res://src/domain/nest_3d/nest_worker.gd")
+const Mesher = preload("res://src/adapters/inbound/nest_3d/terrain_mesh.gd")
+const SaveFile = preload("res://src/adapters/outbound/colony_save_file.gd")
+const Session = preload("res://src/application/nest_3d_session.gd")
+
+var _failed := 0
+
+
+func _initialize() -> void:
+	_check_volume_and_mesh()
+	_check_simulation()
+	_check_persistence()
+	if _failed == 0:
+		print("3D nest domain, geometry and save tests passed.")
+	quit(0 if _failed == 0 else 1)
+
+
+func _check_volume_and_mesh() -> void:
+	var terrain := Terrain.new()
+	var trail := Trail.new()
+	var lower := Vector3i(8, 3, 7)
+	var upper := Vector3i(8, 6, 7)
+	var above_lower := lower + Vector3i.UP
+	var below_upper := upper + Vector3i.DOWN
+	var dirty_upper_block := Vector3i(1, 1, 1)
+	var mesher := Mesher.new()
+	_expect(not _reachable(terrain, lower, upper), "Crossing tunnels are initially disconnected")
+	_expect(not terrain.clear_contact(lower, upper), "The earth suppresses straight-line contact")
+	_expect(not terrain.excavate(lower, below_upper), "Excavation only reaches an adjacent face")
+	_expect(not terrain.excavate(lower, lower), "Existing air cannot be excavated")
+	_expect(terrain.changed_blocks(-1).size() == 24, "Initial state exposes the complete chunk layout")
+	var first := mesher.build(terrain.read_block(Vector3i(0, 1, 0)))
+	var second := mesher.build(terrain.read_block(Vector3i(1, 1, 0)))
+	var first_joint := _edge_vertices(first, 5.5)
+	var second_joint := _edge_vertices(second, 5.5)
+	_expect(not first_joint.is_empty() and first_joint == second_joint, "Neighboring chunks generate identical seam vertices")
+	_expect(Mesher.SUBDIVISIONS > 1, "The surface subdivides each domain face")
+	var cap_before := _triangle_count(mesher.build(terrain.read_block(Vector3i(1, 0, 1)), 7))
+	trail.deposit(lower)
+	trail.deposit(lower)
+	for iteration: int in 8:
+		trail.diffuse(terrain)
+	var old_strength := trail.at(lower)
+	_expect(old_strength > 0.0 and old_strength < 0.34, "Trails fade and diffuse")
+	_expect(trail.at(upper) == 0.0 and trail.at(above_lower) == 0.0, "Diffusion respects the wall")
+	_expect(terrain.excavate(lower, above_lower), "A worker can remove the first adjacent soil voxel")
+	_expect(not _reachable(terrain, lower, upper), "A partially excavated shaft does not connect the tunnels")
+	_expect(terrain.excavate(above_lower, below_upper), "A worker can excavate from the new opening")
+	_expect(_reachable(terrain, lower, upper) and terrain.clear_contact(lower, upper), "The shaft connects the gangways in 3D")
+	_expect(dirty_upper_block in terrain.changed_blocks(1) and terrain.changed_blocks(2).is_empty(), "Only affected blocks and their halos are invalidated")
+	_expect(terrain.changed_blocks(0).size() < terrain.changed_blocks(-1).size(), "Excavation does not invalidate the whole terrain")
+	var cap_after := _triangle_count(mesher.build(terrain.read_block(Vector3i(1, 0, 1)), 7))
+	_expect(cap_before - cap_after == 2 * Mesher.SUBDIVISIONS * Mesher.SUBDIVISIONS * 2, "The rendered cut removes exactly the excavated faces")
+	for iteration: int in 8:
+		trail.deposit(lower)
+		trail.diffuse(terrain)
+	_expect(trail.at(upper) > 0.0, "Scent reaches the upper level only after the shaft connects it")
+	_expect(terrain.changed_blocks(1).size() < terrain.changed_blocks(-1).size(), "The final opening is an incremental mesh edit")
+
+
+func _check_simulation() -> void:
+	for seed: int in [17, 42, 73]:
+		var world := World.new(seed)
+		var terrain := Terrain.new()
+		var started := Time.get_ticks_usec()
+		for tick: int in 110:
+			world.step()
+		var before := world.read_view()
+		_expect(before.opened == 0 and before.delivered > 0, "Nectar is collected before marking construction")
+		_expect(before.workers.all(func(pose: Dictionary) -> bool: return pose.position.y < 4.0), "The upper level is inaccessible before digging")
+		_expect(world.read_trails().keys().all(func(cell: Vector3i) -> bool: return cell.y < 4), "The trail stays in the lower level")
+		world.set_marked(true)
+		var crossed := false
+		var saw_soil_carrier := false
+		var picked_honeydew := false
+		var opened_at := 0
+		var synchronized := 0
+		for tick: int in 1390:
+			world.step()
+			if tick % 5 != 0:
+				continue
+			var view := world.read_view()
+			while synchronized < view.opened:
+				var target := World.SHAFT[synchronized]
+				terrain.excavate(target + Vector3i.DOWN, target)
+				synchronized += 1
+			var carried := 0
+			for pose: Dictionary in view.workers:
+				carried += int(pose.cargo == Worker.EARTH)
+				crossed = crossed or pose.position.y > 5.25
+				picked_honeydew = picked_honeydew or pose.cargo == 0
+				if not _has_body_clearance(terrain, pose.position):
+					_expect(false, "Every sampled worker move has full 3D body clearance")
+					break
+			saw_soil_carrier = saw_soil_carrier or carried > 0
+			_expect(view.opened == view.loose + carried, "Excavated mass equals carried material plus the pile")
+			if view.opened == 2 and opened_at == 0:
+				opened_at = view.tick
+		var after := world.read_view()
+		_expect(crossed and saw_soil_carrier and after.loose == 2, "Workers both excavate and climb through the shaft")
+		_expect(picked_honeydew, "Workers discover and carry the newly accessible honeydew")
+		_expect(after.nursery.grown > 0 and after.shared > 0 and after.delivered > before.delivered, "Protein feeds developing brood and sugars are shared")
+		print("3D seed %d · shaft tick %d · food %d · shares %d · grown %d · %.2f ms/tick incl. checks" % [
+			seed, opened_at, after.delivered, after.shared, after.nursery.grown, (Time.get_ticks_usec() - started) / 1500000.0,
+		])
+
+
+func _check_persistence() -> void:
+	var file_path := "user://nest-3d-test-%d.save" % OS.get_process_id()
+	var session := Session.new(SaveFile.new(file_path))
+	session.set_marked(true)
+	for tick: int in 120:
+		session.step()
+	var state := session._world.capture()
+	_expect(state.opened.size() == 2, "The save fixture contains both excavations")
+	_expect(session.save() == OK, "The 3D save adapter writes the test colony")
+	var loaded := Session.new(SaveFile.new(file_path))
+	_expect(loaded.load_saved() == OK and state == loaded._world.capture(), "Save/load preserves the terrain, memory and state")
+	for tick: int in 150:
+		session.step()
+		loaded.step()
+	_expect(session._world.capture() == loaded._world.capture(), "The same state resumes deterministically")
+	state.loose = -1
+	_expect(World.restore(state) == null, "Impossible soil totals are rejected")
+	DirAccess.remove_absolute(file_path)
+
+
+func _reachable(terrain: Terrain, from: Vector3i, goal: Vector3i) -> bool:
+	var visited := {from: true}
+	var pending: Array[Vector3i] = [from]
+	var cursor := 0
+	while cursor < pending.size():
+		var current := pending[cursor]
+		if current == goal:
+			return true
+		cursor += 1
+		for option: Vector3i in terrain.neighbors(current):
+			if not visited.has(option):
+				pending.append(option)
+				visited[option] = true
+	return false
+
+
+func _has_body_clearance(terrain: Terrain, point: Vector3) -> bool:
+	var radius := Vector3.ONE * Terrain.BODY_RADIUS
+	var low := Vector3i((point - radius + Vector3.ONE * 0.5).floor())
+	var high := Vector3i((point + radius + Vector3.ONE * 0.5).floor())
+	for z: int in range(low.z, high.z + 1):
+		for y: int in range(low.y, high.y + 1):
+			for x: int in range(low.x, high.x + 1):
+				if not terrain.is_air(Vector3i(x, y, z)):
+					return false
+	return true
+
+
+func _edge_vertices(mesh: ArrayMesh, boundary: float) -> Dictionary:
+	var edge := {}
+	for vertex: Vector3 in mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		if is_equal_approx(vertex.x, boundary):
+			edge[vertex] = true
+	return edge
+
+
+func _triangle_count(mesh: ArrayMesh) -> int:
+	return int(mesh.surface_get_array_index_len(0) / 3.0)
+
+
+func _expect(condition: bool, message: String) -> void:
+	if not condition:
+		_failed += 1
+		push_error(message)

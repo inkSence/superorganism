@@ -1,5 +1,7 @@
 extends Control
 
+signal spatial_requested
+
 const ColonySession = preload("res://src/application/colony_session.gd")
 const ColonySaveFile = preload("res://src/adapters/outbound/colony_save_file.gd")
 const SimulationClock = preload("res://src/application/simulation_clock.gd")
@@ -8,6 +10,7 @@ const ColonyView = preload("res://src/adapters/inbound/colony_view.gd")
 const BenchmarkScene = preload("res://src/bootstrap/prototype.tscn")
 
 @export var show_food_return_badges := false
+var show_spatial_entry := false
 
 var _session: ColonySession
 var _clock: SimulationClock
@@ -25,6 +28,7 @@ func _ready() -> void:
 	_clock = SimulationClock.new()
 	_view = ColonyView.new()
 	_view.show_food_return_badges = show_food_return_badges
+	_view.show_spatial_entry = show_spatial_entry
 	add_child(_view)
 	_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_view.behavior_requested.connect(_set_behavior)
@@ -34,9 +38,16 @@ func _ready() -> void:
 	_view.save_requested.connect(_save)
 	_view.load_requested.connect(_load)
 	_view.benchmark_requested.connect(_open_benchmark)
+	_view.spatial_requested.connect(spatial_requested.emit)
 	_foreground.changed.connect(_reset_frame_time)
 	_refresh()
 	_last_update = Time.get_ticks_usec()
+
+
+func activate(enabled: bool) -> void:
+	visible = enabled
+	set_process(enabled)
+	_reset_frame_time(enabled)
 
 
 func _reset_frame_time(active: bool) -> void:
