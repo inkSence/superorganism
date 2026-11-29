@@ -6,6 +6,8 @@ const Mesher = preload("res://src/adapters/inbound/nest_3d/terrain_mesh.gd")
 const Landscape = preload("res://src/adapters/inbound/nest_3d/landscape_art.gd")
 const Ants = preload("res://src/adapters/inbound/nest_3d/ant_instances.gd")
 const Soil = preload("res://src/adapters/inbound/nest_3d/soil.gdshader")
+const PheromoneOverlay = preload("res://src/adapters/inbound/nest_3d/pheromone_overlay.gd")
+const TRAIL_COLOUR := PheromoneOverlay.COLOUR
 const FOOD_COLOURS := [Color("#b4dc9c"), Color("#e3ac6f"), Color("#929666")]
 const TICK_SECONDS := 0.05
 
@@ -36,7 +38,7 @@ var _landscape: Landscape
 var _brood: Array[MeshInstance3D] = []
 var _pile: MeshInstance3D
 var _mark: MeshInstance3D
-var _trail: MultiMeshInstance3D
+var _trail: PheromoneOverlay
 var _trails := {}
 var _last_view := {}
 
@@ -65,6 +67,8 @@ func _ready() -> void:
 	_root.add_child(_ants)
 	_landscape = Landscape.new()
 	_root.add_child(_landscape)
+	_trail = PheromoneOverlay.new()
+	_root.add_child(_trail)
 	_make_props()
 	resized.connect(_update_camera)
 
@@ -282,27 +286,11 @@ func _update_cap(key: Vector3i) -> void:
 
 
 func _draw_trail() -> void:
-	if _trail == null or not _trail.visible:
-		return
-	var shown: Array[Vector3i] = []
-	for cell: Vector3i in _trails:
-		if (float(cell.z) < _cut_z() or float(cell.y) > _ground_y()) and _trails[cell] >= 0.055:
-			shown.append(cell)
-	var batch := _trail.multimesh
-	if shown.size() > batch.instance_count:
-		batch.instance_count = shown.size() * 2
-	batch.visible_instance_count = shown.size()
-	for index: int in shown.size():
-		var cell := shown[index]
-		var radius := sqrt(float(_trails[cell])) * 0.23
-		batch.set_instance_transform(index, Transform3D(
-			Basis.from_scale(Vector3(radius, radius * 0.42, radius)), Vector3(cell) + Vector3.DOWN * 0.38
-		))
+	_trail.present(_trails, _cut_z(), _ground_y())
 
 
 func show_trails(visible_trails: bool) -> void:
 	_trail.visible = visible_trails
-	_draw_trail()
 
 
 func _make_props() -> void:
@@ -310,15 +298,6 @@ func _make_props() -> void:
 		_brood.append(_prop(Vector3(0.065, 0.060, 0.109), Color("#f6daba")))
 	_pile = _prop(Vector3(0.24, 0.11, 0.21), Color("#966647"))
 	_mark = _prop(Vector3(0.075, 0.035, 0.15), Color("#f9bc69"), true)
-	var batch := MultiMesh.new()
-	batch.transform_format = MultiMesh.TRANSFORM_3D
-	batch.mesh = _sphere()
-	_trail = MultiMeshInstance3D.new()
-	_trail.multimesh = batch
-	_trail.material_override = _material(Color("#94e8b0"), true)
-	_trail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_root.add_child(_trail)
-	_trail.hide()
 
 
 func _prop(radii: Vector3, colour: Color, bright: bool = false) -> MeshInstance3D:

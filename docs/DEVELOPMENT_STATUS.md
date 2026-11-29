@@ -16,6 +16,12 @@
   Die Domäne behält Tiefenbewegung, Kollisionen und lokale
   Diffusion. Die Darstellung unterteilt die Zellflächen in feinere
   Dreiecke und aktualisiert nur die betroffenen Gelände-Meshes.
+- Die **Pheromonspur** ist im 3D-Querschnitt standardmäßig sichtbar und
+  abschaltbar. Benachbarte Konzentrationswerte gehen weich ineinander
+  über. Die Anzeige respektiert die Schnitttiefe. Ein Neustart leert
+  die Anzeige. Die 3D-Tests prüfen den Schalter, Helligkeitsunterschiede
+  und die Darstellung am Tiefenschnitt. Die Anzeige wurde im laufenden
+  Linux-Spiel und im Chromium-Webexport ein- und ausgeschaltet.
 - Die Arbeiterinnen folgen zwischen den Wegpunkten gekrümmten Bahnen.
   Laufspuren variieren individuell. An der Schachtkante zeigen die
   tatsächliche Bewegung und die Körperausrichtung schräge Zwischenwinkel.

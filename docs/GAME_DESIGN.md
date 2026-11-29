@@ -45,6 +45,9 @@ und können mit Honigtau bis in den unteren Gang zurückkehren.
 Arbeiterinnen variieren ihre Laufspur im Gang und drehen sich beim
 Übergang zwischen Boden und Schachtwand stufenlos in Laufrichtung.
 Insektenstücke liegen im oberen Gang, Nektar im unteren.
+Die mintfarbene **Pheromonspur** ist standardmäßig sichtbar. Sie wird
+heller, wo mehr Pheromone vorhanden sind, und verblasst mit abnehmender
+Konzentration. Der Schalter blendet sie bei Bedarf aus.
 Mit **Schacht graben** lässt sich eine zweite Verbindung zwischen
 den beiden Ebenen öffnen. Arbeiterinnen tragen die beiden Erdschichten
 einzeln ab und bringen die Erde in die Kammer.

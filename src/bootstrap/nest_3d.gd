@@ -146,6 +146,9 @@ func _build_ui() -> void:
 	_scene.slice_changed.connect(func(value: int) -> void: _slice.set_value_no_signal(value))
 	_trails = CheckButton.new()
 	_trails.text = "Pheromonspur"
+	_trails.button_pressed = true
+	_trails.add_theme_color_override("font_color", NestScene.TRAIL_COLOUR)
+	_trails.add_theme_color_override("font_pressed_color", NestScene.TRAIL_COLOUR)
 	_panel.add_child(_trails)
 	_trails.toggled.connect(_toggle_trails)
 	var food_key := HBoxContainer.new()

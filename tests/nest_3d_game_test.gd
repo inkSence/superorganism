@@ -17,6 +17,7 @@ func _run() -> void:
 	await _frames()
 	_expect(nest._session.read_view().tick > 0, "The normal entry starts the 3D nest")
 	_expect(nest._scene.revision == 0 and not nest._scene._surfaces.is_empty(), "The 3D adapter receives initial block geometry")
+	_expect(nest._trails.button_pressed and nest._scene._trail.visible, "The pheromone overlay is enabled on entry")
 	nest._toggle_pause()
 	var frozen_tick: int = nest._session.read_view().tick
 	await _frames()
@@ -54,7 +55,13 @@ func _run() -> void:
 			break
 	_expect(reached_surface and returned_with_honeydew and scene.revision == 0,
 		"The default game exposes a working route from the starting gallery to the surface and back without digging")
+	_expect(scene._trail.mesh != null, "Foragers create a visible trail during normal play")
+	nest._trails.button_pressed = false
+	_expect(not scene._trail.visible, "The trail can be hidden")
+	nest._trails.button_pressed = true
+	_expect(scene._trail.visible and scene._trail.mesh != null, "The switch restores the current trail while paused")
 	nest._restart()
+	_expect(scene._trail.mesh == null, "Starting a new colony clears the old trail")
 	nest._toggle_pause()
 	nest._mark_shaft(true)
 	_expect(scene._camera.size < radius and scene._slice == 3, "The construction action zooms in without changing the cut")
@@ -75,11 +82,33 @@ func _run() -> void:
 	_expect(nest._legacy_cut.visible and nest._slice.value == 13, "A deep-layout save opens with a depth selector")
 	nest._slice.value = 7
 	_expect(scene._slice == 7, "Older maps can expose another layer in the side view")
+	_check_trail_cut(nest)
 	nest._restart()
 	_expect(not nest._legacy_cut.visible and scene._slice == 3, "Restart returns to the shallow side cut")
 	if _failed == 0:
 		print("3D game entry and observation tests passed.")
 	quit(0 if _failed == 0 else 1)
+
+
+func _check_trail_cut(nest: Control) -> void:
+	nest._scene.present_trails({
+		Vector3i(8, 6, 7): 0.10, Vector3i(9, 6, 7): 0.30,
+		Vector3i(9, 6, 8): 0.40, Vector3i(10, 6, 7): 0.01,
+	})
+	var mesh: ArrayMesh = nest._scene._trail.mesh
+	_expect(mesh != null, "A scent cell lying exactly in the cut is visible")
+	if mesh != null:
+		var arrays := mesh.surface_get_arrays(0)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		_expect(vertices.size() == 48 and mesh.get_aabb().position.z == 7.0,
+			"Only the two visible cells contribute to the overlay")
+		var shared_edge_count := 0
+		for index: int in vertices.size():
+			if vertices[index].is_equal_approx(Vector3(8.5, 6, 7)) and colours[index].a > 0.0:
+				shared_edge_count += 1
+		_expect(shared_edge_count == 4, "Both visible tiles carry scent at their shared edge")
+		_expect(colours[0].a < colours[24].a, "Stronger simulated scent increases overlay opacity")
 
 
 func _touch(scene: Control, finger: int, point: Vector2) -> void:
