@@ -2,6 +2,7 @@ extends SceneTree
 
 const Game = preload("res://src/bootstrap/nest_3d.tscn")
 const World = preload("res://src/domain/nest_3d/nest_world.gd")
+const Earthworks = preload("res://src/domain/nest_3d/earthworks.gd")
 const Mesher = preload("res://src/adapters/inbound/nest_3d/terrain_mesh.gd")
 const TICKS := 360
 
@@ -20,7 +21,7 @@ func _initialize() -> void:
 
 
 func _measure(population: int) -> void:
-	var world := World.new(42, population)
+	var world := World.new(Earthworks.new(2.0, 1), 42, population)
 	var mesher := Mesher.new()
 	var before := Time.get_ticks_usec()
 	var initial := world.read_geometry(-1)
@@ -70,7 +71,7 @@ func _render() -> void:
 
 
 func _measure_render(mode: Control, count: int) -> void:
-	mode._session._world = World.new(42, count)
+	mode._session._world = World.new(Earthworks.new(2.0, 1), 42, count)
 	mode._scene.overview()
 	mode._session.set_marked(true)
 	mode._refresh(true)

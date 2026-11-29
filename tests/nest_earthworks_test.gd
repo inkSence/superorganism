@@ -28,7 +28,7 @@ func _initialize() -> void:
 
 
 func _check_excavation(seed: int) -> void:
-	var world: World = World.founding(seed)
+	var world: World = World.founding(Earthworks.new(2.0, 1), seed)
 	var observed := {}
 	var workers := {}
 	var opened := false
@@ -77,10 +77,10 @@ func _check_save(world: World) -> void:
 	var save := SaveFile.new(file_path)
 	_expect(save.write(world.capture_snapshot()) == OK, "Can save while a worker carries soil")
 	var result := save.read()
-	var restored := World.restore_snapshot(result.snapshot) if result.error == OK else null
+	var restored := World.restore_snapshot(Earthworks.new(2.0, 1), result.snapshot) if result.error == OK else null
 	_expect(restored != null and restored.capture() == world.capture(), "Earthworks survive a portable save round trip")
 	if restored != null:
-		var reference := World.restore(world.capture())
+		var reference := World.restore(Earthworks.new(2.0, 1), world.capture())
 		for step: int in 50:
 			restored.step()
 			reference.step()
@@ -106,8 +106,8 @@ func _check_local_regulation() -> void:
 		var opening_from := stand if index < 3 else neighbors[2]
 		_expect(roomy.excavate(opening_from, neighbors[index]), "Roomy fixture has more local clearance")
 	var workers := _test_workers(stand, 4)
-	var narrow_jobs := Earthworks.new()
-	var roomy_jobs := Earthworks.new()
+	var narrow_jobs := Earthworks.new(2.0, 1)
+	var roomy_jobs := Earthworks.new(2.0, 1)
 	var occupants := {stand: workers}
 	var narrow_contact := narrow_jobs.contact(stand, crowded, occupants)
 	var roomy_contact := roomy_jobs.contact(stand, roomy, occupants)
@@ -130,12 +130,12 @@ func _check_depth_limit() -> void:
 		workers[0].body = Design.new(Design.Mode.CARRIER)
 		workers[9].body = workers[0].body
 		_expect(workers[9].can_cut_soil(Soil.at(outside).resistance()), "The excluded face would be workable")
-		var earth := Earthworks.new()
+		var earth := Earthworks.new(2.0, 1)
 		_expect(earth.try_start(workers[0], terrain, {stand: workers}, den, 0), "Workers can still dig sideways at either depth limit")
 		var jobs: Array = earth.read_view().jobs
 		_expect(jobs.size() == 1 and jobs[0].face == stand + Vector3i.RIGHT, "Only the eastern face remains eligible")
 		_expect(terrain.excavate(stand, stand + Vector3i.RIGHT), "Fixture leaves only the face beyond the depth limit")
-		earth = Earthworks.new()
+		earth = Earthworks.new(2.0, 1)
 		_expect(not earth.try_start(workers[9], terrain, {stand: workers}, den, 0), "Workers do not dig further into depth even under pressure")
 
 
@@ -145,7 +145,7 @@ func _check_soil_contention() -> void:
 	var target := stand + Vector3i.RIGHT
 	_expect(not terrain.excavate(stand, target + Vector3i.RIGHT), "An unreachable face cannot be removed")
 	var workers := _test_workers(stand, 6)
-	var earth := Earthworks.new()
+	var earth := Earthworks.new(2.0, 1)
 	var occupants := {stand: workers}
 	var light := workers[0]
 	var carrier := Worker.new(99, Design.new(Design.Mode.CARRIER), stand, terrain.cell_size())

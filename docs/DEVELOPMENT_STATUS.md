@@ -2,7 +2,11 @@
 
 ## Aktuell · Selbstorganisierter 3D-Nestbau
 
-- `EARTHWORK_SPEED = 2.0` in `construction_settings.gd` verkürzt die
+- Die Nestbau-Konfiguration liegt unter `src/application/config/`.
+  Die Anwendung übergibt Tempo und Grabtiefe beim Start und beim Laden.
+  Der 3D-Starttest prüft beide Pfade. Grab-, Gründungs- und 3D-Domänentests
+  liefen mit festen Testwerten erfolgreich.
+- Im Tempoversuch verkürzte `EARTHWORK_SPEED = 2.0` die
   zeitgesteuerten Arbeitsschritte der Arbeiterinnen. Bei Seed 42 waren
   die erste Erweiterung und alle sechs Arbeitsphasen bis Tick 4.276
   beobachtet, zuvor bis Tick 5.094. Bei Tick 9.000 trugen die Seeds

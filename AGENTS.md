@@ -40,6 +40,11 @@ Diese Hinweise gelten für das gesamte Projekt Superorganism.
   über Ports. Definiere Ausgangsports in der inneren Schicht, die sie benötigt.
   Verdrahte Implementierungen in der expliziten Composition Root. Lies vor
   Änderungen an Architekturgrenzen die zugehörigen [ADRs](docs/adr/).
+- Lege sämtliche Konfigurationsdateien des Spiels unter
+  `src/application/config/` ab. Die Application-Schicht übergibt die Werte
+  der Domäne beim Erzeugen und Wiederherstellen. Werkzeugeigene Dateien wie
+  `project.godot`, `export_presets.cfg` und `.gitignore` bleiben an den von den
+  jeweiligen Werkzeugen vorgesehenen Orten.
 - Halte Godot austauschbar. Verwende für neue Domänen- und Anwendungslogik
   sowie ihre Ports engine-neutrale Verträge und Datentypen. Halte
   Godot-spezifische APIs, Szenen, Ressourcen und Engine-Typen in den Adaptern

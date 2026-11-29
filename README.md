@@ -23,6 +23,7 @@ nach der Nestöffnung auf lokale Enge. Sie tragen Erdportionen zur Oberfläche
 und erweitern den räumlichen Bau. **Nestbau** verfolgt die Arbeit in Nahansicht.
 Mit `godot --path . -- --earthworks-demo` springst du zur ersten geeigneten
 Grabung in Seitenansicht. [Nestbau](docs/NEST_CONSTRUCTION.md)
+Grabtempo und Grabtiefe stehen in [construction_settings.gd](src/application/config/construction_settings.gd).
 Rechts zeigt **Kolonieziel** den Stand der Gründung oder den Grabungsfortschritt.
 Unter **Verhalten** und **Körperbau** stehen die Einstellungen mit kurzen
 Beschreibungen. Änderungen am Körperbau gelten für neue Brut.

@@ -1,9 +1,11 @@
 extends SceneTree
 
 const World = preload("res://src/domain/nest_3d/nest_world.gd")
+const Earthworks = preload("res://src/domain/nest_3d/earthworks.gd")
 const Terrain = preload("res://src/domain/nest_3d/volume_terrain.gd")
 const SaveFile = preload("res://src/adapters/outbound/colony_save_file.gd")
 const SimulationClock = preload("res://src/application/simulation_clock.gd")
+const ConstructionSettings = preload("res://src/application/config/construction_settings.gd")
 
 var _failed := 0
 
@@ -93,7 +95,7 @@ func _run() -> void:
 		"The objective shows the completed excavation")
 	_check_colony_metrics(nest)
 	_expect(nest._sugar_metric.value.text != initial_sugar, "Sugar deliveries update the displayed reserve")
-	nest._session._world = World.new(42, 22, 1)
+	nest._session._world = World.new(Earthworks.new(2.0, 1), 42, 22, 1)
 	nest._refresh(true)
 	_expect(nest._legacy_cut.visible and nest._slice.value == 13, "A deep-layout save opens with a depth selector")
 	_expect(nest._goal_progress.value == 0 and nest._goal_progress.max_value == World.LEGACY_SHAFT.size(),
@@ -110,6 +112,7 @@ func _run() -> void:
 
 
 func _check_founding_entry(nest: Control) -> void:
+	_check_construction_settings(nest)
 	var view: Dictionary = nest._session.read_view()
 	_expect(view.has("founding") and view.workers.is_empty() and nest._reserves_metric.visible,
 		"The ordinary game starts with a single visible queen and founding metrics")
@@ -153,8 +156,16 @@ func _check_founding_entry(nest: Control) -> void:
 	nest._load()
 	_expect(nest._session._world.capture() == captured and nest._scene._surface_exit != Terrain.NO_CELL,
 		"Loading through the game restores the founding state and the reconstructed geometry")
+	_check_construction_settings(nest)
 	nest._session._saves = save
 	DirAccess.remove_absolute(file_path)
+
+
+func _check_construction_settings(nest: Control) -> void:
+	var earthworks: Earthworks = nest._session._world._earthworks
+	_expect(earthworks._speed == maxf(0.5, ConstructionSettings.EARTHWORK_SPEED)
+		and earthworks._depth_radius == maxi(0, ConstructionSettings.EXCAVATION_DEPTH_RADIUS),
+		"The game supplies application construction settings on start and load")
 
 
 func _check_fixed_step_clock() -> void:

@@ -3,7 +3,6 @@ extends RefCounted
 const Terrain = preload("res://src/domain/nest_3d/volume_terrain.gd")
 const Worker = preload("res://src/domain/nest_3d/nest_worker.gd")
 const Soil = preload("res://src/domain/nest_3d/soil.gd")
-const Settings = preload("res://src/domain/nest_3d/construction_settings.gd")
 const NO_CELL := Terrain.NO_CELL
 const HORIZONTAL: Array[Vector3i] = [Vector3i.RIGHT, Vector3i.LEFT, Vector3i.FORWARD, Vector3i.BACK]
 enum Phase { INSPECT, BRACE, CUT, LOAD, HAUL, UNLOAD }
@@ -21,9 +20,9 @@ class Job:
 	var kind := 0
 	var pressure := 0
 
-	func next(stage: int, base_ticks: int) -> void:
+	func next(stage: int, ticks: int) -> void:
 		phase = stage
-		duration = ceili(float(base_ticks) / maxf(0.5, Settings.EARTHWORK_SPEED))
+		duration = ticks
 		left = duration
 
 
@@ -39,6 +38,17 @@ var _gradient_revision := -1
 var _seen: Dictionary[int, bool] = {}
 var _restraints: Dictionary[String, int] = {}
 var _samples: Dictionary[Vector3i, Vector3i] = {}
+var _speed: float
+var _depth_radius: int
+
+
+func _init(speed: float, depth_radius: int) -> void:
+	_speed = maxf(0.5, speed)
+	_depth_radius = maxi(0, depth_radius)
+
+
+func _work_ticks(base_ticks: int) -> int:
+	return ceili(float(base_ticks) / _speed)
 
 
 func begin_tick() -> void:
@@ -106,7 +116,7 @@ func try_start(worker: Worker, terrain: Terrain, occupants: Dictionary, den: Vec
 		if target == _shaft_support(den):
 			continue
 		# Already loosened soil can still be collected from older excavations.
-		if not loose and absi(target.z - den.z) > Settings.EXCAVATION_DEPTH_RADIUS:
+		if not loose and absi(target.z - den.z) > _depth_radius:
 			continue
 		if not loose and not terrain.can_excavate(worker.cell, target):
 			continue
@@ -134,9 +144,9 @@ func try_start(worker: Worker, terrain: Terrain, occupants: Dictionary, den: Vec
 	_seen[worker.id] = true
 	worker.start_earthwork(chosen)
 	if _faces.get(chosen, Vector2i.ZERO).y > 0:
-		job.next(Phase.LOAD, 5)
+		job.next(Phase.LOAD, _work_ticks(5))
 	else:
-		job.next(Phase.INSPECT, 4)
+		job.next(Phase.INSPECT, _work_ticks(4))
 	return true
 
 
@@ -182,17 +192,17 @@ func tick_worker(worker: Worker, terrain: Terrain) -> bool:
 			return true
 	match job.phase:
 		Phase.INSPECT:
-			job.next(Phase.BRACE, 4)
+			job.next(Phase.BRACE, _work_ticks(4))
 		Phase.BRACE:
 			var resistance := Soil.at(job.face).resistance()
 			if not terrain.can_excavate(worker.cell, job.face) or not worker.can_cut_soil(resistance):
 				cancel(worker)
 			else:
-				job.next(Phase.CUT, worker.earth_cut_duration(resistance))
+				job.next(Phase.CUT, _work_ticks(worker.earth_cut_duration(resistance)))
 		Phase.CUT:
 			if terrain.can_excavate(worker.cell, job.face):
 				_cut(worker, job, terrain)
-			job.next(Phase.LOAD, 5)
+			job.next(Phase.LOAD, _work_ticks(5))
 		Phase.LOAD:
 			var face := _faces.get(job.face, Vector2i.ZERO) as Vector2i
 			job.load = mini(face.y, worker.earth_capacity())
@@ -242,7 +252,7 @@ func _haul(worker: Worker, job: Job, terrain: Terrain) -> void:
 	if worker.cell.y == surface.y and worker.cell != surface:
 		job.stamp = worker.cell
 		worker.face_deposit()
-		job.next(Phase.UNLOAD, 7)
+		job.next(Phase.UNLOAD, _work_ticks(7))
 		return
 	var chosen := NO_CELL
 	if worker.cell == surface:

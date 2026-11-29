@@ -1,6 +1,7 @@
 extends SceneTree
 
 const World = preload("res://src/domain/nest_3d/nest_world.gd")
+const Earthworks = preload("res://src/domain/nest_3d/earthworks.gd")
 const Founding = preload("res://src/domain/nest_3d/colony_founding.gd")
 const Terrain = preload("res://src/domain/nest_3d/volume_terrain.gd")
 const Worker = preload("res://src/domain/nest_3d/nest_worker.gd")
@@ -24,7 +25,7 @@ func _initialize() -> void:
 
 
 func _check_lifecycle(seed: int) -> void:
-	var world: World = World.founding(seed)
+	var world: World = World.founding(Earthworks.new(2.0, 1), seed)
 	var colony := world._founding
 	_expect(world._workers.is_empty() and colony.queen.y == Founding.SURFACE
 		and world._terrain.revision() == 0, "A lone queen starts above untouched earth")
@@ -102,7 +103,7 @@ func _check_limited_brood() -> void:
 
 
 func _check_social_feedback() -> void:
-	var world: World = World.founding(42)
+	var world: World = World.founding(Earthworks.new(2.0, 1), 42)
 	while world._founding.seal_at < 0 and world._tick < 600:
 		world.step()
 	var colony := world._founding
@@ -117,7 +118,7 @@ func _check_social_feedback() -> void:
 	colony.next_id = 1
 	colony.queen.begin("rest", 1)
 	var data := world.capture()
-	var alone := World.restore(data)
+	var alone := World.restore(Earthworks.new(2.0, 1), data)
 	_expect(alone != null, "A controlled care fixture can be reconstructed")
 	if alone == null:
 		return
@@ -159,7 +160,7 @@ func _check_social_feedback() -> void:
 
 
 func _check_save() -> void:
-	var world: World = World.founding(42)
+	var world: World = World.founding(Earthworks.new(2.0, 1), 42)
 	var file_path := "user://founding-test-%d.json" % OS.get_process_id()
 	var save := SaveFile.new(file_path)
 	var checked: Dictionary[String, bool] = {}
@@ -171,10 +172,10 @@ func _check_save() -> void:
 		checked[activity] = true
 		_expect(save.write(world.capture_snapshot()) == OK, "Can save mid-action: " + activity)
 		var result := save.read()
-		var restored := World.restore_snapshot(result.snapshot) if result.error == OK else null
+		var restored := World.restore_snapshot(Earthworks.new(2.0, 1), result.snapshot) if result.error == OK else null
 		_expect(restored != null and restored.capture() == world.capture(), "Mid-action round trip: " + activity)
 		if restored != null:
-			var reference := World.restore(world.capture())
+			var reference := World.restore(Earthworks.new(2.0, 1), world.capture())
 			for step: int in 25:
 				restored.step()
 				reference.step()
@@ -184,8 +185,8 @@ func _check_save() -> void:
 
 
 func _check_time_acceleration() -> void:
-	var normal: World = World.founding(42)
-	var fast: World = World.founding(42)
+	var normal: World = World.founding(Earthworks.new(2.0, 1), 42)
+	var fast: World = World.founding(Earthworks.new(2.0, 1), 42)
 	for step: int in 960:
 		normal.step()
 	var clock := Clock.new()

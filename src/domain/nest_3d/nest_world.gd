@@ -27,7 +27,7 @@ const INITIAL_WORKERS := 22
 const MAX_WORKERS := 1000
 const SAVE_SCHEMA := Terrain.FINE_LAYOUT
 
-var _earthworks := Earthworks.new()
+var _earthworks: Earthworks
 var _terrain: Terrain
 var _founding: Founding
 var _depot: Vector3i
@@ -57,7 +57,8 @@ var _shared := 0
 var _delivered := 0
 
 
-func _init(seed: int = 42, population: int = INITIAL_WORKERS, layout: int = SAVE_SCHEMA) -> void:
+func _init(earthworks: Earthworks, seed: int = 42, population: int = INITIAL_WORKERS, layout: int = SAVE_SCHEMA) -> void:
+	_earthworks = earthworks
 	_terrain = Terrain.new(layout)
 	var legacy := layout == Terrain.DEEP_LAYOUT
 	_depot = LEGACY_DEPOT if legacy else DEPOT
@@ -87,8 +88,8 @@ func _init(seed: int = 42, population: int = INITIAL_WORKERS, layout: int = SAVE
 		_workers.append(Worker.new(index, _future_body, _depot, _terrain.cell_size()))
 
 
-static func founding(seed: int) -> RefCounted:
-	return new(seed, 0, Terrain.FOUNDING_LAYOUT)
+static func founding(earthworks: Earthworks, seed: int) -> RefCounted:
+	return new(earthworks, seed, 0, Terrain.FOUNDING_LAYOUT)
 
 
 func read_construction() -> Dictionary:
@@ -392,8 +393,8 @@ func capture_snapshot() -> Snapshot:
 	return Checkpoint.capture(capture())
 
 
-static func restore_snapshot(snapshot: Snapshot) -> RefCounted:
-	return restore(Checkpoint.reconstruct(snapshot))
+static func restore_snapshot(earthworks: Earthworks, snapshot: Snapshot) -> RefCounted:
+	return restore(earthworks, Checkpoint.reconstruct(snapshot))
 
 
 func _restore_excavations(opened: Array) -> bool:
@@ -451,7 +452,7 @@ func capture() -> Dictionary:
 	return state
 
 
-static func restore(data: Dictionary) -> RefCounted:
+static func restore(earthworks: Earthworks, data: Dictionary) -> RefCounted:
 	if not data.get("schema") is int or data.schema not in [
 		Terrain.DEEP_LAYOUT, Terrain.GALLERIES_LAYOUT, Terrain.CHAMBERS_LAYOUT, Terrain.SURFACE_LAYOUT,
 		Terrain.CONNECTED_LAYOUT, SAVE_SCHEMA, Terrain.FOUNDING_LAYOUT,
@@ -464,7 +465,7 @@ static func restore(data: Dictionary) -> RefCounted:
 			return null
 	if data.behavior > 2 or not BodyDesign.accepts(data.get("morphology")):
 		return null
-	var world := new(42, 0, data.schema)
+	var world := new(earthworks, 42, 0, data.schema)
 	if (
 		not data.get("opened") is Array or data.loose > data.opened.size()
 		or not data.get("trails") is Dictionary or not data.get("nursery") is Dictionary

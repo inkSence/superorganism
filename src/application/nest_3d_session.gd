@@ -2,6 +2,8 @@ extends RefCounted
 
 const World = preload("res://src/domain/nest_3d/nest_world.gd")
 const SavePort = preload("res://src/application/colony_save_port.gd")
+const ConstructionSettings = preload("res://src/application/config/construction_settings.gd")
+const Earthworks = preload("res://src/domain/nest_3d/earthworks.gd")
 
 var _world: World
 var _saves: SavePort
@@ -13,11 +15,15 @@ func _init(saves: SavePort) -> void:
 
 
 func start() -> void:
-	_world = World.new()
+	_world = World.new(_new_earthworks())
 
 
 func start_founding(seed: int = 42) -> void:
-	_world = World.founding(seed)
+	_world = World.founding(_new_earthworks(), seed)
+
+
+static func _new_earthworks() -> Earthworks:
+	return Earthworks.new(ConstructionSettings.EARTHWORK_SPEED, ConstructionSettings.EXCAVATION_DEPTH_RADIUS)
 
 
 func start_earthworks_demo() -> void:
@@ -71,7 +77,7 @@ func load_saved() -> Error:
 		return record.error
 	if record.snapshot == null:
 		return ERR_FILE_CORRUPT
-	var restored: World = World.restore_snapshot(record.snapshot)
+	var restored: World = World.restore_snapshot(_new_earthworks(), record.snapshot)
 	if restored == null:
 		return ERR_FILE_CORRUPT
 	_world = restored

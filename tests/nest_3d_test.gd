@@ -3,6 +3,7 @@ extends SceneTree
 const Terrain = preload("res://src/domain/nest_3d/volume_terrain.gd")
 const Trail = preload("res://src/domain/nest_3d/trail_volume.gd")
 const World = preload("res://src/domain/nest_3d/nest_world.gd")
+const Earthworks = preload("res://src/domain/nest_3d/earthworks.gd")
 const Worker = preload("res://src/domain/nest_3d/nest_worker.gd")
 const BodyDesign = preload("res://src/domain/colony/body_design.gd")
 const Mesher = preload("res://src/adapters/inbound/nest_3d/terrain_mesh.gd")
@@ -182,7 +183,7 @@ func _check_continuous_steering() -> void:
 func _check_simulation() -> void:
 	for seed: int in [17, 42, 73]:
 		_check_starter_route(seed)
-		var world := World.new(seed, World.INITIAL_WORKERS, Terrain.SURFACE_LAYOUT)
+		var world := World.new(Earthworks.new(2.0, 1), seed, World.INITIAL_WORKERS, Terrain.SURFACE_LAYOUT)
 		var terrain := Terrain.new(Terrain.SURFACE_LAYOUT)
 		var started := Time.get_ticks_usec()
 		for tick: int in 110:
@@ -217,7 +218,7 @@ func _check_simulation() -> void:
 				if pose.position.y >= 9.9 and first_surface_tick == 0:
 					first_surface_tick = view.tick
 					var state := world.capture()
-					var restored := World.restore(state)
+					var restored := World.restore(Earthworks.new(2.0, 1), state)
 					_expect(restored != null and restored.capture() == state, "A worker at the surface can be restored")
 				if not _has_body_clearance(terrain, pose.position):
 					_expect(false, "Every sampled worker move has full 3D body clearance")
@@ -237,7 +238,7 @@ func _check_simulation() -> void:
 
 
 func _check_starter_route(seed: int) -> void:
-	var world := World.new(seed)
+	var world := World.new(Earthworks.new(2.0, 1), seed)
 	var terrain := Terrain.new()
 	var reached_surface := 0
 	var carried_back := 0
@@ -282,7 +283,7 @@ func _check_persistence() -> void:
 		loaded.step()
 		if (tick + 1) % 50 == 0:
 			_expect(session._world.capture() == loaded._world.capture(), "The same state resumes deterministically")
-	var legacy := World.new(42, 22, Terrain.DEEP_LAYOUT)
+	var legacy := World.new(Earthworks.new(2.0, 1), 42, 22, Terrain.DEEP_LAYOUT)
 	legacy.set_marked(true)
 	for tick: int in 120:
 		legacy.step()
@@ -295,36 +296,36 @@ func _check_persistence() -> void:
 	_expect(old_state.schema == 1 and old_state.opened.size() == 2, "The old layout save fixture includes excavated tunnels")
 	_expect(save_file.write(legacy.capture_snapshot()) == OK and loaded.load_saved() == OK
 		and loaded._world.capture() == old_state, "The portable format retains the selected layout and worker paths")
-	var gallery_world := World.new(42, 22, Terrain.GALLERIES_LAYOUT)
+	var gallery_world := World.new(Earthworks.new(2.0, 1), 42, 22, Terrain.GALLERIES_LAYOUT)
 	for tick: int in 120:
 		gallery_world.step()
 	var gallery_state := gallery_world.capture()
-	var old_gallery := World.restore(gallery_state)
+	var old_gallery := World.restore(Earthworks.new(2.0, 1), gallery_state)
 	_expect(old_gallery != null and old_gallery.capture() == gallery_state,
 		"Earlier shallow map saves preserve worker routes through the original galleries")
-	var chambers := World.new(42, 22, Terrain.CHAMBERS_LAYOUT)
+	var chambers := World.new(Earthworks.new(2.0, 1), 42, 22, Terrain.CHAMBERS_LAYOUT)
 	for tick: int in 120:
 		chambers.step()
 	var chambers_state := chambers.capture()
-	var old_chambers := World.restore(chambers_state)
+	var old_chambers := World.restore(Earthworks.new(2.0, 1), chambers_state)
 	_expect(old_chambers != null and old_chambers.capture() == chambers_state
 		and old_chambers.read_geometry(-1).surface_exit == Terrain.NO_CELL,
 		"Earlier shallow chamber saves keep their original map and food locations")
-	var surface_world := World.new(42, 22, Terrain.SURFACE_LAYOUT)
-	var old_surface := World.restore(surface_world.capture())
+	var surface_world := World.new(Earthworks.new(2.0, 1), 42, 22, Terrain.SURFACE_LAYOUT)
+	var old_surface := World.restore(Earthworks.new(2.0, 1), surface_world.capture())
 	_expect(old_surface != null and old_surface.capture() == surface_world.capture(),
 		"Earlier surface maps still restore with their original excavation state")
-	var connected_world := World.new(42, 22, Terrain.CONNECTED_LAYOUT)
+	var connected_world := World.new(Earthworks.new(2.0, 1), 42, 22, Terrain.CONNECTED_LAYOUT)
 	connected_world.set_marked(true)
 	for tick: int in 230:
 		connected_world.step()
 	var connected_state := connected_world.capture()
-	var restored_connected := World.restore(connected_state)
+	var restored_connected := World.restore(Earthworks.new(2.0, 1), connected_state)
 	_expect(restored_connected != null and restored_connected.capture() == connected_state
 		and restored_connected.read_geometry(-1).cell_size == 1.0,
 		"The previous connected layout retains its exact excavation and worker coordinates")
 	state.loose = -1
-	_expect(World.restore(state) == null, "Impossible soil totals are rejected")
+	_expect(World.restore(Earthworks.new(2.0, 1), state) == null, "Impossible soil totals are rejected")
 	var prior := loaded._world.capture()
 	_put_save_text(file_path, JSON.stringify({"version": SaveFile.FORMAT_VERSION + 1, "colony": {}}))
 	_expect(loaded.load_saved() == ERR_UNAVAILABLE, "Unknown save format is rejected")
