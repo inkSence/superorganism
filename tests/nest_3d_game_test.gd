@@ -26,6 +26,8 @@ func _run() -> void:
 		"The 3D scene mounts the original plant art and each of the food types")
 	_expect(scene._landscape._stock_canvases[0].fraction == nest._session.read_view().food[0].fullness,
 		"Food appearance reflects the stored quantity")
+	_expect(scene._surface_exit.y == 9 and scene._landscape._stock_canvases[0].surface_plant,
+		"The normal side cut includes the exit and the surface honeydew plant")
 	var camera_position: Vector3 = scene._camera.position
 	var radius: float = scene._camera.size
 	_touch(scene, 0, Vector2(180, 160))

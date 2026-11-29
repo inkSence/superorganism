@@ -10,6 +10,7 @@ const BodyDesign = preload("res://src/domain/colony/body_design.gd")
 const DEPOT := Vector3i(10, 2, 2)
 const NURSERY := Vector3i(12, 2, 2)
 const SOURCE_CELLS: Array[Vector3i] = [Vector3i(11, 6, 2), Vector3i(13, 2, 2), Vector3i(5, 6, 2)]
+const SURFACE_SOURCES: Array[Vector3i] = [Terrain.SURFACE_EXIT + Vector3i(1, 1, 0), Vector3i(13, 2, 2), Vector3i(5, 6, 2)]
 const SHAFT: Array[Vector3i] = [Vector3i(8, 4, 3), Vector3i(8, 5, 3)]
 const LEGACY_DEPOT := Vector3i(10, 2, 12)
 const LEGACY_NURSERY := Vector3i(12, 2, 12)
@@ -17,7 +18,7 @@ const LEGACY_SOURCES: Array[Vector3i] = [Vector3i(9, 6, 7), Vector3i(9, 2, 15), 
 const LEGACY_SHAFT: Array[Vector3i] = [Vector3i(8, 4, 7), Vector3i(8, 5, 7)]
 const INITIAL_WORKERS := 22
 const MAX_WORKERS := 1000
-const SAVE_SCHEMA := Terrain.CHAMBERS_LAYOUT
+const SAVE_SCHEMA := Terrain.SURFACE_LAYOUT
 
 var _terrain: Terrain
 var _depot: Vector3i
@@ -48,7 +49,13 @@ func _init(seed: int = 42, population: int = INITIAL_WORKERS, layout: int = SAVE
 	var legacy := layout == Terrain.DEEP_LAYOUT
 	_depot = LEGACY_DEPOT if legacy else DEPOT
 	_nursery_cell = LEGACY_NURSERY if legacy else NURSERY
-	_source_cells = LEGACY_SOURCES if legacy else SOURCE_CELLS
+	match layout:
+		Terrain.DEEP_LAYOUT:
+			_source_cells = LEGACY_SOURCES
+		Terrain.SURFACE_LAYOUT:
+			_source_cells = SURFACE_SOURCES
+		_:
+			_source_cells = SOURCE_CELLS
 	_shaft = LEGACY_SHAFT if legacy else SHAFT
 	_schema = layout
 	_random.seed = seed
@@ -231,7 +238,7 @@ func read_geometry(after: int) -> Dictionary:
 	var blocks: Array[Dictionary] = []
 	for block: Vector3i in _terrain.changed_blocks(after):
 		blocks.append(_terrain.read_block(block))
-	return {"size": _terrain.dimensions(), "revision": _terrain.revision(), "blocks": blocks}
+	return {"size": _terrain.dimensions(), "revision": _terrain.revision(), "blocks": blocks, "surface_exit": _terrain.surface_exit()}
 
 
 func capture() -> Dictionary:
@@ -250,7 +257,7 @@ func capture() -> Dictionary:
 
 
 static func restore(data: Dictionary) -> RefCounted:
-	if not data.get("schema") is int or data.schema not in [Terrain.DEEP_LAYOUT, Terrain.GALLERIES_LAYOUT, SAVE_SCHEMA]:
+	if not data.get("schema") is int or data.schema not in [Terrain.DEEP_LAYOUT, Terrain.GALLERIES_LAYOUT, Terrain.CHAMBERS_LAYOUT, SAVE_SCHEMA]:
 		return null
 	if not data.get("random") is int or not data.get("marked") is bool:
 		return null

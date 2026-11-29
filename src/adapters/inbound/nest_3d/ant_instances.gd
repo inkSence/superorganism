@@ -1,6 +1,7 @@
 extends Node3D
 
 var cut_z := 3.49
+var ground_y := INF
 var _previous: Dictionary[int, Dictionary] = {}
 var _current: Dictionary[int, Dictionary] = {}
 var _body: Array[MultiMesh] = []
@@ -40,7 +41,7 @@ func draw(blend: float, animate: bool, camera: Camera3D, ant_pixels: float) -> v
 	for item: Dictionary in _current.values():
 		var before: Dictionary = _previous.get(item.id, item)
 		var point: Vector3 = before.position.lerp(item.position, blend)
-		if point.z > cut_z + 0.04:
+		if point.z > cut_z + 0.04 and point.y < ground_y:
 			continue
 		if _current.size() > 120 and not camera.is_position_in_frustum(point):
 			continue

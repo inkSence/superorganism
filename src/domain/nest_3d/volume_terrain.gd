@@ -5,6 +5,8 @@ const LEGACY_SIZE := Vector3i(20, 10, 18)
 const DEEP_LAYOUT := 1
 const GALLERIES_LAYOUT := 2
 const CHAMBERS_LAYOUT := 3
+const SURFACE_LAYOUT := 4
+const SURFACE_EXIT := Vector3i(11, 9, 3)
 const BLOCK_SIZE := 6
 const BODY_RADIUS := 0.32
 const NO_CELL := Vector3i(-1, -1, -1)
@@ -25,13 +27,17 @@ var _opened: Array[Vector3i] = []
 var _openings: Dictionary[Vector3i, bool] = {}
 
 
-func _init(layout: int = CHAMBERS_LAYOUT) -> void:
+func _init(layout: int = SURFACE_LAYOUT) -> void:
 	_layout = layout
 	_size = LEGACY_SIZE if layout == DEEP_LAYOUT else SIZE
 
 
 func dimensions() -> Vector3i:
 	return _size
+
+
+func surface_exit() -> Vector3i:
+	return SURFACE_EXIT if _layout == SURFACE_LAYOUT else NO_CELL
 
 
 func inside(cell: Vector3i) -> bool:
@@ -85,6 +91,16 @@ func movement_support(from: Vector3i, to: Vector3i) -> Vector3i:
 			return Vector3i.UP
 	if offset.length_squared() != 1:
 		return Vector3i.ZERO
+	var exit := surface_exit()
+	if exit != NO_CELL:
+		var mouth := exit + Vector3i.UP
+		if from == mouth or to == mouth:
+			var other := to if from == mouth else from
+			# The lip joins a climb on the shaft wall to movement on the ground.
+			if other == exit:
+				return support_at(exit)
+			if other.y == mouth.y and is_earth(other + Vector3i.DOWN):
+				return Vector3i.UP
 	# The two air cells contain the full swept body. Both need a common support.
 	for normal: Vector3i in SUPPORT_NORMALS:
 		if Vector3(normal).dot(Vector3(offset)) == 0 and is_earth(from - normal) and is_earth(to - normal):
@@ -187,6 +203,11 @@ static func _block_of(cell: Vector3i) -> Vector3i:
 func _initial_air(cell: Vector3i) -> bool:
 	if _layout == DEEP_LAYOUT:
 		return _legacy_air(cell)
+	if _layout == SURFACE_LAYOUT:
+		if cell.y == _size.y:
+			return inside(cell + Vector3i.DOWN)
+		if cell.x == SURFACE_EXIT.x and cell.z == SURFACE_EXIT.z and cell.y in [7, 8, 9]:
+			return true
 	if cell.z < 1 or cell.z > 3:
 		return false
 	if cell.x < 2 or cell.x > 17:

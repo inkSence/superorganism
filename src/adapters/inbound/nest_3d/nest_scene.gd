@@ -11,6 +11,7 @@ const TICK_SECONDS := 0.05
 
 var revision := -1
 var _extent := Vector3i.ONE
+var _surface_exit := Vector3i(-1, -1, -1)
 var _slice := 3
 var _front_offset := 0.49
 var _overview := true
@@ -82,9 +83,11 @@ func reset() -> void:
 
 func present_geometry(update: Dictionary) -> void:
 	revision = update.revision
-	if _extent != update.size:
+	if _extent != update.size or _surface_exit != update.surface_exit:
 		_extent = update.size
-		_landscape.present_surface(_extent)
+		_surface_exit = update.surface_exit
+		_landscape.present_surface(_extent, _surface_exit)
+		_ants.ground_y = _ground_y()
 		_front_offset = 0.49 if is_shallow() else 0.0
 		overview()
 	for block: Dictionary in update.blocks:
@@ -119,7 +122,7 @@ func _update_props() -> void:
 	if _last_view.is_empty():
 		return
 	var view := _last_view
-	_landscape.present_food(view.food, _cut_z())
+	_landscape.present_food(view.food, _cut_z(), _ground_y())
 	for index: int in _brood.size():
 		_brood[index].visible = view.nursery_cell.z < _cut_z() and index < view.nursery.stages.size()
 		_brood[index].position = Vector3(view.nursery_cell) + Vector3((index % 3 - 1) * 0.21, -0.36, float(index) * 0.14)
@@ -147,6 +150,10 @@ func animate(delta: float, running: bool) -> void:
 
 func is_shallow() -> bool:
 	return _extent.z <= 5
+
+
+func _ground_y() -> float:
+	return float(_extent.y) - 0.5
 
 
 func _cut_z() -> float:
@@ -279,7 +286,7 @@ func _draw_trail() -> void:
 		return
 	var shown: Array[Vector3i] = []
 	for cell: Vector3i in _trails:
-		if float(cell.z) < _cut_z() and _trails[cell] >= 0.055:
+		if (float(cell.z) < _cut_z() or float(cell.y) > _ground_y()) and _trails[cell] >= 0.055:
 			shown.append(cell)
 	var batch := _trail.multimesh
 	if shown.size() > batch.instance_count:

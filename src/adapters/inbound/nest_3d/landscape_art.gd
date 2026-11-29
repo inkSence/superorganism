@@ -9,20 +9,32 @@ const SURFACE_HEIGHT := 192
 
 class SurfaceDrawing extends Node2D:
 	var width: int
+	var mouth_x := -1000.0
 
 	func _draw() -> void:
 		var sky := Rect2(0, 0, width, SURFACE_HEIGHT - 6)
 		Profile.draw_sky(self, sky)
-		draw_rect(Rect2(0, sky.end.y, width, 6), Color("#53603a"))
+		var ground := Color("#53603a")
+		if mouth_x > 0.0:
+			var half_opening := SURFACE_SCALE * 0.53
+			var right_edge := mouth_x + half_opening
+			draw_rect(Rect2(0, sky.end.y, mouth_x - half_opening, 6), ground)
+			draw_rect(Rect2(right_edge, sky.end.y, width - right_edge, 6), ground)
+		else:
+			draw_rect(Rect2(0, sky.end.y, width, 6), ground)
 		var random := RandomNumberGenerator.new()
 		random.seed = Profile.SEED
 		for patch: int in floori(width / 27.0):
 			var root := Vector2(13.5 + patch * 27.0 + random.randf_range(-8.0, 8.0), sky.end.y + 3)
+			if absf(root.x - mouth_x) < SURFACE_SCALE * 0.60:
+				continue
 			Profile.draw_grass(self, root, random.randf_range(12.0, 34.0), random)
 		for plant: Vector3 in [
 			Vector3(0.13, 2.8, 0), Vector3(0.19, 1.8, 1), Vector3(0.36, 2.2, 1),
 			Vector3(0.60, 3.1, 0), Vector3(0.67, 2.1, 1), Vector3(0.83, 2.6, 0),
 		]:
+			if absf(width * plant.x - mouth_x) < SURFACE_SCALE * 0.9:
+				continue
 			var kind := "nectar" if plant.z > 0.0 else "honeydew"
 			Food.draw(self, Vector2(width * plant.x, sky.end.y), plant.y, kind, plant.z)
 
@@ -30,8 +42,12 @@ class SurfaceDrawing extends Node2D:
 class StockDrawing extends Node2D:
 	var kind: int
 	var fraction := -1.0
+	var surface_plant := false
 
 	func _draw() -> void:
+		if surface_plant:
+			Food.draw(self, Vector2(40, 36), 1.80, "honeydew", fraction)
+			return
 		if fraction <= 0.0:
 			return
 		if kind == 2:
@@ -59,27 +75,32 @@ func _ready() -> void:
 		_stocks.append(_make_sprite(Vector2i(80, 48), drawing, FOOD_SCALE))
 
 
-func present_surface(extent: Vector3i) -> void:
+func present_surface(extent: Vector3i, exit: Vector3i) -> void:
 	if _surface != null:
 		_surface.hide()
 		_surface.queue_free()
 	var drawing := SurfaceDrawing.new()
 	drawing.width = roundi(extent.x * SURFACE_SCALE)
+	if exit.x >= 0:
+		drawing.mouth_x = (exit.x + 0.5) * SURFACE_SCALE
 	_surface = _make_sprite(Vector2i(drawing.width, SURFACE_HEIGHT), drawing, SURFACE_SCALE)
 	_surface.position = Vector3((extent.x - 1) * 0.5,
 		extent.y - 0.5 + (SURFACE_HEIGHT * 0.5 - 6) / SURFACE_SCALE, -0.8)
 
 
-func present_food(food: Array, cut_z: float) -> void:
+func present_food(food: Array, cut_z: float, ground_y: float) -> void:
 	for index: int in _stocks.size():
 		var source: Dictionary = food[index]
 		var prop := _stocks[index]
 		# Anchor the original drawing's baseline to the tunnel floor.
 		prop.position = Vector3(source.cell) + Vector3(0, -0.44 + 12.0 / FOOD_SCALE, -0.18)
-		prop.visible = source.cell.z < cut_z and source.stock > 0
+		var above := float(source.cell.y) > ground_y
+		var surface_plant := index == 0 and above
+		prop.visible = surface_plant or ((above or source.cell.z < cut_z) and source.stock > 0)
 		var fraction: float = source.fullness
 		var drawing := _stock_canvases[index]
-		if drawing.fraction != fraction:
+		if drawing.fraction != fraction or drawing.surface_plant != surface_plant:
+			drawing.surface_plant = surface_plant
 			drawing.fraction = fraction
 			drawing.queue_redraw()
 			var viewport: SubViewport = drawing.get_parent()

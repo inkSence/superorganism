@@ -13,6 +13,7 @@ var _failed := 0
 
 func _initialize() -> void:
 	_check_volume_and_mesh()
+	_check_surface_connection()
 	_check_simulation()
 	_check_persistence()
 	if _failed == 0:
@@ -74,6 +75,24 @@ func _check_volume_and_mesh() -> void:
 	_expect(terrain.changed_blocks(1).size() < terrain.changed_blocks(-1).size(), "The final opening is an incremental mesh edit")
 
 
+func _check_surface_connection() -> void:
+	var terrain := Terrain.new()
+	var exit := terrain.surface_exit()
+	var mouth := exit + Vector3i.UP
+	var food := World.SURFACE_SOURCES[0]
+	var upper := Vector3i(8, 6, 3)
+	var lower := Vector3i(8, 2, 3)
+	_expect(terrain.is_air(exit) and terrain.is_earth(exit + Vector3i.RIGHT),
+		"The side cut opens through the roof only at the entrance")
+	_expect(terrain.movement_support(exit, mouth) != Vector3i.ZERO and terrain.movement_support(mouth, food) == Vector3i.UP,
+		"The shaft connects to walking on topsoil")
+	_expect(_reachable(terrain, upper, food) and _reachable(terrain, food, upper),
+		"The surface source is reachable in both directions")
+	_expect(not _reachable(terrain, lower, food), "The closed lower shaft still blocks access")
+	_expect(not terrain.clear_contact(exit, food), "Soil shields the surface source from the underground segment")
+	_expect(not terrain.is_air(mouth + Vector3i.UP), "The simulated surface is bounded vertically")
+
+
 func _check_simulation() -> void:
 	for seed: int in [17, 42, 73]:
 		var world := World.new(seed)
@@ -89,6 +108,8 @@ func _check_simulation() -> void:
 		var crossed := false
 		var saw_soil_carrier := false
 		var picked_honeydew := false
+		var first_surface_tick := 0
+		var carried_honeydew_below := false
 		var opened_at := 0
 		var synchronized := 0
 		for tick: int in 1390:
@@ -105,6 +126,12 @@ func _check_simulation() -> void:
 				carried += int(pose.cargo == Worker.EARTH)
 				crossed = crossed or pose.position.y > 5.25
 				picked_honeydew = picked_honeydew or pose.cargo == 0
+				carried_honeydew_below = carried_honeydew_below or (pose.cargo == 0 and pose.position.y < 9.0)
+				if pose.position.y >= 9.9 and first_surface_tick == 0:
+					first_surface_tick = view.tick
+					var state := world.capture()
+					var restored := World.restore(state)
+					_expect(restored != null and restored.capture() == state, "A worker at the surface can be restored")
 				if not _has_body_clearance(terrain, pose.position):
 					_expect(false, "Every sampled worker move has full 3D body clearance")
 					break
@@ -114,10 +141,11 @@ func _check_simulation() -> void:
 				opened_at = view.tick
 		var after := world.read_view()
 		_expect(crossed and saw_soil_carrier and after.loose == 2, "Workers both excavate and climb through the shaft")
-		_expect(picked_honeydew, "Workers discover and carry the newly accessible honeydew")
+		_expect(first_surface_tick > 0 and picked_honeydew and carried_honeydew_below,
+			"Workers emerge, collect honeydew at the plant and carry it back into the nest")
 		_expect(after.nursery.grown > 0 and after.shared > 0 and after.delivered > before.delivered, "Protein feeds developing brood and sugars are shared")
-		print("3D seed %d · shaft tick %d · food %d · shares %d · grown %d · %.2f ms/tick incl. checks" % [
-			seed, opened_at, after.delivered, after.shared, after.nursery.grown, (Time.get_ticks_usec() - started) / 1500000.0,
+		print("3D seed %d · shaft tick %d · surface tick %d · food %d · shares %d · grown %d · %.2f ms/tick incl. checks" % [
+			seed, opened_at, first_surface_tick, after.delivered, after.shared, after.nursery.grown, (Time.get_ticks_usec() - started) / 1500000.0,
 		])
 
 
@@ -151,6 +179,14 @@ func _check_persistence() -> void:
 	var old_gallery := World.restore(gallery_state)
 	_expect(old_gallery != null and old_gallery.capture() == gallery_state,
 		"Earlier shallow map saves preserve worker routes through the original galleries")
+	var chambers := World.new(42, 22, Terrain.CHAMBERS_LAYOUT)
+	for tick: int in 120:
+		chambers.step()
+	var chambers_state := chambers.capture()
+	var old_chambers := World.restore(chambers_state)
+	_expect(old_chambers != null and old_chambers.capture() == chambers_state
+		and old_chambers.read_geometry(-1).surface_exit == Terrain.NO_CELL,
+		"Earlier shallow chamber saves keep their original map and food locations")
 	state.loose = -1
 	_expect(World.restore(state) == null, "Impossible soil totals are rejected")
 	DirAccess.remove_absolute(file_path)

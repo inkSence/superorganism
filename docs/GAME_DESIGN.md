@@ -41,9 +41,11 @@ dort dargestellt, wo sie im Bau tatsächlich aufgenommen werden. Ziehen verschie
 Touch im iPhone-Querformat ist die primäre Eingabe.
 Ein markierter Schacht verbindet zwei übereinanderliegende Gänge. Arbeiterinnen tragen
 beide Erdschichten einzeln ab und bringen die Erde in die Kammer.
-Beim Durchbruch erreichen sie Honigtau und Insektenstücke. Nektar ist
-bereits im unteren Gang zugänglich. Nektar und Honigtau übernehmen auch
-beim Transport die Farbtöne der Legende. [ADR 0007](adr/0007-volumetric-nest.md)
+Beim Durchbruch erreichen sie Insektenstücke und den Ausgang nach oben.
+An der Oberfläche können die Arbeiterinnen zur Honigtaupflanze laufen und
+über denselben Gang zurückkehren. Nektar ist bereits im unteren Gang
+zugänglich. Nektar und Honigtau übernehmen beim Transport die Farbtöne der
+Legende. [ADR 0007](adr/0007-volumetric-nest.md)
 
 ### Detailregeln der 2D-Kolonie
 
