@@ -69,6 +69,50 @@ Diese Hinweise gelten für das gesamte Projekt Superorganism.
   ihre Tests so, dass sie sich beim Wechsel der Engine übernehmen lassen.
   [ADR 0003](docs/adr/0003-hexagonal-architecture.md)
 
+### Quellstruktur
+
+Nutze diese Zielstruktur für neue Dateien. Ordne Bestandscode bei fachlich
+passenden Änderungen schrittweise ein. Lege Unterordner an, sobald es passende
+Dateien dafür gibt.
+
+```text
+src/
+├── domain/
+│   ├── colony/                  # Ameisen, Körperbau, Königin und Brut
+│   ├── foraging/                # Futterquellen, Vorräte und getragene Nahrung
+│   └── nest/                    # Gelände, Grabfronten und Materialbilanz
+├── application/
+│   ├── config/                  # Spielkonfiguration
+│   └── simulation/              # Anwendungsfälle und der öffentliche Eingangsvertrag
+│       ├── ports/outbound/       # Technische Verträge, die die Simulation benötigt
+│       └── read_models/          # Lesedaten für Kolonie, Geometrie und Pheromone
+├── adapters/
+│   ├── inbound/godot/            # Spielansicht, Darstellung, Eingabe und Kamera
+│   └── outbound/save_file/       # Datei- und Formatlogik für Spielstände
+└── bootstrap/godot/              # Einstieg und Composition Root
+tests/
+├── domain/
+├── application/
+├── integration/
+└── benchmarks/
+```
+
+- Ordne Domänencode nach Zuständigkeit. Halte Entities, Value Objects,
+  Factories und Domain Events bei dem fachlichen Paket, dem sie dienen.
+  Nutze für paketübergreifende Änderungen die fachlichen Operationen des
+  zuständigen Pakets und vermeide zyklische Abhängigkeiten.
+- Halte Eingangsverträge bei ihren Anwendungsfällen. Lege eigene Port-Typen
+  bei Bedarf unter `ports/inbound/` des jeweiligen Anwendungsbereichs ab.
+  Lege Ausgangsports beim anfordernden Bereich der inneren Schicht ab.
+  Halte Darstellungsmodelle beim Eingangsadapter und das versionierte
+  Speicherformat beim Ausgangsadapter.
+- Beschränke die Composition Root auf Start und Verdrahtung. Lege
+  UI-Verhalten, Kamera und Godot-Lebenszyklus des Spiels im Eingangsadapter ab.
+- Ordne Tests nach der geprüften Grenze ein. Prüfe Fachregeln unter
+  `tests/domain/`, Anwendungsfälle über ihre Eingangsports unter
+  `tests/application/` und das Zusammenspiel konkreter Adapter mit dem Kern
+  unter `tests/integration/`.
+
 ### Fachliches Verhalten und Zustandsbesitz
 
 - Application Services koordinieren Anwendungsfälle und delegieren
@@ -129,7 +173,8 @@ Diese Hinweise gelten für das gesamte Projekt Superorganism.
   Tests nicht abgedeckt ist.
 - Prüfe Fachregeln und Invarianten ohne Godot-Szenenbaum. Prüfe bei Änderungen
   an Architekturgrenzen die Abhängigkeitsrichtung und die Engine-Neutralität
-  der Vertragsdaten. Rufe den betroffenen Anwendungsfall im Test über seinen
+  der Vertragsdaten, etwa anhand von `preload`, `load`, `extends` und
+  Typreferenzen. Rufe den betroffenen Anwendungsfall im Test über seinen
   Eingangsport auf und ersetze externe Dienste bei Bedarf durch Testadapter.
 - Mache automatisierte Simulationstests reproduzierbar. Vergleiche vor und nach
   einer Optimierung Laufzeiten und fachliche Referenzwerte unter vergleichbaren
