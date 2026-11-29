@@ -38,8 +38,9 @@ Der Adapter kann die Oberfläche daraus erneut erzeugen.
 Diese Entscheidung ersetzt die frühere 2D- und 2.5D-Festlegung für die
 Weiterentwicklung der Spielwelt. Der räumliche Bau ist der einzige
 Spielmodus. Der Git-Tag `last-2d` markiert die letzte Fassung mit beiden
-Modi und den zugehörigen Tests. Der räumliche Bau lädt weiterhin
-`user://colony-3d.save`. Frühere 2D-Spielstände in `user://colony.save`
+Modi und den zugehörigen Tests. Der räumliche Bau verwendet den
+[JSON-Spielstand](0005-model-boundaries.md#spielstandformat).
+Frühere 2D-Spielstände in `user://colony.save`
 bleiben mit dem archivierten Stand nutzbar.
 
 Der Standardbau verwendet 40 × 20 × 10 Zellen mit halber Kantenlänge
@@ -49,7 +50,7 @@ Zellschritten. Wegpunkte, Aushub und Pheromone verwenden das feinere Raster.
 Die Geländeabfrage gibt die Zellgröße mit. Der Adapter nutzt diese für
 die Position der Ameisen, die Darstellung der Pheromone und den
 Geländeschnitt, während Figuren und Kamera in derselben Weltgröße bleiben.
-Bestehende 3D-Spielstände behalten ihr Raster und ihre Topologie. Das erste,
+Das gesicherte Layout bestimmt Raster und Topologie beim Laden. Das erste,
 tiefere Layout hat weiterhin einen Schnittregler. Zellgröße, Blockgröße und
 Körperabstände sind Arbeitswerte des Prototyps. Weitere
 Grabstellen und Erdmaterialtypen können die räumlichen

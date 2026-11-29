@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Snapshot = preload("res://src/domain/nest_3d/colony_snapshot.gd")
+const Checkpoint = preload("res://src/domain/nest_3d/spatial_checkpoint.gd")
 const Terrain = preload("res://src/domain/nest_3d/volume_terrain.gd")
 const Worker = preload("res://src/domain/nest_3d/nest_worker.gd")
 const Trail = preload("res://src/domain/nest_3d/trail_volume.gd")
@@ -272,6 +274,14 @@ func read_geometry(after: int) -> Dictionary:
 	for block: Vector3i in _terrain.changed_blocks(after):
 		blocks.append(_terrain.read_block(block))
 	return {"size": _terrain.dimensions(), "revision": _terrain.revision(), "blocks": blocks, "surface_exit": _terrain.surface_exit(), "cell_size": _terrain.cell_size()}
+
+
+func capture_snapshot() -> Snapshot:
+	return Checkpoint.capture(capture())
+
+
+static func restore_snapshot(snapshot: Snapshot) -> RefCounted:
+	return restore(Checkpoint.reconstruct(snapshot))
 
 
 func capture() -> Dictionary:

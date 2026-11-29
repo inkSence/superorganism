@@ -25,8 +25,9 @@ die mintfarbene Duftspur ein oder aus. Daneben bietet die Ansichtenauswahl
 **Natur**, **Pheromonspuren**, **Aktivitäten** und **Sozialmagen**.
 **Futtersymbole** markiert bei Bedarf Arbeiterinnen auf dem Rückweg
 mit Nektar, Honigtau oder Insektennahrung.
-Ältere 3D-Spielstände öffnen ihr bisheriges Layout. Die tiefe Variante
-verfügt über einen Tiefenregler. **Neustart** öffnet den neuen Bau.
+**Speichern** und **Laden** verwenden einen lokalen JSON-Spielstand.
+Frühere binäre 3D-Spielstände werden nicht übernommen.
+**Neustart** öffnet einen neuen Bau.
 2D-Spielstände lassen sich weiterhin mit dem Git-Stand `last-2d` öffnen.
 [Entwicklungsstand](docs/DEVELOPMENT_STATUS.md)
 

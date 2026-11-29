@@ -2,6 +2,15 @@
 
 ## Aktuell · Räumlicher Bau im Seitenquerschnitt
 
+- Der lokale 3D-Spielstand ist versioniertes JSON mit typisiertem Zustandsabzug.
+  Der Headless-Test vergleicht den gespeicherten Zustand und die deterministische
+  Fortsetzung nach 50, 100 und 150 Ticks. Er prüft auch fehlerhafte Dateien,
+  unbekannte Versionen und die exakte Speicherung beider 64-Bit-Grenzwerte
+  des Zufallszustands. Ein Lauf über die regulären Spielknöpfe hat Speichern,
+  Neustart und Laden geprüft. Python hat die erzeugte Datei einschließlich
+  Zufallszustand und Gleitkommawerten mit seiner Standardbibliothek gelesen.
+  Frühere binäre 3D-Spielstände werden nicht migriert.
+  [Spielstandformat](adr/0005-model-boundaries.md#spielstandformat)
 - Der direkte Einstieg lädt den räumlichen Bau. Die beiden aktuellen
   Headless-Suiten `nest_3d_test.gd` und `nest_3d_game_test.gd` sind
   bestanden. Sie prüfen unter anderem ältere 3D-Layouts, fehlerhafte
@@ -63,14 +72,14 @@
   tatsächliche Bewegung und die Körperausrichtung schräge Zwischenwinkel.
   Der Regressionstest prüft diese Winkel, den freien Raum im Schacht und
   das Wiederherstellen einer laufenden Bewegung.
-- Frühere 3D-Spielstände laden ihr ursprüngliches Raster samt Geometrie.
-  Das tiefe Layout hat weiterhin einen Tiefenregler. **Neustart** öffnet den neuen
-  Bau mit schmalen Gängen und Kammern.
+- Das im aktuellen Spielstand gespeicherte Layout bestimmt Raster und
+  Geometrie. Das tiefe Testlayout hat weiterhin einen Tiefenregler.
+  **Neustart** öffnet den Standardbau mit schmalen Gängen und Kammern.
 - Im neuen Startbau erreichten Arbeiterinnen für die Seeds 17, 42 und 73
   ohne Grabung in Tick 196/63/131 zum ersten Mal die Oberfläche. Honigtau
   erreichte den unteren Gang in Tick 255/108/220. Die Tests prüfen den
   Rückweg, Körperfreiheit, das Öffnen einzelner Zellen, die Erdbilanz
-  und ältere Spielstände.
+  und die Wiederherstellung verschiedener Bauvarianten.
 - Bei Einführung des feineren Rasters bestanden 16 Headless-Suiten. Der feinere
   Querschnitt und der ausgegrabene Schacht wurden im laufenden Linux-Spiel
   geprüft. Der Linux-Export startet. In Chromium bestanden Webstart, Grabung,
@@ -92,7 +101,7 @@
 Der Git-Tag `last-2d` enthält den bisherigen 2D-Querschnitt, seinen
 Techniktest und die biologischen Versuche samt Ergebnissen. 2D-Spielstände
 bleiben mit diesem Stand nutzbar. Die aktuelle Fassung startet direkt im
-räumlichen Bau und verwendet weiterhin `user://colony-3d.save`.
+räumlichen Bau und speichert in `user://colony-3d.json`.
 
 ## Offene Prüfungen
 

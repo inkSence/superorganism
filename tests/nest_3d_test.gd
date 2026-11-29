@@ -256,7 +256,7 @@ func _check_starter_route(seed: int) -> void:
 
 
 func _check_persistence() -> void:
-	var file_path := "user://nest-3d-test-%d.save" % OS.get_process_id()
+	var file_path := "user://nest-3d-test-%d.json" % OS.get_process_id()
 	var save_file := SaveFile.new(file_path)
 	var session := Session.new(save_file)
 	_expect(session.load_saved() == ERR_FILE_NOT_FOUND, "Missing slot returns an error")
@@ -267,23 +267,29 @@ func _check_persistence() -> void:
 	var state := session._world.capture()
 	_expect(state.opened.size() == Terrain.FINE_SHAFT.size(), "The save fixture contains all four excavations")
 	_expect(session.save() == OK, "A second save replaces the slot")
-	var oversized := PackedByteArray()
-	oversized.resize(SaveFile.MAX_FILE_BYTES)
-	_expect(save_file.write({"oversized": oversized}) == ERR_INVALID_DATA, "Oversize is rejected before replacement")
+	var document: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file_path))
+	_expect(document.version == SaveFile.FORMAT_VERSION and document.colony.layout == Terrain.FINE_LAYOUT,
+		"File format and map layout are separate")
+	_expect(document.colony.random == str(state.random) and document.colony.workers[0].cell is Array
+		and not document.colony.trails.is_empty(), "Portable JSON preserves coordinates, exact RNG state and trail samples")
+	var oversized := session._world.capture_snapshot()
+	oversized.workers[0].activity = "x".repeat(SaveFile.MAX_FILE_BYTES)
+	_expect(save_file.write(oversized) == ERR_INVALID_DATA, "Oversize is rejected before replacement")
 	var loaded := Session.new(SaveFile.new(file_path))
 	_expect(loaded.load_saved() == OK and state == loaded._world.capture(), "Save/load preserves the terrain, memory and state")
 	for tick: int in 150:
 		session.step()
 		loaded.step()
-	_expect(session._world.capture() == loaded._world.capture(), "The same state resumes deterministically")
+		if (tick + 1) % 50 == 0:
+			_expect(session._world.capture() == loaded._world.capture(), "The same state resumes deterministically")
 	var legacy := World.new(42, 22, Terrain.DEEP_LAYOUT)
 	legacy.set_marked(true)
 	for tick: int in 120:
 		legacy.step()
 	var old_state := legacy.capture()
 	_expect(old_state.schema == 1 and old_state.opened.size() == 2, "The old layout save fixture includes excavated tunnels")
-	_expect(save_file.write(old_state) == OK and loaded.load_saved() == OK and loaded._world.capture() == old_state,
-		"Loading an existing deep nest retains its original map and worker paths")
+	_expect(save_file.write(legacy.capture_snapshot()) == OK and loaded.load_saved() == OK
+		and loaded._world.capture() == old_state, "The portable format retains the selected layout and worker paths")
 	var gallery_world := World.new(42, 22, Terrain.GALLERIES_LAYOUT)
 	for tick: int in 120:
 		gallery_world.step()
@@ -315,18 +321,51 @@ func _check_persistence() -> void:
 	state.loose = -1
 	_expect(World.restore(state) == null, "Impossible soil totals are rejected")
 	var prior := loaded._world.capture()
-	var file := FileAccess.open(file_path, FileAccess.WRITE)
-	file.store_var({"version": SaveFile.FORMAT_VERSION + 1, "colony": {}})
-	file.close()
+	_put_save_text(file_path, JSON.stringify({"version": SaveFile.FORMAT_VERSION + 1, "colony": {}}))
 	_expect(loaded.load_saved() == ERR_UNAVAILABLE, "Unknown save format is rejected")
-	_expect(save_file.write(state) == OK and loaded.load_saved() == ERR_FILE_CORRUPT, "Invalid domain data is rejected")
-	file = FileAccess.open(file_path, FileAccess.WRITE)
-	file.store_32(100)
-	file.store_32(1)
-	file.close()
-	_expect(loaded.load_saved() == ERR_FILE_CORRUPT, "Truncated data is rejected")
+	var invalid := session._world.capture_snapshot()
+	invalid.loose = -1
+	_expect(save_file.write(invalid) == OK and loaded.load_saved() == ERR_FILE_CORRUPT, "Invalid domain data is rejected")
+	_put_save_text(file_path, '{"version":1,"colony":')
+	_expect(loaded.load_saved() == ERR_FILE_CORRUPT, "Truncated JSON is rejected")
+	_reject_save_record(file_path, loaded, document, "random", "9223372036854775808")
+	_reject_save_record(file_path, loaded, document, "random", int(document.colony.random))
+	_reject_save_record(file_path, loaded, document, "opened", [[0, 1.5, 2]])
+	_reject_save_record(file_path, loaded, document, "tick", 1.5)
+	_reject_save_record(file_path, loaded, document, "stock", [false, 0, 0])
+	_reject_save_record(file_path, loaded, document, "nursery", {})
+	var invalid_nursery: Dictionary = document.colony.nursery.duplicate()
+	invalid_nursery.queen = "7ff0000000000000"
+	_reject_save_record(file_path, loaded, document, "nursery", invalid_nursery)
+	var duplicate_trails: Array = document.colony.trails.duplicate()
+	duplicate_trails.append(duplicate_trails[0])
+	_reject_save_record(file_path, loaded, document, "trails", duplicate_trails)
 	_expect(loaded._world.capture() == prior, "Failed loads preserve the running 3D colony")
+
+	for random: int in [-9223372036854775807 - 1, 9223372036854775807]:
+		var boundary := session._world.capture_snapshot()
+		boundary.random = random
+		_expect(save_file.write(boundary) == OK, "Both signed 64-bit RNG boundaries can be written")
+		var result := save_file.read()
+		_expect(result.error == OK and result.snapshot.random == random, "RNG boundaries round-trip exactly")
 	DirAccess.remove_absolute(file_path)
+
+
+func _put_save_text(file_path: String, content: String) -> void:
+	var file := FileAccess.open(file_path, FileAccess.WRITE)
+	if file == null:
+		_expect(false, "The test can write a save fixture")
+		return
+	file.store_string(content)
+	file.close()
+
+
+func _reject_save_record(file_path: String, session: Session, document: Dictionary, field: String, value: Variant) -> void:
+	var invalid := document.duplicate(true)
+	invalid.colony[field] = value
+	_put_save_text(file_path, JSON.stringify(invalid, "", true, true))
+	_expect(session.load_saved() == ERR_FILE_CORRUPT, "Invalid save field is rejected: " + field)
+
 
 
 func _reachable(terrain: Terrain, from: Vector3i, goal: Vector3i) -> bool:

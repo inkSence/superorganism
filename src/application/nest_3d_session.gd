@@ -45,14 +45,16 @@ func read_trails() -> Dictionary:
 
 
 func save() -> Error:
-	return _saves.write(_world.capture())
+	return _saves.write(_world.capture_snapshot())
 
 
 func load_saved() -> Error:
 	var record := _saves.read()
 	if record.error != OK:
 		return record.error
-	var restored: World = World.restore(record.snapshot)
+	if record.snapshot == null:
+		return ERR_FILE_CORRUPT
+	var restored: World = World.restore_snapshot(record.snapshot)
 	if restored == null:
 		return ERR_FILE_CORRUPT
 	_world = restored

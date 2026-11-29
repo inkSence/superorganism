@@ -10,19 +10,25 @@ func _init(path: String) -> void:
 	_path = path
 
 
-func write(snapshot: Dictionary) -> Error:
-	var payload := var_to_bytes({"version": FORMAT_VERSION, "colony": snapshot})
-	if payload.is_empty() or payload.size() + 4 > MAX_FILE_BYTES:
+func write(snapshot: Snapshot) -> Error:
+	if snapshot == null:
+		return ERR_INVALID_DATA
+	var colony := snapshot.to_record()
+	colony.random = str(snapshot.random)
+	_encode_numbers(colony)
+	var record := {"version": FORMAT_VERSION, "colony": colony}
+	var payload := JSON.stringify(record, "", true, true).to_utf8_buffer()
+	if payload.is_empty() or payload.size() > MAX_FILE_BYTES:
 		return ERR_INVALID_DATA
 	var temporary := "%s.%d.%d.tmp" % [_path, OS.get_process_id(), Time.get_ticks_usec()]
 	var file := FileAccess.open(temporary, FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
-	var stored := file.store_32(payload.size()) and file.store_buffer(payload)
+	var stored := file.store_buffer(payload)
 	file.flush()
 	var error := file.get_error()
 	file.close()
-	if error == OK and (not stored or not _matches_payload(temporary, payload)):
+	if error == OK and (not stored or FileAccess.get_file_as_bytes(temporary) != payload):
 		error = ERR_FILE_CANT_WRITE
 	if error == OK:
 		error = DirAccess.rename_absolute(temporary, _path)
@@ -31,32 +37,85 @@ func write(snapshot: Dictionary) -> Error:
 	return error
 
 
-func _matches_payload(temporary: String, payload: PackedByteArray) -> bool:
-	var staged := FileAccess.get_file_as_bytes(temporary)
-	return (
-		staged.size() == payload.size() + 4
-		and staged.decode_u32(0) == payload.size()
-		and staged.slice(4) == payload
-	)
-
-
-func read() -> Dictionary:
+func read() -> LoadResult:
 	var file := FileAccess.open(_path, FileAccess.READ)
 	if file == null:
-		return {"error": FileAccess.get_open_error()}
-	if file.get_length() < 4 or file.get_length() > MAX_FILE_BYTES:
-		return {"error": ERR_FILE_CORRUPT}
+		return LoadResult.new(FileAccess.get_open_error())
+	var length := file.get_length()
+	if length == 0 or length > MAX_FILE_BYTES:
+		return LoadResult.new(ERR_FILE_CORRUPT)
+	var bytes := file.get_buffer(length)
+	if bytes.size() != length or file.get_error() != OK:
+		return LoadResult.new(ERR_FILE_CORRUPT)
+	var document := JSON.new()
+	if document.parse(bytes.get_string_from_utf8()) != OK:
+		return LoadResult.new(ERR_FILE_CORRUPT)
+	var record: Variant = document.data
+	if not record is Dictionary or not Snapshot.is_safe_integer(record.get("version")):
+		return LoadResult.new(ERR_FILE_CORRUPT)
+	if int(record.version) != FORMAT_VERSION:
+		return LoadResult.new(ERR_UNAVAILABLE)
+	var colony: Variant = record.get("colony")
+	if not colony is Dictionary:
+		return LoadResult.new(ERR_FILE_CORRUPT)
+	var random: Variant = colony.get("random")
+	if not random is String or not random.is_valid_int() or str(random.to_int()) != random:
+		return LoadResult.new(ERR_FILE_CORRUPT)
+	colony.random = random.to_int()
+	if not _decode_numbers(colony):
+		return LoadResult.new(ERR_FILE_CORRUPT)
+	var snapshot: Snapshot = Snapshot.from_record(colony)
+	if snapshot == null:
+		return LoadResult.new(ERR_FILE_CORRUPT)
+	return LoadResult.new(OK, snapshot)
 
-	# Validate the length prefix before decoding Godot's data-only Variant envelope.
-	var payload_size := file.get_32()
-	if payload_size == 0 or payload_size != file.get_length() - 4:
-		return {"error": ERR_FILE_CORRUPT}
-	var record: Variant = bytes_to_var(file.get_buffer(payload_size))
-	if file.get_error() != OK or not record is Dictionary or not record.get("version") is int:
-		return {"error": ERR_FILE_CORRUPT}
-	if record["version"] != FORMAT_VERSION:
-		return {"error": ERR_UNAVAILABLE}
-	var snapshot: Variant = record.get("colony")
-	if not snapshot is Dictionary:
-		return {"error": ERR_FILE_CORRUPT}
-	return {"error": OK, "snapshot": snapshot}
+
+static func _encode_numbers(colony: Dictionary) -> void:
+	colony.nursery.queen = _encode_double(colony.nursery.queen)
+	for worker: Dictionary in colony.workers:
+		for key: String in Snapshot.WORKER_NUMBERS:
+			worker[key] = _encode_double(worker[key])
+	for sample: Dictionary in colony.trails:
+		sample.strength = _encode_double(sample.strength)
+
+
+static func _decode_numbers(colony: Dictionary) -> bool:
+	if not _decode_field(colony.get("nursery"), "queen"):
+		return false
+	if not colony.get("workers") is Array or not colony.get("trails") is Array:
+		return false
+	for worker: Variant in colony.workers:
+		for key: String in Snapshot.WORKER_NUMBERS:
+			if not _decode_field(worker, key):
+				return false
+	for sample: Variant in colony.trails:
+		if not _decode_field(sample, "strength"):
+			return false
+	return true
+
+
+# Big-endian IEEE 754 binary64, written as 16 hexadecimal digits.
+static func _encode_double(value: float) -> String:
+	var bytes := PackedByteArray()
+	bytes.resize(8)
+	bytes.encode_double(0, value)
+	bytes.reverse()
+	return bytes.hex_encode()
+
+
+static func _decode_field(record: Variant, key: String) -> bool:
+	if not record is Dictionary:
+		return false
+	var value: Variant = record.get(key)
+	if not value is String or value.length() != 16:
+		return false
+	for digit: String in value:
+		if not "0123456789abcdef".contains(digit):
+			return false
+	var bytes: PackedByteArray = value.hex_decode()
+	bytes.reverse()
+	var number := bytes.decode_double(0)
+	if not is_finite(number):
+		return false
+	record[key] = number
+	return true

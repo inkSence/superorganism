@@ -16,6 +16,27 @@ Die Repräsentationen werden an den jeweiligen Grenzen bei Bedarf gemappt.
 Persistenzlogik bleibt außerhalb der Domänenentitäten. Beim Laden werden
 Persistenzdaten in einen fachlich gültigen Zustand überführt.
 
+## Spielstandformat
+
+Der Speicherport übergibt einen typisierten Zustandsabzug mit Ameisen, Brut,
+Geländeveränderungen und Pheromonen. Der Dateiadapter schreibt ihn als UTF-8-JSON
+in `user://colony-3d.json`. `version` beschreibt das Dateiformat, `colony.layout`
+die fachliche Bauvariante. Rasterkoordinaten sind Arrays aus drei Ganzzahlen in
+der Reihenfolge X, Y, Z. Pheromonproben stehen in einem geordneten Array, weil
+die Diffusion Werte in dieser Reihenfolge aufsummiert.
+
+`colony.random` enthält den vorzeichenbehafteten 64-Bit-Zustand des
+Zufallsgenerators als Dezimaltext. Gleitkommawerte stehen als 16 hexadezimale
+Zeichen in Big-Endian-Reihenfolge für IEEE 754 binary64. Das gilt für
+`workers[].progress`, `workers[].travel`, `workers[].energy`,
+`nursery.queen` und `trails[].strength`. So bleiben die Werte beim Austausch
+mit anderen Laufzeiten exakt. Identische Fortsetzung in einer anderen Engine
+setzt auch denselben Zufallsgenerator und dieselben Simulationsregeln voraus.
+
+Der Dateiadapter prüft Struktur und Datentypen. Die Domäne prüft fachliche
+Invarianten, bevor die Sitzung ihren Zustand ersetzt. Die frühere binäre
+Datei `user://colony-3d.save` wird nicht migriert.
+
 ## Folgen
 
 Speicherformat und UI können sich unabhängig voneinander entwickeln, solange

@@ -53,7 +53,7 @@ var _last_trail_tick := -TRAIL_REFRESH_TICKS
 
 
 func _ready() -> void:
-	_session = Session.new(SaveFile.new("user://colony-3d.save"))
+	_session = Session.new(SaveFile.new("user://colony-3d.json"))
 	_foreground = ForegroundState.new()
 	add_child(_foreground)
 	_foreground.changed.connect(_reset_time)

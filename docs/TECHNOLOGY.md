@@ -74,5 +74,6 @@ Für einen Desktop-Browsertest lokal ausführen und `http://127.0.0.1:8000/`
 python3 -m http.server 8000 --bind 127.0.0.1 --directory build/web
 ```
 
-Die spielbare Kolonie nutzt einen lokalen Speicherplatz. Der Webexport bindet
-ihn an die Browseradresse und ihre Browserspeicher-Einstellungen. [Godot: Webexport und Persistenz](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html#using-cookies-for-data-persistence)
+Die spielbare Kolonie nutzt einen lokalen Speicherplatz in
+`user://colony-3d.json`. Im Webexport hängt die dauerhafte Speicherung von der
+Browseradresse und den Browserspeicher-Einstellungen ab. [Spielstandformat](adr/0005-model-boundaries.md#spielstandformat) · [Godot: Webexport und Persistenz](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html#using-cookies-for-data-persistence)
