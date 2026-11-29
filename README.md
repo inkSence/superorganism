@@ -13,6 +13,9 @@ unteren Startbereich bis zur Honigtaupflanze an der Oberfläche.
 Mit **Schacht graben** lässt du Arbeiterinnen eine zweite Verbindung
 zwischen den Ebenen in vier kleinen Grabungsschritten öffnen. **Bau**, **Schacht** und **Brut**
 setzen die Kamera. Ziehen verschiebt die Ansicht, Mausrad oder Pinch zoomt.
+Rechts zeigt **Kolonieziel** den Fortschritt beim Öffnen des zweiten Schachts.
+Unter **Verhalten** und **Körperbau** stehen die Einstellungen mit kurzen
+Beschreibungen. Änderungen am Körperbau gelten für neue Brut.
 Oberhalb des Querschnitts stehen **Arbeiterinnen**, **Zuckervorrat**, **Brut**,
 **Eiweißvorrat**, **Futterweitergaben** und **Geschlüpft** in einer Reihe.
 Die Vorräte zeigen die aktuell im Nest gelagerten Einheiten.

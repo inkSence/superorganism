@@ -26,6 +26,7 @@ func _run() -> void:
 	var frozen_tick: int = nest._session.read_view().tick
 	await _frames()
 	_expect(nest._session.read_view().tick == frozen_tick, "Pause stops only the simulation")
+	_check_colony_settings(nest)
 	var scene = nest._scene
 	_expect(scene._landscape._surface != null and scene._landscape._stocks.size() == 3,
 		"The 3D scene mounts the original plant art and each of the food types")
@@ -78,6 +79,8 @@ func _run() -> void:
 	_expect(nest._session.read_view().opened == Terrain.FINE_SHAFT.size() and scene.revision == Terrain.FINE_SHAFT.size(),
 		"The rendered geometry follows each fine excavation")
 	_expect(nest._dig.disabled, "The digging control shows that the shaft is open")
+	_expect(nest._goal_progress.value == nest._goal_progress.max_value and nest._goal.text == "Zweiter Schacht geöffnet",
+		"The objective shows the completed excavation")
 	_check_colony_metrics(nest)
 	_expect(nest._sugar_metric.value.text != initial_sugar, "Sugar deliveries update the displayed reserve")
 	var finished_tick: int = nest._session.read_view().tick
@@ -90,6 +93,8 @@ func _run() -> void:
 	nest._session._world = World.new(42, 22, 1)
 	nest._refresh(true)
 	_expect(nest._legacy_cut.visible and nest._slice.value == 13, "A deep-layout save opens with a depth selector")
+	_expect(nest._goal_progress.value == 0 and nest._goal_progress.max_value == World.LEGACY_SHAFT.size(),
+		"The excavation goal uses the loaded layout's shaft size")
 	nest._slice.value = 7
 	_expect(scene._slice == 7, "Older maps can expose another layer in the side view")
 	_check_trail_cut(nest)
@@ -98,6 +103,21 @@ func _run() -> void:
 	if _failed == 0:
 		print("3D game entry and observation tests passed.")
 	quit(0 if _failed == 0 else 1)
+
+
+func _check_colony_settings(nest: Control) -> void:
+	_expect(nest._goal_progress.value == 0 and nest._goal_progress.max_value == Terrain.FINE_SHAFT.size(),
+		"The excavation goal uses the starting layout")
+	var starting_behavior: String = nest._behavior_detail.text
+	var starting_body: String = nest._body_detail.text
+	nest._behavior.item_selected.emit(2)
+	nest._body.item_selected.emit(1)
+	var view: Dictionary = nest._session.read_view()
+	_expect(view.behavior == 2 and view.morphology == 1, "The sidebar controls update the simulation while paused")
+	_expect(nest._behavior_detail.text != starting_behavior and nest._body_detail.text != starting_body,
+		"The descriptions update immediately when the player changes a setting")
+	nest._behavior.item_selected.emit(0)
+	nest._body.item_selected.emit(0)
 
 
 func _check_colony_metrics(nest: Control) -> void:

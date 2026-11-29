@@ -7,9 +7,19 @@ const SaveFile = preload("res://src/adapters/outbound/colony_save_file.gd")
 const Clock = preload("res://src/application/simulation_clock.gd")
 const ForegroundState = preload("res://src/adapters/inbound/foreground_state.gd")
 const ColonyMetric = preload("res://src/adapters/inbound/colony_metric.gd")
+const UIStyle = preload("res://src/adapters/inbound/colony_ui_style.gd")
 const MapLegend = preload("res://src/adapters/inbound/map_legend.gd")
 const NestScene = preload("res://src/adapters/inbound/nest_3d/nest_scene.gd")
 const TRAIL_REFRESH_TICKS := 4
+const BEHAVIOR_DETAILS := [
+	"Erkundung und Duftspuren im Gleichgewicht.",
+	"Sucht eher abseits von Duftspuren.",
+	"Folgt vorhandenen Duftspuren stärker.",
+]
+const BODY_DETAILS := [
+	"Nachwuchs läuft schneller und braucht weniger Energie.",
+	"Nachwuchs trägt mehr, braucht aber mehr Energie.",
+]
 
 var _session: Session
 var _clock := Clock.new()
@@ -27,8 +37,12 @@ var _legacy_cut: VBoxContainer
 var _slice: HSlider
 var _pause: Button
 var _dig: Button
+var _goal: Label
+var _goal_progress: ProgressBar
 var _behavior: OptionButton
+var _behavior_detail: Label
 var _body: OptionButton
+var _body_detail: Label
 var _trails: CheckButton
 var _paused := false
 var _active := true
@@ -90,6 +104,10 @@ func _refresh(reset: bool = false) -> void:
 	_sharing_metric.value.text = str(view.shared)
 	_hatched_metric.value.text = str(view.nursery.grown)
 	_dig.disabled = view.opened == view.shaft
+	_goal_progress.max_value = view.shaft
+	_goal_progress.value = view.opened
+	_goal.text = "Zweiter Schacht geöffnet" if _dig.disabled else "Öffne den zweiten Schacht zwischen den Ebenen."
+	_goal.add_theme_color_override("font_color", UIStyle.MINT if _dig.disabled else UIStyle.INK)
 	if _dig.disabled:
 		_dig.text = "Schacht offen · Erde %d" % view.loose
 	elif view.mark.x >= 0:
@@ -98,7 +116,9 @@ func _refresh(reset: bool = false) -> void:
 		_dig.text = "Schacht graben (%d/%d)" % [view.opened, view.shaft]
 	_dig.set_pressed_no_signal(view.mark.x >= 0)
 	_behavior.select(view.behavior)
+	_behavior_detail.text = BEHAVIOR_DETAILS[view.behavior]
 	_body.select(view.morphology)
+	_body_detail.text = BODY_DETAILS[view.morphology]
 	if reset:
 		_reset_time(_foreground.active)
 
@@ -119,25 +139,19 @@ func _build_ui() -> void:
 	_build_map_legend(observation)
 
 	var frame := PanelContainer.new()
-	frame.custom_minimum_size.x = 222.0
-	var background := StyleBoxFlat.new()
-	background.bg_color = Color("#222b28")
-	frame.add_theme_stylebox_override("panel", background)
+	frame.custom_minimum_size.x = 256
+	frame.add_theme_stylebox_override("panel", UIStyle.panel_style(UIStyle.SURFACE, UIStyle.OUTLINE, 10, 12, 10))
 	layout.add_child(frame)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	frame.add_child(scroll)
-	var margins := MarginContainer.new()
-	margins.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for side: String in ["top", "right", "bottom", "left"]:
-		margins.add_theme_constant_override("margin_" + side, 10)
-	scroll.add_child(margins)
 	_panel = VBoxContainer.new()
-	_panel.add_theme_constant_override("separation", 4)
-	margins.add_child(_panel)
+	_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_panel.add_theme_constant_override("separation", 5)
+	scroll.add_child(_panel)
 
-	var title := _label("Superorganism")
-	title.add_theme_font_size_override("font_size", 23)
+	_panel.add_child(UIStyle.label("Superorganism", 23, UIStyle.INK))
+	_build_colony_settings()
 	_dig = _button("Schacht graben", Callable())
 	_dig.toggle_mode = true
 	_dig.toggled.connect(_mark_shaft)
@@ -159,9 +173,6 @@ func _build_ui() -> void:
 	_legacy_cut.add_child(_slice)
 	_slice.value_changed.connect(func(value: float) -> void: _scene.set_slice(roundi(value)))
 	_scene.slice_changed.connect(func(value: int) -> void: _slice.set_value_no_signal(value))
-	_behavior = _option(["Verhalten · Ausgewogen", "Verhalten · Erkundung", "Verhalten · Spurtreue"], _session.set_behavior)
-	_body = _option(["Nachwuchs · Leichtbau", "Nachwuchs · Trägerinnen"], _session.set_morphology)
-
 	var save := HBoxContainer.new()
 	_panel.add_child(save)
 	_button("Speichern", _save, save)
@@ -171,8 +182,34 @@ func _build_ui() -> void:
 	_pause = _button("Pause", _toggle_pause, time_controls)
 	_button("Neustart", _restart, time_controls)
 	_button("Zur 2D-Kolonie", legacy_requested.emit)
-	_feedback = _label("Ziehen verschiebt den Schnitt.\nMausrad oder Pinch zoomt.")
-	_feedback.add_theme_color_override("font_color", Color("#adbfaf"))
+	_feedback = UIStyle.label("Ziehen verschiebt den Schnitt.\nMausrad oder Pinch zoomt.", 13, UIStyle.MUTED, true)
+	_panel.add_child(_feedback)
+
+
+func _build_colony_settings() -> void:
+	_panel.add_child(UIStyle.label("Kolonieziel", 16, UIStyle.ACCENT))
+	_goal = UIStyle.label("", 15, UIStyle.INK, true)
+	_panel.add_child(_goal)
+	_goal_progress = UIStyle.progress_bar()
+	_panel.add_child(_goal_progress)
+	_panel.add_child(HSeparator.new())
+
+	_panel.add_child(UIStyle.label("Verhalten", 15, UIStyle.ACCENT))
+	_behavior = _option(["Ausgewogen", "Erkunden", "Spur folgen"], func(mode: int) -> void:
+		_session.set_behavior(mode)
+		_behavior_detail.text = BEHAVIOR_DETAILS[mode]
+	)
+	_behavior_detail = UIStyle.label("", 13, UIStyle.MUTED, true)
+	_panel.add_child(_behavior_detail)
+
+	_panel.add_child(UIStyle.label("Körperbau", 15, UIStyle.ACCENT))
+	_body = _option(["Leicht", "Trägerin"], func(mode: int) -> void:
+		_session.set_morphology(mode)
+		_body_detail.text = BODY_DETAILS[mode]
+	)
+	_body_detail = UIStyle.label("", 13, UIStyle.MUTED, true)
+	_panel.add_child(_body_detail)
+	_panel.add_child(HSeparator.new())
 
 
 func _focus_shaft() -> void:
@@ -231,13 +268,6 @@ func _load() -> void:
 			_feedback.text = "Der 3D-Spielstand konnte nicht geladen werden."
 
 
-func _label(value: String) -> Label:
-	var label := Label.new()
-	label.text = value
-	_panel.add_child(label)
-	return label
-
-
 func _button(title: String, action: Callable, parent: Container = null) -> Button:
 	var button := Button.new()
 	button.text = title
@@ -251,7 +281,7 @@ func _button(title: String, action: Callable, parent: Container = null) -> Butto
 
 func _option(items: Array[String], selected: Callable) -> OptionButton:
 	var option := OptionButton.new()
-	option.custom_minimum_size.y = 30
+	UIStyle.style_button(option)
 	for title: String in items:
 		option.add_item(title)
 	option.item_selected.connect(selected)

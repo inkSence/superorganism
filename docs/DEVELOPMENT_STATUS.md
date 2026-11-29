@@ -2,6 +2,12 @@
 
 ## Aktuell · Räumlicher Bau im Seitenquerschnitt
 
+- Die 3D-Seitenleiste übernimmt die Gestaltung von **Kolonieziel**,
+  **Verhalten** und **Körperbau** aus der 2D-Kolonie. Der Balken zeigt
+  die ausgegrabenen Abschnitte des zweiten Schachts. Die Beschreibungen
+  unter den Auswahllisten erklären die aktuell gewählten Einstellungen.
+  `nest_3d_game`, `colony_view` und `colony_game` sind bestanden.
+  Die Seitenleiste wurde im Linux-Spiel bei 960 × 540 geprüft.
 - Über dem 3D-Querschnitt stehen sechs Kacheln für Arbeiterinnen,
   Zuckervorrat, Brut, Eiweißvorrat, Futterweitergaben und geschlüpfte
   Arbeiterinnen. `nest_3d_game` prüft die Werte und die Position aller

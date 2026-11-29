@@ -12,19 +12,20 @@ signal spatial_requested
 var show_spatial_entry := false
 
 const ColonyMetric := preload("res://src/adapters/inbound/colony_metric.gd")
-const INK := ColonyMetric.INK
-const MUTED := Color("#bdbfae")
-const ACCENT := ColonyMetric.ACCENT
+const UIStyle := preload("res://src/adapters/inbound/colony_ui_style.gd")
+const INK := UIStyle.INK
+const MUTED := UIStyle.MUTED
+const ACCENT := UIStyle.ACCENT
 const FoodSourceArt := preload("res://src/adapters/inbound/food_source_art.gd")
 const MapLegend := preload("res://src/adapters/inbound/map_legend.gd")
 const NECTAR := MapLegend.NECTAR
 const HONEYDEW := MapLegend.HONEYDEW
 const INSECT := MapLegend.INSECT
-const MINT := Color("#8ccea4")
+const MINT := UIStyle.MINT
 const EMPTY_RETURN := Color("#9ec9ed")
 const SUPPLY_DEFICIT := Color("#efaa92")
-const SURFACE := Color("#202820")
-const OUTLINE := Color("#465245")
+const SURFACE := UIStyle.SURFACE
+const OUTLINE := UIStyle.OUTLINE
 const TICKS_PER_SECOND := 20.0
 
 const BEHAVIOR_DETAILS := [
@@ -183,7 +184,7 @@ func _build_observation(layout: HBoxContainer) -> void:
 
 	var header := HBoxContainer.new()
 	observation.add_child(header)
-	var title := _label("Superorganism", 27, INK)
+	var title := UIStyle.label("Superorganism", 27, INK)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
 	var overlay := _option(header, "AnalysisOverlay", ["Ansicht: Natur", "Pheromonspuren", "Aktivitäten", "Sozialmagen"])
@@ -199,7 +200,7 @@ func _build_observation(layout: HBoxContainer) -> void:
 	_reserve_caption = _add_metric(metrics, "Futtervorrat", "reserve", ACCENT).caption
 	_add_metric(metrics, "Brut", "brood", INK)
 	_deliveries_tile = _add_metric(metrics, "Geliefert", "deliveries", MINT)
-	_nutrition = _label("", 13, MUTED)
+	_nutrition = UIStyle.label("", 13, MUTED)
 	observation.add_child(_nutrition)
 	_nutrition.hide()
 	_build_supply_row(observation)
@@ -224,7 +225,7 @@ func _build_observation(layout: HBoxContainer) -> void:
 		item.hide()
 	MapLegend.add_item(_map_legend, "Leere Rückkehr", EMPTY_RETURN)
 	MapLegend.add_item(_map_legend, "Pheromonspur", MINT)
-	_analysis_legend = _label("", 13, MUTED)
+	_analysis_legend = UIStyle.label("", 13, MUTED)
 	observation.add_child(_analysis_legend)
 	_analysis_legend.hide()
 
@@ -242,11 +243,11 @@ func _build_supply_row(parent: Control) -> void:
 	_supply_row = HBoxContainer.new()
 	_supply_row.add_theme_constant_override("separation", 14)
 	parent.add_child(_supply_row)
-	_supply_window = _label("", 13, MUTED)
-	_supply_income = _label("", 13, INK)
-	_supply_consumed = _label("", 13, INK)
-	_supply_net = _label("", 13, MINT)
-	_supply_empty_returns = _label("", 13, EMPTY_RETURN)
+	_supply_window = UIStyle.label("", 13, MUTED)
+	_supply_income = UIStyle.label("", 13, INK)
+	_supply_consumed = UIStyle.label("", 13, INK)
+	_supply_net = UIStyle.label("", 13, MINT)
+	_supply_empty_returns = UIStyle.label("", 13, EMPTY_RETURN)
 	for label: Label in [_supply_window, _supply_income, _supply_consumed, _supply_net, _supply_empty_returns]:
 		_supply_row.add_child(label)
 	_supply_row.hide()
@@ -262,7 +263,7 @@ func _add_metric(row: HBoxContainer, title: String, key: String, color: Color) -
 func _build_controls(layout: HBoxContainer) -> void:
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size.x = 266
-	panel.add_theme_stylebox_override("panel", _style(SURFACE, OUTLINE, 10, 12, 10))
+	panel.add_theme_stylebox_override("panel", UIStyle.panel_style(SURFACE, OUTLINE, 10, 12, 10))
 	layout.add_child(panel)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -272,30 +273,26 @@ func _build_controls(layout: HBoxContainer) -> void:
 	column.add_theme_constant_override("separation", 6)
 	scroll.add_child(column)
 
-	column.add_child(_label("Kolonieziel", 16, ACCENT))
-	_goal = _label("", 15, INK, true)
+	column.add_child(UIStyle.label("Kolonieziel", 16, ACCENT))
+	_goal = UIStyle.label("", 15, INK, true)
 	column.add_child(_goal)
-	_goal_progress = ProgressBar.new()
-	_goal_progress.show_percentage = false
-	_goal_progress.custom_minimum_size.y = 5
-	_goal_progress.add_theme_stylebox_override("background", _style(Color("#111a13"), OUTLINE, 3))
-	_goal_progress.add_theme_stylebox_override("fill", _style(MINT, MINT, 3))
+	_goal_progress = UIStyle.progress_bar()
 	column.add_child(_goal_progress)
-	_message = _label("", 13, MINT, true)
+	_message = UIStyle.label("", 13, MINT, true)
 	_message.hide()
 	column.add_child(_message)
 
 	column.add_child(HSeparator.new())
-	column.add_child(_label("Verhalten", 15, ACCENT))
+	column.add_child(UIStyle.label("Verhalten", 15, ACCENT))
 	_behavior = _option(column, "Behavior", ["Ausgewogen", "Erkunden", "Spur folgen"])
 	_behavior.item_selected.connect(behavior_requested.emit)
-	_behavior_detail = _label(BEHAVIOR_DETAILS[0], 13, MUTED, true)
+	_behavior_detail = UIStyle.label(BEHAVIOR_DETAILS[0], 13, MUTED, true)
 	column.add_child(_behavior_detail)
 
-	column.add_child(_label("Körperbau", 15, ACCENT))
+	column.add_child(UIStyle.label("Körperbau", 15, ACCENT))
 	_morphology = _option(column, "Morphology", ["Leicht", "Trägerin"])
 	_morphology.item_selected.connect(morphology_requested.emit)
-	_morphology_detail = _label(MORPHOLOGY_DETAILS[0], 13, MUTED, true)
+	_morphology_detail = UIStyle.label(MORPHOLOGY_DETAILS[0], 13, MUTED, true)
 	column.add_child(_morphology_detail)
 
 	column.add_child(HSeparator.new())
@@ -318,7 +315,7 @@ func _option(parent: Control, node_name: String, items: Array[String]) -> Option
 	option.name = node_name
 	for item: String in items:
 		option.add_item(item)
-	_style_button(option)
+	UIStyle.style_button(option)
 	parent.add_child(option)
 	return option
 
@@ -326,46 +323,10 @@ func _option(parent: Control, node_name: String, items: Array[String]) -> Option
 func _button(parent: Control, caption: String, on_press: Callable) -> Button:
 	var button := Button.new()
 	button.text = caption
-	_style_button(button)
+	UIStyle.style_button(button)
 	button.pressed.connect(on_press)
 	parent.add_child(button)
 	return button
-
-
-func _style_button(button: BaseButton) -> void:
-	button.custom_minimum_size.y = 40
-	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.add_theme_font_size_override("font_size", 14)
-	button.add_theme_color_override("font_color", INK)
-	button.add_theme_color_override("font_hover_color", INK)
-	button.add_theme_stylebox_override("normal", _style(Color("#2c382d"), OUTLINE, 6, 8, 3))
-	button.add_theme_stylebox_override("hover", _style(Color("#39483a"), Color("#647762"), 6, 8, 3))
-	button.add_theme_stylebox_override("pressed", _style(Color("#415543"), MINT, 6, 8, 3))
-
-
-func _style(
-	fill: Color, border: Color, radius: int, margin_x: float = 0.0, margin_y: float = 0.0
-) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = border
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(radius)
-	style.content_margin_left = margin_x
-	style.content_margin_right = margin_x
-	style.content_margin_top = margin_y
-	style.content_margin_bottom = margin_y
-	return style
-
-
-func _label(caption: String, font_size: int, color: Color, wrap: bool = false) -> Label:
-	var label := Label.new()
-	label.text = caption
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", color)
-	if wrap:
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	return label
 
 
 class ColonyBoard extends Control:
