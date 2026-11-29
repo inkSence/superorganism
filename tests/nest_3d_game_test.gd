@@ -2,6 +2,7 @@ extends SceneTree
 
 const World = preload("res://src/domain/nest_3d/nest_world.gd")
 const Terrain = preload("res://src/domain/nest_3d/volume_terrain.gd")
+const SaveFile = preload("res://src/adapters/outbound/colony_save_file.gd")
 const SimulationClock = preload("res://src/application/simulation_clock.gd")
 
 var _failed := 0
@@ -22,6 +23,10 @@ func _run() -> void:
 	var nest = current_scene
 	await _frames()
 	_expect(nest._session.read_view().tick > 0, "The normal entry starts the 3D nest")
+	_check_founding_entry(nest)
+	nest._test_nest = true
+	nest._restart()
+	await _frames()
 	_expect(nest._scene.revision == 0 and not nest._scene._surfaces.is_empty(), "The 3D adapter receives initial block geometry")
 	_expect(nest._trails.button_pressed and nest._scene._trail.visible, "The pheromone overlay is enabled on entry")
 	_check_map_legend(nest)
@@ -104,6 +109,54 @@ func _run() -> void:
 	quit(0 if _failed == 0 else 1)
 
 
+func _check_founding_entry(nest: Control) -> void:
+	var view: Dictionary = nest._session.read_view()
+	_expect(view.has("founding") and view.workers.is_empty() and nest._reserves_metric.visible,
+		"The ordinary game starts with a single visible queen and founding metrics")
+	_expect(nest._scene._ants._current.has(-1) and nest._follow_queen, "The opening camera follows the simulated queen")
+	nest._toggle_pause()
+	nest._scene._pan_by(Vector2(20, 0))
+	_expect(not nest._follow_queen, "Manual motion cancels camera following")
+	nest._focus_queen()
+	_expect(nest._follow_queen, "The queen button resumes following")
+	nest._speed.select(2)
+	var hatch := false
+	for tick: int in 4000:
+		nest._session.step()
+		if nest._check_milestone():
+			nest._refresh()
+			hatch = true
+			break
+	_expect(hatch and nest._speed.selected == 0, "Fast-forward returns to normal speed at the first hatch")
+	view = nest._session.read_view()
+	_expect(view.founding.milestone == 3 and nest._scene._ants._current.size() > 1 and view.workers.is_empty(),
+		"A pale newly hatched ant is rendered before it counts as a working ant")
+	_expect(nest._scene._surface_pile.visible and nest._scene._surface_exit == Terrain.NO_CELL,
+		"The 3D scene reflects the soil pile and closed nest")
+	var queen_depth: float = view.founding.queen.position.z
+	_expect(nest._scene._slice == int(queen_depth) and nest._scene._ants._body[0].visible_instance_count > 0,
+		"The cut plane passes through the chamber and leaves the queen visible")
+	for tick: int in 1300:
+		nest._session.step()
+		if nest._session.milestone() == 6:
+			break
+	nest._refresh()
+	_expect(nest._session.milestone() == 6 and nest._scene._surface_exit != Terrain.NO_CELL and nest._sugar_metric.visible,
+		"The play UI shows the reopened entrance and switches to colony metrics")
+	var file_path := "user://founding-game-test-%d.json" % OS.get_process_id()
+	var save = nest._session._saves
+	nest._session._saves = SaveFile.new(file_path)
+	var captured: Dictionary = nest._session._world.capture()
+	nest._save()
+	nest._restart()
+	_expect(nest._session.milestone() == 0, "Restart starts a fresh founding session")
+	nest._load()
+	_expect(nest._session._world.capture() == captured and nest._scene._surface_exit != Terrain.NO_CELL,
+		"Loading through the game restores the founding state and the reconstructed geometry")
+	nest._session._saves = save
+	DirAccess.remove_absolute(file_path)
+
+
 func _check_fixed_step_clock() -> void:
 	var clock := SimulationClock.new()
 	var ticks: Array[int] = []
@@ -182,10 +235,14 @@ func _check_colony_metrics(nest: Control) -> void:
 	var captions := ["Arbeiterinnen", "Zuckervorrat", "Brut", "Eiweißvorrat", "Futterweitergaben", "Geschlüpft"]
 	var values := [view.workers.size(), view.nursery.sugar, view.nursery.stages.size(), view.nursery.protein, view.shared, view.nursery.grown]
 	var scene_rect: Rect2 = nest._scene.get_global_rect()
-	_expect(row.get_child_count() == captions.size() and row.get_global_rect().end.y <= scene_rect.position.y
+	var visible: Array[Control] = []
+	for child: Control in row.get_children():
+		if child.is_visible_in_tree():
+			visible.append(child)
+	_expect(visible.size() == captions.size() and row.get_global_rect().end.y <= scene_rect.position.y
 		and row.get_global_rect().end.x <= scene_rect.end.x, "All six tiles fit in the row above the 3D cut")
-	for index: int in mini(row.get_child_count(), captions.size()):
-		var tile: PanelContainer = row.get_child(index)
+	for index: int in mini(visible.size(), captions.size()):
+		var tile: PanelContainer = visible[index]
 		_expect(tile.caption.text == captions[index] and tile.value.text == str(values[index]),
 			"The %s tile matches the current colony state" % captions[index])
 

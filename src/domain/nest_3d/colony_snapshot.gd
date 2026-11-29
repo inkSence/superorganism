@@ -1,6 +1,7 @@
 extends RefCounted
 
 # Transfer values for a complete colony. These contain no engine geometry or live entities.
+const FoundingState = preload("res://src/domain/colony/founding_snapshot.gd")
 const MAX_SAFE_INTEGER := 9007199254740991
 const COLONY_INTS := ["layout", "tick", "loose", "shared", "delivered", "behavior", "morphology"]
 const WORKER_INTS := ["id", "body", "cargo", "units", "wait"]
@@ -81,10 +82,13 @@ var trails: Array[TrailSample]
 var stock: Array[int]
 var nursery: NurseryState
 var workers: Array[WorkerState]
+var founding: FoundingState
 
 
 func to_record() -> Dictionary:
 	var result := _fields(self, COLONY_INTS)
+	if founding != null:
+		result["founding"] = founding.to_record()
 	result.merge({
 		"random": random, "marked": marked, "opened": _path_record(opened),
 		"stock": stock.duplicate(), "nursery": _nursery_record(nursery), "workers": [], "trails": [],
@@ -109,6 +113,10 @@ static func from_record(record: Variant) -> RefCounted:
 		return null
 	snapshot.random = record.random
 	snapshot.marked = record.marked
+	if record.has("founding"):
+		snapshot.founding = FoundingState.from_record(record.founding)
+		if snapshot.founding == null:
+			return null
 	if not _read_path(record.get("opened"), snapshot.opened) or not record.get("stock") is Array:
 		return null
 	for amount: Variant in record.stock:

@@ -5,18 +5,25 @@ Superorganism ist ein biologisch inspiriertes Simulations- und Strategiespiel
 und verändert Körpermerkmale oder Verhaltensregeln. Die Ameisen handeln
 selbstständig. [Spielvision](docs/VISION.md)
 
-**Projektstand** · Das Spiel startet mit einem geraden Seitenquerschnitt
-durch den räumlichen Testbau. Das Gelände nutzt 40 × 20 × 10 Zellen
-bei gleicher Kartengröße. Schmale Gänge verbinden größere Kammern,
-über dem Bau wachsen Gräser und Blüten. Ein begehbarer Gang führt vom
-unteren Startbereich bis zur Honigtaupflanze an der Oberfläche.
-Mit **Schacht graben** lässt du Arbeiterinnen eine zweite Verbindung
-zwischen den Ebenen in vier kleinen Grabungsschritten öffnen. **Bau**, **Schacht** und **Brut**
-setzen die Kamera. Ziehen verschiebt die Ansicht, Mausrad oder Pinch zoomt.
-Rechts zeigt **Kolonieziel** den Fortschritt beim Öffnen des zweiten Schachts.
+**Projektstand** · Ein neues Spiel beginnt mit einer einzelnen begatteten
+Königin der Schwarzen Wegameise. Sie sucht an der Oberfläche einen Platz,
+trägt Stück für Stück Erde ab und verschließt ihre erste Kammer. Aus ihren
+Reserven zieht sie die erste Brut auf. Die ersten Arbeiterinnen öffnen den
+Eingang wieder, pflegen Brut und bringen Futter zur Königin.
+Mit **Königin**, **Brut** und **Bau** wechselst du die Kameraperspektive.
+Ziehen verschiebt die Ansicht, Mausrad oder Pinch zoomt. Der Zeitraffer
+schaltet bei Schlupf, Nestöffnung und erster Futterübergabe auf Normaltempo.
+[Koloniegründung](docs/COLONY_FOUNDING.md)
+
+Der ursprüngliche vorgegrabene Bau mit 22 Arbeiterinnen bleibt als
+Testszenario verfügbar. Aufruf unter Linux mit
+`godot --path . -- --test-nest`. Dort öffnet **Schacht graben** eine zweite
+Verbindung zwischen den Ebenen. Im Gründungsszenario erweitern Arbeiterinnen
+die Kammer, sobald der erste Zugang offen ist.
+Rechts zeigt **Kolonieziel** den Stand der Gründung oder den Grabungsfortschritt.
 Unter **Verhalten** und **Körperbau** stehen die Einstellungen mit kurzen
 Beschreibungen. Änderungen am Körperbau gelten für neue Brut.
-Oberhalb des Querschnitts stehen **Arbeiterinnen**, **Zuckervorrat**, **Brut**,
+Nach der Gründungsphase stehen über dem Querschnitt **Arbeiterinnen**, **Zuckervorrat**, **Brut**,
 **Eiweißvorrat**, **Futterweitergaben** und **Geschlüpft** in einer Reihe.
 Die Vorräte zeigen die aktuell im Nest gelagerten Einheiten.
 Die Farblegende für Nektar, Honigtau, Insekt und Pheromonspur steht unten
@@ -27,7 +34,7 @@ die mintfarbene Duftspur ein oder aus. Daneben bietet die Ansichtenauswahl
 mit Nektar, Honigtau oder Insektennahrung.
 **Speichern** und **Laden** verwenden einen lokalen JSON-Spielstand.
 Frühere binäre 3D-Spielstände werden nicht übernommen.
-**Neustart** öffnet einen neuen Bau.
+**Neustart** startet eine neue Gründung.
 2D-Spielstände lassen sich weiterhin mit dem Git-Stand `last-2d` öffnen.
 [Entwicklungsstand](docs/DEVELOPMENT_STATUS.md)
 

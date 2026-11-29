@@ -24,6 +24,16 @@ func accept_protein(units: int) -> void:
 	_protein += units
 
 
+func has_protein() -> bool:
+	return _protein > 0
+
+
+func take_protein(limit: int) -> int:
+	var amount := mini(_protein, limit)
+	_protein -= amount
+	return amount
+
+
 func feed_worker() -> bool:
 	if _sugar <= 0:
 		return false

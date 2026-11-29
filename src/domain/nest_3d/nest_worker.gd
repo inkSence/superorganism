@@ -14,6 +14,8 @@ const ACTIVITIES := ["rest", "search", "return", "drink", "gather", "dig", "carr
 
 var id: int
 var body: BodyDesign
+var founder_size := 0.0
+var seeks_protein := false
 var cell: Vector3i
 var position: Vector3:
 	get:
@@ -55,7 +57,7 @@ func _init(individual_id: int, design: BodyDesign, home: Vector3i, cell_size: fl
 func tick() -> bool:
 	# Returns true once per completed movement, for individual trail deposition.
 	_energy = maxf(0.0, _energy - body.energy_cost * (0.28 if cell == _target else 1.0))
-	if _energy < 0.46 and _cargo in [FoodStock.Kind.NECTAR, FoodStock.Kind.HONEYDEW]:
+	if _energy < 0.46 and not (_activity == "share" and _wait > 0 and founder_size > 0.0) and _cargo in [FoodStock.Kind.NECTAR, FoodStock.Kind.HONEYDEW]:
 		_remove_unit()
 		_energy = minf(1.0, _energy + 0.42)
 	if _wait > 0:
@@ -64,6 +66,8 @@ func tick() -> bool:
 		return false
 	var distance := Vector3(cell).distance_to(Vector3(_target))
 	var stride := (0.23 if body.mode == BodyDesign.Mode.LIGHT else 0.18) / _cell_size
+	if founder_size > 0.0:
+		stride *= clampf(founder_size, 0.82, 1.10)
 	if _cell_size < 1.0:
 		# Use equal strides over short links, so the last tick does not look like a stop.
 		stride = distance / maxf(1.0, roundf(distance / stride))
@@ -129,6 +133,8 @@ func is_scouting() -> bool:
 
 
 func responds_to_food(kind: int) -> bool:
+	if seeks_protein:
+		return kind == FoodStock.Kind.INSECT
 	if kind == FoodStock.Kind.INSECT:
 		return _energy > 0.25 and id % 2 == 0
 	if not is_scouting():
@@ -171,6 +177,25 @@ func feed_from_nursery() -> void:
 
 func needs_nursery_food() -> bool:
 	return _units == 0 and _energy < 0.43 and available()
+
+
+func face_queen(horizontal: int) -> void:
+	if available():
+		_direction = Vector3i(horizontal, 0, 0)
+		_support = Vector3i.UP
+
+
+func current_activity() -> String:
+	return _activity
+
+
+func food_kind() -> int:
+	return _cargo if _cargo >= 0 and _cargo < EARTH else EMPTY
+
+
+func give_food_unit() -> void:
+	if food_kind() >= 0:
+		_remove_unit()
 
 
 func can_offer_sugar() -> bool:
@@ -304,6 +329,7 @@ func read_pose() -> Dictionary:
 		"up": up, "activity": _activity, "cargo": _cargo, "returning": _returning,
 		"crop": _units if _cargo in [FoodStock.Kind.NECTAR, FoodStock.Kind.HONEYDEW] else 0,
 		"moving": moving, "energy": _energy, "body": body.mode, "travel": _travel,
+		"action_progress": 1.0 - float(_wait) / (DIG_TICKS if _activity == "dig" else CONTACT_TICKS),
 		"dig_progress": 1.0 - float(_wait) / DIG_TICKS if _activity == "dig" else 0.0,
 	}
 

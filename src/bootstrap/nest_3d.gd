@@ -1,5 +1,6 @@
 extends Control
 
+const FoundingView = preload("res://src/domain/colony/founding_observation.gd")
 const Session = preload("res://src/application/nest_3d_session.gd")
 const SaveFile = preload("res://src/adapters/outbound/colony_save_file.gd")
 const Clock = preload("res://src/application/simulation_clock.gd")
@@ -9,6 +10,32 @@ const UIStyle = preload("res://src/adapters/inbound/colony_ui_style.gd")
 const MapLegend = preload("res://src/adapters/inbound/map_legend.gd")
 const NestScene = preload("res://src/adapters/inbound/nest_3d/nest_scene.gd")
 const Annotations = preload("res://src/adapters/inbound/nest_3d/ant_annotations.gd")
+const FOUNDING_STEPS := [
+	"Die Königin sucht einen geschützten Nistplatz.",
+	"Die Königin gräbt ihre Kammer.",
+	"Die Kammer ist geschlossen. Die Königin zieht die erste Brut auf.",
+	"Die erste Arbeiterin ist geschlüpft und härtet aus.",
+	"Die ersten Arbeiterinnen übernehmen Aufgaben.",
+	"Der Eingang ist offen. Arbeiterinnen erkunden die Oberfläche.",
+	"Die Königin hat ihre erste Futterlieferung erhalten.",
+]
+const QUEEN_ACTIVITIES := {
+	"search": "Erkundet die Umgebung",
+	"dig": "Löst Erde",
+	"carry": "Trägt Erde",
+	"deposit": "Legt Erde ab",
+	"seal": "Verschließt den Eingang",
+	"lay": "Legt ein Ei",
+	"inspect": "Untersucht die Brut",
+	"groom": "Reinigt die Brut",
+	"feed": "Füttert eine Larve",
+	"move_brood": "Trägt Brut",
+	"self_groom": "Putzt sich",
+	"water": "Nimmt Wasser auf",
+	"receive": "Erhält Futter",
+	"rest": "Ruht",
+}
+const SPEEDS := [1, 8, 24]
 const TRAIL_REFRESH_TICKS := 4
 const BEHAVIOR_DETAILS := [
 	"Erkundung und Duftspuren im Gleichgewicht.",
@@ -35,9 +62,18 @@ var _feedback: Label
 var _legacy_cut: VBoxContainer
 var _slice: HSlider
 var _pause: Button
+var _speed: OptionButton
+var _reserves_metric: ColonyMetric
+var _follow_queen := false
+var _test_nest := false
+var _previous_milestone := -1
+var _queen_point: FoundingView.Point
+var _queen_button: Button
+var _shaft_button: Button
 var _dig: Button
 var _goal: Label
 var _goal_progress: ProgressBar
+var _queen_activity: Label
 var _behavior: OptionButton
 var _behavior_detail: Label
 var _body: OptionButton
@@ -54,6 +90,9 @@ var _last_trail_tick := -TRAIL_REFRESH_TICKS
 
 func _ready() -> void:
 	_session = Session.new(SaveFile.new("user://colony-3d.json"))
+	_test_nest = "--test-nest" in OS.get_cmdline_user_args()
+	if not _test_nest:
+		_session.start_founding()
 	_foreground = ForegroundState.new()
 	add_child(_foreground)
 	_foreground.changed.connect(_reset_time)
@@ -73,9 +112,23 @@ func _process(delta: float) -> void:
 	var seconds := (now - _last_time) / 1000000.0
 	_last_time = now
 	var running := _foreground.active and not _paused
-	if running and _clock.advance(seconds, _session.step) > 0:
-		_refresh()
+	if running:
+		var speed: int = SPEEDS[_speed.selected]
+		var elapsed := seconds if speed == 1 else minf(seconds * speed, Clock.MAX_TICKS_PER_ADVANCE * Clock.TICK_SECONDS)
+		var stop := Callable() if speed == 1 else _check_milestone
+		if _clock.advance(elapsed, _session.step, stop) > 0:
+			_refresh()
 	_scene.animate(delta, running)
+
+
+func _check_milestone() -> bool:
+	var latest := _session.milestone()
+	var changed := latest != _previous_milestone
+	_previous_milestone = latest
+	if changed and latest in [3, 5, 6]:
+		_speed.select(0)
+		return true
+	return false
 
 
 func _refresh(reset: bool = false) -> void:
@@ -89,6 +142,29 @@ func _refresh(reset: bool = false) -> void:
 		_legacy_cut.visible = not _scene.is_shallow()
 	var view := _session.read_view()
 	_scene.present(view)
+	var observation: FoundingView = view.get("founding")
+	var founding := observation != null
+	var milestone := observation.milestone if founding else -1
+	var early := founding and milestone < 5
+	if reset:
+		_follow_queen = founding and milestone < 3
+		_previous_milestone = milestone
+	_queen_button.visible = founding
+	_shaft_button.visible = not early
+	_reserves_metric.visible = early
+	_sugar_metric.visible = not early
+	_protein_metric.visible = not early
+	_sharing_metric.visible = not early
+	_hatched_metric.visible = not early
+	_dig.visible = not early
+	if founding:
+		_queen_point = observation.queen.position
+		_reserves_metric.value.text = "%d %%" % roundi(observation.reserves * 100.0)
+		if _follow_queen:
+			var height := 3.4 if milestone < 2 else (3.0 if milestone < 5 else 4.6)
+			_scene.track_queen(_queen_point, height)
+	if _speed.selected == 0:
+		_previous_milestone = milestone
 	if reset or (_trails.button_pressed and view.tick - _last_trail_tick >= TRAIL_REFRESH_TICKS):
 		_scene.present_trails(_session.read_trails())
 		_last_trail_tick = view.tick
@@ -102,8 +178,23 @@ func _refresh(reset: bool = false) -> void:
 	_goal_progress.max_value = view.shaft
 	_goal_progress.value = view.opened
 	_goal.text = "Zweiter Schacht geöffnet" if _dig.disabled else "Öffne den zweiten Schacht zwischen den Ebenen."
+	_goal_progress.visible = not founding or milestone >= 6
+	_queen_activity.visible = founding
+	if founding:
+		var action: String = QUEEN_ACTIVITIES.get(observation.queen.activity, "")
+		if observation.queen.activity == "search" and milestone >= 2:
+			action = "Bewegt sich in der Kammer"
+		_queen_activity.text = "Königin · " + action
+		_queen_activity.tooltip_text = "Wasserhaushalt %d %% · Hilfe in der Nähe %d %%" % [
+			roundi(observation.hydration * 100.0), observation.social_support,
+		]
+		_goal.text = FOUNDING_STEPS[milestone]
+		if milestone == 6 and view.opened > 0:
+			_goal.text = "Die Arbeiterinnen erweitern ihre Kammer."
 	_goal.add_theme_color_override("font_color", UIStyle.MINT if _dig.disabled else UIStyle.INK)
-	if _dig.disabled:
+	if founding:
+		_dig.text = "Kammer erweitern" if view.mark.x < 0 else "Erweiterung stoppen"
+	elif _dig.disabled:
 		_dig.text = "Schacht offen · Erde %d" % view.loose
 	elif view.mark.x >= 0:
 		_dig.text = "Grabung stoppen (%d/%d)" % [view.opened, view.shaft]
@@ -129,6 +220,7 @@ func _build_ui() -> void:
 	layout.add_child(observation)
 	_build_metrics(observation)
 	_scene = NestScene.new()
+	_scene.camera_moved.connect(func() -> void: _follow_queen = false)
 	_scene.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	observation.add_child(_scene)
 	_build_map_legend(observation)
@@ -146,14 +238,16 @@ func _build_ui() -> void:
 	scroll.add_child(_panel)
 
 	_panel.add_child(UIStyle.label("Superorganism", 23, UIStyle.INK))
+	_build_time_controls()
 	_build_colony_settings()
 	_dig = _button("Schacht graben", Callable())
 	_dig.toggle_mode = true
 	_dig.toggled.connect(_mark_shaft)
 	var presets := HBoxContainer.new()
 	_panel.add_child(presets)
-	_button("Bau", _scene.overview, presets)
-	_button("Schacht", _focus_shaft, presets)
+	_button("Bau", _overview, presets)
+	_queen_button = _button("Königin", _focus_queen, presets)
+	_shaft_button = _button("Schacht", _focus_shaft, presets)
 	_button("Brut", _focus_nursery, presets)
 	_legacy_cut = VBoxContainer.new()
 	_panel.add_child(_legacy_cut)
@@ -172,12 +266,22 @@ func _build_ui() -> void:
 	_panel.add_child(save)
 	_button("Speichern", _save, save)
 	_button("Laden", _load, save)
+	_feedback = UIStyle.label("Ziehen verschiebt den Schnitt.\nMausrad oder Pinch zoomt.", 13, UIStyle.MUTED, true)
+	_panel.add_child(_feedback)
+
+
+func _build_time_controls() -> void:
 	var time_controls := HBoxContainer.new()
 	_panel.add_child(time_controls)
 	_pause = _button("Pause", _toggle_pause, time_controls)
+	_speed = _option(["1×", "8×", "24×"], _change_speed, time_controls)
+	_speed.tooltip_text = "Zeitraffer hält bei Schlupf, Nestöffnung und erster Fütterung an."
 	_button("Neustart", _restart, time_controls)
-	_feedback = UIStyle.label("Ziehen verschiebt den Schnitt.\nMausrad oder Pinch zoomt.", 13, UIStyle.MUTED, true)
-	_panel.add_child(_feedback)
+
+
+func _change_speed(_index: int) -> void:
+	_clock = Clock.new()
+	_previous_milestone = _session.milestone()
 
 
 func _build_colony_settings() -> void:
@@ -186,6 +290,9 @@ func _build_colony_settings() -> void:
 	_panel.add_child(_goal)
 	_goal_progress = UIStyle.progress_bar()
 	_panel.add_child(_goal_progress)
+	_queen_activity = UIStyle.label("", 13, UIStyle.MUTED, true)
+	_queen_activity.mouse_filter = Control.MOUSE_FILTER_STOP
+	_panel.add_child(_queen_activity)
 	_panel.add_child(HSeparator.new())
 
 	_panel.add_child(UIStyle.label("Verhalten", 15, UIStyle.ACCENT))
@@ -206,11 +313,25 @@ func _build_colony_settings() -> void:
 	_panel.add_child(HSeparator.new())
 
 
+func _overview() -> void:
+	_follow_queen = false
+	_scene.overview()
+
+
+func _focus_queen() -> void:
+	if _queen_point == null:
+		return
+	_follow_queen = true
+	_scene.track_queen(_queen_point, 3.0)
+
+
 func _focus_shaft() -> void:
+	_follow_queen = false
 	_scene.focus_at(_session.read_view().shaft_base, 7.4, 0.9)
 
 
 func _focus_nursery() -> void:
+	_follow_queen = false
 	_scene.focus_at(_session.read_view().nursery_cell, 4.3, 0.7)
 
 
@@ -239,12 +360,17 @@ func _toggle_pause() -> void:
 
 
 func _restart() -> void:
-	_session.start()
+	if _test_nest:
+		_session.start()
+	else:
+		_session.start_founding()
 	if _paused:
 		_toggle_pause()
+	_speed.select(0)
 	_refresh(true)
-	_scene.overview()
-	_feedback.text = "Neuer 3D-Bau gestartet."
+	if _test_nest:
+		_scene.overview()
+	_feedback.text = "Neuer 3D-Bau gestartet." if _test_nest else "Eine neue Königin sucht einen Nistplatz."
 
 
 func _save() -> void:
@@ -260,6 +386,7 @@ func _save() -> void:
 func _load() -> void:
 	match _session.load_saved():
 		OK:
+			_speed.select(0)
 			_refresh(true)
 			_feedback.text = "3D-Bau geladen."
 		ERR_FILE_NOT_FOUND:
@@ -279,13 +406,13 @@ func _button(title: String, action: Callable, parent: Container = null) -> Butto
 	return button
 
 
-func _option(items: Array[String], selected: Callable) -> OptionButton:
+func _option(items: Array[String], selected: Callable, parent: Container = null) -> OptionButton:
 	var option := OptionButton.new()
 	UIStyle.style_button(option)
 	for title: String in items:
 		option.add_item(title)
 	option.item_selected.connect(selected)
-	_panel.add_child(option)
+	(_panel if parent == null else parent).add_child(option)
 	return option
 
 
@@ -303,13 +430,14 @@ func _build_metrics(parent: VBoxContainer) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	header.add_child(row)
+	_reserves_metric = ColonyMetric.new("Reserven", "sugar")
 	_workers_metric = ColonyMetric.new("Arbeiterinnen", "workers")
 	_sugar_metric = ColonyMetric.new("Zuckervorrat", "reserve", ColonyMetric.ACCENT)
 	_brood_metric = ColonyMetric.new("Brut", "brood")
 	_protein_metric = ColonyMetric.new("Eiweißvorrat", "protein", ColonyMetric.ACCENT)
 	_sharing_metric = ColonyMetric.new("Futterweitergaben", "sharing")
 	_hatched_metric = ColonyMetric.new("Geschlüpft", "hatched")
-	for tile: ColonyMetric in [_workers_metric, _sugar_metric, _brood_metric, _protein_metric, _sharing_metric, _hatched_metric]:
+	for tile: ColonyMetric in [_workers_metric, _sugar_metric, _brood_metric, _protein_metric, _sharing_metric, _hatched_metric, _reserves_metric]:
 		row.add_child(tile)
 
 

@@ -16,6 +16,14 @@ func start() -> void:
 	_world = World.new()
 
 
+func start_founding(seed: int = 42) -> void:
+	_world = World.founding(seed)
+
+
+func milestone() -> int:
+	return _world.founding_milestone()
+
+
 func step() -> void:
 	_world.step()
 

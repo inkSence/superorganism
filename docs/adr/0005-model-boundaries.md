@@ -23,7 +23,10 @@ Geländeveränderungen und Pheromonen. Der Dateiadapter schreibt ihn als UTF-8-J
 in `user://colony-3d.json`. `version` beschreibt das Dateiformat, `colony.layout`
 die fachliche Bauvariante. Rasterkoordinaten sind Arrays aus drei Ganzzahlen in
 der Reihenfolge X, Y, Z. Pheromonproben stehen in einem geordneten Array, weil
-die Diffusion Werte in dieser Reihenfolge aufsummiert.
+die Diffusion Werte in dieser Reihenfolge aufsummiert. Version 2 ergänzt
+für die Koloniegründung das Feld `colony.founding` mit Königin, Stand der
+Geländeänderungen, individueller Brut und laufenden Handlungen. Version 1
+bleibt für die bisherigen räumlichen Testbauten lesbar.
 
 `colony.random` enthält den vorzeichenbehafteten 64-Bit-Zustand des
 Zufallsgenerators als Dezimaltext. Gleitkommawerte stehen als 16 hexadezimale

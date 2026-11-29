@@ -44,6 +44,8 @@ für den lokalen Pfad zum Editor. Vom Projektverzeichnis aus starten und prüfen
 
 ```bash
 godot --path .
+godot --path . -- --test-nest
+godot --headless --path . --script res://tests/colony_founding_test.gd
 godot --headless --path . --script res://tests/nest_3d_test.gd
 godot --headless --path . --script res://tests/nest_3d_game_test.gd
 godot --headless --path . --script res://tests/nest_3d_benchmark.gd

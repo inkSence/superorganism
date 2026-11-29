@@ -1,5 +1,7 @@
 extends Node3D
 
+const BODY_COLOURS := [Color("#291813"), Color("#40241a"), Color("#35201b")]
+const CALLOW_COLOURS := [Color("#ecd4a0"), Color("#d5b688"), Color("#ead5a8")]
 const Annotations := preload("res://src/adapters/inbound/nest_3d/ant_annotations.gd")
 
 var cut_z := 3.49
@@ -14,16 +16,16 @@ var _cargo: Array[MultiMesh] = []
 
 
 func _ready() -> void:
-	for colour: Color in [Color("#291813"), Color("#40241a"), Color("#35201b")]:
-		_body.append(_batch(_sphere(), colour))
+	for part: int in BODY_COLOURS.size():
+		_body.append(_batch(_sphere(), Color.WHITE, true))
 	var rod := CylinderMesh.new()
 	rod.radial_segments = 4
 	rod.rings = 0
 	rod.top_radius = 0.5
 	rod.bottom_radius = 0.5
 	rod.height = 1.0
-	_limbs = _batch(rod, Color("#472b1b"))
-	_overview = _batch(_overview_mesh(rod), Color("#352019"))
+	_limbs = _batch(rod, Color.WHITE, true)
+	_overview = _batch(_overview_mesh(rod), Color.WHITE, true)
 	for colour: Color in [Color("#b4dc9c"), Color("#e3ac6f"), Color("#636b46"), Color("#78533b")]:
 		_cargo.append(_batch(_sphere(), colour))
 
@@ -75,6 +77,7 @@ func draw(blend: float, animate: bool, camera: Camera3D, ant_pixels: float, anno
 			_draw_detail(index, pose, item, before, blend, animate)
 		else:
 			_overview.set_instance_transform(index, pose)
+			_overview.set_instance_color(index, CALLOW_COLOURS[1] if item.get("callow", false) else BODY_COLOURS[1])
 		if annotations != null:
 			annotations.mark(item, pose.origin, camera, maxf(6, ant_pixels * size_factor * 0.56))
 		if item.cargo >= 0:
@@ -87,14 +90,22 @@ func draw(blend: float, animate: bool, camera: Camera3D, ant_pixels: float, anno
 
 
 func _draw_detail(index: int, pose: Transform3D, item: Dictionary, before: Dictionary, blend: float, animate: bool) -> void:
-	_body[0].set_instance_transform(index, _ellipsoid(pose, Vector3(0, 0, -0.175), Vector3(0.093, 0.073, 0.145)))
-	_body[1].set_instance_transform(index, _ellipsoid(pose, Vector3.ZERO, Vector3(0.068, 0.057, 0.105)))
+	var queen := int(item.id) == -1
+	var callow: bool = item.get("callow", false)
+	for part: int in _body.size():
+		_body[part].set_instance_color(index, CALLOW_COLOURS[part] if callow else BODY_COLOURS[part])
+	for limb: int in 18:
+		_limbs.set_instance_color(index * 18 + limb, CALLOW_COLOURS[1] if callow else Color("#472b1b"))
+	var gaster := Vector3(0.109, 0.088, 0.162) if queen else Vector3(0.093, 0.073, 0.145)
+	var thorax := Vector3(0.083, 0.073, 0.113) if queen else Vector3(0.068, 0.057, 0.105)
+	_body[0].set_instance_transform(index, _ellipsoid(pose, Vector3(0, 0, -0.175), gaster))
+	_body[1].set_instance_transform(index, _ellipsoid(pose, Vector3.ZERO, thorax))
 	_body[2].set_instance_transform(index, _ellipsoid(pose, Vector3(0, 0.008, 0.117), Vector3(0.086, 0.057, 0.085)))
 	var phase := float(item.id % 7) + float(item.get("travel", 0.0)) * 15.0
 	if item.moving and animate:
 		phase = float(item.id % 7) + lerpf(before.get("travel", 0.0), item.get("travel", 0.0), blend) * 15.0
-	if item.activity == "dig":
-		var progress := lerpf(before.get("dig_progress", 0.0), item.get("dig_progress", 0.0), blend)
+	if item.activity in ["dig", "seal", "groom", "feed", "receive", "share", "care", "lay", "inspect", "self_groom"]:
+		var progress := lerpf(before.get("action_progress", before.get("dig_progress", 0.0)), item.get("action_progress", item.get("dig_progress", 0.0)), blend)
 		phase = progress * TAU * 2.0
 	_draw_limbs(index, pose, phase, item.moving, item.activity)
 
@@ -110,12 +121,12 @@ func _draw_limbs(index: int, pose: Transform3D, phase: float, moving: bool, acti
 			_rod(slot, pose * joint, pose * knee, 0.025)
 			_rod(slot + 1, pose * knee, pose * foot, 0.020)
 			slot += 2
-		var angle := sin(phase * 0.6 + side) * 0.035 if moving or activity == "dig" else 0.0
+		var angle := sin(phase * 0.6 + side) * 0.035 if moving or activity in ["dig", "seal", "groom", "feed", "receive", "share", "care", "inspect", "self_groom"] else 0.0
 		var antenna := Vector3(side * 0.083, 0.048, 0.206)
 		var tip := Vector3(side * (0.158 + angle), 0.026, 0.265)
 		_rod(slot, pose * Vector3(side * 0.045, 0.039, 0.161), pose * antenna, 0.018)
 		_rod(slot + 1, pose * antenna, pose * tip, 0.015)
-		var jaw := 0.027 + sin(phase) * 0.018 if activity == "dig" else 0.027
+		var jaw := 0.027 + sin(phase) * 0.018 if activity in ["dig", "seal", "groom", "feed", "receive", "share", "care", "inspect", "self_groom"] else 0.027
 		_rod(slot + 2, pose * Vector3(side * 0.057, -0.01, 0.153), pose * Vector3(side * jaw, -0.022, 0.228), 0.027)
 		slot += 3
 
@@ -163,12 +174,14 @@ func _overview_mesh(rod: Mesh) -> ArrayMesh:
 	return surface.commit()
 
 
-func _batch(mesh: Mesh, colour: Color) -> MultiMesh:
+func _batch(mesh: Mesh, colour: Color, tint: bool = false) -> MultiMesh:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = colour
+	material.vertex_color_use_as_albedo = tint
 	material.roughness = 0.63
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.use_colors = tint
 	batch.mesh = mesh
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = batch

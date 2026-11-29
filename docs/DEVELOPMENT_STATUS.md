@@ -1,6 +1,32 @@
 # Entwicklungsstand
 
-## Aktuell · Räumlicher Bau im Seitenquerschnitt
+## Aktuell · Koloniegründung im räumlichen Seitenquerschnitt
+
+- Ein neues Spiel beginnt mit einer begatteten Königin über geschlossenem
+  Erdreich. Sie gräbt, trägt Erde ab, verschließt den Eingang und pflegt
+  individuelle Brut aus den eigenen Reserven. Die erste Arbeiterin schlüpft
+  sichtbar, härtet aus und übernimmt Aufgaben. Arbeiterinnen öffnen den
+  Pfropf, bringen Futter zur Königin und übernehmen Brutpflege. Die Königin
+  kann nach Verlust lokaler Unterstützung wieder einspringen.
+- In den Tests für die Seeds 17, 42 und 73 lag der Verschluss bei Tick
+  533/539/533, der erste Schlupf bei 1809/1815/1809, die Öffnung bei
+  1989/1995/1989 und die erste flüssige Futterübergabe an die Königin bei
+  2196/2286/2165. Nach 5.000 Ticks lebten je neun Arbeiterinnen.
+  Gemessen wurden 384/168/270 Arbeiterinnen-Ticks mit Brutpflege.
+  Die Werte gelten für das Spielmodell.
+- `colony_founding_test.gd`, `nest_3d_test.gd` und
+  `nest_3d_game_test.gd` prüfen Gründung, Pflege bei fehlender Unterstützung,
+  Nährstoff- und Erdbilanz, den regulären Spieleinstieg und die
+  Spielstandfortsetzung mitten in sechs Handlungen. Der Vergleich bei
+  gleichem Tick bestätigt denselben Zustand im Normaltempo und Zeitraffer.
+  Sieben Gründungsstadien wurden im Linux-Fenster bei 960 × 540 geprüft.
+  Der aktualisierte Linux-Export und der Webexport in Chromium starten.
+- JSON v2 hält Königin, Brut und die laufende Handlung fest. Der bestehende
+  JSON-Testbau in Version 1 bleibt lesbar. Mit `-- --test-nest` lässt sich
+  der vorgegrabene Bau für Versuche und Benchmarks starten.
+  [Koloniegründung](COLONY_FOUNDING.md)
+
+## Bisherige Versuche im 3D-Testbau
 
 - Der lokale 3D-Spielstand ist versioniertes JSON mit typisiertem Zustandsabzug.
   Der Headless-Test vergleicht den gespeicherten Zustand und die deterministische
@@ -74,7 +100,7 @@
   das Wiederherstellen einer laufenden Bewegung.
 - Das im aktuellen Spielstand gespeicherte Layout bestimmt Raster und
   Geometrie. Das tiefe Testlayout hat weiterhin einen Tiefenregler.
-  **Neustart** öffnet den Standardbau mit schmalen Gängen und Kammern.
+  Im Testmodus öffnet **Neustart** den Testbau mit schmalen Gängen und Kammern.
 - Im neuen Startbau erreichten Arbeiterinnen für die Seeds 17, 42 und 73
   ohne Grabung in Tick 196/63/131 zum ersten Mal die Oberfläche. Honigtau
   erreichte den unteren Gang in Tick 255/108/220. Die Tests prüfen den
@@ -100,8 +126,8 @@
 
 Der Git-Tag `last-2d` enthält den bisherigen 2D-Querschnitt, seinen
 Techniktest und die biologischen Versuche samt Ergebnissen. 2D-Spielstände
-bleiben mit diesem Stand nutzbar. Die aktuelle Fassung startet direkt im
-räumlichen Bau und speichert in `user://colony-3d.json`.
+bleiben mit diesem Stand nutzbar. Die aktuelle Fassung startet in der räumlichen
+Koloniegründung und speichert in `user://colony-3d.json`.
 
 ## Offene Prüfungen
 
@@ -109,11 +135,11 @@ räumlichen Bau und speichert in `user://colony-3d.json`.
   Persistenz und das Bildratenziel von 1.000 Ameisen bei mindestens 30 FPS
   stehen auf dem physischen iPhone SE 2020 zur Abnahme aus.
 - Der räumliche Testbau besitzt eine vorgegebene Grabstelle und vereinfachte
-  Bewegungs- und Ernährungsregeln. Der Ausbau um weitere Grabstellen und
-  die Übertragung der detaillierten 2D-Regeln stehen noch aus.
+  Bewegungs- und Ernährungsregeln. Die Gründung nutzt ein begrenztes lokales
+  Grabmuster. Die Standortvielfalt und organischer Ausbau jenseits der ersten
+  Kammer bleiben der nächste Entwicklungsschritt.
 
 ## Nächster Schritt
 
-Den 3D-Bau in Safari auf dem Referenzgerät prüfen. Unabhängig davon den
-Ausbau auf weitere Grabstellen und die Wege zu Futter an der Oberfläche
-vorbereiten. [3D-Entscheidung](adr/0007-volumetric-nest.md)
+Die Gründung in Safari auf dem Referenzgerät prüfen und das Tempo beim
+ersten Schlupf und der ersten Futterübergabe anhand eines Playtests kalibrieren. [3D-Entscheidung](adr/0007-volumetric-nest.md)

@@ -1,6 +1,6 @@
 extends "res://src/application/colony_save_port.gd"
 
-const FORMAT_VERSION := 1
+const FORMAT_VERSION := 2
 const MAX_FILE_BYTES := 2 * 1024 * 1024
 
 var _path: String
@@ -53,10 +53,10 @@ func read() -> LoadResult:
 	var record: Variant = document.data
 	if not record is Dictionary or not Snapshot.is_safe_integer(record.get("version")):
 		return LoadResult.new(ERR_FILE_CORRUPT)
-	if int(record.version) != FORMAT_VERSION:
+	if int(record.version) not in [1, FORMAT_VERSION]:
 		return LoadResult.new(ERR_UNAVAILABLE)
 	var colony: Variant = record.get("colony")
-	if not colony is Dictionary:
+	if not colony is Dictionary or (int(record.version) == 1 and colony.has("founding")):
 		return LoadResult.new(ERR_FILE_CORRUPT)
 	var random: Variant = colony.get("random")
 	if not random is String or not random.is_valid_int() or str(random.to_int()) != random:

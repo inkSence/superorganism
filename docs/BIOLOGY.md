@@ -5,6 +5,23 @@ Individuelle Wahrnehmung, Gedächtnis und physiologischer Zustand begrenzen
 seine Entscheidungen. Die Kolonie entwickelt sich aus den Handlungen ihrer
 Individuen und deren Wechselwirkungen mit der Umgebung.
 
+## Claustrale Gründung
+
+Die Königin gräbt die Kammer aus, verschließt den Eingang und versorgt
+einzelne Eier, Larven und Puppen ohne Nahrungssuche an der Oberfläche.
+Eiablage und Fütterung verbrauchen Reserven. Der Abbau der Flugmuskulatur
+liefert im Modell Baustoffe. Begrenzte Rationen und unterschiedliche
+Entwicklungsbedingungen führen zu unterschiedlich großen Arbeiterinnen.
+Ernährte Larven verpuppen sich, und frisch geschlüpfte Arbeiterinnen
+härten vor ihrer ersten Aufgabe aus.
+
+Arbeiterinnen übernehmen Pflege und übergeben Nahrung lokal an die
+Königin. Kontakt und beobachtete Pflege erhöhen die wahrgenommene
+Unterstützung. Sie nimmt ohne Kontakt ab. Hoher Pflegebedarf kann die
+Königin weiterhin zur Pflege veranlassen. Standortreize, Nährstoffmengen,
+Entwicklungsdauer und soziale Gewichte sind Spielapproximationen.
+[Wissenschaftliche Grundlagen](COLONY_FOUNDING.md#wissenschaftliche-grundlage-und-grenzen-des-modells)
+
 ## Vereinfachungen im räumlichen Testbau
 
 Arbeiterinnen nutzen kontinuierliche Positionen und lokal begehbare Strecken
@@ -35,6 +52,11 @@ Spielabstraktionen.
 [Nahrungstyp und Brutbedarf bei L. niger](https://academic.oup.com/beheco/article-abstract/13/6/776/196385)
 
 ## Reproduzierbare Experimente
+
+`colony_founding_test.gd` prüft an drei Seeds die Abfolge von Einzelgründung,
+Schlupf, Nestöffnung und erster Futterübergabe. Kontrollierte Versuche prüfen
+Ernährung, Temperatur und die Rückkehr der Königin zur Pflege nach Verlust
+der lokalen Unterstützung. [Abnahme](COLONY_FOUNDING.md#inkremente-und-abnahme)
 
 Der 3D-Domänentest prüft unter anderem, wann Arbeiterinnen mit den Seeds
 17, 42 und 73 die Oberfläche erreichen und Honigtau in den Startgang

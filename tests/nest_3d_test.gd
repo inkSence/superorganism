@@ -286,6 +286,11 @@ func _check_persistence() -> void:
 	legacy.set_marked(true)
 	for tick: int in 120:
 		legacy.step()
+	var previous_format := document.duplicate(true)
+	previous_format.version = 1
+	_put_save_text(file_path, JSON.stringify(previous_format, "", true, true))
+	_expect(loaded.load_saved() == OK and loaded._world.capture() == state,
+		"The previous JSON format remains readable for existing test nests")
 	var old_state := legacy.capture()
 	_expect(old_state.schema == 1 and old_state.opened.size() == 2, "The old layout save fixture includes excavated tunnels")
 	_expect(save_file.write(legacy.capture_snapshot()) == OK and loaded.load_saved() == OK

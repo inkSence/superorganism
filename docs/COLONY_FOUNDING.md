@@ -1,11 +1,12 @@
 # Koloniegründung
 
-**Status** · Konzeptvorschlag für den nächsten Ausbau des 3D-Spiels.
+**Status** · Der erste durchgehende Spielablauf ist umgesetzt. Feldwerte,
+Verhaltensschwellen und Tempo bleiben kalibrierbare Spielparameter.
 
 ## Spielerlebnis
 
 Ein neuer Spielstand beginnt mit einer einzelnen begatteten Königin an der
-Erdoberfläche. Ein kurzer optionaler Auftakt kann den Hochzeitsflug andeuten.
+Erdoberfläche. Ein kurzer optionaler Auftakt zum Hochzeitsflug bleibt eine Perspektive.
 Die erste spielbare Handlung ist das Beobachten der Nestsuche. Die Königin
 entscheidet selbst, wo sie gräbt. Der Spieler kann pausieren, beschleunigen,
 die Kamera führen und später wie bisher Körperbau und Verhaltensschwerpunkte
@@ -60,8 +61,9 @@ mit einem Tropfen zurück und füttert sie.
 
 ### Ausgangspunkt
 
-Der Standardbau startet heute mit 22 Arbeiterinnen und vorgegrabenen Gängen.
-Die gezeichnete Königin hat eine feste Pose. Die Brutkammer verwaltet
+Der frühere Startbau mit 22 Arbeiterinnen und vorgegrabenen Gängen bleibt
+als Testszenario verfügbar. Dort hat die gezeichnete Königin eine feste Pose.
+Die Brutkammer verwaltet in diesem Szenario
 Königinnenenergie, Vorräte sowie Aufzucht und erzeugt reife Arbeiterinnen am
 Depot. Das Gelände kann Zellen öffnen, seine Revision zählt Öffnungen.
 Weiter nutzbar sind das 3D-Raster, die Bewegungs- und Kontaktabfragen, der
@@ -134,10 +136,10 @@ Verhaltenssprache ist für diesen Ausbau nicht erforderlich.
 - Der inkrementelle Aufbau erweitert den versionierten JSON-Spielstand um
   Königin, individuelle Brut, laufende Handlungen, relevantes
   Unterstützungsgedächtnis und Terrainzustand. Die Anwendung speichert die
-  Simulationsdaten getrennt vom Lesemodell. Vor einer Änderung des Formats
-  ist der Umgang mit den aktuellen JSON-Testbau-Spielständen festzulegen.
-  Eine offene Grabung, eine begonnene Fütterung und der Zeitraffer sind
-  gezielte Abnahmefälle. [Technologiegrenze](adr/0003-hexagonal-architecture.md) ·
+  Simulationsdaten getrennt vom Lesemodell. Das JSON-Format in Version 2 kann Gründungszustände speichern. JSON v1
+  bleibt für den bisherigen Testbau lesbar. Der Zeitraffer kehrt beim
+  Laden zu Normaltempo zurück. Laufende Aktionen setzen am gesicherten
+  Tick fort. [Technologiegrenze](adr/0003-hexagonal-architecture.md) ·
   [Spielstandformat](adr/0005-model-boundaries.md#spielstandformat)
 
 ## Wissenschaftliche Grundlage und Grenzen des Modells

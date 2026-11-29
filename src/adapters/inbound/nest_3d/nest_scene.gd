@@ -1,7 +1,9 @@
 extends SubViewportContainer
 
+signal camera_moved
 signal slice_changed(slice: int)
 
+const FoundingView = preload("res://src/domain/colony/founding_observation.gd")
 const Mesher = preload("res://src/adapters/inbound/nest_3d/terrain_mesh.gd")
 const Landscape = preload("res://src/adapters/inbound/nest_3d/landscape_art.gd")
 const Ants = preload("res://src/adapters/inbound/nest_3d/ant_instances.gd")
@@ -16,6 +18,7 @@ var _extent := Vector3i.ONE
 var _cell_size := 1.0
 var _surface_exit := Vector3i(-1, -1, -1)
 var _slice := 3
+var _fixed_section := -1
 var _front_offset := 0.49
 var _overview := true
 var _zoom := 12.0
@@ -38,6 +41,7 @@ var _surfaces: Dictionary[Vector3i, MeshInstance3D] = {}
 var _caps: Dictionary[Vector3i, MeshInstance3D] = {}
 var _landscape: Landscape
 var _brood: Array[MeshInstance3D] = []
+var _surface_pile: MeshInstance3D
 var _pile: MeshInstance3D
 var _mark: MeshInstance3D
 var _trail: PheromoneOverlay
@@ -92,7 +96,11 @@ func reset() -> void:
 
 func present_geometry(update: Dictionary) -> void:
 	revision = update.revision
-	if _extent != update.size or _surface_exit != update.surface_exit or _cell_size != update.cell_size:
+	var section: int = update.get("section_depth", -1)
+	var resized: bool = _extent != update.size or _cell_size != update.cell_size
+	var new_section := section != _fixed_section
+	_fixed_section = section
+	if resized or new_section or _surface_exit != update.surface_exit:
 		_extent = update.size
 		_cell_size = update.cell_size
 		_surface_exit = update.surface_exit
@@ -101,7 +109,8 @@ func present_geometry(update: Dictionary) -> void:
 		_ants.ground_y = _ground_y()
 		_ants.support_distance = _cell_size * 0.5
 		_front_offset = 0.49 if is_shallow() else 0.0
-		overview()
+		if resized or new_section:
+			overview()
 	for block: Dictionary in update.blocks:
 		var key: Vector3i = block.block
 		_blocks[key] = block
@@ -122,11 +131,37 @@ func present(view: Dictionary) -> void:
 		var pose := worker.duplicate()
 		pose.position = _world_point(pose.position)
 		poses.append(pose)
-	poses.append({
-		"id": -1, "position": _world_point(Vector3(view.nursery_cell)) + Vector3(0.47, 0, 0.15),
-		"heading": Vector3.RIGHT, "up": Vector3.UP, "activity": "rest",
-		"cargo": -1, "moving": false, "size": 1.55,
-	})
+	var founding: FoundingView = view.get("founding")
+	if founding == null:
+		poses.append({
+			"id": -1, "position": _world_point(Vector3(view.nursery_cell)) + Vector3(0.47, 0, 0.15),
+			"heading": Vector3.RIGHT, "up": Vector3.UP, "activity": "rest",
+			"cargo": -1, "moving": false, "size": 1.55,
+		})
+	else:
+		var queen := founding.queen
+		var heading := Vector3(queen.heading_x, queen.heading_y, 0)
+		var point := _world_point(_point(queen.position))
+		for pose: Dictionary in poses:
+			if pose.id == queen.food_donor and point.is_equal_approx(pose.position):
+				point -= heading * 0.17
+				pose.position += heading * 0.17
+				break
+		poses.append({
+			"id": -1, "position": point, "heading": heading,
+			"up": Vector3.RIGHT if queen.heading_y != 0 else Vector3.UP,
+			"activity": queen.activity, "moving": queen.moving,
+			"cargo": 3 if queen.carries_earth else -1, "size": 1.45,
+			"action_progress": queen.progress,
+			"travel": queen.position.x + 2 * queen.position.y + queen.progress,
+		})
+		for child: FoundingView.BroodPose in founding.brood:
+			if child.stage == "callow":
+				poses.append({
+					"id": child.id, "position": _world_point(_point(child.position)) + Vector3(0.16, -0.05, 0.16), "heading": Vector3.RIGHT,
+					"up": Vector3.UP, "activity": "rest", "moving": false, "cargo": -1,
+					"size": child.size, "callow": true,
+				})
 	_ants.present(poses, restored)
 	_blend = 1.0 if restored else 0.0
 	_last_draw_blend = -1.0
@@ -147,17 +182,67 @@ func _update_props() -> void:
 	_landscape.present_food(food, _cut_z(), _ground_y(), half_cell)
 	var nursery := _world_point(Vector3(view.nursery_cell))
 	var depot := _world_point(Vector3(view.depot))
-	for index: int in _brood.size():
-		_brood[index].visible = nursery.z < _cut_z() and index < view.nursery.stages.size()
-		_brood[index].position = nursery + Vector3((index % 3 - 1) * 0.21, 0.14 - half_cell, float(index) * 0.10)
-		if index < view.nursery.stages.size():
-			_brood[index].scale = Vector3.ONE * (0.55 if view.nursery.stages[index] == "egg" else 1.0)
+	var founding: FoundingView = view.get("founding")
+	if founding != null:
+		_present_founding_brood(founding.brood, half_cell)
+	else:
+		for index: int in _brood.size():
+			_brood[index].visible = nursery.z < _cut_z() and index < view.nursery.stages.size()
+			_brood[index].position = nursery + Vector3((index % 3 - 1) * 0.21, 0.14 - half_cell, float(index) * 0.10)
+			if index < view.nursery.stages.size():
+				var material := _brood[index].material_override as StandardMaterial3D
+				material.albedo_color = Color("#f6daba")
+				_brood[index].scale = Vector3.ONE * (0.55 if view.nursery.stages[index] == "egg" else 1.0)
+	_surface_pile.visible = founding != null and founding.surface_soil > 0
+	if _surface_pile.visible:
+		_surface_pile.position = _world_point(_point(founding.surface_pile)) + Vector3.DOWN * half_cell
+		_surface_pile.scale = Vector3.ONE * (0.35 + 0.13 * founding.surface_soil)
 	_pile.position = depot + Vector3(0.36, 0.08 - half_cell, 0.23)
 	_pile.scale = Vector3.ONE * (0.45 + view.loose * 0.32) * _cell_size
 	_pile.visible = depot.z < _cut_z() and view.loose > 0
 	_mark.position = _world_point(Vector3(view.mark)) + Vector3(0, -half_cell - 0.02, -0.01)
 	# The marker is attached to the exposed underside of the marked voxel.
 	_mark.visible = view.mark.x >= 0 and _mark.position.z <= _cut_z()
+
+
+func _present_founding_brood(children: Array[FoundingView.BroodPose], half_cell: float) -> void:
+	for index: int in _brood.size():
+		var model := _brood[index]
+		model.visible = index < children.size()
+		if not model.visible:
+			continue
+		var child := children[index]
+		if child.stage == "callow":
+			model.hide()
+			continue
+		var point := _world_point(_point(child.position))
+		if not child.carried:
+			point += Vector3((child.id % 3 - 1) * 0.11, 0.07 - half_cell, (child.id % 4) * 0.065)
+		model.visible = point.z <= _cut_z()
+		model.position = point
+		var material := model.material_override as StandardMaterial3D
+		match child.stage:
+			"egg":
+				model.scale = Vector3(0.51, 0.56, 0.48)
+				material.albedo_color = Color("#f7e7c7")
+			"larva":
+				model.scale = Vector3(0.68, 0.67, 0.90) * child.size
+				material.albedo_color = Color("#f2d299")
+			"pupa":
+				model.scale = Vector3(0.88, 0.74, 1.25)
+				material.albedo_color = Color("#cda47e")
+
+
+static func _point(value: FoundingView.Point) -> Vector3:
+	return Vector3(value.x, value.y, value.z)
+
+
+func track_queen(point: FoundingView.Point, height: float) -> void:
+	_overview = false
+	var focus := _world_point(_point(point))
+	_pan = Vector3(focus.x, focus.y + 0.45, 0.0) - _center()
+	_zoom = height
+	_update_camera()
 
 
 func present_trails(values: Dictionary) -> void:
@@ -219,6 +304,8 @@ func overview() -> void:
 	_pan = Vector3.ZERO
 	_overview = true
 	var default_slice := _extent.z - roundi(1.0 / _cell_size) - 1 if is_shallow() else 13
+	if _fixed_section >= 0:
+		default_slice = _fixed_section
 	set_slice(default_slice)
 	_update_camera()
 
@@ -265,6 +352,7 @@ func _gui_input(event: InputEvent) -> void:
 func _pan_by(screen_delta: Vector2) -> void:
 	if size.y == 0.0:
 		return
+	camera_moved.emit()
 	var scale_factor := _zoom / size.y
 	_overview = false
 	_pan += Vector3(-screen_delta.x, screen_delta.y, 0.0) * scale_factor
@@ -274,6 +362,7 @@ func _pan_by(screen_delta: Vector2) -> void:
 
 
 func _zoom_by(factor: float) -> void:
+	camera_moved.emit()
 	_overview = false
 	_zoom = clampf(_zoom * factor, 2.2, 25.0)
 	_update_camera()
@@ -337,8 +426,9 @@ func show_food_badges(enabled: bool) -> void:
 
 
 func _make_props() -> void:
-	for index: int in 5:
+	for index: int in 8:
 		_brood.append(_prop(Vector3(0.065, 0.060, 0.109), Color("#f6daba")))
+	_surface_pile = _prop(Vector3(0.27, 0.12, 0.20), Color("#6d492e"))
 	_pile = _prop(Vector3(0.24, 0.11, 0.21), Color("#966647"))
 	_mark = _prop(Vector3(0.075, 0.035, 0.15), Color("#f9bc69"), true)
 

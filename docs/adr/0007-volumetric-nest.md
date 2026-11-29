@@ -55,3 +55,9 @@ tiefere Layout hat weiterhin einen Schnittregler. Zellgröße, Blockgröße und
 Körperabstände sind Arbeitswerte des Prototyps. Weitere
 Grabstellen und Erdmaterialtypen können die räumlichen
 Regeln ausbauen. Webexport und das Geräteziel werden für 3D neu überprüft.
+
+Im Gründungsbau kann der Eingang wieder mit Erde gefüllt und später geöffnet
+werden. Die Geländerevision steigt für beide Änderungen. Der Grabungsfortschritt
+einer geplanten Erweiterung wird getrennt aus ihren Zellen ermittelt. Der
+seitliche Schnitt zeigt die Ebene der ersten Kammer. Die feinere Geometrie
+bleibt im Darstellungsadapter. [Koloniegründung](../COLONY_FOUNDING.md)
