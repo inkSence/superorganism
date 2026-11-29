@@ -57,10 +57,15 @@ konfigurierbar und standardmäßig ausgeschaltet.
 Zwei geschwungene Tunnel führen zur Oberfläche und treffen sich über der
 Nestkammer. Neue Kolonien nutzen 384 × 192 Geländezellen. Gangbreiten,
 Ameisengrößen und die Karte behalten ihren ungefähren Maßstab.
-Arbeiterinnen nutzen diagonale Schritte, wenn der Körper im gesamten
-Knick Platz hat. Die Gangränder folgen den tatsächlich offenen Zellen.
+Arbeiterinnen lenken stufenlos und bremsen beim Drehen. Vor jedem Schritt
+prüft die Simulation, ob der Körper auf der gesamten Strecke durch den Gang
+passt. Auf einem bekannten Weg können sie sichtbare Wegpunkte überspringen.
+Futter in Reichweite können sie auch neben dem Mittelpunkt einer Zelle
+aufnehmen. Die Gangränder folgen den tatsächlich offenen Zellen.
 Eine Grabung löst einen schmalen Streifen mit dem Volumen einer
-Erdladung. Frühere Spielstände behalten ihr Gelände.
+Erdladung. Frühere Spielstände behalten ihr Gelände. Auf der Mikrozellenkarte
+wechseln ihre Arbeiterinnen nach dem nächsten erreichten Wegpunkt zur freien
+Bewegung.
 
 Der Erdquerschnitt orientiert sich an einer mitteleuropäischen Braunerde.
 Unter der dünnen Streuauflage liegt ein dunkler, durchwurzelter Oberboden.

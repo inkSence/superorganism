@@ -73,5 +73,16 @@ func _initialize() -> void:
 	assert(not micro.neighbors_from(corner).has(Vector2i.ONE))
 	assert(micro.open(corner + Vector2i(2, 2)))
 	assert(micro.neighbors_from(corner).has(Vector2i.ONE))
+	# Both endpoints have space, but the worker's footprint clips the corner.
+	var wall := Vector2i(30, 150)
+	for y in range(-4, 5):
+		for x in range(-4, 5):
+			if x != 0 or y != 0:
+				assert(micro.open(wall + Vector2i(x, y)))
+	var from := Vector2(wall) + Vector2(-2.0, 0.0)
+	var to := Vector2(wall) + Vector2(0.0, -2.0)
+	assert(micro.segment_is_clear(from, from) and micro.segment_is_clear(to, to))
+	assert(micro.segment_is_clear(from, to, 0.0))
+	assert(not micro.segment_is_clear(from, to))
 	print("Fine terrain tests passed")
 	quit()

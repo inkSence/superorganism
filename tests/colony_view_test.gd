@@ -222,12 +222,13 @@ func _test_fine_view(view: ColonyView) -> void:
 	snapshot["sources"].append_array([{"cell": honeydew, "kind": "honeydew", "stock": 26},
 		{"cell": nectar, "kind": "nectar", "stock": 16}])
 	snapshot["workers"] = [
-		{"id": 23, "position": Vector2(honeydew), "activity": "drink", "drink_progress": 0.5, "crop": 2},
+		{"id": 23, "position": Vector2(honeydew) + Vector2.LEFT, "activity": "drink",
+			"drink_progress": 0.5, "drink_source": honeydew, "crop": 2},
 		{"id": 24, "position": Vector2(nectar), "activity": "drink", "drink_progress": 0.5, "crop": 2},
 	]
 	view.present(snapshot)
 	_expect(board._last_honeydew_drink.size() == 1 and board._last_honeydew_drink.get(honeydew) == 12
-		and board._poses[23].drink_progress == 0.5, "Only a real drink on a honeydew cell highlights the plant")
+		and board._poses[23].drink_progress == 0.5, "A real drink highlights its honeydew source even from the next cell")
 	view.reset_observation()
 	snapshot["workers"] = []
 	view.present(snapshot)

@@ -330,8 +330,8 @@ func _process_natural_contact(worker: NaturalWorker) -> bool:
 			_deliveries += worker.finish_food_trip_at_nest()
 		if _handle_soil_load(worker) or (in_chamber and _tend_nest(worker)):
 			return returned_empty
-		var source := _habitat.food_at(start)
-		if source != null and (source.is_exhausted() or _habitat.can_approach_food(start)):
+		var source := _habitat.reachable_food(worker)
+		if source != null and (source.is_exhausted() or _habitat.can_approach_food(source.cell)):
 			_harvest_local_food(worker, source)
 		if worker.is_available() and worker.can_donate():
 			var given := _share_with_neighbor(worker)
@@ -361,7 +361,7 @@ func _harvest_local_food(worker: NaturalWorker, source: FoodPatch) -> void:
 func _tend_nest(worker: NaturalWorker) -> bool:
 	for individual: NaturalBrood in _brood:
 		if _has_diet(_scenario):
-			if individual.wants_food() and worker.position.distance_to(Vector2(individual.cell)) <= NaturalWorker.CONTACT_RANGE * _terrain.resolution:
+			if individual.wants_food() and worker.can_reach(Vector2(individual.cell), worker.contact_range()):
 				worker.observe_brood_need()
 			var protein := individual.feed_protein_from(worker)
 			if protein > 0:
@@ -401,8 +401,12 @@ func _handle_soil_load(worker: NaturalWorker) -> bool:
 			var neighbors := _terrain.neighbors_from(worker.cell) if _terrain.micro else Terrain.DIRECTIONS
 			for direction: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 				var destination := worker.cell + direction
-				if destination != target and direction in neighbors and _terrain.contains(destination):
-					return worker.travel_for_service(destination, "carry_soil")
+				if (destination != target and direction in neighbors and _terrain.contains(destination)
+					and worker.travel_for_service(destination, "carry_soil")):
+					return true
+			_excavation.deposit(worker.cell, worker.id)
+			worker.begin_service("rest", 2)
+			return true
 	if _excavation.has_load(worker.id) and _excavation.deposit(worker.cell, worker.id):
 		return worker.begin_service("rest", 2)
 	return false
@@ -516,7 +520,7 @@ func _claim_id() -> int:
 
 func _make_worker(id: int, design: BodyDesign, cell: Vector2i = Vector2i(-1, -1)) -> Worker:
 	if _has_individual_behavior(_scenario):
-		var worker := NaturalWorker.new(id, design, _terrain.nest if cell.x < 0 else cell, _terrain.fine, _terrain.resolution)
+		var worker := NaturalWorker.new(id, design, _terrain.nest if cell.x < 0 else cell, _terrain.fine, _terrain.resolution, _terrain)
 		if id % 4 == 0:
 			worker.setup_resident()
 		return worker

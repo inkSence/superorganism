@@ -38,6 +38,7 @@ var phase := 0.0
 var speed := 0.0
 var activity := "rest"
 var drink_progress := 0.0
+var drink_source := Vector2i(-1, -1)
 var previous_drink_progress := 0.0
 var partner_id := -1
 var crop := 0
@@ -265,6 +266,7 @@ static func _ellipse(canvas: Node2D, transform: Transform2D, center: Vector2, ra
 func _read_activity(record: Dictionary) -> void:
 	activity = str(record.get("activity", "rest"))
 	drink_progress = float(record.get("drink_progress", 0.0))
+	drink_source = record.get("drink_source", Vector2i(position.round()))
 	partner_id = int(record.get("interaction_partner", -1))
 	speed = maxf(0.0, float(record.get("speed", 0.0)))
 	crop = int(record.get("crop", 0))

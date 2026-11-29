@@ -3,14 +3,18 @@
 ## Aktuell
 
 Neue Kolonien starten mit 384 × 192 Geländezellen bei gleicher
-Kartengröße. Die zwei Tunnel folgen feineren Kurven. Arbeiterinnen
-nutzen diagonale Wege mit Körperfreiheit, und Grabungen lösen schmale
-Streifen. Pheromone nutzen ein separates Feld mit 96 × 48 Zellen.
+Kartengröße. Arbeiterinnen lenken frei durch die Tunnel und können auf
+bekannten Wegen Wegpunkte überspringen. Die Simulation prüft den gesamten
+Bewegungsabschnitt auf Körperfreiheit. Direkte Kontakte wie Trinken und
+Futterweitergabe berücksichtigen Reichweite und trennendes Erdreich.
+Grabungen lösen schmale Streifen. Pheromone nutzen ein separates Feld
+mit 96 × 48 Zellen.
 Nektar und Honigtau liefern Zucker.
 Die Naturansicht zeichnet auch schwache Pheromonspuren sichtbar in Mint.
 Arbeiterinnen tragen Insektenstücke getrennt vom Zucker im Sozialmagen.
-Larven wachsen nach lokaler Eiweißfütterung weiter. Altspielstände behalten
-ihre Karte und ursprünglichen Spielregeln.
+Larven wachsen nach lokaler Eiweißfütterung weiter. Ältere Spielstände
+behalten ihre Karte. Arbeiterinnen auf der Mikrozellenkarte beenden beim
+Laden den begonnenen Wegabschnitt und wechseln dann zur freien Bewegung.
 [Spielregeln](GAME_DESIGN.md) · [Biologiemodell](BIOLOGY.md)
 
 In der Naturansicht sind die Futterquellen als Blüten, Pflanzen mit
@@ -40,6 +44,20 @@ Beide Farben wurden im Linux-Spiel in der Nahansicht geprüft.
 
 ## Verifikation
 
+- Die Seeds 17, 42 und 73 erreichten mit freier Bewegung das Versorgungsziel,
+  fütterten Larven und erweiterten das Nest. In den ersten 600 Ticks lagen
+  je Seed 4.383 bis 4.457 Bewegungsabschnitte zwischen den früheren
+  Rasterrichtungen. Die Tests prüfen Körperfreiheit entlang jedes
+  Schritts, Übereinstimmung von Blick- und Bewegungsrichtung, Futterkontakt
+  aus der Nachbarzelle und Fortsetzung nach dem Laden. Die 14 Headless-Suiten,
+  die strikten Biologieexperimente und der separate Technikbenchmark liefen
+  durch. Der Linux-Export startete, die Nahansicht lief im Linux-Spiel,
+  und der Webexport bestand den Chromium-Test mit Zwei-Finger-Zoom.
+- Im direkten Linux-Headless-Vergleich der Mikrozellenkolonie über die
+  ersten 1.000 Ticks lagen die drei Seed-Mittel bei 1,94–2,08 ms pro Tick.
+  Die Vorversion lag bei 2,36–2,56 ms. Die Werte umfassen die Simulation
+  der spielbaren Startkolonie. iPhone-Leistung und Safari-Kompatibilität
+  stehen weiterhin zur Prüfung auf dem Gerät aus.
 - Das Mikroraster wurde im laufenden Linux-Spiel und über Zwei-Finger-Zoom
   im Chromium-Webexport geprüft. Die Seeds 17, 42 und 73 erreichten das
   Versorgungsziel, fütterten Larven und bestanden den Speichertest nach

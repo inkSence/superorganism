@@ -553,9 +553,8 @@ class ColonyBoard extends Control:
 			else:
 				pose.advance(worker, new_tick, _terrain_resolution)
 			current[id] = pose
-			var cell := Vector2i(pose.position.round())
-			if pose.activity == "drink" and _honeydew_cells.has(cell):
-				_last_honeydew_drink[cell] = tick
+			if pose.activity == "drink" and _honeydew_cells.has(pose.drink_source):
+				_last_honeydew_drink[pose.drink_source] = tick
 		_poses = current
 		var queen: Variant = snapshot.get("queen")
 		if queen is Dictionary and (queen.has("position") or queen.has("cell")):
@@ -861,7 +860,7 @@ class ColonyBoard extends Control:
 				var location := _display_center(pose, rect, cell_size, blend)
 				var facing := pose.facing_at(blend)
 				if pose.activity == "drink":
-					var cell := Vector2i(pose.position.round())
+					var cell := pose.drink_source
 					if _honeydew_cells.has(cell):
 						var droplet := _honeydew_droplet(cell, rect, cell_size)
 						var towards := location.direction_to(droplet)

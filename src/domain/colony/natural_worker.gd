@@ -1,10 +1,15 @@
 class_name NaturalColonyWorker
 extends "res://src/domain/colony/worker.gd"
 
+const Terrain = preload("res://src/domain/colony/terrain.gd")
 const MAX_ROUTE := 72
 const FINE_MAX_ROUTE := 144
 const MICRO_MAX_ROUTE := 288
 const MICRO_MAX_SPEED := 1.0
+const WAYPOINT_REACH := 0.42
+const WAYPOINT_RECENTER := 0.05
+const ROUTE_LOOKAHEAD := 5.0
+const FOOD_REACH := 1.15
 const FOOD_CONTACT_TICKS := 8
 const SHARE_TICKS := 7
 const CONTACT_RANGE := 1.05
@@ -54,10 +59,15 @@ var _failed_trips := 0
 var _learned_steps := 0
 var _consumed_units := 0
 var _decision := ""
+var _terrain: Terrain
+var _free_motion := false
+var _learned_food := NO_CELL
 
 
-func _init(individual_id: int, design: BodyDesign, nest: Vector2i, fine: bool = false, resolution: int = 1) -> void:
+func _init(individual_id: int, design: BodyDesign, nest: Vector2i, fine: bool = false, resolution: int = 1, terrain: Terrain = null) -> void:
 	super(individual_id, design, nest)
+	_terrain = terrain
+	_free_motion = terrain != null and terrain.micro
 	_fine = fine
 	_resolution = resolution
 	_route_limit = MICRO_MAX_ROUTE if resolution == 4 else (FINE_MAX_ROUTE if fine else MAX_ROUTE)
@@ -89,7 +99,7 @@ func can_drink() -> bool:
 
 
 func begin_drinking(source: FoodPatch) -> void:
-	if source.kind == FoodPatch.Kind.INSECT or source.cell != cell or not can_drink():
+	if source.kind == FoodPatch.Kind.INSECT or not reaches_food(source.cell) or not can_drink():
 		return
 	var amount := source.harvest(crop_capacity() - _crop)
 	if amount > 0:
@@ -98,7 +108,10 @@ func begin_drinking(source: FoodPatch) -> void:
 		_protein_trip = false
 		_returning = true
 		_learned_path = _trip_path.duplicate()
+		_learned_food = source.cell
 		_trail_age = 0
+		if _free_motion:
+			face_contact(Vector2(source.cell))
 		begin_service("drink", FOOD_CONTACT_TICKS)
 	elif source.is_exhausted():
 		_end_empty_trip(source.cell)
@@ -123,7 +136,7 @@ func responds_to_protein(tick: int) -> bool:
 
 
 func collect_protein(source: FoodPatch) -> int:
-	if source.kind != FoodPatch.Kind.INSECT or source.cell != cell or not can_collect_protein():
+	if source.kind != FoodPatch.Kind.INSECT or not reaches_food(source.cell) or not can_collect_protein():
 		return 0
 	var amount := source.harvest(body.capacity - _protein)
 	if amount > 0:
@@ -132,15 +145,18 @@ func collect_protein(source: FoodPatch) -> int:
 		_protein_trip = true
 		_returning = true
 		_learned_path = _trip_path.duplicate()
+		_learned_food = source.cell
 		_trail_age = 0
+		if _free_motion:
+			face_contact(Vector2(source.cell))
 		begin_service("gather_insect", FOOD_CONTACT_TICKS)
 	return amount
 
 
 func check_exhausted_insect(source: FoodPatch) -> void:
 	if (
-		source.kind == FoodPatch.Kind.INSECT and source.is_exhausted() and source.cell == cell
-		and is_available() and not _returning and not _learned_path.is_empty() and _learned_path[-1] == _position
+		source.kind == FoodPatch.Kind.INSECT and source.is_exhausted() and reaches_food(source.cell)
+		and is_available() and not _returning and _learned_food == source.cell
 	):
 		_end_empty_trip(source.cell)
 
@@ -150,8 +166,9 @@ func _end_empty_trip(source_cell: Vector2i) -> void:
 	_returning = true
 	_avoid_cell = source_cell
 	_avoid_ticks = 140 + id % 35
-	if not _learned_path.is_empty() and _learned_path[-1] == _position:
+	if _learned_food == source_cell:
 		_learned_path.clear()
+		_learned_food = NO_CELL
 	begin_service("search", 4)
 
 
@@ -201,7 +218,7 @@ func offer_food(recipient: RefCounted) -> int:
 	var other := recipient as NaturalColonyWorker
 	if other == null or other == self or not can_donate() or not other.wants_food():
 		return 0
-	if _position.distance_to(other.position) > contact_range():
+	if not can_reach(other.position, contact_range()):
 		return 0
 	if _crop == 1 and _energy - other._energy < 0.10:
 		return 0
@@ -221,6 +238,22 @@ func offer_food(recipient: RefCounted) -> int:
 
 func contact_range() -> float:
 	return CONTACT_RANGE * (float(_resolution) if _resolution == 4 else 1.0)
+
+
+func reaches_food(source: Vector2i) -> bool:
+	return can_reach(Vector2(source), FOOD_REACH) if _free_motion else source == cell
+
+
+func can_reach(point: Vector2, distance: float) -> bool:
+	return _position.distance_squared_to(point) <= distance * distance and (
+		not _free_motion or _terrain.segment_is_clear(_position, point, 0.0)
+	)
+
+
+func reaches_brood(location: Vector2i) -> bool:
+	return cell == location and (
+		can_reach(Vector2(location), WAYPOINT_REACH) if _free_motion else _position == Vector2(location)
+	)
 
 
 func use_for_care(max_units: int) -> int:
@@ -257,6 +290,8 @@ func travel_for_service(destination: Vector2i, activity: String) -> bool:
 	var displacement := (destination - cell).abs()
 	if displacement.x + displacement.y != 1:
 		return false
+	if _free_motion and not _can_link(cell, destination):
+		return false
 	_target = destination
 	_activity = activity
 	return true
@@ -292,24 +327,42 @@ func advance(perception: Dictionary, policy: RefCounted, random: RandomNumberGen
 	if not at_center():
 		_follow_segment()
 		return
+	if _terrain != null and _terrain.micro:
+		# An old save may still have one discrete segment in flight.
+		_free_motion = true
 
 	var directions: Array[Vector2i] = perception.directions
 	var at_nest: bool = perception.at_nest
 	if at_nest:
 		if _trip_path.size() > 1:
-			_trip_path = PackedVector2Array([_position])
+			_trip_path = PackedVector2Array([Vector2(cell)])
 		_returning = false
 	if directions.is_empty() or (at_nest and _rests_here()):
 		_activity = "rest"
 		_speed = 0.0
 		return
 
+	if _free_motion:
+		var waypoint := _remembered_target(perception, policy.mode)
+		if waypoint != NO_CELL:
+			if waypoint == cell:
+				_steer_to_waypoint(WAYPOINT_RECENTER)
+				return
+			_target = waypoint
+			_follow_segment()
+			return
 	var direction := _choose_direction(perception, policy.mode, random)
 	if direction == Vector2i.ZERO:
 		_activity = "rest"
 		_speed = 0.0
 		return
 	_target = cell + direction
+	if _free_motion and not _can_link(cell, _target):
+		_target = cell
+		_steer_to_waypoint(WAYPOINT_RECENTER)
+		return
+	if _free_motion and not _returning and perception.food_direction == Vector2i.ZERO:
+		_target = _cruise_target(_target, direction)
 	_follow_segment()
 
 
@@ -324,7 +377,7 @@ func trail_strength() -> float:
 func liquid_return_source_cell() -> Variant:
 	if not _returning or not _trip_has_food or _protein_trip or _crop <= 0 or _learned_path.is_empty():
 		return null
-	return Vector2i(_learned_path[-1])
+	return _learned_food
 
 
 func read_view() -> Dictionary:
@@ -342,6 +395,7 @@ func read_view() -> Dictionary:
 	}, true)
 	if _activity == "drink":
 		projection["drink_progress"] = 1.0 - float(_busy_ticks) / FOOD_CONTACT_TICKS
+		projection["drink_source"] = _learned_food
 	return projection
 
 
@@ -357,6 +411,9 @@ func capture() -> Dictionary:
 		"foraging_returns": _foraging_returns, "failed_trips": _failed_trips, "learned_steps": _learned_steps,
 		"consumed_units": _consumed_units, "decision": _decision,
 	}, true)
+	if _free_motion:
+		snapshot["free_motion"] = true
+		snapshot["learned_food"] = _learned_food
 	return snapshot
 
 
@@ -385,6 +442,8 @@ func restore_motion(snapshot: Dictionary) -> void:
 	_learned_steps = snapshot.learned_steps
 	_consumed_units = snapshot.consumed_units
 	_decision = snapshot.get("decision", "")
+	_free_motion = snapshot.get("free_motion", false)
+	_learned_food = snapshot.get("learned_food", NO_CELL if _learned_path.is_empty() else Vector2i(_learned_path[-1]))
 
 
 static func valid_motion(data: Dictionary, terrain: RefCounted) -> bool:
@@ -395,23 +454,40 @@ static func valid_motion(data: Dictionary, terrain: RefCounted) -> bool:
 		return false
 	if not point.is_finite() or not terrain.contains(start) or not terrain.contains(target):
 		return false
-	if start != target:
-		if (target - start) not in terrain.neighbors_from(start) if terrain.micro else (target - start).abs().x + (target - start).abs().y != 1:
-			return false
-	var expected := Geometry2D.get_closest_point_to_segment(point, Vector2(start), Vector2(target))
-	if point.distance_squared_to(expected) > 0.000001:
+	var free: Variant = data.get("free_motion", false)
+	if not free is bool:
 		return false
+	if free:
+		if (not terrain.micro or not _valid_link(start, target, terrain)
+			or not terrain.segment_is_clear(point, Vector2(target))
+			or point.distance_to(Vector2(start)) > ROUTE_LOOKAHEAD + 1.0):
+			return false
+		if start == target and point.distance_to(Vector2(start)) > WAYPOINT_REACH + 0.001:
+			return false
+		var learned_food: Variant = data.get("learned_food")
+		if not learned_food is Vector2i or (learned_food != NO_CELL and not terrain.contains(learned_food)):
+			return false
+	else:
+		if start != target:
+			if (target - start) not in terrain.neighbors_from(start) if terrain.micro else (target - start).abs().x + (target - start).abs().y != 1:
+				return false
+		var expected := Geometry2D.get_closest_point_to_segment(point, Vector2(start), Vector2(target))
+		if point.distance_squared_to(expected) > 0.000001:
+			return false
 	if (
 		not _valid_measure(data.get("speed"), 0.0, MICRO_MAX_SPEED if terrain.micro else 0.5)
 		or not _valid_measure(data.get("orientation"), -PI - 0.001, PI + 0.001)
-		or not _valid_route(data.get("trip_path"), terrain)
-		or not _valid_route(data.get("learned_path"), terrain)
+		or not _valid_route(data.get("trip_path"), terrain, free)
+		or not _valid_route(data.get("learned_path"), terrain, free)
 		or data.trip_path.is_empty() or data.trip_path[-1] != Vector2(start)
 		or not data.get("activity") is String or data.activity not in ACTIVITIES
 		or data.get("decision", "") not in ["", "memory", "explore", "trail"]
 		or not data.get("returning") is bool or not data.get("trip_has_food") is bool
 		or not data.get("avoid_cell") is Vector2i
 	):
+		return false
+	if free and ((data.learned_food == NO_CELL) != data.learned_path.is_empty()
+		or (data.learned_food != NO_CELL and Vector2(data.learned_food).distance_to(data.learned_path[-1]) > FOOD_REACH + WAYPOINT_REACH)):
 		return false
 	if data.avoid_cell != NO_CELL and not terrain.contains(data.avoid_cell):
 		return false
@@ -472,6 +548,7 @@ func _correlated_choice(perception: Dictionary, policy_mode: int, random: Random
 	var best := -INF
 	var active_trail := false
 	var preference := 1.15
+	var heading := Vector2.from_angle(_orientation) if _free_motion else Vector2(_heading)
 	match policy_mode:
 		ForagingPolicy.Mode.EXPLORE:
 			preference = 0.52
@@ -480,8 +557,8 @@ func _correlated_choice(perception: Dictionary, policy_mode: int, random: Random
 	for index in options.size():
 		var candidate := options[index]
 		var scent := minf(left[index], right[index]) + 0.45 * absf(left[index] - right[index])
-		var steering := Vector2(_heading).normalized().dot(Vector2(candidate).normalized()) if _resolution == 4 else Vector2(_heading).dot(Vector2(candidate))
-		var bilateral := (right[index] - left[index]) * Vector2(_heading).cross(Vector2(candidate))
+		var steering := heading.normalized().dot(Vector2(candidate).normalized()) if _resolution == 4 else heading.dot(Vector2(candidate))
+		var bilateral := (right[index] - left[index]) * heading.cross(Vector2(candidate))
 		var score := (0.36 if policy_mode == ForagingPolicy.Mode.EXPLORE else 0.53) * steering
 		if _resolution == 4:
 			score += 1.4 * steering
@@ -501,6 +578,9 @@ func _correlated_choice(perception: Dictionary, policy_mode: int, random: Random
 
 
 func _follow_segment() -> void:
+	if _free_motion:
+		_steer_to_waypoint()
+		return
 	var destination := Vector2(_target)
 	var desired := (_target - cell)
 	var target_angle := Vector2(desired).angle()
@@ -529,11 +609,133 @@ func _follow_segment() -> void:
 
 
 func _remember_step() -> void:
-	var earlier := _trip_path.find(_position)
+	var anchor := Vector2(cell)
+	var earlier := _trip_path.find(anchor)
 	if earlier >= 0:
 		_trip_path.resize(earlier + 1)
 	elif _trip_path.size() < _route_limit:
-		_trip_path.append(_position)
+		_trip_path.append(anchor)
+
+
+func _remembered_target(perception: Dictionary, policy_mode: int) -> Vector2i:
+	if not perception.at_nest and (_returning or is_hungry() or _trip_path.size() >= _route_limit):
+		_returning = true
+		_activity = "carry_insect" if _protein > 0 else "return"
+		return _visible_waypoint(_trip_path, _trip_path.size() - 2, -1)
+	if perception.food_direction != Vector2i.ZERO or not _may_use_memory(policy_mode):
+		return NO_CELL
+	if _avoid_ticks > 0 and _learned_food == _avoid_cell:
+		return NO_CELL
+	var known_index := _learned_path.find(Vector2(cell))
+	if known_index < 0 or known_index + 1 >= _learned_path.size():
+		return NO_CELL
+	var next_option: Vector2i = Vector2i(_learned_path[known_index + 1]) - cell
+	var option_index: int = perception.directions.find(next_option)
+	if option_index >= 0 and perception.crowd[option_index] > _crowd_limit():
+		return NO_CELL
+	var waypoint := _visible_waypoint(_learned_path, known_index + 1, 1)
+	if waypoint != NO_CELL:
+		_activity = "trail"
+		_decision = "memory"
+		_learned_steps += 1
+	return waypoint
+
+
+func _visible_waypoint(route: PackedVector2Array, first: int, direction: int) -> Vector2i:
+	var selected := NO_CELL
+	for offset in range(5):
+		var index := first + direction * offset
+		if index < 0 or index >= route.size():
+			break
+		var candidate := Vector2i(route[index])
+		if candidate == cell or not _can_link(cell, candidate):
+			if offset == 0 and _position.distance_squared_to(Vector2(cell)) > WAYPOINT_RECENTER * WAYPOINT_RECENTER:
+				# A corner may block the shortcut from an off-center pose.
+				# Try again from the middle of the current waypoint.
+				return cell
+			break
+		selected = candidate
+	return selected
+
+
+func _cruise_target(first: Vector2i, direction: Vector2i) -> Vector2i:
+	var forward := Vector2(direction).normalized()
+	var aim := forward.lerp(Vector2.from_angle(_orientation), 0.45).normalized()
+	var best := 0.0
+	var selected := first
+	# Look just past the next anchor. The anchor guides navigation while the
+	# worker keeps its own heading and never snaps to the anchor's center.
+	for offset: Vector2i in Terrain.DIRECTIONS:
+		var candidate := first + offset
+		if Vector2(offset).dot(forward) < 0.0 or candidate == cell:
+			continue
+		var course := _position.direction_to(Vector2(candidate))
+		var score := course.dot(aim)
+		if score > best and score >= 0.88 and _can_link(cell, candidate):
+			best = score
+			selected = candidate
+	return selected
+
+
+func _steer_to_waypoint(reach: float = WAYPOINT_REACH) -> void:
+	var destination := Vector2(_target)
+	var distance := _position.distance_to(destination)
+	if _target == cell and distance <= reach:
+		_speed = 0.0
+		return
+	if distance > reach:
+		var desired_angle := _position.angle_to_point(destination)
+		var previous_angle := _orientation
+		var heading := rotate_toward(previous_angle, desired_angle, TURN_RATE)
+		var error := absf(angle_difference(heading, desired_angle))
+		var pace := 0.88 if body.mode == BodyDesign.Mode.CARRIER else MICRO_MAX_SPEED
+		var stride := minf(distance, move_toward(_speed, pace, ACCELERATION * 4.0))
+		stride *= maxf(0.0, cos(error * 1.65))
+		var end := _position + Vector2.from_angle(heading) * stride
+		_speed = 0.0
+		_orientation = wrapf(heading, -PI, PI)
+		if stride > 0.0:
+			if _terrain.segment_is_clear(_position, end) and _terrain.segment_is_clear(end, destination):
+				_position = end
+				_speed = stride
+			else:
+				_try_wall_step(destination, previous_angle, stride)
+	if _target != cell and _position.distance_squared_to(destination) <= reach * reach:
+		var change := _target - cell
+		cell = _target
+		_heading = Vector2i(signi(change.x), signi(change.y))
+		_remember_step()
+		if _trip_has_food:
+			_trail_age += maxi(1, roundi(Vector2(change).length()))
+
+
+func _try_wall_step(destination: Vector2, previous_angle: float, stride: float) -> void:
+	var closest := _position.distance_squared_to(destination)
+	var selected := _position
+	var selected_angle := _orientation
+	for turn in [-TURN_RATE, 0.0, TURN_RATE]:
+		var heading := previous_angle + float(turn)
+		var candidate := _position + Vector2.from_angle(heading) * stride * 0.5
+		var distance := candidate.distance_squared_to(destination)
+		if (distance < closest and _terrain.segment_is_clear(_position, candidate)
+			and _terrain.segment_is_clear(candidate, destination)):
+			closest = distance
+			selected = candidate
+			selected_angle = heading
+	_speed = _position.distance_to(selected)
+	_position = selected
+	_orientation = wrapf(selected_angle, -PI, PI)
+
+
+func _can_link(start: Vector2i, target: Vector2i) -> bool:
+	return _valid_link(start, target, _terrain) and _terrain.segment_is_clear(_position, Vector2(target))
+
+
+static func _valid_link(start: Vector2i, target: Vector2i, terrain: RefCounted) -> bool:
+	return (
+		start.distance_squared_to(target) <= ROUTE_LOOKAHEAD * ROUTE_LOOKAHEAD
+		and terrain.segment_is_clear(Vector2(start), Vector2(target))
+	)
 
 
 func _rests_here() -> bool:
@@ -564,7 +766,7 @@ func _may_use_memory(policy_mode: int) -> bool:
 	return policy_mode != ForagingPolicy.Mode.EXPLORE or id % 4 == 0
 
 
-static func _valid_route(route: Variant, terrain: RefCounted) -> bool:
+static func _valid_route(route: Variant, terrain: RefCounted, free: bool) -> bool:
 	if not route is PackedVector2Array or route.size() > (MICRO_MAX_ROUTE if terrain.micro else (FINE_MAX_ROUTE if terrain.fine else MAX_ROUTE)):
 		return false
 	var previous := NO_CELL
@@ -576,7 +778,9 @@ static func _valid_route(route: Variant, terrain: RefCounted) -> bool:
 		if Vector2(waypoint) != point or not terrain.contains(waypoint) or visited.has(waypoint):
 			return false
 		if previous != NO_CELL:
-			if waypoint - previous not in terrain.neighbors_from(previous) if terrain.micro else (waypoint - previous).abs().x + (waypoint - previous).abs().y != 1:
+			if free and not _valid_link(previous, waypoint, terrain):
+				return false
+			if not free and (waypoint - previous not in terrain.neighbors_from(previous) if terrain.micro else (waypoint - previous).abs().x + (waypoint - previous).abs().y != 1):
 				return false
 		visited[waypoint] = true
 		previous = waypoint

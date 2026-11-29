@@ -66,12 +66,31 @@ func food_at(cell: Vector2i) -> FoodPatch:
 	return null
 
 
+func reachable_food(worker: NaturalWorker) -> FoodPatch:
+	for source: FoodPatch in _sources:
+		if worker.reaches_food(source.cell):
+			return source
+	return null
+
+
 func density(cell: Vector2i) -> int:
 	return _occupancy[cell].size() if _occupancy.has(cell) else 0
 
 
 func can_approach_food(cell: Vector2i) -> bool:
-	return density(cell) <= CROWD_LIMIT
+	return _food_density(cell) <= CROWD_LIMIT
+
+
+func _food_density(cell: Vector2i) -> int:
+	if not _terrain.micro:
+		return density(cell)
+	var nearby := 0
+	for y in range(-1, 2):
+		for x in range(-1, 2):
+			for worker: NaturalWorker in _occupancy.get(cell + Vector2i(x, y), []):
+				if worker.reaches_food(cell):
+					nearby += 1
+	return nearby
 
 
 func contacts(worker: NaturalWorker) -> Array[NaturalWorker]:
@@ -121,7 +140,7 @@ func _nearby_food_direction(worker: NaturalWorker, tick: int) -> Vector2i:
 	var candidates: Dictionary = {}
 	for source: FoodPatch in _sources:
 		if (source.stock() > 0 and worker.cell.distance_squared_to(source.cell) <= 16
-			and density(source.cell) < CROWD_LIMIT
+			and _food_density(source.cell) < CROWD_LIMIT
 			and (source.kind != FoodPatch.Kind.INSECT or worker.responds_to_protein(tick))):
 			candidates[source.cell] = true
 	if candidates.is_empty():

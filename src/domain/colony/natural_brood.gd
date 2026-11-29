@@ -81,7 +81,7 @@ func feed_protein_from(worker: NaturalWorker) -> int:
 func carry_toward(destination: Vector2i, worker: NaturalWorker, terrain: RefCounted) -> bool:
 	if (
 		_carrier_id >= 0 or _care_ticks > 0 or not worker.is_available()
-		or worker.cell != cell or worker.position != Vector2(cell)
+		or not worker.reaches_brood(cell)
 		or destination.y != terrain.nest.y
 		or absi(destination.x - cell.x) != 1 or not terrain.contains(destination)
 	):
@@ -184,7 +184,7 @@ func _release_carrier() -> void:
 
 
 func _is_near(worker: NaturalWorker) -> bool:
-	return worker.is_available() and worker.position.distance_to(Vector2(cell)) <= worker.contact_range()
+	return worker.is_available() and worker.can_reach(Vector2(cell), worker.contact_range())
 
 
 static func _pupation_age(design: BodyDesign) -> int:

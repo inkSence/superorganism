@@ -5,6 +5,7 @@ const SURFACE_Y := 6
 const NEST := Vector2i(24, 16)
 const FOOD_CELLS: Array[Vector2i] = [Vector2i(11, SURFACE_Y), Vector2i(37, SURFACE_Y)]
 const DIRECTIONS: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
+const WORKER_RADIUS := 0.92
 const FINE_CENTERS: Array[int] = [48, 48, 47, 46, 45, 44, 44, 45, 46, 47, 48, 49, 50, 50, 49, 48, 48]
 const FINE_BRANCH_CENTERS: Array[int] = [64, 64, 63, 62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52, 51, 50, 49]
 
@@ -116,6 +117,37 @@ func _has_body_clearance(cell: Vector2i) -> bool:
 		if _walkable[start] == 0 or _walkable[start + 1] == 0 or _walkable[start + 2] == 0:
 			return false
 	return true
+
+
+# A swept square bounds the worker's footprint. Check each solid cell against
+# the whole segment so a diagonal cannot clip a corner between ticks.
+func segment_is_clear(from: Vector2, to: Vector2, radius: float = WORKER_RADIUS) -> bool:
+	var padding := Vector2.ONE * (radius + 0.5)
+	var low := Vector2i((from.min(to) - padding).ceil())
+	var high := Vector2i((from.max(to) + padding).floor())
+	if low.x < 0 or low.y < 0 or high.x >= size.x or high.y >= size.y:
+		return false
+	var delta := to - from
+	for y in range(low.y, high.y + 1):
+		for x in range(low.x, high.x + 1):
+			var cell := Vector2i(x, y)
+			if _walkable[index_of(cell)] == 1:
+				continue
+			var minimum := Vector2(cell) - padding
+			var maximum := Vector2(cell) + padding
+			var x_span := _axis_overlap(from.x, delta.x, minimum.x, maximum.x)
+			var y_span := _axis_overlap(from.y, delta.y, minimum.y, maximum.y)
+			if maxf(0.0, maxf(x_span.x, y_span.x)) <= minf(1.0, minf(x_span.y, y_span.y)):
+				return false
+	return true
+
+
+static func _axis_overlap(start: float, delta: float, low: float, high: float) -> Vector2:
+	if delta == 0.0:
+		return Vector2(-INF, INF) if start >= low and start <= high else Vector2(INF, -INF)
+	var first := (low - start) / delta
+	var last := (high - start) / delta
+	return Vector2(minf(first, last), maxf(first, last))
 
 
 func trail_size() -> Vector2i:
