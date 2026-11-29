@@ -42,6 +42,8 @@ Touch im iPhone-Querformat ist die primäre Eingabe.
 Vom unteren Startbereich führt ein offener Gang über die obere Ebene
 bis an die Oberfläche. Arbeiterinnen finden dort eine Honigtaupflanze
 und können mit Honigtau bis in den unteren Gang zurückkehren.
+Arbeiterinnen variieren ihre Laufspur im Gang und drehen sich beim
+Übergang zwischen Boden und Schachtwand stufenlos in Laufrichtung.
 Insektenstücke liegen im oberen Gang, Nektar im unteren.
 Mit **Schacht graben** lässt sich eine zweite Verbindung zwischen
 den beiden Ebenen öffnen. Arbeiterinnen tragen die beiden Erdschichten

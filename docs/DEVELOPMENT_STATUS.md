@@ -16,6 +16,12 @@
   Die Domäne behält Tiefenbewegung, Kollisionen und lokale
   Diffusion. Die Darstellung unterteilt die Zellflächen in feinere
   Dreiecke und aktualisiert nur die betroffenen Gelände-Meshes.
+- Die Arbeiterinnen folgen zwischen den Wegpunkten gekrümmten Bahnen.
+  Laufspuren variieren individuell. An der Schachtkante zeigen die
+  tatsächliche Bewegung und die Körperausrichtung schräge Zwischenwinkel.
+  Der Regressionstest prüft diese Winkel, den freien Raum im Schacht und
+  das Wiederherstellen einer laufenden Bewegung. Ein Spielstand aus dem
+  vorigen Commit ließ sich laden und weitere 120 Ticks simulieren.
 - Frühere 3D-Spielstände laden ihre ursprüngliche Geometrie. Das tiefe
   Layout hat weiterhin einen Tiefenregler. **Neustart** öffnet den neuen
   Bau mit schmalen Gängen und Kammern. **Zur 2D-Kolonie** führt zur
@@ -25,9 +31,13 @@
   erreichte den unteren Gang in Tick 116/397/117. Die Tests prüfen den
   Rückweg, Körperfreiheit, den Erhalt der Wege bei Grabung, die Erdbilanz
   und ältere Spielstände.
-- Alle 16 Headless-Tests bestanden. Unter Linux wurde der Ausgang mit
-  einer Honigtau tragenden Arbeiterin im laufenden Spiel geprüft. In Chromium
-  bestanden Webstart, Grabung, Zwei-Finger-Zoom sowie Speichern und Laden.
+- Alle 16 Headless-Tests bestanden. Im laufenden Linux-Spiel wurden
+  Zwischenwinkel am Übergang zur Galerie und an der Oberfläche beobachtet.
+  Der Linux-Export startet. In Chromium bestanden Webstart, Grabung,
+  Zwei-Finger-Zoom sowie Speichern und Laden.
+- Im Headless-Benchmark mit 1.000 Arbeiterinnen und je 360 Ticks lag
+  p95 der Simulationszeit in zwei Durchläufen bei 19,0–19,1 ms pro Tick
+  gegenüber 15,0–15,7 ms vor der Änderung. Das Tickbudget beträgt 50 ms.
 - Der vorige Linux-Grafikbenchmark bei 960 × 540 auf Intel UHD 620
   erreichte 61,5 FPS mit 1.000 Arbeiterinnen. Die Abnahme in Safari auf dem
   iPhone SE 2020 steht aus.

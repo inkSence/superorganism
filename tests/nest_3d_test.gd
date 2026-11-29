@@ -4,6 +4,7 @@ const Terrain = preload("res://src/domain/nest_3d/volume_terrain.gd")
 const Trail = preload("res://src/domain/nest_3d/trail_volume.gd")
 const World = preload("res://src/domain/nest_3d/nest_world.gd")
 const Worker = preload("res://src/domain/nest_3d/nest_worker.gd")
+const BodyDesign = preload("res://src/domain/colony/body_design.gd")
 const Mesher = preload("res://src/adapters/inbound/nest_3d/terrain_mesh.gd")
 const SaveFile = preload("res://src/adapters/outbound/colony_save_file.gd")
 const Session = preload("res://src/application/nest_3d_session.gd")
@@ -14,6 +15,7 @@ var _failed := 0
 func _initialize() -> void:
 	_check_volume_and_mesh()
 	_check_surface_connection()
+	_check_continuous_steering()
 	_check_simulation()
 	_check_persistence()
 	if _failed == 0:
@@ -103,6 +105,50 @@ func _check_surface_connection() -> void:
 		for neighbor: Vector3i in upper_route[cell]:
 			_expect(terrain.movement_support(cell, neighbor) != Vector3i.ZERO,
 				"Existing routes in the upper gallery stay usable after excavation")
+
+
+func _check_continuous_steering() -> void:
+	var terrain := Terrain.new()
+	var shaft := terrain.surface_exit()
+	var lip := shaft + Vector3i.UP
+	var home := lip + Vector3i.RIGHT
+	var worker := Worker.new(0, BodyDesign.new(BodyDesign.Mode.LIGHT), home)
+	var random := RandomNumberGenerator.new()
+	random.seed = 17
+	worker.move([lip], [], [], lip, 0, random, terrain)
+	for tick: int in 5:
+		worker.tick()
+	var at_lip := worker.read_pose()
+	worker.move([shaft], [], [], shaft, 0, random, terrain)
+	_expect(at_lip.heading.is_equal_approx(worker.read_pose().heading)
+		and at_lip.up.is_equal_approx(worker.read_pose().up),
+		"The worker starts turning at the shaft without snapping to its vertical heading")
+	var previous: Vector3 = at_lip.position
+	var angles: Array[float] = []
+	for tick: int in 5:
+		worker.tick()
+		var pose := worker.read_pose()
+		var displacement: Vector3 = pose.position - previous
+		var angle := atan2(displacement.x, -displacement.y)
+		if absf(angle) > 0.025:
+			angles.append(angle)
+		_expect(absf(pose.heading.dot(pose.up)) < 0.00001
+			and is_equal_approx(pose.heading.length(), 1.0) and is_equal_approx(pose.up.length(), 1.0),
+			"The 3D pose stays orthonormal while transferring from the ground to the wall")
+		for sample: int in 9:
+			_expect(_has_body_clearance(terrain, previous.lerp(pose.position, float(sample) / 8.0)),
+				"The curved step and displayed interpolation fit inside the shaft")
+		if tick == 0:
+			_expect(pose.heading.x < -0.20 and pose.heading.y < -0.05,
+				"The visible pose follows an intermediate angle in the side section")
+			var restored := Worker.restore(worker.capture(), terrain, home)
+			_expect(restored != null and restored.read_pose() == pose,
+				"An in-flight pose is reconstructed from the existing save fields")
+		previous = pose.position
+	_expect(angles.size() >= 3 and angles[0] < -0.15 and angles[-1] > 0.05,
+		"The actual turn contains several distinct oblique directions in the side section")
+	_expect(worker.position.is_equal_approx(Vector3(shaft))
+		and worker.read_pose().heading.is_equal_approx(Vector3.DOWN), "The curve rejoins the vertical shaft")
 
 
 func _check_simulation() -> void:

@@ -16,6 +16,10 @@ Positionen der Ameisen sind kontinuierlich. Die Domäne leitet erlaubte
 Strecken aus freien Zellen und tragenden Flächen ab. Horizontale Diagonalen
 verlangen zusätzliche Körperfreiheit an den beiden Eckzellen. Im Versuch
 können Ameisen mit seitlichem Halt einen senkrechten Schacht durchlaufen.
+Zwischen den Wegpunkten bewegen sich Arbeiterinnen auf kubischen Kurven.
+Die Abweichung bleibt innerhalb der geprüften Körperfreiheit. Die Ausrichtung
+folgt der Kurve und wechselt stufenlos zwischen tragenden Flächen. Gedächtnis
+und Wegfindung verwenden weiterhin die begehbaren Zellverbindungen.
 Sicht und Diffusion berücksichtigen die räumliche Trennung durch Erde.
 
 Ein Lesezugriff gibt Belegung und Revisionen in begrenzten Blöcken aus. Der
@@ -42,5 +46,5 @@ Tiefenzellen und einen markierbaren Schacht. Gespeicherte 3D-Bauten aus dem
 ersten Layout behalten ihre tiefere Geometrie und erhalten einen Schnittregler.
 Zellgröße,
 Blockgröße und Körperabstände sind Arbeitswerte des Prototyps. Weitere
-Grabstellen, Erdmaterialtypen und fließendere Lenkung können die räumlichen
+Grabstellen und Erdmaterialtypen können die räumlichen
 Regeln ausbauen. Webexport und das Geräteziel werden für 3D neu überprüft.

@@ -8,6 +8,8 @@ const EARTH := 3
 const EMPTY := -1
 const CONTACT_TICKS := 6
 const DIG_TICKS := 12
+const CURVE_WEIGHT := 4.0 / 9.0
+const TURN_FRACTION := 0.65
 const ACTIVITIES := ["rest", "search", "return", "drink", "gather", "dig", "carry", "share", "care"]
 
 var id: int
@@ -15,7 +17,8 @@ var body: BodyDesign
 var cell: Vector3i
 var position: Vector3:
 	get:
-		return Vector3(cell).lerp(Vector3(_target), _progress)
+		var remaining := 1.0 - _progress
+		return Vector3(cell) + Vector3(_target - cell) * _progress + _bend * (3.0 * _progress * remaining * remaining)
 
 var _target: Vector3i
 var _previous: Vector3i
@@ -23,6 +26,8 @@ var _progress := 0.0
 var _travel := 0.0
 var _direction := Vector3i.BACK
 var _support := Vector3i.UP
+var _bend := Vector3.ZERO
+var _entry_rotation := Quaternion.IDENTITY
 var _energy := 1.0
 var _cargo := EMPTY
 var _units := 0
@@ -57,8 +62,9 @@ func tick() -> bool:
 		return false
 	var distance := Vector3(cell).distance_to(Vector3(_target))
 	var stride := minf(0.23 if body.mode == BodyDesign.Mode.LIGHT else 0.18, distance * (1.0 - _progress))
-	_progress += stride / distance
-	_travel += stride
+	var before := position
+	_progress = minf(1.0, _progress + stride / distance)
+	_travel += before.distance_to(position)
 	if _progress < 1.0 - 0.000001:
 		return false
 	_previous = cell
@@ -236,7 +242,38 @@ func _depart(destination: Vector3i, terrain: Terrain, activity: String) -> void:
 	assert(_support != Vector3i.ZERO)
 	_direction = destination - cell
 	_target = destination
+	_plan_curve(terrain)
 	_activity = activity
+
+
+func _plan_curve(terrain: Terrain) -> void:
+	var forward := Vector3(_direction).normalized()
+	var up := Vector3(_support)
+	var incoming := forward
+	var previous_up := up
+	if _previous != cell:
+		incoming = Vector3(cell - _previous).normalized()
+		var support := terrain.movement_support(_previous, cell)
+		if support != Vector3i.ZERO:
+			previous_up = Vector3(support)
+		else:
+			incoming = forward
+	_entry_rotation = _frame(incoming, previous_up).get_rotation_quaternion()
+	# Continue some incoming momentum at a corner. On a straight route the
+	# lateral deviation varies by worker and position, without drawing extra RNG.
+	var carry := incoming.slide(forward)
+	var lateral := up.cross(forward)
+	var variation := sin(Vector3(cell).dot(Vector3(0.73, 0.57, 0.91)) + id * 2.4)
+	var bulge := carry * 0.15 + lateral * variation * 0.055
+	# The cubic's offset peaks at 4/9 of its control offset. Keeping that
+	# displacement inside the existing swept box protects even narrow shafts.
+	var margin := 0.5 - Terrain.BODY_RADIUS - 0.01
+	_bend = bulge.limit_length(margin) / CURVE_WEIGHT
+
+
+static func _frame(forward: Vector3, up: Vector3) -> Basis:
+	var right := up.cross(forward).normalized()
+	return Basis(right, forward.cross(right), forward)
 
 
 func _remove_unit() -> void:
@@ -246,10 +283,21 @@ func _remove_unit() -> void:
 
 
 func read_pose() -> Dictionary:
+	var moving := _target != cell
+	var heading := Vector3(_direction).normalized()
+	var up := Vector3(_support)
+	if moving:
+		var tangent := (Vector3(_direction) + _bend * (3.0 * (1.0 - _progress) * (1.0 - 3.0 * _progress))).normalized()
+		var frame := _frame(tangent, up)
+		if _progress < TURN_FRACTION:
+			var turn := smoothstep(0.0, TURN_FRACTION, _progress)
+			frame = Basis(_entry_rotation.slerp(frame.get_rotation_quaternion(), turn))
+		heading = frame.z
+		up = frame.y
 	return {
-		"id": id, "position": position, "heading": Vector3(_direction).normalized(),
-		"up": Vector3(_support), "activity": _activity, "cargo": _cargo,
-		"moving": _target != cell, "energy": _energy, "body": body.mode, "travel": _travel,
+		"id": id, "position": position, "heading": heading,
+		"up": up, "activity": _activity, "cargo": _cargo,
+		"moving": moving, "energy": _energy, "body": body.mode, "travel": _travel,
 		"dig_progress": 1.0 - float(_wait) / DIG_TICKS if _activity == "dig" else 0.0,
 	}
 
@@ -318,6 +366,8 @@ static func restore(data: Dictionary, terrain: Terrain, home: Vector3i) -> Spati
 	worker._dig_target = data.dig
 	worker._path.assign(data.path)
 	worker._memory.assign(data.memory)
+	if worker._target != worker.cell:
+		worker._plan_curve(terrain)
 	return worker
 
 
