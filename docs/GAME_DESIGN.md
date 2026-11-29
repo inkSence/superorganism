@@ -55,6 +55,12 @@ einzeln ab und bringen die Erde in die Kammer.
 Nektar und Honigtau übernehmen beim Transport die Farbtöne der
 Legende. [ADR 0007](adr/0007-volumetric-nest.md)
 
+## Vorgeschlagener Spieleinstieg
+
+Eine einzelne Königin gründet einen Bau und zieht die ersten Arbeiterinnen auf.
+Die [Konzeption zur Koloniegründung](COLONY_FOUNDING.md) beschreibt den
+beobachtbaren Ablauf, die Simulationsregeln und ihre Abnahme.
+
 ## Erster spielbarer Prototyp
 
 Die Arbeiterinnen sammeln Nektar, Honigtau und Insektennahrung. Sie nutzen
