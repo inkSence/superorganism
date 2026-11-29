@@ -1,6 +1,34 @@
 # Entwicklungsstand
 
-## Aktuell · Individuelle Ameisen und fachliche Zustandsmodelle
+## Aktuell · Fachliche Quellstruktur und Adaptergrenzen
+
+- Die Domäne liegt in den Fachpaketen Kolonie, Nahrungssuche und Nestbau.
+  `domain/simulation/` verbindet ihre Regeln und enthält den Zustandsabzug
+  für die Wiederherstellung. Die Quellcodeabhängigkeiten zwischen den
+  Fachpaketen wurden auf Zyklen geprüft.
+- Die Anwendung stellt den öffentlichen Sitzungsvertrag und die Lesemodelle
+  für Kolonie, Gelände und Pheromone bereit. Die Godot-Ansicht verwendet diese
+  Daten über die Anwendung. Der Datei-Adapter implementiert den Speicherport.
+  `bootstrap/godot/` verdrahtet die Komponenten.
+- Sieben Headless-Suiten bestanden mit Godot 4.7.2. Sie prüfen die Domäne,
+  die Sitzung mit einem Speichertestadapter sowie Spielstart, Terrain-Mesh
+  und den Datei-Adapter. Die JSON-v4-Spielstände für Seed 42 waren vor und
+  nach dem Umbau bei Tick 9.000 und 9.100 bytegleich. Ein ursprünglicher
+  JSON-v3-Spielstand ergab nach Migration und Fortsetzung denselben Stand.
+- Linux- und Webexport wurden erzeugt. Die Linux-Fassung startete im
+  Headless-Test in den drei Szenarien Gründung, Testbau und Grabdemo.
+  Chromium lud den Webexport bis zur Spielansicht. Intern verwendet die
+  Simulation weiterhin Godot-Basistypen für räumliche Berechnungen.
+- Im Desktop-Benchmark betrug die Tickzeit p95 6,74 ms bei 100 und
+  28,01 ms bei 1.000 Arbeiterinnen. Im getrennten Vergleich der
+  Kolonieabfrage stieg p95 von 1,22 auf 1,28 ms bei 100 und von 8,99
+  auf 10,64 ms bei 1.000 Arbeiterinnen. Pro Population wurden mit
+  Seed 42 nach 120 Ticks und 20 Aufwärmabfragen 200 Aufrufe gemessen.
+  Die Abnahme im Webexport auf dem iPhone SE steht als nächster
+  technischer Prüfschritt aus.
+  [Quellstruktur](ARCHITECTURE.md#quellstruktur) · [Testbefehle](TECHNOLOGY.md#prototyp-starten-und-prüfen)
+
+## Individuelle Ameisen und fachliche Zustandsmodelle
 
 - Die Königin, die Gründungsbrut und die aktiven Arbeiterinnen verwenden
   `Ant`. Die Gründungsbrut behält dieselbe Entität vom Ei bis zur

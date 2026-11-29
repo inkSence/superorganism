@@ -80,7 +80,8 @@ src/
 ├── domain/
 │   ├── colony/                  # Ameisen, Körperbau, Königin und Brut
 │   ├── foraging/                # Futterquellen, Vorräte und getragene Nahrung
-│   └── nest/                    # Gelände, Grabfronten und Materialbilanz
+│   ├── nest/                    # Gelände, Bewegung und Materialbilanz
+│   └── simulation/              # Gemeinsame Weltregeln und fachlicher Zustandsabzug
 ├── application/
 │   ├── config/                  # Spielkonfiguration
 │   └── simulation/              # Anwendungsfälle und der öffentliche Eingangsvertrag
@@ -100,7 +101,8 @@ tests/
 - Ordne Domänencode nach Zuständigkeit. Halte Entities, Value Objects,
   Factories und Domain Events bei dem fachlichen Paket, dem sie dienen.
   Nutze für paketübergreifende Änderungen die fachlichen Operationen des
-  zuständigen Pakets und vermeide zyklische Abhängigkeiten.
+  zuständigen Pakets und vermeide zyklische Abhängigkeiten. Domänenregeln,
+  die die Fachpakete verbinden, liegen in `domain/simulation/`.
 - Halte Eingangsverträge bei ihren Anwendungsfällen. Lege eigene Port-Typen
   bei Bedarf unter `ports/inbound/` des jeweiligen Anwendungsbereichs ab.
   Lege Ausgangsports beim anfordernden Bereich der inneren Schicht ab.

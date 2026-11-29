@@ -69,10 +69,10 @@ Depot. Das Gelände kann Zellen öffnen, seine Revision zählt Öffnungen.
 Weiter nutzbar sind das 3D-Raster, die Bewegungs- und Kontaktabfragen, der
 Mesh-Neuaufbau pro Änderungsblock, Futterquellen, Fracht, Pheromone und der
 typisierte Speicherport. Der aktuelle Bau eignet sich als Testszene für
-Nahrungssuche und Leistung. [Weltmodell](../src/domain/nest_3d/nest_world.gd) ·
-[Brutkammer](../src/domain/nest_3d/nursery.gd) ·
-[Darstellung](../src/adapters/inbound/nest_3d/nest_scene.gd) ·
-[Gelände](../src/domain/nest_3d/volume_terrain.gd)
+Nahrungssuche und Leistung. [Weltmodell](../src/domain/simulation/nest_world.gd) ·
+[Brutkammer](../src/domain/colony/nursery.gd) ·
+[Darstellung](../src/adapters/inbound/godot/nest_3d/nest_scene.gd) ·
+[Gelände](../src/domain/nest/volume_terrain.gd)
 
 ### Fachliche Zuständigkeiten
 

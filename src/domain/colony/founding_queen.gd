@@ -1,6 +1,6 @@
 extends RefCounted
 
-const FoodStock = preload("res://src/domain/colony/food_stock.gd")
+const FoodStock = preload("res://src/domain/foraging/food_stock.gd")
 const Ant = preload("res://src/domain/colony/ant.gd")
 const INITIAL_ENERGY := 2600
 const INITIAL_FAT := 1450

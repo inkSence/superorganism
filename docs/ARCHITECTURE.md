@@ -139,27 +139,26 @@ Invarianten und stellt die Sitzung einschließlich Zufallszustand wieder her.
 | Körpergestaltung, Versorgung und Entwicklung auf mehrere spätere Etappen verteilt | Der erste spielbare Prototyp verknüpft diese Elemente in einem kleinen Szenario. Der technische Prototyp liefert dafür die Messgrundlage. |
 | 60 FPS, 10.000 oder 100.000 Individuen, Speicherprüfung und nativer Export als Planungsziele | Der technische Leistungsnachweis bezieht sich auf 1.000 Ameisen und mindestens 30 FPS im Webexport auf dem Referenzgerät. Höhere Last, Speicherstände und native Builds sind Perspektiven. |
 
-## Vorgeschlagene Quellstruktur
+## Quellstruktur
 
-Die vorhandene Dokumentationsstruktur eignet sich weiterhin. Als Ausgangspunkt
-für die spätere Umsetzung bietet sich folgende Quellstruktur an. Unterordner
-entstehen mit den dazugehörigen Anwendungsfällen.
+`domain/colony/` enthält Individuen, Fortpflanzung und Brut.
+`domain/foraging/` enthält Futterquellen, Vorräte und Ladungen.
+`domain/nest/` besitzt Gelände, räumliche Bewegung, Duftfeld und Erdbilanz.
+`domain/simulation/` verbindet diese Fachpakete zum Simulationsschritt und
+enthält den fachlichen Wiederaufbau des Weltzustands.
 
-```text
-src/
-├── domain/
-├── application/
-├── adapters/
-│   ├── inbound/
-│   └── outbound/   # bei technischem Bedarf
-└── bootstrap/
-tests/
-```
+Die öffentlichen Methoden der Sitzung in `application/simulation/` bilden
+den Eingangsport. Dort liegen auch die Lesemodelle und der Ausgangsport für
+Spielstände. Die Abfragen liefern abgelöste Daten mit Koordinatentripeln,
+Duftproben und Geländepuffern. Der Godot-Adapter baut daraus Vektoren und
+Meshes. Der Datei-Adapter übersetzt den Zustandsabzug in JSON und technische
+Fehler in Statuswerte des Speicherports. Die Spielkonfiguration liegt unter
+`application/config/`.
 
-`bootstrap/` beherbergt die Composition Root. Godot-Szenen für die Darstellung
-gehören zum entsprechenden Eingangsadapter. Tests können Domäne und Anwendung
-ohne eine Darstellungsinstanz aufrufen. Architekturgrenzen gelten unabhängig vom
-endgültigen Ordnerlayout.
+`bootstrap/godot/` verdrahtet Sitzung, Datei-Adapter und Godot-Ansicht. Die
+Ansicht verantwortet Eingabe, Lebenszyklus und Darstellung. Die Tests liegen
+bei der geprüften Grenze. [Ordner und Regeln](../AGENTS.md#quellstruktur) ·
+[Testbefehle](TECHNOLOGY.md#prototyp-starten-und-prüfen)
 
 ## Risiken und Verbesserungsmöglichkeiten
 

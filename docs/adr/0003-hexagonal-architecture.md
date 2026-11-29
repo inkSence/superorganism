@@ -32,6 +32,11 @@ Ein modularer Monolith bleibt als Auslieferungsform möglich. Ports entstehen
 dort, wo ein relevanter Übergang zu einem Anwendungsfall oder einer technischen
 Abhängigkeit existiert.
 
+Die [Quellstruktur](../ARCHITECTURE.md#quellstruktur) macht die fachlichen Pakete
+innerhalb der Domäne und die Godot-Adapter außerhalb des Kerns sichtbar. Der
+Bootstrap injiziert die Anwendung in die Spielansicht. Die Definitionen der
+Lesemodelle liegen bei der Anwendung.
+
 Der bestehende Kern verwendet GDScript und Godot-Basistypen, etwa
 `Vector3i` für Rasterkoordinaten. Diese Kopplung wird schrittweise abgebaut.
 Die Regeln sollen sich ohne fachliche Neuentwicklung auf eine andere

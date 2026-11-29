@@ -43,15 +43,19 @@ Verifiziert mit Godot 4.7.2 und den passenden Exportvorlagen. `godot` steht hier
 für den lokalen Pfad zum Editor. Vom Projektverzeichnis aus starten und prüfen.
 
 ```bash
+godot --headless --path . --editor --import
 godot --path .
 godot --path . -- --test-nest
 godot --path . -- --earthworks-demo
-godot --headless --path . --script res://tests/colony_founding_test.gd
-godot --headless --path . --script res://tests/nest_3d_test.gd
-godot --headless --path . --script res://tests/nest_earthworks_test.gd
-godot --headless --path . --script res://tests/nest_3d_game_test.gd
-godot --headless --path . --script res://tests/nest_3d_benchmark.gd
-godot --path . --script res://tests/nest_3d_benchmark.gd -- --render
+godot --headless --path . --script res://tests/domain/colony_founding_test.gd
+godot --headless --path . --script res://tests/domain/nest_3d_test.gd
+godot --headless --path . --script res://tests/domain/nest_earthworks_test.gd
+godot --headless --path . --script res://tests/application/simulation_session_test.gd
+godot --headless --path . --script res://tests/integration/colony_save_test.gd
+godot --headless --path . --script res://tests/integration/nest_mesh_test.gd
+godot --headless --path . --script res://tests/integration/nest_3d_game_test.gd
+godot --headless --path . --script res://tests/benchmarks/nest_3d_benchmark.gd
+godot --path . --script res://tests/benchmarks/nest_3d_benchmark.gd -- --render
 ```
 
 Der 3D-Benchmark misst für je 100 und 1.000 Arbeiterinnen die Tickzeiten

@@ -50,6 +50,9 @@ Zeichen in Big-Endian-Reihenfolge für IEEE 754 binary64. Das gilt für
 mit anderen Laufzeiten exakt. Identische Fortsetzung in einer anderen Engine
 setzt auch denselben Zufallsgenerator und dieselben Simulationsregeln voraus.
 
+Der Speicherport meldet fachlich benannte Statuswerte. Der Datei-Adapter
+übersetzt Fehler des Dateisystems und der JSON-Prüfung in diese Werte.
+
 Der Dateiadapter prüft Struktur und Datentypen. Die Domäne prüft fachliche
 Invarianten, bevor die Sitzung ihren Zustand ersetzt. Die frühere binäre
 Datei `user://colony-3d.save` wird nicht migriert.
