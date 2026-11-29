@@ -8,7 +8,12 @@ const TICKS := 360
 
 
 func _initialize() -> void:
-	if "--render" in OS.get_cmdline_user_args():
+	var arguments := OS.get_cmdline_user_args()
+	if "--earthworks" in arguments:
+		_measure_earthworks()
+		quit()
+		return
+	if "--render" in arguments:
 		if DisplayServer.get_name() == "headless":
 			push_error("The integrated 3D benchmark needs a display.")
 			quit(1)
@@ -18,6 +23,20 @@ func _initialize() -> void:
 	for population: int in [100, 1000]:
 		_measure(population)
 	quit()
+
+
+func _measure_earthworks() -> void:
+	var world: World = World.founding(Earthworks.new(1000.0, 1), 42)
+	for tick: int in 3300:
+		world.step()
+	var samples := PackedInt64Array()
+	for tick: int in 1000:
+		var start := Time.get_ticks_usec()
+		world.step()
+		samples.append(Time.get_ticks_usec() - start)
+	samples.sort()
+	print("Founding world · seed 42 · ticks 3301–4300 · p50/p95/max µs: ",
+		[samples[500], samples[950], samples[-1]])
 
 
 func _measure(population: int) -> void:

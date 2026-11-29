@@ -104,6 +104,7 @@ func _run() -> void:
 	nest._restart()
 	_expect(not nest._legacy_cut.visible and scene._slice == 7, "Restart returns to the shallow side cut")
 	_check_analysis(nest)
+	_check_excavation_observation(nest)
 	if _failed == 0:
 		print("3D game entry and observation tests passed.")
 	quit(0 if _failed == 0 else 1)
@@ -206,6 +207,26 @@ func _check_analysis(nest: Control) -> void:
 	nest._scene.animate(0.0, false)
 	_expect(overlay._marks.is_empty() and not nest._crop_legend.visible and nest._session.read_view() == view,
 		"Returning to the natural view clears analysis while preserving colony state")
+
+
+func _check_excavation_observation(nest: Control) -> void:
+	nest._session.start_earthworks_demo()
+	nest._refresh(true)
+	nest._focus_shaft()
+	var view: Dictionary = nest._session.read_view()
+	var observed := false
+	for job: Dictionary in view.earthworks.jobs:
+		if not nest._scene._ants._current.has(job.worker):
+			continue
+		var pose: Dictionary = nest._scene._ants._current[job.worker]
+		if pose.activity == "inspect" and pose.activity == job.phase and pose.soil_load == job.load:
+			observed = true
+			break
+	_expect(observed, "The excavation demo renders a real worker inspecting a face")
+	_expect(nest._earth_details.visible and "Aktivierung" in nest._earth_details.text
+		and "Abgetragen" in nest._earth_details.text, "The diagnostics show activation and recent material flow")
+	for decision: Dictionary in view.earthworks.decisions:
+		_expect(decision.face is Array and decision.memory is Array, "Excavation diagnostics pass engine-neutral coordinates")
 
 
 func _check_colony_settings(nest: Control) -> void:

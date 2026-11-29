@@ -19,8 +19,9 @@ Der ursprüngliche vorgegrabene Bau mit 22 Arbeiterinnen bleibt als
 Testszenario verfügbar. Aufruf unter Linux mit
 `godot --path . -- --test-nest`. Dort öffnet **Schacht graben** eine zweite
 Verbindung zwischen den Ebenen. Im normalen Spiel reagieren Arbeiterinnen
-nach der Nestöffnung auf lokale Enge. Sie tragen Erdportionen zur Oberfläche
-und erweitern den räumlichen Bau. **Nestbau** verfolgt die Arbeit in Nahansicht.
+nach der Nestöffnung auf lokale Enge und Kontakte. Sie tragen Erdportionen
+zur Oberfläche und können zu erfolgreichen Grabstellen zurückkehren.
+So wachsen Gänge durch individuelle Arbeit. **Nestbau** verfolgt die Arbeit in Nahansicht.
 Mit `godot --path . -- --earthworks-demo` springst du zur ersten geeigneten
 Grabung in Seitenansicht. [Nestbau](docs/NEST_CONSTRUCTION.md)
 Grabtempo und Grabtiefe stehen in [construction_settings.gd](src/application/config/construction_settings.gd).

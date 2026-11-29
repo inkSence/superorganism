@@ -43,6 +43,14 @@ const EARTH_RESTRAINTS := {
 	"room": "Platzreiz unter der individuellen Schwelle",
 	"hard": "Boden für die erreichenden Arbeiterinnen zu hart",
 	"reach": "Keine bearbeitbare Erdfläche in Reichweite",
+	"busy": "Arbeitsplatz besetzt",
+	"exhausted": "Arbeit wegen Erschöpfung unterbrochen",
+	"face_changed": "Arbeitsfläche verändert",
+	"no_loose": "Keine lose Erde erreichbar",
+	"no_route": "Kein begehbarer Ablageweg",
+	"deposited": "Erde abgelegt",
+	"accepted": "Grabstelle gewählt",
+	"loose": "Lose Erde gewählt",
 }
 const SPEEDS := [1, 8, 24]
 const TRAIL_REFRESH_TICKS := 4
@@ -246,19 +254,32 @@ func _refresh_earth(view: Dictionary, available: bool) -> void:
 		if job.is_empty() or (job.stand[2] != job.face[2] and candidate.stand[2] == candidate.face[2]):
 			job = candidate
 	if job.is_empty():
-		_earth_details.text = "Kammer · %d Kontakte, %d freie Zellen
-%s" % [
-			earth.occupancy, earth.space,
-			"Wenig Platzdruck" if earth.pressure <= 0 else "Ausbau möglich, sobald eine freie Arbeiterin eine Erdfläche erreicht",
+		var decision: Dictionary = {}
+		for candidate: Dictionary in earth.decisions:
+			if candidate.worker == _earth_worker or decision.is_empty():
+				decision = candidate
+			if candidate.worker == _earth_worker:
+				break
+		_earth_details.text = "Kammer · %d Arbeiterinnen in der Nähe · %d freie Zellen" % [earth.occupancy, earth.space]
+		if not decision.is_empty():
+			_earth_details.text += "\nAmeise %d · %s\nAktivierung %d · Grabantrieb %d/%d · Energie %d %%" % [
+				decision.worker, EARTH_RESTRAINTS[decision.reason], decision.activation, decision.drive,
+				decision.threshold, roundi(decision.energy * 100),
+			]
+			if decision.confidence > 0:
+				_earth_details.text += "\nErinnerte Grabstelle (%d, %d, %d)" % decision.memory
+		for reason: String in ["exhausted", "no_route", "face_changed", "no_loose", "deposited", "needs"]:
+			if earth.restraints.has(reason):
+				_earth_details.text += "\n" + EARTH_RESTRAINTS[reason]
+				break
+	else:
+		_earth_worker = job.worker
+		_earth_details.text = "%s · %d %%\nGrabantrieb %d · Aktivierung %d · Grabende in der Nähe %d\nLadung %d · Lose Erde %d" % [
+			EARTH_ACTIONS[job.phase], roundi(job.progress * 100), job.pressure, job.activation, job.cutters, job.load, earth.loose,
 		]
-		return
-	_earth_worker = job.worker
-	_earth_details.text = "%s · %d %%
-Platzreiz %d · Ladung %d · Lose Erde %d" % [
-		EARTH_ACTIONS[job.phase], roundi(job.progress * 100), job.pressure, job.load, earth.loose,
-	]
-	if _follow_earth:
-		_scene.focus_earthwork(job.position, 2.1)
+		if _follow_earth:
+			_scene.focus_earthwork(job.position, 2.1)
+	_earth_details.text += "\nAbgetragen %d · zuletzt %d je 120 Ticks" % [earth.removed, earth.recent_mass]
 
 
 func _build_ui() -> void:

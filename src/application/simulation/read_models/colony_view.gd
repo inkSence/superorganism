@@ -21,6 +21,9 @@ static func from_domain(view: Dictionary) -> Dictionary:
 		pile.cell = SpatialView.cell(pile.cell)
 	for face: Dictionary in earth.faces:
 		face.cell = SpatialView.cell(face.cell)
+	for decision: Dictionary in earth.decisions:
+		decision.face = SpatialView.cell(decision.face)
+		decision.memory = SpatialView.cell(decision.memory)
 	for job: Dictionary in earth.jobs:
 		for field: String in ["face", "stand", "position", "destination"]:
 			job[field] = SpatialView.cell(job[field])

@@ -5,6 +5,9 @@ var occupants: int:
 var free_cells: int:
 	get: return _free_cells
 
+var nearby_cutters: int:
+	get: return _nearby_cutters
+
 var _occupants: int
 var _free_cells: int
 var _nearby_cutters: int
@@ -18,5 +21,4 @@ func _init(crowd: int, clearance: int, cutters: int) -> void:
 
 
 func pressure() -> int:
-	var congestion := 3 * (_occupants - 1) - 2 * _free_cells
-	return congestion + (_nearby_cutters if congestion > 0 else 0)
+	return clampi(3 * (_occupants - 1) - 2 * _free_cells, -12, 12)

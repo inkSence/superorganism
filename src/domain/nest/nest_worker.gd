@@ -55,6 +55,12 @@ var _path: Array[Vector3i] = []
 var _memory: Array[Vector3i] = []
 var _building := false
 var _soil_load: SoilPortion
+var _activation := 0
+var _contact_episode := false
+var _dig_fatigue := 0
+var _dig_route: Array[Vector3i] = []
+var _remembered_face := Terrain.NO_CELL
+var _dig_confidence := 0
 
 
 func _init(simulation_slot: int, individual: Ant, home: Vector3i, cell_size: float = 1.0) -> void:
@@ -75,6 +81,9 @@ func _init(simulation_slot: int, individual: Ant, home: Vector3i, cell_size: flo
 
 
 func tick() -> bool:
+	_activation = maxi(0, _activation - (2 if _activity == "rest" and not _building else 1))
+	_dig_fatigue = maxi(0, _dig_fatigue - 1)
+	_dig_confidence = maxi(0, _dig_confidence - 1)
 	# Returns true once per completed movement, for individual trail deposition.
 	_energy = maxf(0.0, _energy - _movement_energy_cost * (0.28 if cell == _target else 1.0))
 	if _energy < 0.46 and not (_activity == "share" and _wait > 0 and _ant.body.was_raised()) and _food != null and _food.is_liquid():
@@ -113,7 +122,7 @@ func available() -> bool:
 
 
 func can_begin_earthwork() -> bool:
-	return available() and not _returning and _energy > 0.37
+	return available() and not _returning and _empty_mandibles_and_crop() and _energy > 0.37
 
 
 func can_restore_earthwork() -> bool:
@@ -122,6 +131,69 @@ func can_restore_earthwork() -> bool:
 
 func earth_response_threshold() -> int:
 	return 1 + _slot % 5 + (2 if seeks_protein else 0)
+
+
+func notice_contact(touching: bool, sensitivity: int) -> void:
+	if touching and not _contact_episode:
+		_activation = mini(100, _activation + sensitivity)
+	_contact_episode = touching
+
+
+func excavation_drive(pressure: int, social: int, memory: int) -> int:
+	var low_energy_cost := roundi(maxf(0.0, 0.72 - _energy) * 12.0)
+	return pressure + _activation / 20 + social + memory - _dig_fatigue / 18 - low_energy_cost
+
+
+func remember_earthwork(face: Vector3i) -> void:
+	if face != _remembered_face:
+		_dig_confidence = 0
+	_dig_route.assign(_path)
+	_remembered_face = face
+
+
+func reinforce_earthwork() -> void:
+	_dig_confidence = 130
+
+
+func excavation_memory(stand: Vector3i, face: Vector3i, fidelity: int) -> int:
+	if _dig_confidence == 0 or _dig_route.is_empty():
+		return 0
+	var previous_stand := _dig_route[-1]
+	if stand == previous_stand and face == _remembered_face:
+		return fidelity
+	if stand == _remembered_face and face - stand == _remembered_face - previous_stand:
+		return fidelity
+	return 0
+
+
+func remembered_approach(options: Array[Vector3i]) -> Vector3i:
+	if _dig_confidence == 0 or _dig_route.is_empty():
+		return Terrain.NO_CELL
+	var index := _dig_route.find(cell)
+	if index >= 0 and index + 1 < _dig_route.size() and _dig_route[index + 1] in options:
+		return _dig_route[index + 1]
+	if index == -1:
+		if _dig_route[-1] in options:
+			return _dig_route[-1]
+		# After taking a load out, follow our own way back to the familiar depot.
+		if _path.size() > 1 and _path[-2] in options:
+			return _path[-2]
+	return Terrain.NO_CELL
+
+
+func excavation_energy() -> float:
+	return _energy
+
+
+func excavation_observation() -> Dictionary:
+	return {"activation": _activation, "fatigue": _dig_fatigue, "memory": _remembered_face,
+		"confidence": _dig_confidence, "touching": _contact_episode,
+		"threshold": earth_response_threshold()}
+
+
+
+func excavation_clearance_cost(clearance: int) -> int:
+	return 1 if clearance <= 2 and _ant.body.scale() > 1.0 else 0
 
 
 func earth_capacity() -> int:
@@ -149,6 +221,7 @@ func pay_earth_cost(amount: int, resistance: int) -> bool:
 	if _energy < 0.20 + cost:
 		return false
 	_energy -= cost
+	_dig_fatigue = mini(100, _dig_fatigue + 10 + 3 * resistance)
 	return true
 
 
@@ -464,6 +537,8 @@ func capture() -> Dictionary:
 		"progress": _progress, "travel": _travel, "direction": _direction, "support": _support, "energy": _energy,
 		"cargo": _cargo_code(), "units": _food.units if _food != null else int(_shaft_earth), "returning": _returning, "activity": _activity,
 		"wait": _wait, "dig": _dig_target, "path": _path.duplicate(), "memory": _memory.duplicate(),
+		"dig_state": [_activation, int(_contact_episode), _dig_fatigue, _dig_confidence],
+		"dig_route": _dig_route.duplicate(), "dig_memory": _remembered_face,
 	}
 
 
@@ -533,6 +608,25 @@ static func restore(data: Dictionary, terrain: Terrain, home: Vector3i) -> Spati
 	worker._dig_target = data.dig
 	worker._path.assign(data.path)
 	worker._memory.assign(data.memory)
+	var dig_state: Variant = data.get("dig_state", [0, 0, 0, 0])
+	var dig_route: Variant = data.get("dig_route", [])
+	var dig_memory: Variant = data.get("dig_memory", Terrain.NO_CELL)
+	if (
+		not dig_state is Array or dig_state.size() != 4 or not _bounded_int(dig_state[0], 100)
+		or not _bounded_int(dig_state[1], 1) or not _bounded_int(dig_state[2], 100)
+		or not _bounded_int(dig_state[3], 130) or not _valid_path(dig_route, terrain, home)
+		or not dig_memory is Vector3i
+		or (dig_route.is_empty() and dig_memory != Terrain.NO_CELL)
+		or (not dig_route.is_empty() and (not terrain.inside(dig_memory) or
+			dig_memory.y != dig_route[-1].y or dig_memory.distance_squared_to(dig_route[-1]) != 1))
+	):
+		return null
+	worker._activation = dig_state[0]
+	worker._contact_episode = bool(dig_state[1])
+	worker._dig_fatigue = dig_state[2]
+	worker._dig_confidence = dig_state[3]
+	worker._dig_route.assign(dig_route)
+	worker._remembered_face = dig_memory
 	if worker._target != worker.cell:
 		worker._plan_curve(terrain)
 	return worker

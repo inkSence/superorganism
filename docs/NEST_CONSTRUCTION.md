@@ -2,29 +2,41 @@
 
 ## Ausgangspunkt
 
-Im bisherigen regulären Spiel öffnete die erste Arbeiterin den Gründungspfropf.
-Der weitere Aushub erforderte eine Markierung durch den Spieler und endete
-nach zwei vorgegebenen Zellen. Die Arbeiterinnen transportierten die beim
-Öffnen gewonnene Erde zum Futterdepot. In einem Lauf über 9.000 Ticks
-wuchsen die Kolonien mit Seeds 17, 42 und 73 auf 20, 20 und 17 Arbeiterinnen.
-Alle drei Läufe blieben ohne zusätzlichen Ausbau.
+Vor diesem Inkrement reagierten Arbeiterinnen bereits auf Zellbelegung und
+vorhandene Grabspuren. Der Materialkreislauf war vollständig. Kontakte
+hatten kein Gedächtnis, die nächste Tätigkeit begann ohne Erinnerung an
+die vorige Grabstelle und mehrere Arbeiterinnen konnten sich am selben
+Arbeitsplatz mit derselben Erdfläche befassen.
 
 ## Domäne
 
-Nach der Öffnung des Nesteingangs reagieren einzelne Arbeiterinnen auf
-Platzmangel an erreichbaren Erdflächen. Sie vergleichen den freien Raum in
-ihrer unmittelbaren Umgebung mit Kontakten zu Nestgenossinnen. Eine laufende
-Grabung verstärkt den lokalen Reiz begrenzt. Individuelle Reaktionsschwellen,
-Reserven und konkurrierende Nahrungssuche und Brutpflege bestimmen, wer
-darauf reagiert. Mehr Platz schwächt den Reiz. Koloniegröße und Bodenbilanz
-sind Messgrößen für Beobachtung und Tests.
+Nach der Nestöffnung schätzen Arbeiterinnen Enge über die Belegung lokal
+verbundener Wegpunkte und den freien Raum in ihrer Umgebung ab. Ein kurzer
+Körperkontakt in der kontinuierlichen 3D-Position erhöht die individuelle
+Aktivierung. Erst nach beobachteter Trennung kann wieder ein neuer Kontakt
+zählen. Die Wahrnehmung tastet versetzt alle vier Ticks die eigene und
+direkt benachbarte horizontale Zellen ab. Sie prüft höchstens sechs
+Nachbarinnen pro Zelle. Aktivierung klingt bei ausbleibenden Begegnungen
+ab, in Ruhe schneller. Das Lösen von Erde kostet Energie und erhöht
+vorübergehend die Grabermüdung. Brutpflege, Futteraufnahme und
+Futterübergabe haben bei einer frei entscheidenden Arbeiterin Vorrang.
 
-Teilweise gelöste Grabfronten bleiben als lokaler Reiz bestehen. An neu
-freigelegten Stellen bevorzugen Arbeiterinnen geschlossenes Erdreich,
-in das hinein ein Gang weiterwachsen kann. Eine geeignete Grabfront am
-benachbarten Wegpunkt kann die nächste Bewegung auslösen, wenn dort noch
-genügend Reiz besteht und kein wahrgenommenes Futterziel Vorrang hat.
-So können getrennte Äste aus derselben Kammer entstehen.
+Die Ameise wählt aus angrenzenden, bearbeitbaren Erdflächen. Eine belegte
+Arbeitsposition oder Erdfläche ist bis zur Aufnahme der Portion gesperrt.
+Andere Arbeiterinnen können ausweichen oder weiter erkunden. Bearbeitete
+Flächen und laufende Arbeit verstärken die Motivation begrenzt und lokal.
+Die Wandform kann eine Fortsetzung in festes Erdreich begünstigen. Wo bereits
+mehrere Seiten offen sind, hat ein weiterer Schnitt geringere Priorität.
+Körpergröße beeinflusst die Schwierigkeit eines Arbeitsplatzes mit wenig
+Raum. Unterschiedliche Reaktionsschwellen und eine deterministisch variierte
+Rangfolge lassen Raum für verschiedene Grabstellen.
+
+Nach einer erfolgreichen Ablage erinnert sich eine Arbeiterin zeitweise
+an den Weg und die Arbeitsfläche. Die Rückkehr folgt bekannten benachbarten
+Wegpunkten, wenn die Reserven ausreichen und kein dringenderes Ziel erkannt
+wird. Auch eine bekannte Stelle wird vor der nächsten Grabung neu bewertet.
+Mehr Platz und ausbleibende Begegnungen können eine Front auslaufen lassen.
+Koloniegröße und Bodenbilanz dienen der Beobachtung und den Tests.
 
 Eine Arbeiterin untersucht die Erdfläche, richtet sich aus, löst eine
 Erdportion, nimmt sie auf und trägt sie nach oben. Unterwegs orientiert
@@ -53,11 +65,16 @@ stehen in [construction_settings.gd](../src/application/config/construction_sett
 `EARTHWORK_SPEED` verkürzt die Dauer von Untersuchen, Abstützen, Graben,
 Aufnehmen und Abladen. Der Faktor `2.0` halbiert diese Zeiten, auf ganze
 Ticks aufgerundet. `1.0` entspricht dem ursprünglichen Tempo. Der kleinste
-wirksame Faktor ist `0.5`, jede Arbeitsphase dauert mindestens einen Tick.
+wirksame Faktor ist `0.5`, jede Arbeitsphase dauert mindestens zwei Ticks, damit der Zustandswechsel sichtbar bleibt.
 Der Transport dazwischen hat seine eigene Laufgeschwindigkeit.
 Vorhandene Gänge bleiben beim Laden erhalten. Geladene Arbeitsphasen
 behalten die gespeicherten Restticks. Der neue
-Faktor greift beim nächsten Phasenwechsel.
+Faktor greift beim nächsten Phasenwechsel. Kontaktreaktion, soziale
+Verstärkung und Grabstellentreue stehen in derselben Konfiguration.
+Der Speicherzustand enthält Aktivierung, Kontaktphase, Ermüdung und
+Grabgedächtnis. Ältere Dateien ohne diese Felder laden mit neutralen
+Werten. Alte gleichzeitig belegte Arbeitsplätze werden beim Laden für
+weitere Ansprüche gesperrt, bis die gespeicherten Grabhandlungen enden.
 
 ## Darstellung und Bedienung
 
@@ -67,7 +84,9 @@ leitet Ausrichtung, Antennen, Vorderbeine, Mandibeln, Aufnehmen und
 Abladen aus dem beobachteten Arbeitszustand ab. Die Größe und Farbe einer
 Erdportion folgen der gemessenen Ladung. Oberirdische Haufen zeigen
 tatsächlich abgelegte Erde. Die Analyseansicht zeigt Arbeitsphase,
-Platzdruck und Materialfluss. `godot --path . -- --earthworks-demo` springt reproduzierbar zu
+Aktivierung, Grabmotivation, Ablehnungs- und Abbruchgründe, erinnerte
+Grabstelle sowie den Aushub des letzten vollständigen 120-Tick-Fensters.
+Die Beobachtungen sind eine Stichprobe der letzten Entscheidungen. `godot --path . -- --earthworks-demo` springt reproduzierbar zu
 einer Grabstelle, die sich im Seitenschnitt beobachten lässt.
 
 Das vorhandene Block-Meshing kann bearbeitete Flächen lokal nachführen.
@@ -85,10 +104,29 @@ Grenzen der Modellübertragung stehen unter [Biologie](BIOLOGY.md).
 
 ## Akzeptanz
 
-`nest_earthworks_test.gd` führt natürliche Gründungen mit Seeds 17, 42
-und 73 aus. Kontrollierte Szenarien prüfen den Unterschied zwischen
-engen und geräumigen Kammern sowie konkurrierende Arbeitsabläufe.
-Im Spiel lässt sich verfolgen, wie eine bearbeitete Wand zuerst eine
-Vertiefung und erst nach vollständigem Abtrag einen Durchgang erhält.
-Die Grabsequenz ist in [Entwicklungsstand](DEVELOPMENT_STATUS.md)
-mit den tatsächlich ausgeführten Prüfungen verknüpft.
+`godot --headless --path . --script res://tests/domain/nest_earthworks_test.gd`
+prüft die Materialbilanz, exklusiv belegte Arbeitsplätze, individuelle
+Kontaktreaktion und lokale Platzregulation. Das Experiment vergleicht je
+drei reguläre Gründungen mit je einer Kontrollreihe ohne Kontaktaktivierung,
+soziale Verstärkung oder Grabstellentreue. Gemessen werden kumulativer
+Aushub, geöffnete Zellen, laterale Reichweite und durch intaktes Erdreich
+getrennte Gangarme. Die Zeitfenster und Grenzwerte sind Testkriterien
+für die Simulation. Die Messreihe kalibriert keine realen Grabzeiten.
+
+| Seed | Aushub bis Tick 4.500 / 6.750 / 9.000 | Zellen vorher → jetzt | Seitliche Reichweite vorher → jetzt | Getrennte Gangspalten jetzt |
+| --- | --- | --- | --- | --- |
+| 17 | 101 / 194 / 202 | 17 → 24 | 4 → 8 | 2 |
+| 42 | 65 / 133 / 158 | 17 → 18 | 4 → 5 | 3 |
+| 73 | 84 / 152 / 152 | 13 → 18 | 4 → 5 | 3 |
+
+Die seitliche Reichweite ist der größte Abstand zur Kammermitte entlang
+der X-Achse in Rasterzellen. Eine getrennte Gangspalte zählt, wenn in
+der vorderen und hinteren Grabebene je ein Gang geöffnet wurde und
+die Zelle dazwischen fest bleibt. Im letzten der beiden gleich langen
+Messfenster ging der Aushub bei allen drei Seeds zurück. Im
+Kontrollvergleich ohne Grabstellentreue erreichten alle drei Läufe nur
+drei Zellen seitliche Reichweite. Ohne soziale Verstärkung fiel der
+Aushub in diesen Läufen niedriger aus. Das Abschalten der
+Kontaktaktivierung hatte je nach Seed unterschiedliche Auswirkungen.
+Die Ergebnisse gelten für die konfigurierte flache Gründung und die
+getesteten Seeds.

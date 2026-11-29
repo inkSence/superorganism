@@ -226,16 +226,26 @@ func _check_earthworks_save() -> void:
 		return
 	var file_path := "user://earthworks-test-%d.json" % OS.get_process_id()
 	var save := SaveFile.new(file_path)
+	var saved_earthworks := world._earthworks.capture()
 	_expect(save.write(world.capture_snapshot()) == SaveFile.Status.SUCCESS, "Can save while a worker carries soil")
 	var result := save.read()
 	var restored := World.restore_snapshot(Earthworks.new(2.0, 1), result.snapshot) if result.status == SaveFile.Status.SUCCESS else null
 	_expect(restored != null and restored.capture() == world.capture(), "Earthworks survive a portable save round trip")
 	if restored != null:
-		var reference := World.restore(Earthworks.new(2.0, 1), world.capture())
-		for step: int in 50:
+		for step: int in 120:
 			restored.step()
-			reference.step()
-		_expect(restored.capture() == reference.capture(), "Restored excavation continues deterministically")
+			world.step()
+		_expect(restored.capture() == world.capture(), "Restored excavation and contact memory continue deterministically")
+	var old_document: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file_path))
+	for worker: Dictionary in old_document.colony.workers:
+		worker.erase("dig_state")
+		worker.erase("dig_route")
+		worker.erase("dig_memory")
+	_put_save_text(file_path, JSON.stringify(old_document))
+	var old_result := save.read()
+	var old_world := World.restore_snapshot(Earthworks.new(2.0, 1), old_result.snapshot) if old_result.status == SaveFile.Status.SUCCESS else null
+	_expect(old_world != null and old_world._earthworks.capture() == saved_earthworks,
+		"A previous-format worker record retains unfinished work and material")
 	DirAccess.remove_absolute(file_path)
 
 

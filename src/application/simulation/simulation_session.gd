@@ -27,7 +27,9 @@ func start_founding(seed: int = 42) -> void:
 
 
 static func _new_earthworks() -> Earthworks:
-	return Earthworks.new(ConstructionSettings.EARTHWORK_SPEED, ConstructionSettings.EXCAVATION_DEPTH_RADIUS)
+	return Earthworks.new(ConstructionSettings.EARTHWORK_SPEED, ConstructionSettings.EXCAVATION_DEPTH_RADIUS,
+		ConstructionSettings.CONTACT_SENSITIVITY, ConstructionSettings.SOCIAL_REINFORCEMENT,
+		ConstructionSettings.SITE_FIDELITY)
 
 
 func start_earthworks_demo() -> void:

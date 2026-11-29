@@ -7,6 +7,7 @@ const SoilPortion = preload("res://src/domain/nest/soil_portion.gd")
 const ExcavationFace = preload("res://src/domain/nest/excavation_face.gd")
 const DiggingStimulus = preload("res://src/domain/nest/digging_stimulus.gd")
 const NO_CELL := Terrain.NO_CELL
+const CONTACT_OFFSETS: Array[Vector3i] = [Vector3i.ZERO, Vector3i.RIGHT, Vector3i.LEFT, Vector3i.FORWARD, Vector3i.BACK]
 const HORIZONTAL: Array[Vector3i] = [Vector3i.RIGHT, Vector3i.LEFT, Vector3i.FORWARD, Vector3i.BACK]
 enum Phase { INSPECT, BRACE, CUT, LOAD, HAUL, UNLOAD }
 const PHASES := ["inspect", "brace", "cut", "load", "haul", "unload"]
@@ -38,6 +39,15 @@ var _piles: Dictionary[Vector4i, int] = {}
 # Interrupted loads retain both their cell and material type.
 var _drops: Dictionary[Vector4i, int] = {}
 var _jobs: Dictionary[int, Job] = {}
+var _stands: Dictionary[Vector3i, int] = {}
+var _targets: Dictionary[Vector3i, int] = {}
+var _decisions: Dictionary[int, Dictionary] = {}
+var _contact_sensitivity: int
+var _social_gain: int
+var _fidelity: int
+var _window_ticks := 0
+var _window_mass := 0
+var _previous_window_mass := 0
 var _exit_gradient: Dictionary[Vector3i, int] = {}
 var _gradient_revision := -1
 var _seen: Dictionary[int, bool] = {}
@@ -48,25 +58,37 @@ var _speed: float
 var _depth_radius: int
 
 
-func _init(speed: float, depth_radius: int) -> void:
+func _init(speed: float, depth_radius: int, contact_sensitivity: int = 36, social_gain: int = 3, fidelity: int = 3) -> void:
 	_speed = maxf(0.5, speed)
 	_depth_radius = maxi(0, depth_radius)
+	_contact_sensitivity = maxi(0, contact_sensitivity)
+	_social_gain = maxi(0, social_gain)
+	_fidelity = maxi(0, fidelity)
 
 
 func _work_ticks(base_ticks: int) -> int:
-	return ceili(float(base_ticks) / _speed)
+	return maxi(2, ceili(float(base_ticks) / _speed))
 
 
 func begin_tick() -> void:
+	if _window_ticks == 120:
+		_previous_window_mass = _window_mass
+		_window_mass = 0
+		_window_ticks = 0
+	_window_ticks += 1
 	_samples.clear()
 	_seen.clear()
 	_restraints.clear()
+	_decisions.clear()
 
 
 func finish_tick() -> void:
 	for id: int in _jobs.keys():
 		if not _seen.has(id):
-			_release_load(_jobs[id])
+			_record_restraint("absent")
+			var job := _jobs[id]
+			_release_position(job)
+			_release_load(job)
 			_jobs.erase(id)
 
 
@@ -89,13 +111,27 @@ func _cutters_at(workers: Array) -> int:
 	var total := 0
 	for worker: Worker in workers:
 		var job := _jobs.get(worker.ant.id) as Job
-		if job != null and job.phase == Phase.CUT:
+		if job != null and job.phase in [Phase.BRACE, Phase.CUT, Phase.LOAD]:
 			total += 1
 	return total
 
 
+func observe_contacts(worker: Worker, occupants: Dictionary) -> void:
+	# Short-range body encounters are sampled using the existing waypoint buckets.
+	var location := worker.position
+	for offset: Vector3i in CONTACT_OFFSETS:
+		var peers: Array = occupants.get(worker.cell + offset, [])
+		for index: int in mini(peers.size(), 6):
+			var other: Worker = peers[index]
+			if other != worker and location.distance_squared_to(other.position) < 0.28:
+				worker.notice_contact(true, _contact_sensitivity)
+				return
+	worker.notice_contact(false, _contact_sensitivity)
+
+
 func try_start(worker: Worker, terrain: Terrain, occupants: Dictionary, den: Vector3i, tick: int) -> bool:
-	# Feeding and brood care take precedence.
+	if worker.cell.y != den.y and _drops.is_empty():
+		return false
 	if not worker.can_begin_earthwork():
 		_record_restraint("needs")
 		return false
@@ -103,87 +139,136 @@ func try_start(worker: Worker, terrain: Terrain, occupants: Dictionary, den: Vec
 		return true
 	if worker.cell.y != den.y:
 		return false
-	var stimulus := contact(worker.cell, terrain, occupants)
-	var motivation := stimulus.pressure()
-	var chosen := NO_CELL
-	var best := -1000
-	var saw_face := false
-	var workable := false
-	for offset_index: int in HORIZONTAL.size():
-		var offset := HORIZONTAL[posmod(offset_index + worker.slot + floori(tick / 11.0), HORIZONTAL.size())]
-		var target := worker.cell + offset
-		var face := _faces.get(target, _untouched) as ExcavationFace
-		var loose := face.loose > 0
-		# Keep one continuous grip wall across the junction with the entrance shaft.
-		if target == _shaft_support(den):
-			continue
-		# Already loosened soil can still be collected from older excavations.
-		if not loose and absi(target.z - den.z) > _depth_radius:
-			continue
-		if not loose and not terrain.can_excavate(worker.cell, target):
-			continue
-		saw_face = true
-		var soil := Soil.at(target)
-		if not loose and not worker.can_cut_soil(soil.resistance()):
-			continue
-		workable = true
-		var stimulus_at_face := motivation + _front_stimulus(worker.cell, target, terrain)
-		if not loose and stimulus_at_face < worker.earth_response_threshold():
-			continue
-		# Favor finishing one face and extending a passage into solid ground.
-		var score := (100 if loose else 0) + 3 * face.removed - soil.resistance()
-		if _side_openings(worker.cell, target, terrain) == 0:
-			score += 6
-		if offset.x != 0:
-			score += 2
-		if score > best:
-			chosen = target
-			best = score
-	if chosen == NO_CELL:
-		_record_restraint("room" if workable else ("hard" if saw_face else "reach"))
+	var choice := _choose_face(worker, worker.cell, terrain, occupants, den, tick)
+	_decisions[worker.ant.id] = choice
+	if choice.face == NO_CELL:
+		_record_restraint(choice.reason)
 		return false
 	var job := Job.new()
 	job.stand = worker.cell
 	job.last_cell = worker.cell
-	job.face = chosen
-	job.kind = Soil.at(chosen).kind
-	job.pressure = motivation + _front_stimulus(worker.cell, chosen, terrain)
+	job.face = choice.face
+	job.kind = Soil.at(job.face).kind
+	job.pressure = choice.drive
 	_jobs[worker.ant.id] = job
+	_claim_position(job)
 	_seen[worker.ant.id] = true
-	worker.start_earthwork(chosen)
-	if _faces.get(chosen, _untouched).loose > 0:
+	worker.start_earthwork(job.face)
+	if _faces.get(job.face, _untouched).loose > 0:
 		job.next(Phase.LOAD, _work_ticks(5))
 	else:
 		job.next(Phase.INSPECT, _work_ticks(4))
 	return true
 
 
-func nearby_front(worker: Worker, options: Array[Vector3i], terrain: Terrain, occupants: Dictionary, den: Vector3i) -> Vector3i:
-	if worker.cell.y != den.y or not worker.can_begin_earthwork():
+func nearby_front(worker: Worker, options: Array[Vector3i], terrain: Terrain, occupants: Dictionary, den: Vector3i, tick: int) -> Vector3i:
+	if not worker.can_begin_earthwork():
 		return NO_CELL
+	# A worker following a remembered route yields to food and brood cues in the world.
+	if _fidelity > 0 and worker.earth_response_threshold() <= 5 and tick % 5 != 0:
+		var remembered := worker.remembered_approach(options)
+		if remembered != NO_CELL and not _stands.has(remembered):
+			return remembered
+	if worker.cell.y != den.y:
+		return NO_CELL
+	var chosen := NO_CELL
+	var best := -1
 	for stand: Vector3i in options:
-		if stand.y != den.y or not _faces.has(stand):
+		if stand.y != den.y or worker.cell.distance_squared_to(stand) != 1:
 			continue
-		var local_pressure := contact(stand, terrain, occupants).pressure()
-		for offset: Vector3i in HORIZONTAL:
-			var target := stand + offset
-			if target == _shaft_support(den) or absi(target.z - den.z) > _depth_radius:
-				continue
-			var front := _front_stimulus(stand, target, terrain)
-			if front == 0 or local_pressure + front < worker.earth_response_threshold():
-				continue
-			if terrain.can_excavate(stand, target) and worker.can_cut_soil(Soil.at(target).resistance()):
-				return stand
-	return NO_CELL
+		var sample := contact(stand, terrain, occupants)
+		# Exploration handles neutral walls. Appeal here must be locally detectable.
+		if sample.nearby_cutters == 0 and not _faces.has(stand):
+			continue
+		var choice := _choose_face(worker, stand, terrain, occupants, den, tick)
+		if choice.face != NO_CELL and choice.drive > best:
+			best = choice.drive
+			chosen = stand
+	return chosen
 
 
-func _front_stimulus(stand: Vector3i, target: Vector3i, terrain: Terrain) -> int:
-	var progress := _faces.get(target, _untouched) as ExcavationFace
-	if progress.removed > 0 and progress.removed < Soil.CELL_MASS:
-		return 5
-	if _faces.has(stand) and _side_openings(stand, target, terrain) == 0:
-		return 6
-	return 0
+func _choose_face(worker: Worker, stand: Vector3i, terrain: Terrain, occupants: Dictionary, den: Vector3i, tick: int) -> Dictionary:
+	var sample := contact(stand, terrain, occupants)
+	var pressure := sample.pressure()
+	var result := {"face": NO_CELL, "reason": "reach", "drive": worker.excavation_drive(pressure, 0, 0),
+		"pressure": pressure, "cutters": sample.nearby_cutters, "clearance": sample.free_cells,
+		"energy": worker.excavation_energy()}
+	if _stands.has(stand):
+		result.reason = "busy"
+		return result
+	var best := -10000
+	var max_drive: int = result.drive
+	var saw_face := false
+	var workable := false
+	var busy := false
+	for offset: Vector3i in HORIZONTAL:
+		var target := stand + offset
+		var face := _faces.get(target, _untouched) as ExcavationFace
+		var loose := face.loose > 0
+		if target == _shaft_support(den):
+			continue
+		if not loose and (absi(target.z - den.z) > _depth_radius or not terrain.can_excavate(stand, target)):
+			continue
+		saw_face = true
+		var resistance := Soil.at(target).resistance()
+		if not loose and not worker.can_cut_soil(resistance):
+			continue
+		if _targets.has(target):
+			busy = true
+			continue
+		workable = true
+		# A worked wall and nearby workers are local physical cues. Their boost is bounded.
+		var side_openings := _side_openings(stand, target, terrain)
+		var front := face.removed > 0 or (_faces.has(stand) and side_openings == 0)
+		var tip := _faces.has(stand) and side_openings == 0
+		var front_reinforcement := 2 if front and sample.occupants >= 2 else int(front)
+		var social := mini(_social_gain, front_reinforcement + sample.nearby_cutters * 2)
+		if tip and sample.occupants >= 2:
+			social += _social_gain
+		var memory := worker.excavation_memory(stand, target, _fidelity)
+		var clearance_cost := worker.excavation_clearance_cost(sample.free_cells)
+		# Multiple accessible sides indicate an existing gap around this piece of wall.
+		var existing_space := 8 if side_openings >= 2 else 0
+		if side_openings > 0 and _between_air_pockets(target, terrain):
+			existing_space += 10
+		var drive := worker.excavation_drive(pressure, social, memory) - clearance_cost - existing_space
+		max_drive = maxi(max_drive, drive)
+		# A familiar or active front cannot keep a solitary worker digging indefinitely.
+		if not loose and (drive < worker.earth_response_threshold() or sample.occupants == 0):
+			continue
+		var variation := posmod(hash(Vector4i(target.x, target.y, target.z, worker.ant.id * 31 + tick / 13)), 7)
+		var score := (100 if loose else 0) + 2 * face.removed - resistance + variation + 2 * drive
+		# A thin wall between nearby passages offers less new working room.
+		score -= 6 * side_openings
+		if side_openings == 0 and _faces.has(stand):
+			score += 8
+		if score > best:
+			result.face = target
+			result.drive = drive
+			best = score
+	if result.face == NO_CELL:
+		result.drive = max_drive
+		result.reason = "room" if workable else ("busy" if busy else ("hard" if saw_face else "reach"))
+	else:
+		result.reason = "loose" if _faces.get(result.face, _untouched).loose > 0 else "accepted"
+	return result
+
+
+func _claim_position(job: Job) -> void:
+	_stands[job.stand] = _stands.get(job.stand, 0) + 1
+	_targets[job.face] = _targets.get(job.face, 0) + 1
+
+
+func _release_position(job: Job) -> void:
+	if job.phase < Phase.HAUL:
+		_release_claim(_stands, job.stand)
+		_release_claim(_targets, job.face)
+
+
+static func _release_claim(claims: Dictionary, cell: Vector3i) -> void:
+	claims[cell] -= 1
+	if claims[cell] == 0:
+		claims.erase(cell)
 
 
 static func _side_openings(stand: Vector3i, target: Vector3i, terrain: Terrain) -> int:
@@ -193,6 +278,11 @@ static func _side_openings(stand: Vector3i, target: Vector3i, terrain: Terrain) 
 		if other != stand and terrain.is_air(other):
 			air += 1
 	return air
+
+
+static func _between_air_pockets(target: Vector3i, terrain: Terrain) -> bool:
+	return (terrain.is_air(target + Vector3i.FORWARD) and terrain.is_air(target + Vector3i.BACK)
+		or terrain.is_air(target + Vector3i.LEFT) and terrain.is_air(target + Vector3i.RIGHT))
 
 
 func _record_restraint(reason: String) -> void:
@@ -231,7 +321,7 @@ func tick_worker(worker: Worker, terrain: Terrain) -> bool:
 	_seen[worker.ant.id] = true
 	job.last_cell = worker.cell
 	if worker.earth_exhausted() and worker.on_waypoint() and job.phase < Phase.UNLOAD:
-		cancel(worker)
+		cancel(worker, "exhausted")
 		return false
 	if job.left > 0:
 		job.left -= 1
@@ -243,7 +333,7 @@ func tick_worker(worker: Worker, terrain: Terrain) -> bool:
 		Phase.BRACE:
 			var resistance := Soil.at(job.face).resistance()
 			if not terrain.can_excavate(worker.cell, job.face) or not worker.can_cut_soil(resistance):
-				cancel(worker)
+				cancel(worker, "face_changed")
 			else:
 				job.next(Phase.CUT, _work_ticks(worker.earth_cut_duration(resistance)))
 		Phase.CUT:
@@ -255,9 +345,11 @@ func tick_worker(worker: Worker, terrain: Terrain) -> bool:
 			if face != null:
 				job.portion = face.take_loose(job.kind, worker.earth_capacity())
 			if job.portion == null:
-				cancel(worker)
+				cancel(worker, "no_loose")
 			else:
+				worker.remember_earthwork(job.face)
 				worker.pick_up_soil(job.portion)
+				_release_position(job)
 				job.next(Phase.HAUL, 0)
 		Phase.HAUL:
 			if worker.on_waypoint():
@@ -266,7 +358,9 @@ func tick_worker(worker: Worker, terrain: Terrain) -> bool:
 			var key := _drop_key(job.stamp, job.portion.kind)
 			_piles[key] = _piles.get(key, 0) + job.portion.mass
 			job.portion = null
-			cancel(worker)
+			if job.stand != job.face:
+				worker.reinforce_earthwork()
+			cancel(worker, "deposited")
 	return true
 
 
@@ -287,6 +381,7 @@ func _cut(worker: Worker, job: Job, terrain: Terrain) -> void:
 		face = ExcavationFace.new()
 		_faces[job.face] = face
 	face.cut(amount)
+	_window_mass += amount
 	if opens_cell:
 		_opened.append(job.face)
 	else:
@@ -296,7 +391,7 @@ func _cut(worker: Worker, job: Job, terrain: Terrain) -> void:
 func _haul(worker: Worker, job: Job, terrain: Terrain) -> void:
 	var mouth := terrain.surface_exit()
 	if mouth == NO_CELL:
-		cancel(worker)
+		cancel(worker, "no_route")
 		return
 	var surface := mouth + Vector3i.UP
 	if worker.cell.y == surface.y and worker.cell != surface:
@@ -326,7 +421,7 @@ func _haul(worker: Worker, job: Job, terrain: Terrain) -> void:
 	if chosen != NO_CELL:
 		worker.haul_earth(chosen, terrain)
 	else:
-		cancel(worker)
+		cancel(worker, "no_route")
 
 
 func _refresh_exit_gradient(terrain: Terrain, surface: Vector3i) -> void:
@@ -360,14 +455,29 @@ func _release_load(job: Job) -> void:
 		_drops[key] = _drops.get(key, 0) + job.portion.mass
 
 
-func cancel(worker: Worker) -> void:
+func cancel(worker: Worker, reason: String = "interrupted") -> void:
 	var job := _jobs.get(worker.ant.id) as Job
 	if job == null:
 		return
+	_record_restraint(reason)
 	job.last_cell = worker.cell
+	_release_position(job)
 	_release_load(job)
 	_jobs.erase(worker.ant.id)
 	worker.stop_earthwork()
+
+
+func occupies_workplace(stand: Vector3i) -> bool:
+	return _stands.has(stand)
+
+
+func decisions() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for id: int in _decisions:
+		var decision := _decisions[id].duplicate()
+		decision["worker"] = id
+		result.append(decision)
+	return result
 
 
 func opened_cells() -> Array[Vector3i]:
@@ -375,7 +485,9 @@ func opened_cells() -> Array[Vector3i]:
 
 
 func read_view() -> Dictionary:
-	var view := {"removed": 0, "loose": 0, "carried": 0, "deposited": 0, "opened": _opened.size(), "piles": [], "jobs": [], "faces": [], "restraints": _restraints.duplicate()}
+	var view := {"removed": 0, "loose": 0, "carried": 0, "deposited": 0, "opened": _opened.size(),
+		"piles": [], "jobs": [], "faces": [], "restraints": _restraints.duplicate(),
+		"recent_mass": _previous_window_mass}
 	for cell: Vector3i in _faces:
 		var face := _faces[cell]
 		view.removed += face.removed
@@ -494,6 +606,8 @@ func restore_loads(record: Dictionary, terrain: Terrain, workers: Array[Worker],
 		if carried_mass > 0:
 			job.portion = SoilPortion.new(job.kind, carried_mass)
 		_jobs[id] = job
+		if job.phase < Phase.HAUL:
+			_claim_position(job)
 		worker.restore_earthwork(job.portion)
 	return _has_balanced_material()
 

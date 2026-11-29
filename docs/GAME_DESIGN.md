@@ -60,12 +60,15 @@ Legende. [ADR 0007](adr/0007-volumetric-nest.md)
 Nach der Nestöffnung entsteht zusätzlicher Platz durch die Arbeit der
 Arbeiterinnen. Sie unterbrechen die Nahrungssuche und Brutpflege nur,
 wenn lokale Enge, eine erreichbare Erdfläche und ihr eigener Zustand
-das Graben begünstigen. Eine Portion Erde ist zwischen den Mandibeln
+das Graben begünstigen. Begegnungen mit Nestgenossinnen und Arbeit in
+der Nähe können sie zusätzlich anregen. Erfahrene Arbeiterinnen können
+zu einer erfolgreichen Grabstelle zurückkehren. Mit mehr freiem Raum
+kann eine Front auslaufen. Eine Portion Erde ist zwischen den Mandibeln
 sichtbar. Oben wächst durch die Ablagen ein Haufen. In der Nahansicht
 **Nestbau** folgt die Kamera einer arbeitenden Ameise bis zur Ablage.
 Der Tiefenregler bewegt den seitlichen Schnitt durch den 3D-Bau.
-Die Analyseansicht zeigt Platzreiz, Arbeitsphase, Ladung und die
-Grabstelle oder den nächsten Schritt des Transportwegs.
+Die Analyseansicht zeigt, was die Arbeiterin gerade tut, wie stark sie
+zum Graben motiviert ist und wie viel Erde tatsächlich bewegt wurde.
 [Nestbau](NEST_CONSTRUCTION.md)
 
 ## Spieleinstieg

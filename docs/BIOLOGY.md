@@ -33,31 +33,36 @@ Ibarra et al. beschreibt räumliche Gänge und Kammern mittels CT sowie
 einen unter Versuchsbedingungen nichtlinearen Temperatureffekt.
 [Rasse und Deneubourg (2001)](https://difusion.ulb.ac.be/vufind/Record/ULB-DIPOT%3Aoai%3Adipot.ulb.ac.be%3A2013/96643/Details) ·
 [Toffin et al. (2009)](https://pmc.ncbi.nlm.nih.gov/articles/PMC2773997/) ·
-[Toffin et al. (2010)](https://doi.org/10.1098/rspb.2010.0176) ·
+[Toffin et al. (2010)](https://pubmed.ncbi.nlm.nih.gov/20410036/) ·
 [Khuong et al. (2016), Abbildungen und Zusatzmaterial](https://pmc.ncbi.nlm.nih.gov/articles/PMC4747701/#app01) ·
 [García Ibarra et al. (2024), CT-Querschnitte](https://besjournals.onlinelibrary.wiley.com/doi/full/10.1111/1365-2656.14040)
 
-**Vergleich mit anderen Arten.** Beobachtungen an Feuerameisen informieren
-die Darstellung von Mandibeln, Stützbeinen und Erdportionen. Deren
-Größenverhältnisse und Grabzeiten sind keine Messwerte für *Lasius niger*.
-Transport in Etappen wurde bei Blattschneider- und Ernteameisen
-beobachtet und bleibt eine mögliche spätere Erweiterung.
-[Gravish et al. (2012)](https://pmc.ncbi.nlm.nih.gov/articles/PMC3481571/) ·
-[Monaenkova et al. (2015)](https://doi.org/10.1242/jeb.113795) ·
-[Pielström und Roces (2013)](https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0057040) ·
-[Tschinkel et al. (2015)](https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0139922)
+**Vergleich mit anderen Arten.** Avinery et al. kombinierten Beobachtungen
+an Feuerameisen mit einem Modell, in dem häufige Kollisionen Ruhe
+unwahrscheinlicher machen. Die Übertragung auf *Lasius niger* ist eine
+Approximation. Bei Blattschneiderameisen untersuchten Bruce et al. die
+Wahrscheinlichkeit, die Grabfront in unterschiedlich langen Tunneln zu
+erreichen. Kleine Gruppen von *Acromyrmex lundi* gruben in langen
+Versuchstunneln weniger. Bei den größeren Gruppen war der Unterschied
+statistisch nicht signifikant. Die Bewegungsanalyse der Studie verwendete
+*Atta colombica*. Zwischenablagen und mehrstufiger Transport sind bei
+*Atta vollenweideri* beschrieben und bleiben eine mögliche Erweiterung.
+[Avinery et al. (2023)](https://pubmed.ncbi.nlm.nih.gov/37194494/) ·
+[Bruce et al. (2019)](https://research.monash.edu/en/publications/the-digging-dynamics-of-ant-tunnels-movement-encounters-and-nest-/) ·
+[Pielström und Roces (2013)](https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0057040)
 
-**Modell und Spielabstraktionen.** Die Grabentscheidung verwendet Kontakte
-im lokal verbundenen Raum, freie Nachbarzellen, beobachtete Grabaktivität,
-Energie und individuelle Schwellen. Kapazität und entwickelte Körpergröße
-beeinflussen die Portion. Widerstand, Feuchtigkeit und Energiekosten sind
-Spielparameter. Das Ausgangsgefälle ist ein vereinfachter räumlicher Reiz.
-Die Vorliebe für vorhandene Ablagen bildet die beobachtete Rückkopplung
-über die Haufenmasse ab. Ein eigenes Feld für Baupheromone und dynamische
-Bodentemperatur gehören zu den möglichen Erweiterungen. Die Bildfolgen
-und die Beschreibung der Ablageversuche im Zusatzmaterial dienen als
-Referenz für die Auflösung von Aufnahme und Ablage in eigene sichtbare
-Handlungen. [Nestbau](NEST_CONSTRUCTION.md)
+**Modell und Spielabstraktionen.** Kontaktgedächtnis, Grabermüdung,
+Grabstellentreue und der Zusammenhang aus unmittelbarer Zellbelegung und
+verfügbaren Wegpunkten sind Regeln der Simulation. Eine bearbeitete
+Wand oder sichtbare Nestgenossin ersetzt im Modell aufwendige sensorische
+Details. Ein artspezifisches Grabpheromon ist dafür nicht vorausgesetzt.
+Empirisch beobachtete Formwechsel aus flachen Versuchsanordnungen
+bestimmen keine Winkel, Wegbreiten oder Volumenregeln in der 3D-Welt.
+Die CT-Temperaturstudie begründet die Bedeutung der Umwelt, während
+Temperatur im aktuellen Grabmodell statisch bleibt. Bodenwiderstand,
+Feuchte, Ermüdung und Zeitspannen sind Spielparameter. Ein Ausgangsgefälle
+vereinfacht den Transport einer Portion zur Oberfläche.
+[Nestbau](NEST_CONSTRUCTION.md)
 
 ## Vereinfachungen im räumlichen Testbau
 

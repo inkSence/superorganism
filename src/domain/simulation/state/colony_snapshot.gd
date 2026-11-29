@@ -6,8 +6,8 @@ const MAX_SAFE_INTEGER := 9007199254740991
 const COLONY_INTS := ["layout", "tick", "loose", "shared", "delivered", "behavior", "morphology"]
 const WORKER_INTS := ["id", "ant_id", "body", "size", "cargo", "units", "wait"]
 const WORKER_NUMBERS := ["progress", "travel", "energy"]
-const WORKER_CELLS := ["cell", "target", "previous", "direction", "support", "dig"]
-const WORKER_PATHS := ["path", "memory"]
+const WORKER_CELLS := ["cell", "target", "previous", "direction", "support", "dig", "dig_memory"]
+const WORKER_PATHS := ["path", "memory", "dig_route"]
 const NURSERY_INTS := ["sugar", "protein", "delay", "grown", "next_brood"]
 const BROOD_INTS := ["id", "body", "age", "growth"]
 
@@ -47,6 +47,9 @@ class WorkerState:
 	var dig: Cell
 	var path: Array[Cell]
 	var memory: Array[Cell]
+	var dig_route: Array[Cell]
+	var dig_memory: Cell
+	var dig_state: Array[int]
 
 
 class BroodState:
@@ -105,6 +108,7 @@ func to_record() -> Dictionary:
 			record[key] = worker.get(key).components()
 		for key: String in WORKER_PATHS:
 			record[key] = _path_record(worker.get(key))
+		record["dig_state"] = worker.dig_state.duplicate()
 		result.workers.append(record)
 	for sample: TrailSample in trails:
 		result.trails.append({"cell": sample.cell.components(), "strength": sample.strength})
@@ -240,13 +244,20 @@ static func _read_worker(record: Variant) -> WorkerState:
 			return null
 		worker.set(key, float(value))
 	for key: String in WORKER_CELLS:
-		var cell := _read_cell(record.get(key))
+		var cell := _read_cell(record.get(key, [-1, -1, -1] if key == "dig_memory" else null))
 		if cell == null:
 			return null
 		worker.set(key, cell)
 	for key: String in WORKER_PATHS:
-		if not _read_path(record.get(key), worker.get(key)):
+		if not _read_path(record.get(key, [] if key == "dig_route" else null), worker.get(key)):
 			return null
+	var dig_state: Variant = record.get("dig_state", [0, 0, 0, 0])
+	if not dig_state is Array or dig_state.size() != 4:
+		return null
+	for part: Variant in dig_state:
+		if not is_safe_integer(part):
+			return null
+		worker.dig_state.append(int(part))
 	worker.returning = record.returning
 	worker.activity = record.activity
 	worker.seeks_protein = record.seeks_protein

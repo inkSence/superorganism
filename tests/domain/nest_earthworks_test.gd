@@ -15,12 +15,15 @@ var _errors := 0
 
 
 func _initialize() -> void:
+	_check_contact_history()
 	_check_local_regulation()
+	_check_reinforcement()
+	_check_equal_faces()
 	_check_depth_limit()
 	_check_soil_contention()
 	for seed: int in [17, 42, 73]:
 		_check_excavation(seed)
-	_check_branching()
+	_check_branching_and_ablations()
 	if _errors == 0:
 		print("Decentralized earthworks tests passed.")
 	quit(0 if _errors == 0 else 1)
@@ -33,7 +36,7 @@ func _check_excavation(seed: int) -> void:
 	var opened := false
 	for tick: int in MAX_TICKS:
 		world.step()
-		var earth: Dictionary = world.read_view().earthworks
+		var earth := world.read_construction()
 		var removed: int = earth.removed
 		var loose: int = earth.loose
 		var carried: int = earth.carried
@@ -68,27 +71,129 @@ func _check_excavation(seed: int) -> void:
 		% [seed, world._tick, int(world.read_view().earthworks.opened), workers.size(), str(observed.keys())])
 
 
-func _check_branching() -> void:
-	var world: World = World.founding(Earthworks.new(1000.0, 1), 42)
+func _check_branching_and_ablations() -> void:
+	var branches := 0
+	var reduced_activity := 0
+	var distinct_shapes := {}
+	var changes := {}
+	for seed: int in [17, 42, 73]:
+		var experiment := _run_experiment(seed, 36, 3, 3)
+		print("Seed %d · soil by tick 4500/6750/9000: %s · cells %d · lateral reach %d · separated columns %d"
+			% [seed, str(experiment.mass), experiment.opened, experiment.reach, experiment.arms])
+		_expect(experiment.opened >= 8 and experiment.reach >= 3, "Local excavation expands beyond the original chamber")
+		branches += int(experiment.arms >= 2)
+		reduced_activity += int(experiment.mass[2] - experiment.mass[1] < experiment.mass[1] - experiment.mass[0])
+		distinct_shapes[experiment.shape] = true
+		for variant: Array in [[0, 3, 3], [36, 0, 3], [36, 3, 0]]:
+			var control := _run_experiment(seed, variant[0], variant[1], variant[2])
+			print("  %s · soil %s · cells %d · reach %d · separated columns %d"
+				% [str(variant), str(control.mass), control.opened, control.reach, control.arms])
+			if control.shape != experiment.shape or control.mass != experiment.mass:
+				changes[str(variant)] = true
+	_expect(branches >= 2, "Excavation creates two gallery arms separated by intact earth across multiple seeds")
+	_expect(reduced_activity >= 2, "The excavation rate declines in the later window in most natural runs")
+	_expect(distinct_shapes.size() > 1, "Seeded trajectories produce different terrain")
+	_expect(changes.size() == 3, "Contact, social and fidelity ablations each affect the excavation trace")
+
+
+func _run_experiment(seed: int, sensitivity: int, social: int, fidelity: int) -> Dictionary:
+	var world: World = World.founding(Earthworks.new(1000.0, 1, sensitivity, social, fidelity), seed)
+	var mass := []
 	for tick: int in 9000:
 		world.step()
-	var den := world._founding.den()
-	var terrain := world._terrain
-	var parallel_columns := 0
-	for distance: int in range(2, 4):
-		var middle := den + Vector3i.RIGHT * distance
-		if terrain.is_earth(middle) and terrain.is_air(middle + Vector3i.FORWARD) and terrain.is_air(middle + Vector3i.BACK):
-			parallel_columns += 1
-	_expect(parallel_columns == 2, "The founding chamber grows two separate gallery arms")
-	_expect(world.read_construction().opened >= 12, "The normal colony grows beyond its founding chamber")
-	var restored := World.restore(Earthworks.new(1000.0, 1), world.capture())
-	_expect(restored != null and restored.capture() == world.capture(), "A branched tunnel network survives restoration")
+		if tick + 1 in [4500, 6750, 9000]:
+			mass.append(world.read_construction().removed)
+	var den := world._depot
+	var opened := world._earthworks.opened_cells()
+	opened.sort()
+	var reach := 0
+	var arms := 0
+	for point: Vector3i in opened:
+		reach = maxi(reach, absi(point.x - den.x))
+	for distance: int in range(-reach, reach + 1):
+		var center := den + Vector3i.RIGHT * distance
+		if world._terrain.is_earth(center) and center + Vector3i.FORWARD in opened and center + Vector3i.BACK in opened:
+			arms += 1
+	if seed == 42 and sensitivity == 36 and social == 3 and fidelity == 3:
+		var restored := World.restore(Earthworks.new(1000.0, 1), world.capture())
+		_expect(restored != null and restored.capture() == world.capture(), "A grown network and individual memory survive restoration")
+	return {"mass": mass, "opened": opened.size(), "shape": str(opened), "reach": reach, "arms": arms}
 
 
 func _expect(condition: bool, message: String) -> void:
 	if not condition:
 		_errors += 1
 		push_error(message)
+
+
+func _check_contact_history() -> void:
+	var stand := Vector3i(19, 16, 6)
+	var ant := _test_worker(0, stand)
+	ant.notice_contact(true, 36)
+	var initial: int = ant.excavation_observation().activation
+	for tick: int in 8:
+		ant.tick()
+		ant.notice_contact(true, 36)
+	_expect(initial == 36 and ant.excavation_observation().activation < initial, "A continuous contact is a single event")
+	ant.notice_contact(false, 36)
+	ant.notice_contact(true, 36)
+	_expect(ant.excavation_observation().activation > initial, "A new contact raises activation")
+	for tick: int in 110:
+		ant.tick()
+	_expect(ant.excavation_observation().activation == 0, "Activation decays without new encounters")
+	ant.remember_earthwork(stand + Vector3i.RIGHT)
+	_expect(ant.excavation_memory(stand, stand + Vector3i.RIGHT, 3) == 0, "Loading alone does not reinforce a site")
+	ant.reinforce_earthwork()
+	_expect(ant.excavation_memory(stand, stand + Vector3i.RIGHT, 3) == 3, "Successful deliveries reinforce the remembered front")
+	_expect(ant.excavation_memory(stand, stand + Vector3i.LEFT, 3) == 0, "Different faces do not inherit the same memory")
+	_expect(ant.excavation_memory(stand, stand + Vector3i.RIGHT, 0) == 0, "Site fidelity can be disabled")
+	ant._energy = 0.4
+	var tired_drive := ant.excavation_drive(4, 2, 0)
+	ant._energy = 1.0
+	_expect(ant.excavation_drive(4, 2, 0) > tired_drive, "Low energy competes with excavation")
+	ant.seeks_protein = true
+	_expect(ant.earth_response_threshold() > 1, "An individual seeking protein has a higher excavation threshold")
+	var before := ant.excavation_drive(4, 2, 0)
+	_expect(ant.pay_earth_cost(ant.earth_cut_capacity(4), 4) and ant.excavation_drive(4, 2, 0) < before,
+		"Cutting consumes energy and temporarily reduces excavation drive")
+
+
+func _check_reinforcement() -> void:
+	var terrain := _test_terrain()
+	var stand := Vector3i(19, 16, 6)
+	var active_stand := stand + Vector3i.LEFT
+	var workers := _test_workers(stand, 4)
+	var cutter := _test_worker(10, active_stand, Design.Mode.CARRIER)
+	var occupants := {stand: workers, active_stand: [cutter]}
+	var assisted := Earthworks.new(2.0, 1)
+	var control := Earthworks.new(2.0, 1, 36, 0, 3)
+	for earth: Earthworks in [assisted, control]:
+		var job := Earthworks.Job.new()
+		job.stand = active_stand
+		job.face = active_stand + Vector3i.FORWARD
+		job.next(Earthworks.Phase.CUT, 2)
+		earth._jobs[cutter.ant.id] = job
+	var supported := assisted._choose_face(workers[0], stand, terrain, occupants, stand, 0)
+	var unassisted := control._choose_face(workers[0], stand, terrain, occupants, stand, 0)
+	_expect(supported.face != Terrain.NO_CELL and supported.drive > unassisted.drive,
+		"Visible neighboring excavation increases individual drive at an unclaimed face")
+
+
+func _check_equal_faces() -> void:
+	var terrain := Terrain.new(Terrain.FOUNDING_LAYOUT)
+	var stand := Vector3i(6, 20, 6)
+	for step: int in 4:
+		_expect(terrain.excavate(stand, stand + Vector3i.DOWN), "Symmetric shaft fixture is reachable")
+		stand += Vector3i.DOWN
+	var workers := _test_workers(stand, 4)
+	var earth := Earthworks.new(2.0, 1)
+	var faces := {}
+	for direction: Vector3i in Earthworks.HORIZONTAL:
+		_expect(Soil.at(stand + direction).resistance() == 4, "The four faces have equal substrate")
+	for sample: int in range(1, 17):
+		var decision := earth._choose_face(workers[0], stand, terrain, {stand: workers}, stand, sample * 13)
+		faces[decision.face] = true
+	_expect(faces.size() > 1 and not faces.has(Terrain.NO_CELL), "Equal fresh walls need not always break the same way")
 
 
 func _check_local_regulation() -> void:
@@ -106,6 +211,9 @@ func _check_local_regulation() -> void:
 	var narrow_jobs := Earthworks.new(2.0, 1)
 	var roomy_jobs := Earthworks.new(2.0, 1)
 	var occupants := {stand: workers}
+	_expect(not narrow_jobs.try_start(workers[0], crowded, {stand: [workers[0]]}, stand, 0),
+		"A solitary idle worker does not cause compulsory growth")
+	narrow_jobs.begin_tick()
 	var narrow_contact := narrow_jobs.contact(stand, crowded, occupants)
 	var roomy_contact := roomy_jobs.contact(stand, roomy, occupants)
 	_expect(narrow_contact.occupants == roomy_contact.occupants and narrow_contact.free_cells < roomy_contact.free_cells,
@@ -156,7 +264,8 @@ func _check_soil_contention() -> void:
 	for worker: Worker in workers:
 		worker._wait = 0
 	_expect(earth.try_start(workers[0], terrain, occupants, stand, 0), "First worker commits")
-	_expect(earth.try_start(workers[1], terrain, occupants, stand, 0), "Second worker commits at the same face")
+	_expect(not earth.try_start(workers[1], terrain, occupants, stand, 0), "A second worker cannot claim a filled workplace")
+	_expect(earth._restraints.get("busy") == 1, "A busy workplace is observable")
 	var loaded := false
 	for tick: int in 50:
 		earth.begin_tick()

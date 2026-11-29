@@ -165,6 +165,13 @@ func step() -> void:
 		if _terrain.topology_revision() != before:
 			_reset_terrain_queries()
 	_earthworks.begin_tick()
+	var earthwork_enabled := _founding != null and _founding.reopened
+	if earthwork_enabled:
+		for worker: Worker in _workers:
+			if worker.cell.y == _depot.y and (_tick + worker.slot) % 4 == 0:
+				_earthworks.observe_contacts(worker, _occupants)
+			elif worker.cell.y != _depot.y:
+				worker.notice_contact(false, 0)
 	for worker: Worker in _workers:
 		var topology := _terrain.topology_revision()
 		if _earthworks.tick_worker(worker, _terrain):
@@ -228,7 +235,7 @@ func _decide(worker: Worker) -> void:
 	if food != null and worker.responds_to_food(food.kind) and worker.can_collect(_occupants[worker.cell].size() - 1) and food.stock() > 0:
 		worker.collect(food)
 		return
-	if _founding != null and _terrain.surface_exit() != Terrain.NO_CELL and _earthworks.try_start(worker, _terrain, _occupants, _depot, _tick):
+	if _founding != null and _founding.reopened and _earthworks.try_start(worker, _terrain, _occupants, _depot, _tick):
 		return
 	if not _walk_cache.has(worker.cell):
 		_walk_cache[worker.cell] = _terrain.neighbors(worker.cell)
@@ -239,7 +246,7 @@ func _decide(worker: Worker) -> void:
 		return
 	var next := _step_toward(worker.cell, stimulus, options)
 	if next == Terrain.NO_CELL and _founding != null and _founding.reopened:
-		next = _earthworks.nearby_front(worker, options, _terrain, _occupants, _depot)
+		next = _earthworks.nearby_front(worker, options, _terrain, _occupants, _depot, _tick)
 	var samples := _sample_movement(worker.cell, options)
 	worker.move(options, samples[0], samples[1], next, _behavior, _random, _terrain)
 
@@ -255,7 +262,7 @@ func _sample_movement(cell: Vector3i, options: Array[Vector3i]) -> Array:
 		var crowd := PackedFloat32Array()
 		for neighbor: Vector3i in options:
 			scents.append(_trail.at(neighbor))
-			crowd.append(float(_occupants.get(neighbor, []).size()))
+			crowd.append(float(_occupants.get(neighbor, []).size()) + (3.0 if _earthworks.occupies_workplace(neighbor) else 0.0))
 		_movement_samples[cell] = [scents, crowd]
 	return _movement_samples[cell]
 
@@ -339,12 +346,18 @@ func read_view() -> Dictionary:
 		earth["occupancy"] = sample.occupants
 		earth["space"] = sample.free_cells
 		earth["pressure"] = sample.pressure()
+	earth["decisions"] = _earthworks.decisions()
+	var decision_workers := {}
+	for decision: Dictionary in earth.decisions:
+		decision_workers[decision.worker] = decision
 	var construction_by_worker := {}
 	for job: Dictionary in earth.jobs:
 		construction_by_worker[job.worker] = job
 	var poses: Array[Dictionary] = []
 	for worker: Worker in _workers:
 		var pose := worker.read_pose()
+		if decision_workers.has(worker.ant.id):
+			decision_workers[worker.ant.id].merge(worker.excavation_observation())
 		if construction_by_worker.has(worker.ant.id):
 			var job: Dictionary = construction_by_worker[worker.ant.id]
 			pose.activity = job.phase
@@ -358,6 +371,8 @@ func read_view() -> Dictionary:
 			var sample := _earthworks.contact(worker.cell, _terrain, _occupants)
 			job["contacts"] = maxi(0, sample.occupants - 1)
 			job["clearance"] = sample.free_cells
+			job["activation"] = worker.excavation_observation().activation
+			job["cutters"] = sample.nearby_cutters
 			if job.load > 0:
 				pose.cargo = Worker.EARTH
 		if _founding != null:

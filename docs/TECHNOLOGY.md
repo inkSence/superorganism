@@ -55,11 +55,13 @@ godot --headless --path . --script res://tests/integration/colony_save_test.gd
 godot --headless --path . --script res://tests/integration/nest_mesh_test.gd
 godot --headless --path . --script res://tests/integration/nest_3d_game_test.gd
 godot --headless --path . --script res://tests/benchmarks/nest_3d_benchmark.gd
+godot --headless --path . --script res://tests/benchmarks/nest_3d_benchmark.gd -- --earthworks
 godot --path . --script res://tests/benchmarks/nest_3d_benchmark.gd -- --render
 ```
 
 Der 3D-Benchmark misst für je 100 und 1.000 Arbeiterinnen die Tickzeiten
-über 360 Ticks sowie den Mesh-Aufbau. Der optionale grafische Lauf misst
+über 360 Ticks sowie den Mesh-Aufbau. Mit `--earthworks` misst er bei Seed 42
+die aktive Nestbauphase von Tick 3.301 bis 4.300. Der grafische Lauf misst
 in der normalen Spielszene Bildzeiten, abgeschlossene Ticks und Rückstand.
 
 ```bash

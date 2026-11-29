@@ -1,6 +1,39 @@
 # Entwicklungsstand
 
-## Aktuell · Fachliche Quellstruktur und Adaptergrenzen
+## Aktuell · Selbstregulierender Nestbau
+
+- Arbeiterinnen reagieren nach der Nestöffnung auf lokale Enge,
+  jüngste Kontakte, laufende Arbeit und ihren eigenen Zustand. Der
+  Arbeitsplatz ist während des Grabens und Aufnehmens exklusiv belegt.
+  Eine erfolgreiche Ablage stärkt die Erinnerung an die Grabstelle.
+  Aktivierung, Ermüdung, Grabgedächtnis und die laufende Arbeit sind
+  im Spielstand enthalten. Die Nestbauansicht zeigt die zugehörigen
+  Beobachtungen und den jüngsten Aushub.
+- In den Gründungen mit Seeds 17, 42 und 73 öffneten Arbeiterinnen
+  bis Tick 9.000 je 24, 18 und 18 Zellen. Der vorherige Stand erreichte
+  17, 17 und 13. In allen drei Läufen entstanden getrennte Gangarme
+  und die Abtragsrate sank im letzten Messfenster. Die Vergleichsläufe
+  ohne soziale Verstärkung, Grabstellentreue oder Kontaktaktivierung
+  sind im Test reproduzierbar. [Ergebnisse und Messgrößen](NEST_CONSTRUCTION.md#akzeptanz)
+- Sieben Headless-Suiten bestanden. Die Tests prüfen unter anderem
+  die Sichtbarkeit echter Grabaktivität, Materialerhalt, die Fortsetzung
+  eines gespeicherten Transports und Laden früherer Arbeiterinnendaten.
+  Linux- und Webexport wurden neu gebaut. Die Linux-Fassung startete
+  headless in Gründung, Testbau und Grabdemo. Chromium lud den
+  Webexport bis zur Spielansicht.
+- Ein Vergleich über 1.000 Ticks in der aktiven Gründungswelt ergab
+  p95 von 1,610 ms vorher und 1,613 ms mit den Änderungen auf dem
+  Linux-Entwicklungsrechner. Ein weiterer Lauf ergab 1,535 ms.
+  Der große Populationsbenchmark prüft den Testbau. Die Leistung
+  während der Grabphase auf dem iPhone SE 2020 bleibt zu prüfen.
+  [Testbefehle](TECHNOLOGY.md#prototyp-starten-und-prüfen)
+- Der Ausbau beschränkt sich weiter auf das untere Niveau des
+  volumetrischen Baus. Kontaktaktivierung und lokale Verstärkung
+  sind biologische Spielmodelle. Als nächster technischer Prüfschritt
+  steht die Nahansicht beim Graben auf dem Referenzgerät aus.
+  [Biologische Grundlagen](BIOLOGY.md#dezentraler-nestbau-nach-der-nestöffnung)
+
+## Fachliche Quellstruktur und Adaptergrenzen
 
 - Die Domäne liegt in den Fachpaketen Kolonie, Nahrungssuche und Nestbau.
   `domain/simulation/` verbindet ihre Regeln und enthält den Zustandsabzug
