@@ -16,7 +16,7 @@
 | R10 | Der Simulationskern ermöglicht individuelle biologische Zustände und Entwicklung. Das Rich Domain Model hat zunächst Vorrang gegenüber einem generischen ECS. Datenorientierte Verfahren müssen zur Fachlichkeit passen oder durch reproduzierbare Messungen begründet sein und die Kapselung erhalten. |
 
 | R11 | Der Spieler beobachtet die Kolonie, erkennt Probleme, ändert Körpermerkmale oder Verhaltensregeln und sieht deren Folgen. Einzelne Ameisen handeln grundsätzlich selbstständig. Entscheidungen beruhen auf eigener lokaler Wahrnehmung, Zustand und individuellem Gedächtnis. |
-| R12 | Räumliche Simulation eines erweiterbaren Baus. Drehbare Ansicht mit verschiebbarem Schnitt, einer feineren Oberfläche als das Domänenraster und primärer Touch-Bedienung auf dem iPhone im Querformat. |
+| R12 | Räumliche Simulation eines erweiterbaren Baus. Gerader Seitenquerschnitt eines flachen Baus mit gut sichtbaren Ameisen. Feinere Oberfläche als das Domänenraster. Primäre Touch-Bedienung auf dem iPhone im Querformat. |
 | R13 | Der Spieler kann Körpermerkmale und Verhaltensregeln gestalten. Anatomie und Physiologie beeinflussen tatsächliche Fähigkeiten, Bedürfnisse und verfügbare Sensoren und Aktionen. Biologische Fähigkeiten haben Kosten und Einschränkungen. |
 | R14 | Spielfreude hat Vorrang vor biologischem Realismus. Wo sie erhalten bleibt, wird Realismus im Rahmen des vertretbaren Entwicklungsaufwands angestrebt. |
 

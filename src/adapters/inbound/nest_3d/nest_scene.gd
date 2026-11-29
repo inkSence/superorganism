@@ -10,10 +10,10 @@ const TICK_SECONDS := 0.05
 
 var revision := -1
 var _extent := Vector3i.ONE
-var _slice := 8
-var _yaw := 0.58
-var _pitch := 0.37
-var _zoom := 15.0
+var _slice := 3
+var _front_offset := 0.49
+var _overview := true
+var _zoom := 12.0
 var _pan := Vector3.ZERO
 var _blend := 1.0
 var _tick := -1
@@ -62,7 +62,6 @@ func _ready() -> void:
 	_ants = Ants.new()
 	_root.add_child(_ants)
 	_make_props()
-	set_slice(_slice)
 	resized.connect(_update_camera)
 
 
@@ -80,7 +79,11 @@ func reset() -> void:
 
 func present_geometry(update: Dictionary) -> void:
 	revision = update.revision
-	_extent = update.size
+	if _extent != update.size:
+		_extent = update.size
+		_front_offset = 0.49 if is_shallow() else 0.0
+		_faces.set_shader_parameter("shallow", is_shallow())
+		overview()
 	for block: Dictionary in update.blocks:
 		var key: Vector3i = block.block
 		_blocks[key] = block
@@ -99,7 +102,7 @@ func present(view: Dictionary) -> void:
 	var poses: Array = view.workers.duplicate()
 	poses.append({
 		"id": -1, "position": Vector3(view.nursery_cell) + Vector3(0.47, 0, 0.25),
-		"heading": Vector3.FORWARD, "up": Vector3.UP, "activity": "rest",
+		"heading": Vector3.RIGHT, "up": Vector3.UP, "activity": "rest",
 		"cargo": -1, "moving": false, "size": 1.55,
 	})
 	_ants.present(poses, restored)
@@ -117,18 +120,18 @@ func _update_props() -> void:
 		var food: Dictionary = view.food[index]
 		_food[index].position = Vector3(food.cell) + Vector3.DOWN * 0.38
 		_food[index].scale = Vector3.ONE * (0.65 + float(food.stock) / 40.0)
-		_food[index].visible = food.cell.z <= _slice and food.stock > 0
+		_food[index].visible = food.cell.z < _cut_z() and food.stock > 0
 	for index: int in _brood.size():
-		_brood[index].visible = view.nursery_cell.z < _slice and index < view.nursery.stages.size()
+		_brood[index].visible = view.nursery_cell.z < _cut_z() and index < view.nursery.stages.size()
 		_brood[index].position = Vector3(view.nursery_cell) + Vector3((index % 3 - 1) * 0.21, -0.36, float(index) * 0.14)
 		if index < view.nursery.stages.size():
 			_brood[index].scale = Vector3.ONE * (0.55 if view.nursery.stages[index] == "egg" else 1.0)
 	_pile.position = Vector3(view.depot) + Vector3(0.36, -0.42, 0.23)
 	_pile.scale = Vector3.ONE * (0.45 + view.loose * 0.32)
-	_pile.visible = view.depot.z < _slice and view.loose > 0
+	_pile.visible = view.depot.z < _cut_z() and view.loose > 0
 	_mark.position = Vector3(view.mark) + Vector3(0, -0.52, -0.01)
 	# The marker is attached to the exposed underside of the marked voxel.
-	_mark.visible = view.mark.x >= 0 and view.mark.z <= _slice
+	_mark.visible = view.mark.x >= 0 and view.mark.z <= _cut_z()
 
 
 func present_trails(values: Dictionary) -> void:
@@ -143,42 +146,42 @@ func animate(delta: float, running: bool) -> void:
 		_last_draw_blend = _blend
 
 
+func is_shallow() -> bool:
+	return _extent.z <= 5
+
+
+func _cut_z() -> float:
+	return float(_slice) + _front_offset
+
+
 func set_slice(value: int) -> void:
-	_slice = value
-	_faces.set_shader_parameter("cut_z", float(_slice) + 0.002)
-	_cross_section.set_shader_parameter("cut_z", float(_slice) + 0.002)
-	_ants.cut_z = float(_slice)
+	_slice = clampi(value, 0, _extent.z - 1)
+	_faces.set_shader_parameter("cut_z", _cut_z() + 0.002)
+	_cross_section.set_shader_parameter("cut_z", _cut_z() + 0.002)
+	_ants.cut_z = _cut_z()
 	_last_draw_blend = -1.0
 	for key: Vector3i in _blocks:
 		_update_cap(key)
 	_update_props()
 	_draw_trail()
-	_update_camera()
 	slice_changed.emit(_slice)
 
 
-func focus_shaft() -> void:
-	_pan = Vector3(-1.15, -0.75, 0.0)
-	_yaw = 0.38
-	_pitch = 0.34
-	_zoom = 9.0
-	set_slice(7)
-
-
-func focus_nursery() -> void:
-	_pan = Vector3(1.0, -1.9, 0.0)
-	_yaw = 0.45
-	_pitch = 0.43
-	_zoom = 8.0
-	set_slice(13)
+func focus_at(cell: Vector3i, height: float, vertical_offset: float = 0.0) -> void:
+	_overview = false
+	_pan = Vector3(cell.x, cell.y + vertical_offset, 0.0) - _center()
+	_zoom = height
+	if not is_shallow():
+		set_slice(mini(cell.z + 1, _extent.z - 1))
+	_update_camera()
 
 
 func overview() -> void:
 	_pan = Vector3.ZERO
-	_yaw = 0.58
-	_pitch = 0.37
-	_zoom = 15.0
-	set_slice(8)
+	_overview = true
+	var default_slice := _extent.z - 2 if is_shallow() else 13
+	set_slice(default_slice)
+	_update_camera()
 
 
 func cancel_gestures() -> void:
@@ -195,10 +198,7 @@ func _gui_input(event: InputEvent) -> void:
 		else:
 			return
 	elif event is InputEventMouseMotion and _dragging and _touches.is_empty():
-		if event.shift_pressed or event.button_mask & (MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_MIDDLE):
-			_pan_by(event.relative)
-		else:
-			_orbit(event.relative)
+		_pan_by(event.relative)
 	elif event is InputEventScreenTouch:
 		if event.pressed:
 			_touches[event.index] = event.position
@@ -208,7 +208,7 @@ func _gui_input(event: InputEvent) -> void:
 		var old_position := _touches[event.index]
 		_touches[event.index] = event.position
 		if _touches.size() == 1:
-			_orbit(event.relative)
+			_pan_by(event.relative)
 		elif _touches.size() == 2:
 			for other: int in _touches:
 				if other == event.index:
@@ -223,31 +223,32 @@ func _gui_input(event: InputEvent) -> void:
 	accept_event()
 
 
-func _orbit(screen_delta: Vector2) -> void:
-	_yaw = clampf(_yaw - screen_delta.x * 0.009, -1.1, 1.1)
-	_pitch = clampf(_pitch + screen_delta.y * 0.008, -0.24, 0.92)
-	_update_camera()
-
-
 func _pan_by(screen_delta: Vector2) -> void:
 	if size.y == 0.0:
 		return
 	var scale_factor := _zoom / size.y
-	_pan += (-_camera.basis.x * screen_delta.x + _camera.basis.y * screen_delta.y) * scale_factor
-	_pan = _pan.clamp(Vector3(-10, -6, -6), Vector3(10, 6, 6))
+	_overview = false
+	_pan += Vector3(-screen_delta.x, screen_delta.y, 0.0) * scale_factor
+	var limits := _center()
+	_pan = _pan.clamp(-limits, limits)
 	_update_camera()
 
 
 func _zoom_by(factor: float) -> void:
+	_overview = false
 	_zoom = clampf(_zoom * factor, 2.2, 25.0)
 	_update_camera()
 
 
+func _center() -> Vector3:
+	return Vector3((_extent.x - 1) * 0.5, (_extent.y - 1) * 0.5, 0.0)
+
+
 func _update_camera() -> void:
-	var target := Vector3((_extent.x - 1) * 0.5, (_extent.y - 1) * 0.5, _slice - 0.9) + _pan
-	var axis := Vector3(sin(_yaw) * cos(_pitch), sin(_pitch), cos(_yaw) * cos(_pitch))
-	_camera.position = target + axis * 35.0
-	_camera.look_at(target)
+	if _overview:
+		var aspect := size.x / maxf(1.0, size.y)
+		_zoom = maxf(float(_extent.y) + 0.7, 17.1 / maxf(0.5, aspect))
+	_camera.position = _center() + _pan + Vector3.BACK * 35.0
 	_camera.size = _zoom
 	_last_draw_blend = -1.0
 
@@ -270,7 +271,7 @@ func _update_cap(key: Vector3i) -> void:
 	if cap == null:
 		cap = _surface_node(_cross_section)
 		_caps[key] = cap
-	cap.mesh = _builder.build(block, _slice)
+	cap.mesh = _builder.build(block, _slice, _front_offset)
 	cap.show()
 
 
@@ -279,7 +280,7 @@ func _draw_trail() -> void:
 		return
 	var shown: Array[Vector3i] = []
 	for cell: Vector3i in _trails:
-		if cell.z < _slice and _trails[cell] >= 0.055:
+		if float(cell.z) < _cut_z() and _trails[cell] >= 0.055:
 			shown.append(cell)
 	var batch := _trail.multimesh
 	if shown.size() > batch.instance_count:
@@ -289,7 +290,7 @@ func _draw_trail() -> void:
 		var cell := shown[index]
 		var radius := sqrt(float(_trails[cell])) * 0.23
 		batch.set_instance_transform(index, Transform3D(
-			Basis.from_scale(Vector3(radius, 0.025, radius)), Vector3(cell) + Vector3.DOWN * 0.38
+			Basis.from_scale(Vector3(radius, radius * 0.42, radius)), Vector3(cell) + Vector3.DOWN * 0.38
 		))
 
 

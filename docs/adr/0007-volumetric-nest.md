@@ -22,7 +22,9 @@ Ein Lesezugriff gibt Belegung und Revisionen in begrenzten Blöcken aus. Der
 Godot-Adapter erzeugt daraus feinere Dreiecksnetze mit gemeinsam
 berechneten Randpunkten. Die sichtbare Fläche nutzt im ersten Inkrement
 zwei Unterteilungen je Achse einer Zellfläche und begrenztes Relief.
-Schnitt und Zoom verändern die Präsentation. Ein Geländeumbau aktualisiert
+Eine feste orthografische Seitenkamera legt den Innenraum über einen
+vorderen Schnitt frei. Verschieben und Zoom verändern den Ausschnitt.
+Ein Geländeumbau aktualisiert
 die betroffenen Blöcke einschließlich der beim Meshing gelesenen Nachbarn.
 Der Spielstand enthält fachliche Geländeänderungen und Simulationszustände.
 Der Adapter kann die Oberfläche daraus erneut erzeugen.
@@ -35,7 +37,10 @@ die Spieloberfläche erreichbar und verwendet ihre bisherigen Spielstände.
 Der 3D-Bau nutzt einen separaten Spielstand. Eine Übersetzung gespeicherter
 2D-Kolonien erfordert Entscheidungen über Ganglage, Tiefe und Kontakte.
 
-Das erste Layout hat zwei Gänge und einen markierbaren Schacht. Zellgröße,
+Der Standardbau hat zwei sichtbare Gänge, maximal drei begehbare
+Tiefenzellen und einen markierbaren Schacht. Gespeicherte 3D-Bauten aus dem
+ersten Layout behalten ihre tiefere Geometrie und erhalten einen Schnittregler.
+Zellgröße,
 Blockgröße und Körperabstände sind Arbeitswerte des Prototyps. Weitere
 Grabstellen, Erdmaterialtypen und fließendere Lenkung können die räumlichen
 Regeln ausbauen. Webexport und das Geräteziel werden für 3D neu überprüft.

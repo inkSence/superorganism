@@ -7,15 +7,24 @@ const Nursery = preload("res://src/domain/nest_3d/nursery.gd")
 const FoodStock = preload("res://src/domain/colony/food_stock.gd")
 const BodyDesign = preload("res://src/domain/colony/body_design.gd")
 
-const DEPOT := Vector3i(10, 2, 12)
-const NURSERY := Vector3i(12, 2, 12)
-const SOURCE_CELLS: Array[Vector3i] = [Vector3i(9, 6, 7), Vector3i(9, 2, 15), Vector3i(7, 6, 7)]
-const SHAFT: Array[Vector3i] = [Vector3i(8, 4, 7), Vector3i(8, 5, 7)]
+const DEPOT := Vector3i(10, 2, 2)
+const NURSERY := Vector3i(12, 2, 2)
+const SOURCE_CELLS: Array[Vector3i] = [Vector3i(11, 6, 2), Vector3i(13, 2, 2), Vector3i(5, 6, 2)]
+const SHAFT: Array[Vector3i] = [Vector3i(8, 4, 3), Vector3i(8, 5, 3)]
+const LEGACY_DEPOT := Vector3i(10, 2, 12)
+const LEGACY_NURSERY := Vector3i(12, 2, 12)
+const LEGACY_SOURCES: Array[Vector3i] = [Vector3i(9, 6, 7), Vector3i(9, 2, 15), Vector3i(7, 6, 7)]
+const LEGACY_SHAFT: Array[Vector3i] = [Vector3i(8, 4, 7), Vector3i(8, 5, 7)]
 const INITIAL_WORKERS := 22
 const MAX_WORKERS := 1000
-const SAVE_SCHEMA := 1
+const SAVE_SCHEMA := 2
 
-var _terrain := Terrain.new()
+var _terrain: Terrain
+var _depot: Vector3i
+var _nursery_cell: Vector3i
+var _source_cells: Array[Vector3i]
+var _shaft: Array[Vector3i]
+var _schema: int
 var _trail := Trail.new()
 var _nursery: Nursery = Nursery.new()
 var _workers: Array[Worker] = []
@@ -34,14 +43,20 @@ var _shared := 0
 var _delivered := 0
 
 
-func _init(seed: int = 42, population: int = INITIAL_WORKERS) -> void:
+func _init(seed: int = 42, population: int = INITIAL_WORKERS, legacy: bool = false) -> void:
+	_terrain = Terrain.new(legacy)
+	_depot = LEGACY_DEPOT if legacy else DEPOT
+	_nursery_cell = LEGACY_NURSERY if legacy else NURSERY
+	_source_cells = LEGACY_SOURCES if legacy else SOURCE_CELLS
+	_shaft = LEGACY_SHAFT if legacy else SHAFT
+	_schema = 1 if legacy else SAVE_SCHEMA
 	_random.seed = seed
 	for index: int in clampi(population, 0, MAX_WORKERS):
-		_workers.append(Worker.new(index, _future_body, DEPOT))
+		_workers.append(Worker.new(index, _future_body, _depot))
 
 
 func set_marked(marked: bool) -> void:
-	_marked = marked and _terrain.revision() < SHAFT.size()
+	_marked = marked and _terrain.revision() < _shaft.size()
 
 
 func set_behavior(mode: int) -> void:
@@ -71,26 +86,26 @@ func step() -> void:
 		_finish_dig(worker)
 		_decide(worker)
 	for design: BodyDesign in _nursery.tick(_future_body, MAX_WORKERS - _workers.size()):
-		_workers.append(Worker.new(_workers.size(), design, DEPOT))
+		_workers.append(Worker.new(_workers.size(), design, _depot))
 
 
 func _finish_dig(worker: Worker) -> void:
 	var target := worker.take_finished_dig()
-	if not _marked or target == Terrain.NO_CELL or target != SHAFT[_terrain.revision()]:
+	if not _marked or target == Terrain.NO_CELL or target != _shaft[_terrain.revision()]:
 		return
 	if _terrain.excavate(worker.cell, target):
 		worker.lift_earth()
 		# Existing paths stay intact at this test site. Recompute the affected edges
 		# lazily after the soil face becomes a floor opening.
 		_walk_cache.clear()
-		if _terrain.revision() == SHAFT.size():
+		if _terrain.revision() == _shaft.size():
 			_marked = false
 
 
 func _decide(worker: Worker) -> void:
 	if not worker.available():
 		return
-	if worker.cell == DEPOT:
+	if worker.cell == _depot:
 		if worker.is_returning():
 			var delivery := worker.take_delivery()
 			match delivery.x:
@@ -111,7 +126,7 @@ func _decide(worker: Worker) -> void:
 			return
 	if worker.can_offer_sugar() and _share_nearby(worker):
 		return
-	var kind := SOURCE_CELLS.find(worker.cell)
+	var kind := _source_cells.find(worker.cell)
 	if kind >= 0 and worker.responds_to_food(kind) and worker.can_collect(_occupants[worker.cell].size() - 1) and _sources[kind].stock() > 0:
 		worker.collect(kind, _sources[kind])
 		return
@@ -120,7 +135,7 @@ func _decide(worker: Worker) -> void:
 	var options: Array[Vector3i] = _walk_cache[worker.cell]
 	var stimulus := _sense_target(worker)
 	if worker.wants_to_mine() and _marked and stimulus == worker.cell:
-		worker.dig(SHAFT[_terrain.revision()])
+		worker.dig(_shaft[_terrain.revision()])
 		return
 	var next := _step_toward(worker.cell, stimulus, options)
 	var scents := PackedFloat32Array()
@@ -154,13 +169,13 @@ func _sense_target(worker: Worker) -> Vector3i:
 	if worker.is_returning():
 		return Terrain.NO_CELL
 	if _marked and worker.wants_to_mine():
-		var stand := SHAFT[_terrain.revision()] + Vector3i.DOWN
+		var stand := _shaft[_terrain.revision()] + Vector3i.DOWN
 		if _can_sense(worker.cell, stand, 25):
 			return stand
 	var nearest := Terrain.NO_CELL
 	var nearest_distance := 10
-	for kind: int in SOURCE_CELLS.size():
-		var source := SOURCE_CELLS[kind]
+	for kind: int in _source_cells.size():
+		var source := _source_cells[kind]
 		var distance := (worker.cell - source).length_squared()
 		if (
 			(distance < nearest_distance or (distance == nearest_distance and kind == FoodStock.Kind.INSECT))
@@ -193,12 +208,12 @@ func read_view() -> Dictionary:
 	for worker: Worker in _workers:
 		poses.append(worker.read_pose())
 	var food: Array[Dictionary] = []
-	for index: int in SOURCE_CELLS.size():
-		food.append({"cell": SOURCE_CELLS[index], "kind": index, "stock": _sources[index].stock()})
+	for index: int in _source_cells.size():
+		food.append({"cell": _source_cells[index], "kind": index, "stock": _sources[index].stock()})
 	return {
-		"tick": _tick, "workers": poses, "food": food, "nursery": _nursery.read_view(), "nursery_cell": NURSERY,
-		"depot": DEPOT, "shared": _shared, "delivered": _delivered, "opened": _terrain.revision(),
-		"loose": _loose, "shaft": SHAFT.size(), "mark": SHAFT[_terrain.revision()] if _marked else Terrain.NO_CELL,
+		"shaft_base": _shaft[0], "tick": _tick, "workers": poses, "food": food, "nursery": _nursery.read_view(), "nursery_cell": _nursery_cell,
+		"depot": _depot, "shared": _shared, "delivered": _delivered, "opened": _terrain.revision(),
+		"loose": _loose, "shaft": _shaft.size(), "mark": _shaft[_terrain.revision()] if _marked else Terrain.NO_CELL,
 		"behavior": _behavior, "morphology": _future_body.mode,
 	}
 
@@ -211,7 +226,7 @@ func read_geometry(after: int) -> Dictionary:
 	var blocks: Array[Dictionary] = []
 	for block: Vector3i in _terrain.changed_blocks(after):
 		blocks.append(_terrain.read_block(block))
-	return {"size": Terrain.SIZE, "revision": _terrain.revision(), "blocks": blocks}
+	return {"size": _terrain.dimensions(), "revision": _terrain.revision(), "blocks": blocks}
 
 
 func capture() -> Dictionary:
@@ -222,7 +237,7 @@ func capture() -> Dictionary:
 	for source: FoodStock in _sources:
 		stock.append(source.stock())
 	return {
-		"schema": SAVE_SCHEMA, "tick": _tick, "random": _random.state, "marked": _marked,
+		"schema": _schema, "tick": _tick, "random": _random.state, "marked": _marked,
 		"opened": _terrain.openings(), "loose": _loose, "shared": _shared, "delivered": _delivered,
 		"behavior": _behavior, "morphology": _future_body.mode, "trails": _trail.read_values(),
 		"stock": stock, "nursery": _nursery.capture(), "workers": workers,
@@ -230,24 +245,24 @@ func capture() -> Dictionary:
 
 
 static func restore(data: Dictionary) -> RefCounted:
-	if data.get("schema") != SAVE_SCHEMA or not data.get("random") is int or not data.get("marked") is bool:
+	if data.get("schema") not in [1, SAVE_SCHEMA] or not data.get("random") is int or not data.get("marked") is bool:
 		return null
 	for key: String in ["tick", "loose", "shared", "delivered", "behavior"]:
 		if not data.get(key) is int or data[key] < 0:
 			return null
 	if data.behavior > 2 or not BodyDesign.accepts(data.get("morphology")):
 		return null
+	var world := new(42, 0, data.schema == 1)
 	if (
-		not data.get("opened") is Array or data.opened.size() > SHAFT.size()
-		or data.loose > data.opened.size() or (data.marked and data.opened.size() == SHAFT.size())
+		not data.get("opened") is Array or data.opened.size() > world._shaft.size()
+		or data.loose > data.opened.size() or (data.marked and data.opened.size() == world._shaft.size())
 		or not data.get("trails") is Dictionary or not data.get("nursery") is Dictionary
-		or not data.get("stock") is Array or data.stock.size() != SOURCE_CELLS.size()
+		or not data.get("stock") is Array or data.stock.size() != world._source_cells.size()
 		or not data.get("workers") is Array or data.workers.size() > MAX_WORKERS
 	):
 		return null
-	var world := new(42, 0)
 	for index: int in data.opened.size():
-		if data.opened[index] != SHAFT[index] or not world._terrain.excavate(SHAFT[index] + Vector3i.DOWN, SHAFT[index]):
+		if data.opened[index] != world._shaft[index] or not world._terrain.excavate(world._shaft[index] + Vector3i.DOWN, world._shaft[index]):
 			return null
 	var nursery: Nursery = Nursery.restore(data.nursery)
 	if nursery == null or not world._trail.restore(data.trails, world._terrain):
@@ -257,7 +272,7 @@ static func restore(data: Dictionary) -> RefCounted:
 	for record: Variant in data.workers:
 		if not record is Dictionary:
 			return null
-		var worker := Worker.restore(record, world._terrain, DEPOT)
+		var worker := Worker.restore(record, world._terrain, world._depot)
 		if worker == null or worker.id != world._workers.size():
 			return null
 		carried += int(worker.carries_earth())

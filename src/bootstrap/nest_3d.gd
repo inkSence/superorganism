@@ -16,6 +16,7 @@ var _scene: NestScene
 var _panel: VBoxContainer
 var _status: Label
 var _feedback: Label
+var _legacy_cut: VBoxContainer
 var _slice: HSlider
 var _pause: Button
 var _dig: Button
@@ -67,7 +68,9 @@ func _refresh(reset: bool = false) -> void:
 		_scene.reset()
 	var geometry := _session.read_geometry(_scene.revision)
 	if geometry.revision != _scene.revision:
+		_slice.max_value = geometry.size.z - 1
 		_scene.present_geometry(geometry)
+		_legacy_cut.visible = not _scene.is_shallow()
 	var view := _session.read_view()
 	_scene.present(view)
 	if reset or (_trails.button_pressed and view.tick - _last_trail_tick >= TRAIL_REFRESH_TICKS):
@@ -86,7 +89,6 @@ func _refresh(reset: bool = false) -> void:
 	_dig.set_pressed_no_signal(view.mark.x >= 0)
 	_behavior.select(view.behavior)
 	_body.select(view.morphology)
-	_slice.max_value = geometry.size.z - 1
 	if reset:
 		_reset_time(_foreground.active)
 
@@ -127,16 +129,19 @@ func _build_ui() -> void:
 	var presets := HBoxContainer.new()
 	_panel.add_child(presets)
 	_button("Bau", _scene.overview, presets)
-	_button("Schacht", _scene.focus_shaft, presets)
-	_button("Brut", _scene.focus_nursery, presets)
-	_label("Schnitttiefe")
+	_button("Schacht", _focus_shaft, presets)
+	_button("Brut", _focus_nursery, presets)
+	_legacy_cut = VBoxContainer.new()
+	_panel.add_child(_legacy_cut)
+	var cut_label := Label.new()
+	cut_label.text = "Schnitttiefe · alter Bau"
+	_legacy_cut.add_child(cut_label)
 	_slice = HSlider.new()
 	_slice.custom_minimum_size.y = 27.0
-	_slice.min_value = 2
+	_slice.min_value = 0
 	_slice.max_value = 17
 	_slice.step = 1
-	_slice.value = 8
-	_panel.add_child(_slice)
+	_legacy_cut.add_child(_slice)
 	_slice.value_changed.connect(func(value: float) -> void: _scene.set_slice(roundi(value)))
 	_scene.slice_changed.connect(func(value: int) -> void: _slice.set_value_no_signal(value))
 	_trails = CheckButton.new()
@@ -160,14 +165,22 @@ func _build_ui() -> void:
 	_pause = _button("Pause", _toggle_pause, time_controls)
 	_button("Neustart", _restart, time_controls)
 	_button("Zur 2D-Kolonie", legacy_requested.emit)
-	_feedback = _label("Ziehen dreht den Bau.\nMausrad oder Pinch zoomt.")
+	_feedback = _label("Ziehen verschiebt den Schnitt.\nMausrad oder Pinch zoomt.")
 	_feedback.add_theme_color_override("font_color", Color("#adbfaf"))
+
+
+func _focus_shaft() -> void:
+	_scene.focus_at(_session.read_view().shaft_base, 7.4, 0.9)
+
+
+func _focus_nursery() -> void:
+	_scene.focus_at(_session.read_view().nursery_cell, 4.3, 0.7)
 
 
 func _mark_shaft(marked: bool) -> void:
 	_session.set_marked(marked)
 	if marked:
-		_scene.focus_shaft()
+		_focus_shaft()
 	_refresh()
 
 
@@ -186,8 +199,8 @@ func _restart() -> void:
 	_session.start()
 	if _paused:
 		_toggle_pause()
-	_scene.overview()
 	_refresh(true)
+	_scene.overview()
 	_feedback.text = "Neuer 3D-Bau gestartet."
 
 

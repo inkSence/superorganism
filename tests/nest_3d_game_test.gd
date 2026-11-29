@@ -1,5 +1,6 @@
 extends SceneTree
 
+const World = preload("res://src/domain/nest_3d/nest_world.gd")
 const Game = preload("res://src/bootstrap/game_modes.tscn")
 
 var _failed := 0
@@ -25,14 +26,17 @@ func _run() -> void:
 	var radius: float = scene._camera.size
 	_touch(scene, 0, Vector2(180, 160))
 	_drag(scene, 0, Vector2(195, 152), Vector2(15, -8))
-	_expect(camera_position != scene._camera.position, "One finger orbits the volume")
+	_expect(camera_position != scene._camera.position, "One finger pans across the cut")
 	_touch(scene, 1, Vector2(250, 150))
 	_drag(scene, 1, Vector2(300, 160), Vector2(50, 10))
 	_expect(scene._camera.size < radius, "Pinch zoom works on the 3D scene")
-	nest._slice.value = 12
-	_expect(scene._slice == 12, "Changing the cut updates the adapter while paused")
+	_expect(scene._camera.basis.is_equal_approx(Basis.IDENTITY), "The camera stays perpendicular to the side during touch input")
+	_expect(scene._slice == 3 and not nest._legacy_cut.visible, "The standard cut exposes all three air layers without a depth selector")
+	var ants: MultiMesh = scene._ants._body[0]
+	_expect(ants.visible_instance_count == nest._session.read_view().workers.size() + 1,
+		"The side cut includes every worker and the queen")
 	nest._mark_shaft(true)
-	_expect(scene._slice == 7, "The construction action focuses the shaft cut")
+	_expect(scene._camera.size < radius and scene._slice == 3, "The construction action zooms in without changing the cut")
 	for tick: int in 180:
 		nest._session.step()
 	nest._refresh()
@@ -45,6 +49,13 @@ func _run() -> void:
 	game._legacy._view.spatial_requested.emit()
 	await _frames()
 	_expect(nest.visible and nest._session.read_view().tick == finished_tick, "Switching back preserves the paused 3D world")
+	nest._session._world = World.new(42, 22, true)
+	nest._refresh(true)
+	_expect(nest._legacy_cut.visible and nest._slice.value == 13, "A deep-layout save opens with a depth selector")
+	nest._slice.value = 7
+	_expect(scene._slice == 7, "Older maps can expose another layer in the side view")
+	nest._restart()
+	_expect(not nest._legacy_cut.visible and scene._slice == 3, "Restart returns to the shallow side cut")
 	if _failed == 0:
 		print("3D game entry and observation tests passed.")
 	quit(0 if _failed == 0 else 1)

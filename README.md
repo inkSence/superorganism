@@ -5,12 +5,14 @@ Superorganism ist ein biologisch inspiriertes Simulations- und Strategiespiel
 und verändert Körpermerkmale oder Verhaltensregeln. Die Ameisen handeln
 selbstständig. [Spielvision](docs/VISION.md)
 
-**Projektstand** · Das Spiel startet im räumlichen Testbau. Mit **Schacht
-graben** lässt du Arbeiterinnen zwei zunächst getrennte Gänge verbinden.
-**Bau**, **Schacht** und **Brut** setzen die Kamera, der Schieberegler versetzt
-den Schnitt. Ziehen dreht die Ansicht, Mausrad oder Pinch zoomt. Die
-bisherige vollständige Querschnitt-Kolonie und ihre Spielstände sind über
-**Zur 2D-Kolonie** erreichbar. [Entwicklungsstand](docs/DEVELOPMENT_STATUS.md)
+**Projektstand** · Das Spiel startet mit einem geraden Seitenquerschnitt
+durch den räumlichen Testbau. Mit **Schacht graben** lässt du Arbeiterinnen
+zwei übereinanderliegende Gänge verbinden. **Bau**, **Schacht** und **Brut**
+setzen die Kamera. Ziehen verschiebt die Ansicht, Mausrad oder Pinch zoomt.
+Ältere 3D-Spielstände öffnen ihren bisherigen Bau mit einem Tiefenregler.
+**Neustart** öffnet das neue, flache Layout. **Zur 2D-Kolonie** öffnet die
+bisherige 2D-Version und ihre Spielstände.
+[Entwicklungsstand](docs/DEVELOPMENT_STATUS.md)
 
 Entwickelt wird auf Linux mit Godot 4 und typisiertem GDScript. Der technische
 Prototyp soll auf Linux und als Webexport in Safari auf dem iPhone SE 2020

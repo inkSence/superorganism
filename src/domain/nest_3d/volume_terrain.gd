@@ -1,6 +1,7 @@
 extends RefCounted
 
-const SIZE := Vector3i(20, 10, 18)
+const SIZE := Vector3i(20, 10, 5)
+const LEGACY_SIZE := Vector3i(20, 10, 18)
 const BLOCK_SIZE := 6
 const BODY_RADIUS := 0.32
 const NO_CELL := Vector3i(-1, -1, -1)
@@ -15,12 +16,21 @@ const DIAGONALS: Array[Vector3i] = [
 ]
 
 # Revision zero is the seeded test layout. Each later revision adds one excavation.
+var _size: Vector3i
 var _opened: Array[Vector3i] = []
 var _openings: Dictionary[Vector3i, bool] = {}
 
 
+func _init(legacy: bool = false) -> void:
+	_size = LEGACY_SIZE if legacy else SIZE
+
+
+func dimensions() -> Vector3i:
+	return _size
+
+
 func inside(cell: Vector3i) -> bool:
-	return cell.x >= 0 and cell.y >= 0 and cell.z >= 0 and cell.x < SIZE.x and cell.y < SIZE.y and cell.z < SIZE.z
+	return cell.x >= 0 and cell.y >= 0 and cell.z >= 0 and cell.x < _size.x and cell.y < _size.y and cell.z < _size.z
 
 
 func is_air(cell: Vector3i) -> bool:
@@ -33,8 +43,8 @@ func is_earth(cell: Vector3i) -> bool:
 
 func can_excavate(stand: Vector3i, target: Vector3i) -> bool:
 	return (
-		target.y < SIZE.y - 1 and target.y > 0
-		and target.x > 0 and target.x < SIZE.x - 1 and target.z > 0 and target.z < SIZE.z - 1
+		target.y < _size.y - 1 and target.y > 0
+		and target.x > 0 and target.x < _size.x - 1 and target.z > 0 and target.z < _size.z - 1
 		and is_earth(target) and (target - stand).length_squared() == 1
 		and is_air(stand) and support_at(stand) != Vector3i.ZERO
 	)
@@ -129,7 +139,7 @@ func openings() -> Array[Vector3i]:
 func changed_blocks(after: int) -> Array[Vector3i]:
 	var result: Array[Vector3i] = []
 	if after < 0:
-		var counts := _block_of(SIZE - Vector3i.ONE) + Vector3i.ONE
+		var counts := _block_of(_size - Vector3i.ONE) + Vector3i.ONE
 		for z: int in counts.z:
 			for y: int in counts.y:
 				for x: int in counts.x:
@@ -152,7 +162,7 @@ func changed_blocks(after: int) -> Array[Vector3i]:
 
 func read_block(block: Vector3i) -> Dictionary:
 	var origin := block * BLOCK_SIZE
-	var extent := (SIZE - origin).min(Vector3i.ONE * BLOCK_SIZE)
+	var extent := (_size - origin).min(Vector3i.ONE * BLOCK_SIZE)
 	var samples := extent + Vector3i.ONE * 2
 	var earth := PackedByteArray()
 	earth.resize(samples.x * samples.y * samples.z)
@@ -169,7 +179,18 @@ static func _block_of(cell: Vector3i) -> Vector3i:
 	return cell / BLOCK_SIZE
 
 
-static func _initial_air(cell: Vector3i) -> bool:
+func _initial_air(cell: Vector3i) -> bool:
+	if _size == LEGACY_SIZE:
+		return _legacy_air(cell)
+	if cell.z < 1 or cell.z > 3:
+		return false
+	var upper := cell.y in [6, 7] and cell.x >= 2 and cell.x <= 17
+	var lower := cell.y in [2, 3] and cell.x >= 2 and cell.x <= 17
+	var nursery := cell.y == 4 and cell.x >= 11 and cell.x <= 14
+	return upper or lower or nursery
+
+
+static func _legacy_air(cell: Vector3i) -> bool:
 	var upper := cell.y in [6, 7] and cell.x >= 2 and cell.x <= 17 and cell.z >= 7 and cell.z <= 9
 	var shaft_approach := cell.y in [2, 3] and cell.x >= 8 and cell.x <= 10 and cell.z >= 2 and cell.z <= 16
 	var chamber := cell.y in [2, 3] and cell.x >= 8 and cell.x <= 14 and cell.z >= 9 and cell.z <= 14

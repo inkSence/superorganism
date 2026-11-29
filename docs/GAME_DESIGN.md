@@ -33,11 +33,11 @@ begonnener Brut.
 
 ## Darstellung und Bedienung
 
-Die Welt besteht aus einem räumlichen Bau. Ein verschiebbarer Schnitt
-legt den Innenraum frei. Die Kamera lässt sich drehen, verschieben und
-stufenlos zoomen. Touch im iPhone-Querformat ist die primäre Eingabe.
-Im ersten 3D-Layout verbindet ein markierter Schacht einen unteren
-Gang mit einem quer darüber verlaufenden Gang. Arbeiterinnen tragen
+Eine orthografische Seitenkamera zeigt den Innenraum des räumlichen Baus
+im Querschnitt. Die Gänge sind bis zu drei Zellen tief und vor einer helleren
+Rückwand sichtbar. Ziehen verschiebt den Ausschnitt, Mausrad und Pinch zoomen.
+Touch im iPhone-Querformat ist die primäre Eingabe.
+Ein markierter Schacht verbindet zwei übereinanderliegende Gänge. Arbeiterinnen tragen
 beide Erdschichten einzeln ab und bringen die Erde in die Kammer.
 Beim Durchbruch erreichen sie Honigtau und Insektenstücke. Nektar ist
 bereits im unteren Gang zugänglich. Nektar und Honigtau übernehmen auch

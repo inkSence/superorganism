@@ -23,24 +23,31 @@ func _initialize() -> void:
 func _check_volume_and_mesh() -> void:
 	var terrain := Terrain.new()
 	var trail := Trail.new()
-	var lower := Vector3i(8, 3, 7)
-	var upper := Vector3i(8, 6, 7)
+	var lower := Vector3i(8, 3, 3)
+	var upper := Vector3i(8, 6, 3)
 	var above_lower := lower + Vector3i.UP
 	var below_upper := upper + Vector3i.DOWN
-	var dirty_upper_block := Vector3i(1, 1, 1)
+	var dirty_upper_block := Vector3i(1, 1, 0)
 	var mesher := Mesher.new()
-	_expect(not _reachable(terrain, lower, upper), "Crossing tunnels are initially disconnected")
+	_expect(terrain.dimensions().z == 5, "The default volume has three walkable depth layers and two soil walls")
+	_expect(terrain.neighbors(Vector3i(13, 2, 2)).has(Vector3i(13, 2, 3)), "Workers can still move in depth")
+	_expect(not _reachable(terrain, lower, upper), "Overhead galleries are initially disconnected")
 	_expect(not terrain.clear_contact(lower, upper), "The earth suppresses straight-line contact")
 	_expect(not terrain.excavate(lower, below_upper), "Excavation only reaches an adjacent face")
 	_expect(not terrain.excavate(lower, lower), "Existing air cannot be excavated")
-	_expect(terrain.changed_blocks(-1).size() == 24, "Initial state exposes the complete chunk layout")
+	_expect(terrain.changed_blocks(-1).size() == 8, "Initial state exposes the complete chunk layout")
 	var first := mesher.build(terrain.read_block(Vector3i(0, 1, 0)))
 	var second := mesher.build(terrain.read_block(Vector3i(1, 1, 0)))
 	var first_joint := _edge_vertices(first, 5.5)
 	var second_joint := _edge_vertices(second, 5.5)
 	_expect(not first_joint.is_empty() and first_joint == second_joint, "Neighboring chunks generate identical seam vertices")
 	_expect(Mesher.SUBDIVISIONS > 1, "The surface subdivides each domain face")
-	var cap_before := _triangle_count(mesher.build(terrain.read_block(Vector3i(1, 0, 1)), 7))
+	var cap := mesher.build(terrain.read_block(Vector3i(1, 0, 0)), 3, 0.49)
+	var cap_before := _triangle_count(cap)
+	for vertex: Vector3 in cap.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		if not is_equal_approx(vertex.z, 3.49):
+			_expect(false, "Cut vertices stay in front of the workers and behind the removed front wall")
+			break
 	trail.deposit(lower)
 	trail.deposit(lower)
 	for iteration: int in 8:
@@ -54,7 +61,7 @@ func _check_volume_and_mesh() -> void:
 	_expect(_reachable(terrain, lower, upper) and terrain.clear_contact(lower, upper), "The shaft connects the gangways in 3D")
 	_expect(dirty_upper_block in terrain.changed_blocks(1) and terrain.changed_blocks(2).is_empty(), "Only affected blocks and their halos are invalidated")
 	_expect(terrain.changed_blocks(0).size() < terrain.changed_blocks(-1).size(), "Excavation does not invalidate the whole terrain")
-	var cap_after := _triangle_count(mesher.build(terrain.read_block(Vector3i(1, 0, 1)), 7))
+	var cap_after := _triangle_count(mesher.build(terrain.read_block(Vector3i(1, 0, 0)), 3, 0.49))
 	_expect(cap_before - cap_after == 2 * Mesher.SUBDIVISIONS * Mesher.SUBDIVISIONS * 2, "The rendered cut removes exactly the excavated faces")
 	for iteration: int in 8:
 		trail.deposit(lower)
@@ -73,7 +80,7 @@ func _check_simulation() -> void:
 		var before := world.read_view()
 		_expect(before.opened == 0 and before.delivered > 0, "Nectar is collected before marking construction")
 		_expect(before.workers.all(func(pose: Dictionary) -> bool: return pose.position.y < 4.0), "The upper level is inaccessible before digging")
-		_expect(world.read_trails().keys().all(func(cell: Vector3i) -> bool: return cell.y < 4), "The trail stays in the lower level")
+		_expect(world.read_trails().keys().all(func(cell: Vector3i) -> bool: return cell.y < 5), "The trail stays in the lower level")
 		world.set_marked(true)
 		var crossed := false
 		var saw_soil_carrier := false
@@ -125,6 +132,14 @@ func _check_persistence() -> void:
 		session.step()
 		loaded.step()
 	_expect(session._world.capture() == loaded._world.capture(), "The same state resumes deterministically")
+	var legacy := World.new(42, 22, true)
+	legacy.set_marked(true)
+	for tick: int in 120:
+		legacy.step()
+	var old_state := legacy.capture()
+	_expect(old_state.schema == 1 and old_state.opened.size() == 2, "The old layout save fixture includes excavated tunnels")
+	var old_world := World.restore(old_state)
+	_expect(old_world != null and old_world.capture() == old_state, "Existing deep nest saves retain their original map and worker paths")
 	state.loose = -1
 	_expect(World.restore(state) == null, "Impossible soil totals are rejected")
 	DirAccess.remove_absolute(file_path)

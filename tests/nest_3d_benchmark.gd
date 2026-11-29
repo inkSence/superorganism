@@ -72,7 +72,6 @@ func _render() -> void:
 func _measure_render(mode: Control, count: int) -> void:
 	mode._session._world = World.new(42, count)
 	mode._scene.overview()
-	mode._scene.set_slice(17)
 	mode._session.set_marked(true)
 	mode._refresh(true)
 	await create_timer(1.8).timeout

@@ -1,38 +1,34 @@
 # Entwicklungsstand
 
-## Aktuell · Räumlicher Testbau
+## Aktuell · Räumlicher Bau im Seitenquerschnitt
 
-- Der Standardstart öffnet eine spielbare 3D-Kolonie. Oberer und unterer Gang
-  bleiben getrennt, bis Arbeiterinnen nach **Schacht graben** zwei Erdblöcke
-  lösen. Der offene Schacht ist begehbar und der Erdaushub wird zur Brutkammer
-  getragen. Schnitt, Rotation, Verschieben, Zoom und Pheromonansicht sind
-  verfügbar. **Zur 2D-Kolonie** öffnet die bisherige Version.
-- Der Testbau hat 20 × 10 × 18 Domänenzellen, in Blöcke mit bis zu 6 Zellen
-  Kantenlänge geteilt. Jede Zellfläche erhält in der Darstellung acht
-  Dreiecke und begrenztes Relief. Eine Grabung erzeugt nur betroffene
-  Block-Meshes neu. Der gesonderte 3D-Spielstand enthält Änderungen und
-  fachlichen Zustand. Beim Laden entsteht die Geometrie daraus neu.
-- Arbeiterinnen sammeln Nektar, Honigtau und Insektenstücke. Zielreize und
-  Kontakte sind lokal. Tests mit den Seeds 17, 42 und 73 beobachteten bei
-  1.500 Ticks 87/92/98 gelieferte Einheiten, 21/24/29 direkte Zuckertransfers
-  und 2/5/12 neu geschlüpfte Arbeiterinnen. Geprüft sind geschlossene und
-  offene Verbindung, Duftdiffusion, Körperfreiheit, Erdebilanz, gemeinsame
-  Mesh-Ränder und deterministisches Fortsetzen nach dem Laden.
-- 16 Headless-Tests, die strikten Biologieexperimente und der bisherige
-  Technikbenchmark bestanden. Der normale 3D-Einstieg lief mit dem
-  Linux-Grafiktreiber. Der Webexport lief in Chromium mit Schachtgrabung,
-  Zwei-Finger-Zoom sowie Speichern und Laden über IndexedDB.
-- Im 3D-Headless-Benchmark auf Linux brauchte ein Tick mit 1.000 Arbeiterinnen
-  im 95. Perzentil 10,7 bis 11,2 ms. Der Mesh-Neuaufbau nach einer Grabung
-  dauerte je nach Test 4,5 bis 8,1 ms ohne Renderzeit.
-- Im dreisekündigen Linux-Grafikvergleich bei 960 × 540 auf Intel UHD 620
-  stieg die Rate bei 1.000 Arbeiterinnen mit vereinfachten Modellen in der
-  Übersicht von 26,5 auf 85,9 FPS. Im optimierten Lauf lag die Bildzeit im
-  95. Perzentil bei 27,6 ms, und alle 60 geplanten Ticks wurden verarbeitet.
-  Der dokumentierte Grafikbenchmark wiederholte den optimierten Lauf mit
-  88,3 FPS und 25,8 ms im 95. Perzentil.
-  Die Nahansicht kleiner Gruppen verwendet weiterhin gegliederte Modelle.
-  Die Abnahme auf dem iPhone SE 2020 ist ein eigener Messlauf.
+- Der Standardbau hat 20 × 10 × 5 Domänenzellen. Drei Tiefenzellen liegen
+  zwischen Vorder- und Rückwand. Die orthografische Kamera zeigt beide
+  Gänge von der Seite. Helleres Erdreich hinter den Gängen hebt die
+  Arbeiterinnen ab. Ziehen verschiebt den Ausschnitt, Mausrad oder Pinch
+  zoomt. **Schacht** und **Brut** öffnen Nahansichten.
+- Unterer und oberer Gang bleiben getrennt, bis Arbeiterinnen nach
+  **Schacht graben** zwei Erdblöcke lösen. Die Front des Schachts ist
+  einsehbar. Die Domäne behält Tiefenbewegung, Kollisionen und lokale
+  Diffusion. Die Darstellung unterteilt die Zellflächen in feinere
+  Dreiecke und aktualisiert nur die betroffenen Gelände-Meshes.
+- Frühere 3D-Spielstände laden ihre ursprüngliche Geometrie mit einem
+  Tiefenregler in derselben Seitenkamera. **Neustart** öffnet den flachen
+  Bau. **Zur 2D-Kolonie** führt zur bisherigen 2D-Version.
+- Für die Seeds 17, 42 und 73 öffnete sich der Schacht in Tick 156/161/161.
+  Nach 1.500 Ticks lieferten die Arbeiterinnen 132/110/125 Einheiten Nahrung,
+  teilten 38/33/36 Portionen Zucker direkt und zogen 5/6/5 Arbeiterinnen auf.
+  Die Tests prüfen unter anderem den offenen Schacht, den Duftpfad, die
+  Erdbilanz, beide 3D-Spielstandformate und deterministisches Fortsetzen.
+- Alle 16 Headless-Tests bestanden. Im Webexport unter Chromium wurden
+  der Start im Seitenquerschnitt, die Schachtgrabung, Zwei-Finger-Zoom und
+  lokales Speichern und Laden geprüft.
+- Im Linux-Grafiktest erschienen Arbeiterinnen in der Übersicht, beim
+  Klettern im offenen Schacht und in der Brutkammer. Im Messlauf mit 1.000
+  Arbeiterinnen bei 960 × 540 auf Intel UHD 620 lief der flache Bau bei 86,5
+  FPS, 26,9 ms Bildzeit im 95. Perzentil und 60 von 60 geplanten Ticks.
+  Der separate Headless-Lauf ergab 15,53 ms pro Tick im 95. Perzentil.
+  Die Abnahme in Safari auf dem iPhone SE 2020 steht aus.
   [Messaufrufe](TECHNOLOGY.md#prototyp-starten-und-prüfen)
 
 ## Bisheriger Querschnitt · 2D

@@ -1,6 +1,6 @@
 extends Node3D
 
-var cut_z := 8.0
+var cut_z := 3.49
 var _previous: Dictionary[int, Dictionary] = {}
 var _current: Dictionary[int, Dictionary] = {}
 var _body: Array[MultiMesh] = []
@@ -64,8 +64,8 @@ func draw(blend: float, animate: bool, camera: Camera3D, ant_pixels: float) -> v
 		var second := _pose_basis(item)
 		var basis := first.slerp(second, blend)
 		var point: Vector3 = before.position.lerp(item.position, blend)
-		var pose := Transform3D(basis, point - basis.y * 0.28)
-		var size_factor := float(item.get("size", 1.12 if item.get("body", 0) == 1 else 1.0))
+		var size_factor := float(item.get("size", 1.23 if item.get("body", 0) == 1 else 1.12))
+		var pose := Transform3D(basis, point - basis.y * (0.46 - size_factor * 0.19))
 		pose.basis = pose.basis.scaled(Vector3.ONE * size_factor)
 		if detailed:
 			_draw_detail(index, pose, item, before, blend, animate)

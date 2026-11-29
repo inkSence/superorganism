@@ -6,7 +6,7 @@ const FACES: Array[Vector3i] = [
 ]
 
 
-func build(block: Dictionary, slice: int = -1) -> ArrayMesh:
+func build(block: Dictionary, slice: int = -1, front_offset: float = 0.0) -> ArrayMesh:
 	var origin: Vector3i = block.origin
 	var extent: Vector3i = block.extent
 	var samples := extent + Vector3i.ONE * 2
@@ -33,7 +33,7 @@ func build(block: Dictionary, slice: int = -1) -> ArrayMesh:
 					elif _solid(cell + side, samples, filled):
 						continue
 					var normal := Vector3(side)
-					var center := Vector3(origin + cell) + (Vector3.ZERO if slice_enabled else normal * 0.5)
+					var center := Vector3(origin + cell) + (Vector3.BACK * front_offset if slice_enabled else normal * 0.5)
 					var u := Vector3.UP.cross(normal) if not is_equal_approx(absf(normal.y), 1.0) else Vector3.RIGHT
 					var v := normal.cross(u)
 					var first := vertices.size()
@@ -43,7 +43,7 @@ func build(block: Dictionary, slice: int = -1) -> ArrayMesh:
 							if not displacements.has(point):
 								displacements[point] = _displacement(point, origin, samples, filled)
 							var offset: Vector3 = displacements[point]
-							vertices.append(point + offset)
+							vertices.append(point + (Vector3(offset.x, offset.y, 0) if slice_enabled else offset))
 							normals.append(normal if slice_enabled else (normal - offset * 3.0).normalized())
 					var width := SUBDIVISIONS + 1
 					for row: int in SUBDIVISIONS:
