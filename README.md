@@ -13,8 +13,9 @@ unteren Startbereich bis zur Honigtaupflanze an der Oberfläche.
 Mit **Schacht graben** lässt du Arbeiterinnen eine zweite Verbindung
 zwischen den Ebenen in vier kleinen Grabungsschritten öffnen. **Bau**, **Schacht** und **Brut**
 setzen die Kamera. Ziehen verschiebt die Ansicht, Mausrad oder Pinch zoomt.
-Oberhalb des Querschnitts stehen **Arbeiterinnen**, **Zuckervorrat** und
-**Brut**. Der Zuckervorrat zeigt die aktuell im Nest gelagerten Einheiten.
+Oberhalb des Querschnitts stehen **Arbeiterinnen**, **Zuckervorrat**, **Brut**,
+**Eiweißvorrat**, **Futterweitergaben** und **Geschlüpft** in einer Reihe.
+Die Vorräte zeigen die aktuell im Nest gelagerten Einheiten.
 Die Farblegende für Nektar, Honigtau, Insekt und Pheromonspur steht unten
 links unter dem Querschnitt. Der Schalter neben **Pheromonspur** blendet
 die mintfarbene Duftspur ein oder aus.

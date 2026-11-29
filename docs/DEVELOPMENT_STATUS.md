@@ -2,12 +2,12 @@
 
 ## Aktuell · Räumlicher Bau im Seitenquerschnitt
 
-- Über dem 3D-Querschnitt zeigen drei Kacheln im Stil der 2D-Kolonie die
-  Arbeiterinnen, den aktuellen Zuckervorrat und die Brut. In der 2D-Kolonie
-  heißt die kumulierte Zuckermenge bei der Rückkehr ins Nest
-  **Zucker eingetragen**. `nest_3d_game`, `colony_view` und `colony_game`
-  sind bestanden. Beide Ansichten wurden im Linux-Spiel bei 960 × 540
-  geprüft.
+- Über dem 3D-Querschnitt stehen sechs Kacheln für Arbeiterinnen,
+  Zuckervorrat, Brut, Eiweißvorrat, Futterweitergaben und geschlüpfte
+  Arbeiterinnen. `nest_3d_game` prüft die Werte und die Position aller
+  sechs Kacheln. Die Reihe wurde im Linux-Spiel bei 960 × 540 geprüft.
+  In der 2D-Kolonie heißt die kumulierte Zuckermenge bei der Rückkehr
+  ins Nest **Zucker eingetragen**.
 - Nektar, Honigtau, Insekt und Pheromonspur stehen mit Farbmarken unten
   links unter dem 3D-Querschnitt. Der Schalter für die Spur sitzt direkt
   neben ihrem Legendeneintrag. Der Test `nest_3d_game` prüft Position und

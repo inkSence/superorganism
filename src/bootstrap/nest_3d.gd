@@ -19,7 +19,9 @@ var _panel: VBoxContainer
 var _workers_metric: ColonyMetric
 var _sugar_metric: ColonyMetric
 var _brood_metric: ColonyMetric
-var _status: Label
+var _protein_metric: ColonyMetric
+var _sharing_metric: ColonyMetric
+var _hatched_metric: ColonyMetric
 var _feedback: Label
 var _legacy_cut: VBoxContainer
 var _slice: HSlider
@@ -84,7 +86,9 @@ func _refresh(reset: bool = false) -> void:
 	_workers_metric.value.text = str(view.workers.size())
 	_sugar_metric.value.text = str(view.nursery.sugar)
 	_brood_metric.value.text = str(view.nursery.stages.size())
-	_status.text = "Eiweißvorrat: %d\nFutterweitergaben: %d\nGeschlüpft: %d" % [view.nursery.protein, view.shared, view.nursery.grown]
+	_protein_metric.value.text = str(view.nursery.protein)
+	_sharing_metric.value.text = str(view.shared)
+	_hatched_metric.value.text = str(view.nursery.grown)
 	_dig.disabled = view.opened == view.shaft
 	if _dig.disabled:
 		_dig.text = "Schacht offen · Erde %d" % view.loose
@@ -134,7 +138,6 @@ func _build_ui() -> void:
 
 	var title := _label("Superorganism")
 	title.add_theme_font_size_override("font_size", 23)
-	_status = _label("")
 	_dig = _button("Schacht graben", Callable())
 	_dig.toggle_mode = true
 	_dig.toggled.connect(_mark_shaft)
@@ -273,7 +276,10 @@ func _build_metrics(parent: VBoxContainer) -> void:
 	_workers_metric = ColonyMetric.new("Arbeiterinnen", "workers")
 	_sugar_metric = ColonyMetric.new("Zuckervorrat", "reserve", ColonyMetric.ACCENT)
 	_brood_metric = ColonyMetric.new("Brut", "brood")
-	for tile: ColonyMetric in [_workers_metric, _sugar_metric, _brood_metric]:
+	_protein_metric = ColonyMetric.new("Eiweißvorrat", "protein", ColonyMetric.ACCENT)
+	_sharing_metric = ColonyMetric.new("Futterweitergaben", "sharing")
+	_hatched_metric = ColonyMetric.new("Geschlüpft", "hatched")
+	for tile: ColonyMetric in [_workers_metric, _sugar_metric, _brood_metric, _protein_metric, _sharing_metric, _hatched_metric]:
 		row.add_child(tile)
 
 

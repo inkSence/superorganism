@@ -102,17 +102,16 @@ func _run() -> void:
 
 func _check_colony_metrics(nest: Control) -> void:
 	var view: Dictionary = nest._session.read_view()
-	_expect(nest._workers_metric.caption.text == "Arbeiterinnen"
-		and nest._sugar_metric.caption.text == "Zuckervorrat" and nest._brood_metric.caption.text == "Brut",
-		"The three colony tiles have the expected captions")
-	_expect(nest._workers_metric.value.text == str(view.workers.size())
-		and nest._sugar_metric.value.text == str(view.nursery.sugar)
-		and nest._brood_metric.value.text == str(view.nursery.stages.size()),
-		"The tiles show the current worker count, stored sugar and active brood")
 	var row: Control = nest._workers_metric.get_parent()
-	_expect(row.get_child(1) == nest._sugar_metric and row.get_child(2) == nest._brood_metric
-		and row.get_global_rect().end.y <= nest._scene.get_global_rect().position.y,
-		"The tiles appear in order above the 3D cut")
+	var captions := ["Arbeiterinnen", "Zuckervorrat", "Brut", "Eiweißvorrat", "Futterweitergaben", "Geschlüpft"]
+	var values := [view.workers.size(), view.nursery.sugar, view.nursery.stages.size(), view.nursery.protein, view.shared, view.nursery.grown]
+	var scene_rect: Rect2 = nest._scene.get_global_rect()
+	_expect(row.get_child_count() == captions.size() and row.get_global_rect().end.y <= scene_rect.position.y
+		and row.get_global_rect().end.x <= scene_rect.end.x, "All six tiles fit in the row above the 3D cut")
+	for index: int in mini(row.get_child_count(), captions.size()):
+		var tile: PanelContainer = row.get_child(index)
+		_expect(tile.caption.text == captions[index] and tile.value.text == str(values[index]),
+			"The %s tile matches the current colony state" % captions[index])
 
 
 func _check_map_legend(nest: Control) -> void:
