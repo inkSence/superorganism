@@ -15,9 +15,10 @@ const INK := Color("#eeeadc")
 const MUTED := Color("#bdbfae")
 const ACCENT := Color("#edc483")
 const FoodSourceArt := preload("res://src/adapters/inbound/food_source_art.gd")
-const NECTAR := FoodSourceArt.NECTAR_COLOR
-const HONEYDEW := FoodSourceArt.HONEYDEW_COLOR
-const INSECT := Color("#d98c77")
+const MapLegend := preload("res://src/adapters/inbound/map_legend.gd")
+const NECTAR := MapLegend.NECTAR
+const HONEYDEW := MapLegend.HONEYDEW
+const INSECT := MapLegend.INSECT
 const MINT := Color("#8ccea4")
 const EMPTY_RETURN := Color("#9ec9ed")
 const SUPPLY_DEFICIT := Color("#efaa92")
@@ -208,17 +209,17 @@ func _build_observation(layout: HBoxContainer) -> void:
 	_map_legend = HBoxContainer.new()
 	_map_legend.add_theme_constant_override("separation", 14)
 	observation.add_child(_map_legend)
-	_add_legend_item(_map_legend, "Bau", ACCENT)
-	_food_legend = _add_legend_item(_map_legend, "Futter", NECTAR)
+	MapLegend.add_item(_map_legend, "Bau", ACCENT)
+	_food_legend = MapLegend.add_item(_map_legend, "Futter", NECTAR)
 	_diet_legend = [
-		_add_legend_item(_map_legend, "Nektar", NECTAR),
-		_add_legend_item(_map_legend, "Honigtau", HONEYDEW),
-		_add_legend_item(_map_legend, "Insekt", INSECT),
+		MapLegend.add_item(_map_legend, "Nektar", NECTAR),
+		MapLegend.add_item(_map_legend, "Honigtau", HONEYDEW),
+		MapLegend.add_item(_map_legend, "Insekt", INSECT),
 	]
 	for item: Control in _diet_legend:
 		item.hide()
-	_add_legend_item(_map_legend, "Leere Rückkehr", EMPTY_RETURN)
-	_add_legend_item(_map_legend, "Pheromonspur", MINT)
+	MapLegend.add_item(_map_legend, "Leere Rückkehr", EMPTY_RETURN)
+	MapLegend.add_item(_map_legend, "Pheromonspur", MINT)
 	_analysis_legend = _label("", 13, MUTED)
 	observation.add_child(_analysis_legend)
 	_analysis_legend.hide()
@@ -245,19 +246,6 @@ func _build_supply_row(parent: Control) -> void:
 	for label: Label in [_supply_window, _supply_income, _supply_consumed, _supply_net, _supply_empty_returns]:
 		_supply_row.add_child(label)
 	_supply_row.hide()
-
-
-func _add_legend_item(row: HBoxContainer, title: String, color: Color) -> Control:
-	var item := HBoxContainer.new()
-	row.add_child(item)
-	var swatch := ColorRect.new()
-	swatch.color = color
-	swatch.custom_minimum_size = Vector2(7, 7)
-	swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	item.add_child(swatch)
-	item.add_child(_label(title, 13, color))
-	return item
 
 
 func _add_metric(row: HBoxContainer, title: String, key: String, color: Color) -> Label:

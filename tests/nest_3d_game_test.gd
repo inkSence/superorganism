@@ -19,6 +19,7 @@ func _run() -> void:
 	_expect(nest._session.read_view().tick > 0, "The normal entry starts the 3D nest")
 	_expect(nest._scene.revision == 0 and not nest._scene._surfaces.is_empty(), "The 3D adapter receives initial block geometry")
 	_expect(nest._trails.button_pressed and nest._scene._trail.visible, "The pheromone overlay is enabled on entry")
+	_check_map_legend(nest)
 	nest._toggle_pause()
 	var frozen_tick: int = nest._session.read_view().tick
 	await _frames()
@@ -93,6 +94,24 @@ func _run() -> void:
 	if _failed == 0:
 		print("3D game entry and observation tests passed.")
 	quit(0 if _failed == 0 else 1)
+
+
+func _check_map_legend(nest: Control) -> void:
+	var legend := nest.find_child("MapLegend", true, false) as HBoxContainer
+	_expect(legend != null and legend.is_visible_in_tree(), "The 3D view shows its map legend")
+	if legend == null:
+		return
+	var scene_rect: Rect2 = nest._scene.get_global_rect()
+	var legend_rect := legend.get_global_rect()
+	_expect(legend_rect.position.y >= scene_rect.end.y and legend_rect.position.x < scene_rect.get_center().x
+		and legend_rect.end.x <= scene_rect.end.x, "The legend sits below the left side of the interactive map")
+	var entries: Array[String] = []
+	for item: Control in legend.get_children():
+		var swatch := item.get_child(0) as ColorRect
+		var label := item.get_child(1) as Label
+		entries.append(label.text)
+		_expect(swatch.color == label.get_theme_color("font_color"), "Each legend entry uses its swatch colour")
+	_expect(entries == ["Nektar", "Honigtau", "Insekt", "Pheromonspur"], "The legend shows the four entries in map order")
 
 
 func _check_trail_cut(nest: Control) -> void:

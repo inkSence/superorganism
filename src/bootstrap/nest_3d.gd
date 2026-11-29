@@ -6,6 +6,7 @@ const Session = preload("res://src/application/nest_3d_session.gd")
 const SaveFile = preload("res://src/adapters/outbound/colony_save_file.gd")
 const Clock = preload("res://src/application/simulation_clock.gd")
 const ForegroundState = preload("res://src/adapters/inbound/foreground_state.gd")
+const MapLegend = preload("res://src/adapters/inbound/map_legend.gd")
 const NestScene = preload("res://src/adapters/inbound/nest_3d/nest_scene.gd")
 const TRAIL_REFRESH_TICKS := 4
 
@@ -98,9 +99,14 @@ func _build_ui() -> void:
 	layout.add_theme_constant_override("separation", 0)
 	add_child(layout)
 	layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var observation := VBoxContainer.new()
+	observation.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	observation.add_theme_constant_override("separation", 0)
+	layout.add_child(observation)
 	_scene = NestScene.new()
-	_scene.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	layout.add_child(_scene)
+	_scene.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	observation.add_child(_scene)
+	_build_map_legend(observation)
 
 	var frame := PanelContainer.new()
 	frame.custom_minimum_size.x = 222.0
@@ -151,11 +157,6 @@ func _build_ui() -> void:
 	_trails.add_theme_color_override("font_pressed_color", NestScene.TRAIL_COLOUR)
 	_panel.add_child(_trails)
 	_trails.toggled.connect(_toggle_trails)
-	var food_key := HBoxContainer.new()
-	_panel.add_child(food_key)
-	_food_key(food_key, "Honigtau", NestScene.FOOD_COLOURS[0])
-	_food_key(food_key, "Nektar", NestScene.FOOD_COLOURS[1])
-	_food_key(food_key, "Insekt", NestScene.FOOD_COLOURS[2])
 	_behavior = _option(["Verhalten · Ausgewogen", "Verhalten · Erkundung", "Verhalten · Spurtreue"], _session.set_behavior)
 	_body = _option(["Nachwuchs · Leichtbau", "Nachwuchs · Trägerinnen"], _session.set_morphology)
 
@@ -256,10 +257,21 @@ func _option(items: Array[String], selected: Callable) -> OptionButton:
 	return option
 
 
-func _food_key(parent: HBoxContainer, title: String, colour: Color) -> void:
-	var label := Label.new()
-	label.text = title
-	label.add_theme_font_size_override("font_size", 13)
-	label.add_theme_color_override("font_color", colour)
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	parent.add_child(label)
+func _build_map_legend(parent: VBoxContainer) -> void:
+	var footer := PanelContainer.new()
+	var background := StyleBoxFlat.new()
+	background.bg_color = Color("#1b231e")
+	for side: Side in [SIDE_LEFT, SIDE_RIGHT]:
+		background.set_content_margin(side, 12)
+	for side: Side in [SIDE_TOP, SIDE_BOTTOM]:
+		background.set_content_margin(side, 6)
+	footer.add_theme_stylebox_override("panel", background)
+	parent.add_child(footer)
+	var row := HBoxContainer.new()
+	row.name = "MapLegend"
+	row.add_theme_constant_override("separation", 14)
+	footer.add_child(row)
+	MapLegend.add_item(row, "Nektar", MapLegend.NECTAR)
+	MapLegend.add_item(row, "Honigtau", MapLegend.HONEYDEW)
+	MapLegend.add_item(row, "Insekt", MapLegend.INSECT)
+	MapLegend.add_item(row, "Pheromonspur", NestScene.TRAIL_COLOUR)

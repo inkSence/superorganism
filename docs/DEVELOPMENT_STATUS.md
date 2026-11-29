@@ -2,6 +2,11 @@
 
 ## Aktuell · Räumlicher Bau im Seitenquerschnitt
 
+- Nektar, Honigtau, Insekt und Pheromonspur stehen mit Farbmarken unten
+  links unter dem 3D-Querschnitt. Der Schalter für die Spur sitzt rechts
+  bei den Bedienelementen. Die Tests `nest_3d_game`, `colony_view` und
+  `colony_game` sind bestanden. Die Legende wurde im Linux-Spiel
+  bei 960 × 540 visuell geprüft.
 - Der Standardbau hat 40 × 20 × 10 Domänenzellen bei gleicher Ausdehnung.
   Jede Zelle hat die halbe Kantenlänge des früheren Standardrasters. Sechs
   begehbare Tiefenzellen liegen zwischen Vorder- und Rückwand. Die

@@ -8,7 +8,6 @@ const Ants = preload("res://src/adapters/inbound/nest_3d/ant_instances.gd")
 const Soil = preload("res://src/adapters/inbound/nest_3d/soil.gdshader")
 const PheromoneOverlay = preload("res://src/adapters/inbound/nest_3d/pheromone_overlay.gd")
 const TRAIL_COLOUR := PheromoneOverlay.COLOUR
-const FOOD_COLOURS := [Color("#b4dc9c"), Color("#e3ac6f"), Color("#929666")]
 const TICK_SECONDS := 0.05
 
 var revision := -1
