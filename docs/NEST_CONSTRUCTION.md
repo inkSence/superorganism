@@ -19,6 +19,13 @@ Reserven und konkurrierende Nahrungssuche und Brutpflege bestimmen, wer
 darauf reagiert. Mehr Platz schwächt den Reiz. Koloniegröße und Bodenbilanz
 sind Messgrößen für Beobachtung und Tests.
 
+Teilweise gelöste Grabfronten bleiben als lokaler Reiz bestehen. An neu
+freigelegten Stellen bevorzugen Arbeiterinnen geschlossenes Erdreich,
+in das hinein ein Gang weiterwachsen kann. Eine geeignete Grabfront am
+benachbarten Wegpunkt kann die nächste Bewegung auslösen, wenn dort noch
+genügend Reiz besteht und kein wahrgenommenes Futterziel Vorrang hat.
+So können getrennte Äste aus derselben Kammer entstehen.
+
 Eine Arbeiterin untersucht die Erdfläche, richtet sich aus, löst eine
 Erdportion, nimmt sie auf und trägt sie nach oben. Unterwegs orientiert
 sie sich an einem modellierten lokalen Ausgangsgefälle. Am Ausgang sucht
@@ -30,6 +37,8 @@ Arbeiterin aufgenommen werden.
 Das Erdvolumen verwendet feste, gelöste, getragene und abgelagerte
 Masseneinheiten. Materialtyp, Feuchte und Kohäsion bestimmen den
 Widerstand. Körperbau und Energie begrenzen Portion und Aufwand.
+Liegt der Widerstand nahe an der Kraftgrenze einer Arbeiterin, löst sie
+kleinere Portionen. Harte Erde kann den Ausbau dadurch bremsen.
 Die Domäne öffnet eine Zelle erst bei ausreichendem Abtrag und prüft die
 Begehbarkeit weiterhin über das räumliche Modell. Ein Spielstand erfasst
 Teilabtrag, offene Zellen, Haufen und individuelle Handlungszustände.

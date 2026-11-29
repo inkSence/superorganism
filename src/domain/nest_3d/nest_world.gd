@@ -230,6 +230,8 @@ func _decide(worker: Worker) -> void:
 		worker.dig(_shaft[_shaft_progress()])
 		return
 	var next := _step_toward(worker.cell, stimulus, options)
+	if next == Terrain.NO_CELL and _founding != null and _founding.reopened:
+		next = _earthworks.nearby_front(worker, options, _terrain, _occupants, _depot)
 	var samples := _sample_movement(worker.cell, options)
 	worker.move(options, samples[0], samples[1], next, _behavior, _random, _terrain)
 

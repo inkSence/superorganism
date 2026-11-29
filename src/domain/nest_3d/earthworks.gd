@@ -111,7 +111,8 @@ func try_start(worker: Worker, terrain: Terrain, occupants: Dictionary, den: Vec
 	for offset_index: int in HORIZONTAL.size():
 		var offset := HORIZONTAL[posmod(offset_index + worker.id + floori(tick / 11.0), HORIZONTAL.size())]
 		var target := worker.cell + offset
-		var loose: bool = _faces.get(target, Vector2i.ZERO).y > 0
+		var face := _faces.get(target, Vector2i.ZERO) as Vector2i
+		var loose := face.y > 0
 		# Keep one continuous grip wall across the junction with the entrance shaft.
 		if target == _shaft_support(den):
 			continue
@@ -125,9 +126,15 @@ func try_start(worker: Worker, terrain: Terrain, occupants: Dictionary, den: Vec
 		if not loose and not worker.can_cut_soil(soil.resistance()):
 			continue
 		workable = true
-		if not loose and motivation < worker.earth_response_threshold():
+		var stimulus_at_face := motivation + _front_stimulus(worker.cell, target, terrain)
+		if not loose and stimulus_at_face < worker.earth_response_threshold():
 			continue
-		var score: int = (100 if loose else 0) - soil.resistance() + 2 * _faces.get(target, Vector2i.ZERO).x
+		# Favor finishing one face and extending a passage into solid ground.
+		var score := (100 if loose else 0) + 3 * face.x - soil.resistance()
+		if _side_openings(worker.cell, target, terrain) == 0:
+			score += 6
+		if offset.x != 0:
+			score += 2
 		if score > best:
 			chosen = target
 			best = score
@@ -139,7 +146,7 @@ func try_start(worker: Worker, terrain: Terrain, occupants: Dictionary, den: Vec
 	job.last_cell = worker.cell
 	job.face = chosen
 	job.kind = Soil.at(chosen).kind
-	job.pressure = motivation
+	job.pressure = motivation + _front_stimulus(worker.cell, chosen, terrain)
 	_jobs[worker.id] = job
 	_seen[worker.id] = true
 	worker.start_earthwork(chosen)
@@ -148,6 +155,43 @@ func try_start(worker: Worker, terrain: Terrain, occupants: Dictionary, den: Vec
 	else:
 		job.next(Phase.INSPECT, _work_ticks(4))
 	return true
+
+
+func nearby_front(worker: Worker, options: Array[Vector3i], terrain: Terrain, occupants: Dictionary, den: Vector3i) -> Vector3i:
+	if worker.cell.y != den.y or not worker.can_begin_earthwork():
+		return NO_CELL
+	for stand: Vector3i in options:
+		if stand.y != den.y or not _faces.has(stand):
+			continue
+		var local_pressure := pressure(contact(stand, terrain, occupants))
+		for offset: Vector3i in HORIZONTAL:
+			var target := stand + offset
+			if target == _shaft_support(den) or absi(target.z - den.z) > _depth_radius:
+				continue
+			var front := _front_stimulus(stand, target, terrain)
+			if front == 0 or local_pressure + front < worker.earth_response_threshold():
+				continue
+			if terrain.can_excavate(stand, target) and worker.can_cut_soil(Soil.at(target).resistance()):
+				return stand
+	return NO_CELL
+
+
+func _front_stimulus(stand: Vector3i, target: Vector3i, terrain: Terrain) -> int:
+	var progress := _faces.get(target, Vector2i.ZERO) as Vector2i
+	if progress.x > 0 and progress.x < Soil.CELL_MASS:
+		return 5
+	if _faces.has(stand) and _side_openings(stand, target, terrain) == 0:
+		return 6
+	return 0
+
+
+static func _side_openings(stand: Vector3i, target: Vector3i, terrain: Terrain) -> int:
+	var air := 0
+	for offset: Vector3i in HORIZONTAL:
+		var other := target + offset
+		if other != stand and terrain.is_air(other):
+			air += 1
+	return air
 
 
 func _record_restraint(reason: String) -> void:
@@ -230,8 +274,9 @@ func _cut(worker: Worker, job: Job, terrain: Terrain) -> void:
 	# since the action began. Leave existing loose soil for the loading phase.
 	if face.y > 0:
 		return
-	var amount := mini(Soil.CELL_MASS - face.x, worker.earth_capacity())
-	if amount <= 0 or not worker.pay_earth_cost(amount, Soil.at(job.face).resistance()):
+	var resistance := Soil.at(job.face).resistance()
+	var amount := mini(Soil.CELL_MASS - face.x, worker.earth_cut_capacity(resistance))
+	if amount <= 0 or not worker.pay_earth_cost(amount, resistance):
 		return
 	face += Vector2i(amount, amount)
 	if face.x == Soil.CELL_MASS:

@@ -21,6 +21,7 @@ func _initialize() -> void:
 	_check_soil_contention()
 	for seed: int in [17, 42, 73]:
 		_check_excavation(seed)
+	_check_branching()
 	_expect(_saved, "A loaded worker was saved and restored")
 	if _errors == 0:
 		print("Decentralized earthworks and persistence passed.")
@@ -69,6 +70,23 @@ func _check_excavation(seed: int) -> void:
 		_expect(observed.has(phase), "Seed %d: natural excavation reaches %s" % [seed, phase])
 	print("Seed %d · ticks %d · opened %d · workers %d · phases %s"
 		% [seed, world._tick, int(world.read_view().earthworks.opened), workers.size(), str(observed.keys())])
+
+
+func _check_branching() -> void:
+	var world: World = World.founding(Earthworks.new(1000.0, 1), 42)
+	for tick: int in 9000:
+		world.step()
+	var den := world._founding.den()
+	var terrain := world._terrain
+	var parallel_columns := 0
+	for distance: int in range(2, 4):
+		var middle := den + Vector3i.RIGHT * distance
+		if terrain.is_earth(middle) and terrain.is_air(middle + Vector3i.FORWARD) and terrain.is_air(middle + Vector3i.BACK):
+			parallel_columns += 1
+	_expect(parallel_columns == 2, "The founding chamber grows two separate gallery arms")
+	_expect(world.read_construction().opened >= 12, "The normal colony grows beyond its founding chamber")
+	var restored := World.restore(Earthworks.new(1000.0, 1), world.capture())
+	_expect(restored != null and restored.capture() == world.capture(), "A branched tunnel network survives restoration")
 
 
 func _check_save(world: World) -> void:

@@ -2,6 +2,17 @@
 
 ## Aktuell · Selbstorganisierter 3D-Nestbau
 
+- Grabfronten bleiben nach Teilabtrag attraktiv. Arbeiterinnen folgen
+  benachbarten Fronten und bevorzugen Flächen, an denen sich ein Gang
+  ins Erdreich fortsetzen kann. Bei hartem Boden nähern sie sich ihrer
+  Kraftgrenze mit kleineren Portionen. Bei `EARTHWORK_SPEED = 1000.0`
+  waren nach 9.000 Ticks für Seeds 17, 42 und 73 jeweils 17, 17 und 13
+  zusätzliche Zellen offen, zuvor 6, 3 und 5. Im neuen Lauf arbeiteten
+  jeweils 20 Arbeiterinnen, zuvor 20, 19 und 20. Seed 42 bildete zwei
+  getrennte Äste aus derselben Kammer. Der größte Teil der Arbeitszeit
+  entfiel weiterhin auf den Abtransport. Grab-, Gründungs-, 3D-Domänen-
+  und 3D-Starttests bestanden, einschließlich Wiederherstellung des
+  verzweigten Baus.
 - Das konfigurierte Grabtempo `EARTHWORK_SPEED = 1000.0` setzt die
   zeitgesteuerten Nestbauschritte auf je einen Simulationstick. Der
   Erdtransport folgt seiner eigenen Laufgeschwindigkeit.

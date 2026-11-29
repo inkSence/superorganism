@@ -116,7 +116,12 @@ func _earth_body_scale() -> float:
 
 
 func can_cut_soil(resistance: int) -> bool:
-	return resistance <= 4 + roundi((1.0 + body.capacity) * _earth_body_scale())
+	return earth_cut_capacity(resistance) > 0
+
+
+func earth_cut_capacity(resistance: int) -> int:
+	var margin := 5 + roundi((1.0 + body.capacity) * _earth_body_scale()) - resistance
+	return mini(earth_capacity(), maxi(0, margin + 1))
 
 
 func earth_cut_duration(resistance: int) -> int:
