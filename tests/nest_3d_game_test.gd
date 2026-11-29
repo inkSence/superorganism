@@ -20,6 +20,8 @@ func _run() -> void:
 	_expect(nest._scene.revision == 0 and not nest._scene._surfaces.is_empty(), "The 3D adapter receives initial block geometry")
 	_expect(nest._trails.button_pressed and nest._scene._trail.visible, "The pheromone overlay is enabled on entry")
 	_check_map_legend(nest)
+	_check_colony_metrics(nest)
+	var initial_sugar: String = nest._sugar_metric.value.text
 	nest._toggle_pause()
 	var frozen_tick: int = nest._session.read_view().tick
 	await _frames()
@@ -76,6 +78,8 @@ func _run() -> void:
 	_expect(nest._session.read_view().opened == Terrain.FINE_SHAFT.size() and scene.revision == Terrain.FINE_SHAFT.size(),
 		"The rendered geometry follows each fine excavation")
 	_expect(nest._dig.disabled, "The digging control shows that the shaft is open")
+	_check_colony_metrics(nest)
+	_expect(nest._sugar_metric.value.text != initial_sugar, "Sugar deliveries update the displayed reserve")
 	var finished_tick: int = nest._session.read_view().tick
 	nest.legacy_requested.emit()
 	await _frames()
@@ -94,6 +98,21 @@ func _run() -> void:
 	if _failed == 0:
 		print("3D game entry and observation tests passed.")
 	quit(0 if _failed == 0 else 1)
+
+
+func _check_colony_metrics(nest: Control) -> void:
+	var view: Dictionary = nest._session.read_view()
+	_expect(nest._workers_metric.caption.text == "Arbeiterinnen"
+		and nest._sugar_metric.caption.text == "Zuckervorrat" and nest._brood_metric.caption.text == "Brut",
+		"The three colony tiles have the expected captions")
+	_expect(nest._workers_metric.value.text == str(view.workers.size())
+		and nest._sugar_metric.value.text == str(view.nursery.sugar)
+		and nest._brood_metric.value.text == str(view.nursery.stages.size()),
+		"The tiles show the current worker count, stored sugar and active brood")
+	var row: Control = nest._workers_metric.get_parent()
+	_expect(row.get_child(1) == nest._sugar_metric and row.get_child(2) == nest._brood_metric
+		and row.get_global_rect().end.y <= nest._scene.get_global_rect().position.y,
+		"The tiles appear in order above the 3D cut")
 
 
 func _check_map_legend(nest: Control) -> void:

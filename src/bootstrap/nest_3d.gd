@@ -6,6 +6,7 @@ const Session = preload("res://src/application/nest_3d_session.gd")
 const SaveFile = preload("res://src/adapters/outbound/colony_save_file.gd")
 const Clock = preload("res://src/application/simulation_clock.gd")
 const ForegroundState = preload("res://src/adapters/inbound/foreground_state.gd")
+const ColonyMetric = preload("res://src/adapters/inbound/colony_metric.gd")
 const MapLegend = preload("res://src/adapters/inbound/map_legend.gd")
 const NestScene = preload("res://src/adapters/inbound/nest_3d/nest_scene.gd")
 const TRAIL_REFRESH_TICKS := 4
@@ -15,6 +16,9 @@ var _clock := Clock.new()
 var _foreground: ForegroundState
 var _scene: NestScene
 var _panel: VBoxContainer
+var _workers_metric: ColonyMetric
+var _sugar_metric: ColonyMetric
+var _brood_metric: ColonyMetric
 var _status: Label
 var _feedback: Label
 var _legacy_cut: VBoxContainer
@@ -77,9 +81,10 @@ func _refresh(reset: bool = false) -> void:
 	if reset or (_trails.button_pressed and view.tick - _last_trail_tick >= TRAIL_REFRESH_TICKS):
 		_scene.present_trails(_session.read_trails())
 		_last_trail_tick = view.tick
-	_status.text = "%d Arbeiterinnen · %d Brut\n%d Tröpfchen · %d Protein\n%d geteilt · %d geschlüpft" % [
-		view.workers.size(), view.nursery.stages.size(), view.nursery.sugar, view.nursery.protein, view.shared, view.nursery.grown,
-	]
+	_workers_metric.value.text = str(view.workers.size())
+	_sugar_metric.value.text = str(view.nursery.sugar)
+	_brood_metric.value.text = str(view.nursery.stages.size())
+	_status.text = "Eiweißvorrat: %d\nFutterweitergaben: %d\nGeschlüpft: %d" % [view.nursery.protein, view.shared, view.nursery.grown]
 	_dig.disabled = view.opened == view.shaft
 	if _dig.disabled:
 		_dig.text = "Schacht offen · Erde %d" % view.loose
@@ -103,6 +108,7 @@ func _build_ui() -> void:
 	observation.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	observation.add_theme_constant_override("separation", 0)
 	layout.add_child(observation)
+	_build_metrics(observation)
 	_scene = NestScene.new()
 	_scene.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	observation.add_child(_scene)
@@ -248,6 +254,27 @@ func _option(items: Array[String], selected: Callable) -> OptionButton:
 	option.item_selected.connect(selected)
 	_panel.add_child(option)
 	return option
+
+
+func _build_metrics(parent: VBoxContainer) -> void:
+	var header := PanelContainer.new()
+	var background := StyleBoxFlat.new()
+	background.bg_color = Color("#1b231e")
+	background.content_margin_left = 12
+	background.content_margin_right = 12
+	background.content_margin_top = 8
+	background.content_margin_bottom = 8
+	header.add_theme_stylebox_override("panel", background)
+	parent.add_child(header)
+
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	header.add_child(row)
+	_workers_metric = ColonyMetric.new("Arbeiterinnen", "workers")
+	_sugar_metric = ColonyMetric.new("Zuckervorrat", "reserve", ColonyMetric.ACCENT)
+	_brood_metric = ColonyMetric.new("Brut", "brood")
+	for tile: ColonyMetric in [_workers_metric, _sugar_metric, _brood_metric]:
+		row.add_child(tile)
 
 
 func _build_map_legend(parent: VBoxContainer) -> void:

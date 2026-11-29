@@ -11,9 +11,10 @@ signal spatial_requested
 
 var show_spatial_entry := false
 
-const INK := Color("#eeeadc")
+const ColonyMetric := preload("res://src/adapters/inbound/colony_metric.gd")
+const INK := ColonyMetric.INK
 const MUTED := Color("#bdbfae")
-const ACCENT := Color("#edc483")
+const ACCENT := ColonyMetric.ACCENT
 const FoodSourceArt := preload("res://src/adapters/inbound/food_source_art.gd")
 const MapLegend := preload("res://src/adapters/inbound/map_legend.gd")
 const NECTAR := MapLegend.NECTAR
@@ -43,7 +44,7 @@ const SOCIAL_MORPHOLOGY_DETAILS := [
 
 var _board: ColonyBoard
 var _statistics: Dictionary[String, Label] = {}
-var _deliveries_caption: Label
+var _deliveries_tile: ColonyMetric
 var _reserve_caption: Label
 var _nutrition: Label
 var _food_legend: Control
@@ -120,7 +121,10 @@ func present(snapshot: Dictionary) -> void:
 	_morphology.select(morphology)
 	_behavior_detail.text = NATURAL_EXPLORATION_DETAIL if has_social_crop and behavior == 1 else BEHAVIOR_DETAILS[behavior]
 	_morphology_detail.text = SOCIAL_MORPHOLOGY_DETAILS[morphology] if has_social_crop else MORPHOLOGY_DETAILS[morphology]
-	_deliveries_caption.text = "Zucker heim" if fine else ("Heimgebracht" if has_social_crop else "Geliefert")
+	_deliveries_tile.caption.text = "Zucker eingetragen" if fine else ("Heimgebracht" if has_social_crop else "Geliefert")
+	_deliveries_tile.tooltip_text = (
+		"Summe der Zuckereinheiten, die Arbeiterinnen bei ihrer Rückkehr ins Nest im Sozialmagen hatten." if fine else ""
+	)
 	_reserve_caption.text = "Zuckervorrat" if fine else "Futtervorrat"
 
 	var duration := maxi(1, int(snapshot.get("goal_duration", snapshot.get("goal_ticks", 120))))
@@ -192,9 +196,9 @@ func _build_observation(layout: HBoxContainer) -> void:
 	metrics.add_theme_constant_override("separation", 6)
 	observation.add_child(metrics)
 	_add_metric(metrics, "Arbeiterinnen", "workers", INK)
-	_reserve_caption = _add_metric(metrics, "Futtervorrat", "reserve", ACCENT)
+	_reserve_caption = _add_metric(metrics, "Futtervorrat", "reserve", ACCENT).caption
 	_add_metric(metrics, "Brut", "brood", INK)
-	_deliveries_caption = _add_metric(metrics, "Geliefert", "deliveries", MINT)
+	_deliveries_tile = _add_metric(metrics, "Geliefert", "deliveries", MINT)
 	_nutrition = _label("", 13, MUTED)
 	observation.add_child(_nutrition)
 	_nutrition.hide()
@@ -248,22 +252,11 @@ func _build_supply_row(parent: Control) -> void:
 	_supply_row.hide()
 
 
-func _add_metric(row: HBoxContainer, title: String, key: String, color: Color) -> Label:
-	var tile := PanelContainer.new()
-	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tile.add_theme_stylebox_override("panel", _style(SURFACE, OUTLINE, 6, 9, 4))
+func _add_metric(row: HBoxContainer, title: String, key: String, color: Color) -> ColonyMetric:
+	var tile := ColonyMetric.new(title, key, color)
 	row.add_child(tile)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 1)
-	tile.add_child(column)
-	var caption := _label(title, 13, MUTED)
-	column.add_child(caption)
-
-	var value := _label("0", 22, color)
-	value.name = key.capitalize()
-	_statistics[key] = value
-	column.add_child(value)
-	return caption
+	_statistics[key] = tile.value
+	return tile
 
 
 func _build_controls(layout: HBoxContainer) -> void:

@@ -200,6 +200,9 @@ func _test_fine_view(view: ColonyView) -> void:
 		"Solid protein and liquid crop remain separate")
 	_expect(view._nutrition.visible and view._nutrition.text.contains("4"),
 		"Protein deliveries appear when provided")
+	_expect(view._deliveries_tile.caption.text == "Zucker eingetragen"
+		and view._deliveries_tile.value.text == "8" and view._statistics["reserve"].text == "26",
+		"Returned sugar and current sugar reserves have distinct readouts")
 	board.fit_world()
 	_expect(Rect2(Vector2.ZERO, board.size).encloses(board._world_rect()), "Fine world fits the board")
 	var passage_texture := board._fine_passages
