@@ -103,6 +103,17 @@ func read_construction() -> Dictionary:
 	return _earthworks.read_view()
 
 
+func observe_side_on_inspection() -> int:
+	return _earthworks.side_on_inspection()
+
+
+func observe_excavation_reach() -> int:
+	var reach := 0
+	for cell: Vector3i in _earthworks.opened_cells():
+		reach = maxi(reach, absi(cell.x - _depot.x))
+	return reach
+
+
 func founding_milestone() -> int:
 	return _founding.read_milestone() if _founding != null else -1
 
@@ -337,6 +348,26 @@ func _step_toward(cell: Vector3i, target: Vector3i, options: Array[Vector3i]) ->
 				distance = next_distance
 				chosen = candidate
 	return chosen
+
+
+func observe_worker(id: int) -> Dictionary:
+	for worker: Worker in _workers:
+		if worker.ant.id != id:
+			continue
+		var pose := worker.read_pose()
+		var observation := worker.excavation_observation()
+		var work := _earthworks.observe_worker(id)
+		var stimulus := _earthworks.contact(worker.cell, _terrain, _occupants)
+		observation.merge({
+			"tick": _tick, "activity": work.get("activity", pose.activity),
+			"energy": pose.energy, "cargo": pose.cargo, "crop": pose.crop,
+			"soil_load": work.get("soil_load", 0), "reason": work.get("reason", ""),
+			"drive": work.get("drive", -1), "threshold": worker.earth_response_threshold(),
+			"contacts": maxi(0, stimulus.occupants - 1), "space": stimulus.free_cells,
+			"cutters": stimulus.nearby_cutters,
+		}, true)
+		return observation
+	return {}
 
 
 func read_view() -> Dictionary:

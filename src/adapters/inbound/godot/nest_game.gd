@@ -9,6 +9,7 @@ const UIStyle = preload("res://src/adapters/inbound/godot/colony_ui_style.gd")
 const MapLegend = preload("res://src/adapters/inbound/godot/map_legend.gd")
 const NestScene = preload("res://src/adapters/inbound/godot/nest_3d/nest_scene.gd")
 const Annotations = preload("res://src/adapters/inbound/godot/nest_3d/ant_annotations.gd")
+const Formicarium = preload("res://src/application/config/formicarium_settings.gd")
 const FOUNDING_STEPS := [
 	"Die Königin sucht einen geschützten Nistplatz.",
 	"Die Königin gräbt ihre Kammer.",
@@ -86,6 +87,11 @@ var _test_nest := false
 var _earth_demo := false
 var _follow_earth := false
 var _earth_worker := -1
+var _demo_worker := -1
+var _demo_button: Button
+var _view_before_demo := {}
+var _selected_worker := -1
+var _inspector: Label
 var _earth_details: Label
 var _previous_milestone := -1
 var _queen_point: FoundingView.Point
@@ -117,7 +123,7 @@ func _ready() -> void:
 	_test_nest = "--test-nest" in OS.get_cmdline_user_args()
 	_earth_demo = "--earthworks-demo" in OS.get_cmdline_user_args()
 	if _earth_demo:
-		_session.start_earthworks_demo()
+		_start_demo()
 	elif not _test_nest:
 		_session.start_founding()
 	_foreground = ForegroundState.new()
@@ -164,6 +170,7 @@ func _check_milestone() -> bool:
 func _refresh(reset: bool = false) -> void:
 	if reset:
 		_follow_earth = false
+		_select_worker(-1)
 		_clock = Clock.new()
 		_scene.reset()
 	var geometry := _session.read_geometry(_scene.revision)
@@ -233,6 +240,7 @@ func _refresh(reset: bool = false) -> void:
 		_dig.text = "Schacht graben (%d/%d)" % [view.opened, view.shaft]
 	_dig.set_pressed_no_signal(view.mark[0] >= 0)
 	_refresh_earth(view, view.earthworks.has("pressure"))
+	_refresh_inspector()
 	_behavior.select(view.behavior)
 	_behavior_detail.text = BEHAVIOR_DETAILS[view.behavior]
 	_body.select(view.morphology)
@@ -242,7 +250,7 @@ func _refresh(reset: bool = false) -> void:
 
 
 func _refresh_earth(view: Dictionary, available: bool) -> void:
-	_earth_details.visible = available and _analysis.selected == Annotations.Mode.EARTHWORKS
+	_earth_details.visible = available and (_earth_demo or _analysis.selected == Annotations.Mode.EARTHWORKS)
 	if not available or not (_earth_details.visible or _follow_earth):
 		return
 	var earth: Dictionary = view.earthworks
@@ -251,7 +259,7 @@ func _refresh_earth(view: Dictionary, available: bool) -> void:
 		if candidate.worker == _earth_worker:
 			job = candidate
 			break
-		if job.is_empty() or (job.stand[2] != job.face[2] and candidate.stand[2] == candidate.face[2]):
+		if not _earth_demo and (job.is_empty() or (job.stand[2] != job.face[2] and candidate.stand[2] == candidate.face[2])):
 			job = candidate
 	if job.is_empty():
 		var decision: Dictionary = {}
@@ -278,7 +286,7 @@ func _refresh_earth(view: Dictionary, available: bool) -> void:
 			EARTH_ACTIONS[job.phase], roundi(job.progress * 100), job.pressure, job.activation, job.cutters, job.load, earth.loose,
 		]
 		if _follow_earth:
-			_scene.focus_earthwork(job.position, 2.1)
+			_scene.focus_earthwork(job.position, Formicarium.DEMO_FOCUS_HEIGHT)
 	_earth_details.text += "\nAbgetragen %d · zuletzt %d je 120 Ticks" % [earth.removed, earth.recent_mass]
 
 
@@ -293,6 +301,7 @@ func _build_ui() -> void:
 	layout.add_child(observation)
 	_build_metrics(observation)
 	_scene = NestScene.new()
+	_scene.worker_tapped.connect(_select_worker)
 	_scene.camera_moved.connect(func() -> void:
 		_follow_queen = false
 		_follow_earth = false
@@ -315,6 +324,9 @@ func _build_ui() -> void:
 
 	_panel.add_child(UIStyle.label("Superorganism", 23, UIStyle.INK))
 	_build_time_controls()
+	_inspector = UIStyle.label("", 13, UIStyle.INK, true)
+	_inspector.hide()
+	_panel.add_child(_inspector)
 	_build_colony_settings()
 	_dig = _button("Schacht graben", Callable())
 	_dig.toggle_mode = true
@@ -358,6 +370,91 @@ func _build_time_controls() -> void:
 	_speed = _option(["1×", "8×", "24×"], _change_speed, time_controls)
 	_speed.tooltip_text = "Zeitraffer hält bei Schlupf, Nestöffnung und erster Fütterung an."
 	_button("Neustart", _restart, time_controls)
+	var observation_controls := HBoxContainer.new()
+	_panel.add_child(observation_controls)
+	_demo_button = _button("Zur Gründung" if _earth_demo else "Grabdemo", _open_demo, observation_controls)
+	_button("Einzeltick", _single_tick, observation_controls)
+
+
+func _start_demo() -> void:
+	var result := _session.start_earthworks_demo()
+	_demo_worker = result.ant_id
+
+
+func _open_demo() -> void:
+	if not _earth_demo:
+		_view_before_demo = {"paused": _paused, "speed": _speed.selected, "trails": _trails.button_pressed,
+			"analysis": _analysis.selected}
+		_session.preserve_before_demo()
+		_earth_demo = true
+		_demo_button.text = "Zur Kolonie"
+		_restart()
+		return
+	_earth_demo = false
+	_demo_button.text = "Grabdemo"
+	if not _session.resume_before_demo():
+		_test_nest = false
+		_restart()
+		return
+	_speed.select(_view_before_demo.speed)
+	if _paused != _view_before_demo.paused:
+		_toggle_pause()
+	_trails.button_pressed = _view_before_demo.trails
+	_analysis.select(_view_before_demo.analysis)
+	_set_analysis(_view_before_demo.analysis)
+	_refresh(true)
+	_view_before_demo.clear()
+	_scene.overview()
+	_feedback.text = "Du beobachtest wieder deine Kolonie."
+
+
+func _single_tick() -> void:
+	if not _paused:
+		_toggle_pause()
+	_clock = Clock.new()
+	_session.step()
+	_refresh()
+
+
+func _select_worker(id: int) -> void:
+	if _selected_worker != id:
+		_selected_worker = id
+		_session.observe_ant(id)
+	_scene.highlight_worker(id)
+	_refresh_inspector()
+
+
+func _refresh_inspector() -> void:
+	if _selected_worker < 0:
+		_inspector.hide()
+		return
+	var observation := _session.read_ant_observation(_selected_worker)
+	var current: Dictionary = observation.current
+	_inspector.show()
+	if current.is_empty():
+		_inspector.text = "Ameise %d · nicht mehr im Bau" % _selected_worker
+		return
+	var action := _activity_label(current.activity)
+	_inspector.text = "Ameise %d · %s\nEnergie %d %% · Erde %d · Sozialmagen %d\nKontakte %d · Freiraum %d" % [
+		_selected_worker, action, roundi(current.energy * 100), current.soil_load,
+		current.crop, current.contacts, current.space,
+	]
+	if current.drive >= 0:
+		_inspector.text += "\nGrabantrieb %d/%d" % [current.drive, current.threshold]
+	if current.confidence > 0:
+		_inspector.text += "\nErinnerte Grabstelle (%d, %d, %d)" % current.memory
+	var history: Array = observation.history
+	for index: int in range(maxi(0, history.size() - 3), history.size()):
+		var entry: Dictionary = history[index]
+		var reason: String = EARTH_RESTRAINTS.get(entry.reason, _activity_label(entry.activity))
+		_inspector.text += "\nTick %d · %s" % [entry.tick, reason]
+
+
+func _activity_label(activity: String) -> String:
+	var other := {"rest": "Ruht", "wander": "Erkundet", "search": "Sucht Nahrung",
+		"drink": "Trinkt", "gather": "Sammelt", "return": "Kehrt zurück",
+		"share": "Teilt Nahrung", "care": "Pflegt Brut", "carry": "Trägt Ladung"}
+	return EARTH_ACTIONS.get(activity, other.get(activity, activity))
 
 
 func _change_speed(_index: int) -> void:
@@ -413,10 +510,11 @@ func _focus_shaft() -> void:
 	var view := _session.read_view()
 	if view.has("founding"):
 		_follow_earth = true
-		_earth_worker = -1
-		_analysis.select(Annotations.Mode.EARTHWORKS)
-		_set_analysis(Annotations.Mode.EARTHWORKS)
-		_scene.focus_earthwork(view.depot, 2.1)
+		_earth_worker = _demo_worker if _earth_demo else -1
+		var mode := Annotations.Mode.NATURAL if _earth_demo else Annotations.Mode.EARTHWORKS
+		_analysis.select(mode)
+		_set_analysis(mode)
+		_scene.focus_earthwork(view.depot, Formicarium.DEMO_FOCUS_HEIGHT)
 		_refresh_earth(view, true)
 	else:
 		_scene.focus_at(view.shaft_base, 7.4, 0.9)
@@ -458,7 +556,7 @@ func _toggle_pause() -> void:
 func _restart() -> void:
 	_follow_earth = false
 	if _earth_demo:
-		_session.start_earthworks_demo()
+		_start_demo()
 	elif _test_nest:
 		_session.start()
 	else:
@@ -468,12 +566,13 @@ func _restart() -> void:
 	_speed.select(0)
 	_refresh(true)
 	if _earth_demo:
+		_trails.button_pressed = false
 		_focus_shaft()
 	elif _test_nest:
 		_scene.overview()
 	_feedback.text = "Eine neue Königin sucht einen Nistplatz."
 	if _earth_demo:
-		_feedback.text = "Nestbau beginnt an einer erreichbaren Erdfläche."
+		_feedback.text = "Nestbau beginnt an einer erreichbaren Erdfläche." if _demo_worker >= 0 else "Im Demofenster wurde keine geeignete Grabung gefunden."
 	elif _test_nest:
 		_feedback.text = "Neuer 3D-Bau gestartet."
 
@@ -491,6 +590,8 @@ func _save() -> void:
 func _load() -> void:
 	match _session.load_saved():
 		Session.SaveStatus.SUCCESS:
+			_earth_demo = false
+			_demo_button.text = "Grabdemo"
 			_speed.select(0)
 			_refresh(true)
 			_feedback.text = "3D-Bau geladen."

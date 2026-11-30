@@ -23,7 +23,11 @@ nach der Nestöffnung auf lokale Enge und Kontakte. Sie tragen Erdportionen
 zur Oberfläche und können zu erfolgreichen Grabstellen zurückkehren.
 So wachsen Gänge durch individuelle Arbeit. **Nestbau** verfolgt die Arbeit in Nahansicht.
 Mit `godot --path . -- --earthworks-demo` springst du zur ersten geeigneten
-Grabung in Seitenansicht. [Nestbau](docs/NEST_CONSTRUCTION.md)
+Grabung in Seitenansicht. **Grabdemo** öffnet dieselbe Szene auch im
+Webexport. **Einzeltick** pausiert und führt genau einen Simulationsschritt
+aus. Ein Klick oder Tap auf eine Arbeiterin öffnet ihre Beobachtungsdaten.
+**Zur Kolonie** kehrt aus der Demo zum vorherigen Lauf zurück.
+[Nestbau und Versuche](docs/NEST_CONSTRUCTION.md)
 Grabtempo und Grabtiefe stehen in [construction_settings.gd](src/application/config/construction_settings.gd).
 Rechts zeigt **Kolonieziel** den Stand der Gründung oder den Grabungsfortschritt.
 Unter **Verhalten** und **Körperbau** stehen die Einstellungen mit kurzen

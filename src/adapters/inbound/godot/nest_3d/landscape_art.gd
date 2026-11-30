@@ -2,6 +2,7 @@ extends Node3D
 
 const Profile = preload("res://src/adapters/inbound/godot/soil_profile_art.gd")
 const Food = preload("res://src/adapters/inbound/godot/food_source_art.gd")
+const Formicarium = preload("res://src/application/config/formicarium_settings.gd")
 const SURFACE_SCALE := 56.0
 const FOOD_SCALE := 94.0
 const SURFACE_HEIGHT := 192
@@ -65,17 +66,26 @@ class StockDrawing extends Node2D:
 var _surface: Sprite3D
 var _stocks: Array[Sprite3D] = []
 var _stock_canvases: Array[StockDrawing] = []
+var _grass: MultiMesh
 
 
 func _ready() -> void:
-	for index: int in 3:
-		var drawing := StockDrawing.new()
-		drawing.kind = index
-		_stock_canvases.append(drawing)
-		_stocks.append(_make_sprite(Vector2i(80, 48), drawing, FOOD_SCALE))
+	var blade := PrismMesh.new()
+	blade.size = Vector3(0.07, 0.40, 0.016)
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color("#708043")
+	material.vertex_color_use_as_albedo = true
+	var plant := MultiMeshInstance3D.new()
+	_grass = MultiMesh.new()
+	_grass.transform_format = MultiMesh.TRANSFORM_3D
+	_grass.use_colors = true
+	_grass.mesh = blade
+	plant.multimesh = _grass
+	plant.material_override = material
+	add_child(plant)
 
 
-func present_surface(width: float, ground_y: float, mouth_x: float) -> void:
+func present_surface(width: float, ground_y: float, mouth_x: float, cell_size: float = 1.0) -> void:
 	if _surface != null:
 		_surface.hide()
 		_surface.queue_free()
@@ -86,20 +96,44 @@ func present_surface(width: float, ground_y: float, mouth_x: float) -> void:
 	_surface = _make_sprite(Vector2i(drawing.width, SURFACE_HEIGHT), drawing, SURFACE_SCALE)
 	_surface.position = Vector3((width - 1.0) * 0.5,
 		ground_y + (SURFACE_HEIGHT * 0.5 - 6) / SURFACE_SCALE, -0.8)
+	var blades := 5
+	_grass.instance_count = Formicarium.SURFACE_PLANT_LIMIT * blades
+	var slot := 0
+	for tuft: int in Formicarium.SURFACE_PLANT_LIMIT:
+		var x := (float(tuft) + 0.5) * width / Formicarium.SURFACE_PLANT_LIMIT - 0.5
+		if absf(x - mouth_x) < Formicarium.ENTRANCE_CLEARANCE_CELLS * cell_size:
+			continue
+		for blade: int in blades:
+			var offset := blade - blades / 2.0 + 0.5
+			var height := 0.76 + 0.21 * sin(tuft * 12.9 + blade * 23.5)
+			var basis := Basis(Vector3.BACK, -offset * 0.18).scaled_local(Vector3(1.0, height, 1.0))
+			var root := Vector3(x + offset * 0.075, ground_y, 0.03 * sin(blade * 2.2))
+			_grass.set_instance_transform(slot, Transform3D(basis, root + basis.y * 0.2))
+			_grass.set_instance_color(slot, Color.WHITE.lerp(Color("#a39c65"), 0.55 + 0.4 * sin(blade * 7.0)))
+			slot += 1
+	_grass.visible_instance_count = slot
 
 
 func present_food(food: Array, cut_z: float, ground_y: float, half_cell: float) -> void:
-	for index: int in _stocks.size():
+	while _stocks.size() < food.size():
+		var drawing := StockDrawing.new()
+		_stock_canvases.append(drawing)
+		_stocks.append(_make_sprite(Vector2i(80, 48), drawing, FOOD_SCALE))
+	for index: int in range(food.size(), _stocks.size()):
+		_stocks[index].hide()
+	for index: int in food.size():
 		var source: Dictionary = food[index]
 		var prop := _stocks[index]
 		# Anchor the original drawing's baseline to the tunnel floor.
 		prop.position = Vector3(source.position) + Vector3(0, 0.06 - half_cell + 12.0 / FOOD_SCALE, -0.18)
 		var above := float(source.position.y) > ground_y
-		var surface_plant := index == 0 and above
+		var kind: int = source.kind
+		var surface_plant := kind == 0 and above
 		prop.visible = surface_plant or ((above or source.position.z < cut_z) and source.stock > 0)
 		var fraction: float = source.fullness
 		var drawing := _stock_canvases[index]
-		if drawing.fraction != fraction or drawing.surface_plant != surface_plant:
+		if drawing.fraction != fraction or drawing.surface_plant != surface_plant or drawing.kind != kind:
+			drawing.kind = kind
 			drawing.surface_plant = surface_plant
 			drawing.fraction = fraction
 			drawing.queue_redraw()

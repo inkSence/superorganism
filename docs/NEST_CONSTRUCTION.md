@@ -130,3 +130,20 @@ Aushub in diesen Läufen niedriger aus. Das Abschalten der
 Kontaktaktivierung hatte je nach Seed unterschiedliche Auswirkungen.
 Die Ergebnisse gelten für die konfigurierte flache Gründung und die
 getesteten Seeds.
+
+## Vergleichsläufe
+
+Der Headless-Versuch startet pro Seed dieselbe Gründung mit regulärer
+Grabstellentreue und als Kontrolle mit Grabstellentreue 0. Er schreibt
+pro Lauf eine JSON-Zeile mit Seed, Grabparametern und drei Messfenstern.
+
+```sh
+godot --headless --path . --script res://tests/benchmarks/formicarium_experiment.gd -- --build=lokaler-buildstand
+```
+
+Der Aushub wird je Messfenster angegeben, die Ablage als bisherige Summe.
+Die seitliche Reichweite ist der Abstand der am weitesten entfernten
+geöffneten Zelle vom Depot entlang der X-Achse. Die Werte sind
+Simulationsergebnisse in Rasterzellen und Materialeinheiten. Im Spiel
+lassen sich die Einzelhandlungen über **Grabdemo**, **Einzeltick** und
+Antippen einer Arbeiterin beobachten.

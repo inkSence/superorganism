@@ -25,6 +25,7 @@ func _initialize() -> void:
 	_check_clock_and_session()
 	_check_save_port()
 	_check_spatial_read_models()
+	_check_earthworks_observation()
 	if _failed == 0:
 		print("Application session and clock tests passed.")
 	quit(0 if _failed == 0 else 1)
@@ -105,6 +106,33 @@ func _check_spatial_read_models() -> void:
 	_expect(not samples.is_empty() and samples[0].size() == 4
 		and samples[0][0] is int and samples[0][3] is float,
 		"Trail samples contain three integer coordinates and a strength")
+
+
+func _check_earthworks_observation() -> void:
+	var watched_port := MemorySave.new()
+	var control_port := MemorySave.new()
+	var watched := Session.new(watched_port)
+	var control := Session.new(control_port)
+	var demo := watched.start_earthworks_demo()
+	_expect(demo.found and demo == control.start_earthworks_demo(), "The demo selects the same worker and tick")
+	if not demo.found:
+		return
+	watched.observe_ant(demo.ant_id)
+	for tick: int in 320:
+		watched.step()
+		control.step()
+	var report := watched.read_ant_observation(demo.ant_id)
+	var phases := {}
+	for event: Dictionary in report.history:
+		phases[event.activity] = true
+	_expect(phases.has("cut") and phases.has("haul") and phases.has("unload"), "Observation captures the physical work phases")
+	report.history.clear()
+	_expect(not watched.read_ant_observation(demo.ant_id).history.is_empty(), "Observation reads are detached")
+	watched.save()
+	control.save()
+	_expect(watched_port.saved.to_record() == control_port.saved.to_record(), "Observation does not influence simulation or saves")
+	watched.load_saved()
+	_expect(watched.read_ant_observation(demo.ant_id).history.is_empty(), "Loading resets observation history")
 
 
 func _expect(condition: bool, message: String) -> void:

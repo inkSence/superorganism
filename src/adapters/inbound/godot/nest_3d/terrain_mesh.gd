@@ -1,6 +1,7 @@
 extends RefCounted
 
 const SUBDIVISIONS := 2
+const Formicarium := preload("res://src/application/config/formicarium_settings.gd")
 const FACES: Array[Vector3i] = [
 	Vector3i.RIGHT, Vector3i.LEFT, Vector3i.UP, Vector3i.DOWN, Vector3i.BACK, Vector3i.FORWARD,
 ]
@@ -55,7 +56,7 @@ func build(block: Dictionary, slice: int = -1, front_offset: float = 0.0, cell_s
 							var displaced := point + (Vector3(offset.x, offset.y, 0) if slice_enabled else offset)
 							var center_weight := float(column == 1 and row == 1)
 							if not slice_enabled:
-								displaced -= normal * (0.37 * recess * center_weight)
+								displaced -= normal * (Formicarium.SOIL_EXCAVATION_RECESS * recess * center_weight)
 							vertices.append((displaced + Vector3.ONE * 0.5) * cell_size - Vector3.ONE * 0.5)
 							normals.append(normal if slice_enabled else (normal - offset * 3.0).normalized())
 							var contact := _gallery_contact(point, cell.z + 1, origin, samples, filled) if gallery else 0.0
@@ -94,7 +95,8 @@ func _displacement(point: Vector3, origin: Vector3i, size: Vector3i, filled: Pac
 					direction += sign_vector
 	# Generate the same vertices on both sides of a block boundary. Keep the
 	# envelope inside the visual clearance budget and away from tunnel centres.
-	var relief := 0.105 + 0.043 * sin(point.dot(Vector3(2.1, 3.8, 1.7))) * cos(point.dot(Vector3(4.9, 2.7, -2.4)))
+	var variation := sin(point.dot(Vector3(2.1, 3.8, 1.7))) * cos(point.dot(Vector3(4.9, 2.7, -2.4)))
+	var relief := Formicarium.SOIL_RELIEF_LIMIT * (0.70 + 0.28 * variation)
 	return direction.normalized() * relief
 
 

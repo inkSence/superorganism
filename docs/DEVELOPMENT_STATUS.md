@@ -1,10 +1,52 @@
 # Entwicklungsstand
 
-Der [technische Formicarium-Entwurf](FORMICARIUM_TECHNICAL_DESIGN.md) plant als
-nächstes visuelles Inkrement eine reproduzierbare Grabdemo mit sichtbarem
-Materialfluss. Darstellung, Inspektor und Versuchsvergleich sind vorgeschlagen.
+## Aktuell · Beobachtbares 3D-Formicarium
 
-## Aktuell · Selbstregulierender Nestbau
+- Die Grabdemo startet über den Linux-Schalter oder den Knopf im Spiel beim
+  ersten seitlich beobachtbaren Grabvorgang von Seed 42. Sie folgt derselben
+  Arbeiterin bis zur Ablage. Einzeltick hält den Lauf für die Beobachtung an.
+  Im laufenden Spiel bleibt der ursprüngliche Koloniezustand für die Rückkehr
+  erhalten. Die Demo startet in der Naturansicht.
+- Gelände zeigt unregelmäßige Horizonte und Teilabtrag im vorhandenen
+  Blockmesher. Grasbüschel liegen als instanzierte 3D-Geometrie auf der
+  Oberfläche. Futterdarstellungen richten sich nach Quellenart und Vorrat.
+  Laufbewegung folgt Wegstrecke und Körpergröße. Erdladung sitzt an den
+  Mandibeln, Ablagen wachsen mit der Masse. Die Sozialmagenansicht zeigt
+  den Rücktransport flüssiger Nahrung. Die Darstellungsparameter stehen in
+  [formicarium_settings.gd](../src/application/config/formicarium_settings.gd).
+- Eine ausgewählte Arbeiterin liefert einen kurzen Verlauf aus Handlungen
+  und tatsächlich erfassten Grabentscheidungen. Die Auswahl und ihr
+  Beobachtungsverlauf beeinflussen den Simulationszustand und Spielstand
+  nicht. Die Übereinstimmung wurde mit zwei parallelen Kontrollläufen im
+  Anwendungstest geprüft.
+- Sieben Headless-Suiten bestanden. Die Grafikprüfung auf Linux hat alle
+  sechs beobachteten Grabphasen gerendert. Der Webexport startete in
+  Chromium bis zur Spielansicht. Die physische Safari-Abnahme auf dem
+  iPhone SE 2020 steht aus.
+- Der integrierte dreisekündige Linux-Renderbench auf Intel UHD 620
+  erreichte rund 160 FPS mit 100 und 12 FPS mit 1.000 Arbeiterinnen.
+  Der direkte Vergleich mit dem vorigen Stand ergab rund 82 und 14 FPS.
+  Im aktuellen Lauf betrug die Framezeit p95 16,2 und 141,6 ms. Die
+  Headless-Tickzeit p95 betrug 6,58 und 25,61 ms. Der Meshaufbau für
+  einzelne Änderungen lag bei 5,30 bis 11,86 ms. In den integrierten
+  Läufen blieben 60–61 Ticks in drei Sekunden ohne Rückstand. Die
+  1.000er-Last liegt im Kurztest unter dem Leistungsziel.
+- Der [Versuch zur Grabstellentreue](NEST_CONSTRUCTION.md#vergleichsläufe)
+  öffnete mit der Standardeinstellung nach 9.000 Ticks pro Seed 24, 18 und
+  18 Zellen. Ohne Grabstellentreue waren es 10, 10 und 11 Zellen. Die
+  seitliche Reichweite lag bei 8, 5 und 5 Zellen gegenüber je 3. Zwei
+  Wiederholungen mit identischer Konfiguration lieferten dieselben sechs
+  JSON-Ergebnisse.
+- Die sichtbaren Bodenhorizonte sind ein Grafikprofil. Die Simulation
+  behält die bisherige Bodenverteilung und Ressourcenbilanz. Das
+  Pflanzenmodell ergänzt vorhandene Quellen. Der kontrollierte Ausfall
+  einer Futterquelle und ein spielinterner Versuchsvergleich bleiben
+  weitere Ausbaustufen. [Technischer Entwurf](FORMICARIUM_TECHNICAL_DESIGN.md)
+- Als nächstes denselben Demoabschnitt auf dem Referenzgerät prüfen und
+  bei der 1.000er-Last Simulationsschritt, Bildzeit und Meshaufbau mit
+  dem Messprotokoll der [Roadmap](ROADMAP.md#messprotokoll) vergleichen.
+
+## Voriges Inkrement · Selbstregulierender Nestbau
 
 - Arbeiterinnen reagieren nach der Nestöffnung auf lokale Enge,
   jüngste Kontakte, laufende Arbeit und ihren eigenen Zustand. Der

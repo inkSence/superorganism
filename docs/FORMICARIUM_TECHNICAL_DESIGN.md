@@ -1,6 +1,7 @@
 # Formicarium · Technischer Entwurf
 
-**Status** · Vorschlag für die nächste Ausbaustufe
+**Status** · Erstes Inkrement umgesetzt. Die Beschreibung unten hält
+Zielbild und Kalibrierungswerte fest. [Entwicklungsstand](DEVELOPMENT_STATUS.md)
 
 Der erste Ausbau macht an einer reproduzierbaren Grabung sichtbar, wie aus
 einzelnen Handlungen ein Bau entsteht. Die orthografische Seitenansicht

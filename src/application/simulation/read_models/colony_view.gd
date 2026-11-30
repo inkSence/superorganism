@@ -5,6 +5,12 @@ const SpatialView = preload("res://src/application/simulation/read_models/spatia
 const FoodKind = preload("res://src/domain/foraging/food_stock.gd").Kind
 
 
+static func ant_observation(observation: Dictionary) -> Dictionary:
+	if observation.has("memory"):
+		observation.memory = SpatialView.cell(observation.memory)
+	return observation
+
+
 static func from_domain(view: Dictionary) -> Dictionary:
 	if view.has("founding"):
 		view.founding = FoundingObservation.new(view.founding)

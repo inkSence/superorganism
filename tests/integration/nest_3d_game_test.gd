@@ -58,7 +58,8 @@ func _run() -> void:
 	_expect(scene._camera.basis.is_equal_approx(Basis.IDENTITY), "The camera stays perpendicular to the side during touch input")
 	_expect(scene._slice == 7 and not nest._legacy_cut.visible, "The standard cut exposes all six air layers without a depth selector")
 	var ants: MultiMesh = scene._ants._body[0]
-	_expect(ants.visible_instance_count == nest._session.read_view().workers.size() + 1,
+	_expect(ants.visible_instance_count + scene._ants._overview.visible_instance_count
+		== nest._session.read_view().workers.size() + 1,
 		"The side cut includes every worker and the queen")
 	var reached_surface := false
 	var returned_with_honeydew := false
@@ -210,9 +211,8 @@ func _check_analysis(nest: Control) -> void:
 
 
 func _check_excavation_observation(nest: Control) -> void:
-	nest._session.start_earthworks_demo()
-	nest._refresh(true)
-	nest._focus_shaft()
+	var previous: Dictionary = nest._session.read_view()
+	nest._open_demo()
 	var view: Dictionary = nest._session.read_view()
 	var observed := false
 	for job: Dictionary in view.earthworks.jobs:
@@ -227,6 +227,35 @@ func _check_excavation_observation(nest: Control) -> void:
 		and "Abgetragen" in nest._earth_details.text, "The diagnostics show activation and recent material flow")
 	for decision: Dictionary in view.earthworks.decisions:
 		_expect(decision.face is Array and decision.memory is Array, "Excavation diagnostics pass engine-neutral coordinates")
+	var camera = nest._scene._camera
+	nest._scene.animate(0.0, false)
+	var points: Dictionary = nest._scene._ants._pick_points
+	if points.has(nest._demo_worker):
+		var screen: Vector2 = camera.unproject_position(points[nest._demo_worker])
+		var press := InputEventScreenTouch.new()
+		press.pressed = true
+		press.position = screen
+		nest._scene._gui_input(press)
+		press.pressed = false
+		nest._scene._gui_input(press)
+		_expect(nest._selected_worker == nest._demo_worker and nest._inspector.visible, "A tap opens the selected worker's observation")
+		var drag := InputEventScreenDrag.new()
+		drag.position = screen + Vector2(32, 0)
+		drag.relative = Vector2(32, 0)
+		press.pressed = true
+		nest._scene._gui_input(press)
+		nest._scene._gui_input(drag)
+		press.pressed = false
+		press.position = drag.position
+		nest._scene._gui_input(press)
+		_expect(nest._selected_worker == nest._demo_worker, "Dragging does not replace the worker selection")
+	else:
+		_expect(false, "The demo worker is included in the rendered pick projection")
+	nest._single_tick()
+	_expect(nest._paused and nest._session.read_view().tick == view.tick + 1,
+		"The single-tick control advances exactly one tick and pauses")
+	nest._open_demo()
+	_expect(nest._session.read_view() == previous, "Leaving the demo recovers the original running colony")
 
 
 func _check_colony_settings(nest: Control) -> void:

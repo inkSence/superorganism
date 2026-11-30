@@ -2,6 +2,7 @@ extends SubViewportContainer
 
 signal camera_moved
 signal slice_changed(slice: int)
+signal worker_tapped(id: int)
 
 const FoundingView = preload("res://src/application/simulation/read_models/founding_observation.gd")
 const Mesher = preload("res://src/adapters/inbound/godot/nest_3d/terrain_mesh.gd")
@@ -9,6 +10,7 @@ const Landscape = preload("res://src/adapters/inbound/godot/nest_3d/landscape_ar
 const Ants = preload("res://src/adapters/inbound/godot/nest_3d/ant_instances.gd")
 const Annotations = preload("res://src/adapters/inbound/godot/nest_3d/ant_annotations.gd")
 const Soil = preload("res://src/adapters/inbound/godot/nest_3d/soil.gdshader")
+const Formicarium = preload("res://src/application/config/formicarium_settings.gd")
 const PheromoneOverlay = preload("res://src/adapters/inbound/godot/nest_3d/pheromone_overlay.gd")
 const TRAIL_COLOUR := PheromoneOverlay.COLOUR
 const TICK_SECONDS := 0.05
@@ -28,6 +30,8 @@ var _tick := -1
 var _last_draw_blend := -1.0
 var _dragging := false
 var _touches: Dictionary[int, Vector2] = {}
+var _tap_start := Vector2.ZERO
+var _tap_valid := false
 var _root: Node3D
 var _terrain: Node3D
 var _camera: Camera3D
@@ -68,6 +72,11 @@ func _ready() -> void:
 	_faces.shader = Soil
 	_cross_section.shader = Soil
 	_cross_section.set_shader_parameter("cut_face", true)
+	for material: ShaderMaterial in [_faces, _cross_section]:
+		material.set_shader_parameter("horizon_depths", Vector2(Formicarium.SOIL_HORIZON_DEPTHS[0], Formicarium.SOIL_HORIZON_DEPTHS[1]))
+		material.set_shader_parameter("horizon_blend", Formicarium.SOIL_BLEND_WIDTH)
+		material.set_shader_parameter("grain_scale", Formicarium.SOIL_GRAIN_SCALE)
+		material.set_shader_parameter("contact_strength", Formicarium.CONTACT_STRENGTH)
 	_camera = Camera3D.new()
 	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	_root.add_child(_camera)
@@ -84,6 +93,7 @@ func _ready() -> void:
 
 
 func reset() -> void:
+	cancel_gestures()
 	revision = -1
 	_tick = -1
 	_last_draw_blend = -1.0
@@ -108,8 +118,10 @@ func present_geometry(update: Dictionary) -> void:
 		_cell_size = update.cell_size
 		_surface_exit = exit
 		var mouth_x := _world_point(Vector3(_surface_exit)).x + (_cell_size - 1.0) * 0.5
-		_landscape.present_surface(_extent.x * _cell_size, _ground_y(), mouth_x if _surface_exit.x >= 0 else -1000.0)
+		_landscape.present_surface(_extent.x * _cell_size, _ground_y(), mouth_x if _surface_exit.x >= 0 else -1000.0, _cell_size)
 		_ants.ground_y = _ground_y()
+		_faces.set_shader_parameter("ground_height", _ground_y())
+		_cross_section.set_shader_parameter("ground_height", _ground_y())
 		_ants.support_distance = _cell_size * 0.5
 		_front_offset = 0.49 if is_shallow() else 0.0
 		if resized or new_section:
@@ -189,7 +201,7 @@ func _update_props() -> void:
 	var food: Array[Dictionary] = []
 	for source: Dictionary in view.food:
 		food.append({
-			"position": _world_point(_vector(source.cell)), "stock": source.stock, "fullness": source.fullness,
+			"position": _world_point(_vector(source.cell)), "kind": source.kind, "stock": source.stock, "fullness": source.fullness,
 		})
 	_landscape.present_food(food, _cut_z(), _ground_y(), half_cell)
 	var nursery := _world_point(_vector(view.nursery_cell))
@@ -208,7 +220,7 @@ func _update_props() -> void:
 	_surface_pile.visible = founding != null and founding.surface_soil > 0
 	if _surface_pile.visible:
 		_surface_pile.position = _world_point(_point(founding.surface_pile)) + Vector3.DOWN * half_cell
-		_surface_pile.scale = Vector3.ONE * (0.35 + 0.13 * founding.surface_soil)
+		_surface_pile.scale = Vector3(1.3, 0.66, 1.1) * (0.34 + 0.20 * pow(founding.surface_soil, 1.0 / 3.0))
 	_pile.position = depot + Vector3(0.36, 0.08 - half_cell, 0.23)
 	_pile.scale = Vector3.ONE * (0.45 + view.loose * 0.32) * _cell_size
 	_pile.visible = depot.z < _cut_z() and view.loose > 0
@@ -224,7 +236,7 @@ func _present_excavated_soil(earth: Dictionary, half_cell: float) -> void:
 		var point := _world_point(_vector(pile.cell))
 		if point.y < _ground_y() and point.z > _cut_z():
 			continue
-		slot = _show_soil(slot, point - Vector3.UP * half_cell, pile.amount, pile.kind, false)
+		slot = _show_soil(slot, point - Vector3.UP * half_cell, pile.amount, pile.kind, not pile.deposited)
 	var visible_faces: Dictionary[Vector3i, Vector3] = {}
 	for job: Dictionary in earth.jobs:
 		if job.phase == "load":
@@ -241,7 +253,7 @@ func _present_excavated_soil(earth: Dictionary, half_cell: float) -> void:
 
 
 func _show_soil(slot: int, point: Vector3, amount: int, kind: int, portion: bool) -> int:
-	var pieces := 1 if portion else mini(4, 1 + int(amount / 4.0))
+	var pieces := 1 if portion else mini(Formicarium.PILE_CLUMP_LIMIT + 1, 1 + int(amount / 3.0))
 	for index: int in pieces:
 		if slot == _excavated_soil.size():
 			var node := MeshInstance3D.new()
@@ -254,9 +266,12 @@ func _show_soil(slot: int, point: Vector3, amount: int, kind: int, portion: bool
 		var colour: Color = Ants.SOIL_COLOURS[kind]
 		var material := soil.material_override as StandardMaterial3D
 		material.albedo_color = colour.darkened(0.10 * index)
-		var size := minf(0.16, (0.028 if portion else 0.046) + pow(float(amount) / pieces, 1.0 / 3.0) * 0.027)
+		var mass := float(amount) if index == 0 else float(amount) / pieces
+		var size := (0.028 if portion else 0.031) + pow(mass, 1.0 / 3.0) * Formicarium.PILE_SIZE_PER_MASS
+		if index > 0:
+			size *= 0.48
 		var angle := index * 2.4 + kind
-		var spread := 0.0 if portion else size * (0.4 + index * 0.4)
+		var spread := 0.0 if index == 0 else size * (1.2 + index * 0.52)
 		soil.position = point + Vector3(cos(angle) * spread, size * 0.40, sin(angle) * spread)
 		soil.rotation.y = angle
 		soil.scale = Vector3(size * 1.18, size * 0.62, size)
@@ -389,27 +404,56 @@ func overview() -> void:
 func cancel_gestures() -> void:
 	_touches.clear()
 	_dragging = false
+	_tap_valid = false
+
+
+func highlight_worker(id: int) -> void:
+	_ants.selected_id = id
+	_last_draw_blend = -1.0
+
+
+func _pick_worker(screen: Vector2) -> void:
+	worker_tapped.emit(_ants.pick(screen, _camera, _blocks.values(), _cell_size))
 
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		if event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
 			_dragging = event.pressed
+			if event.button_index == MOUSE_BUTTON_LEFT and _touches.is_empty():
+				if event.pressed:
+					_tap_start = event.position
+					_tap_valid = true
+				else:
+					if _tap_valid and event.position.distance_to(_tap_start) <= Formicarium.TAP_SLOP_PIXELS:
+						_pick_worker(event.position)
+					_tap_valid = false
 		elif event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			_zoom_by(0.86 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.16)
 		else:
 			return
 	elif event is InputEventMouseMotion and _dragging and _touches.is_empty():
+		if _tap_valid and event.position.distance_to(_tap_start) <= Formicarium.TAP_SLOP_PIXELS:
+			return
+		_tap_valid = false
 		_pan_by(event.relative)
 	elif event is InputEventScreenTouch:
 		if event.pressed:
+			_tap_valid = _touches.is_empty()
+			_tap_start = event.position
 			_touches[event.index] = event.position
 		else:
+			if _tap_valid and _touches.size() == 1 and event.position.distance_to(_tap_start) <= Formicarium.TAP_SLOP_PIXELS:
+				_pick_worker(event.position)
+			_tap_valid = false
 			_touches.erase(event.index)
 	elif event is InputEventScreenDrag and _touches.has(event.index):
 		var old_position := _touches[event.index]
 		_touches[event.index] = event.position
 		if _touches.size() == 1:
+			if _tap_valid and event.position.distance_to(_tap_start) <= Formicarium.TAP_SLOP_PIXELS:
+				return
+			_tap_valid = false
 			_pan_by(event.relative)
 		elif _touches.size() == 2:
 			for other: int in _touches:
@@ -551,12 +595,12 @@ func _make_environment() -> void:
 	environment.background_color = Color("#302116")
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color("#e7d7bc")
-	environment.ambient_light_energy = 0.75
+	environment.ambient_light_energy = Formicarium.AMBIENT_ENERGY
 	var world := WorldEnvironment.new()
 	world.environment = environment
 	_root.add_child(world)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-47, -28, 0)
 	sun.light_color = Color("#ffeed8")
-	sun.light_energy = 0.9
+	sun.light_energy = Formicarium.KEY_LIGHT_ENERGY
 	_root.add_child(sun)

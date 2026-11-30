@@ -42,6 +42,7 @@ var _jobs: Dictionary[int, Job] = {}
 var _stands: Dictionary[Vector3i, int] = {}
 var _targets: Dictionary[Vector3i, int] = {}
 var _decisions: Dictionary[int, Dictionary] = {}
+var _outcomes: Dictionary[int, String] = {}
 var _contact_sensitivity: int
 var _social_gain: int
 var _fidelity: int
@@ -80,6 +81,7 @@ func begin_tick() -> void:
 	_seen.clear()
 	_restraints.clear()
 	_decisions.clear()
+	_outcomes.clear()
 
 
 func finish_tick() -> void:
@@ -134,6 +136,7 @@ func try_start(worker: Worker, terrain: Terrain, occupants: Dictionary, den: Vec
 		return false
 	if not worker.can_begin_earthwork():
 		_record_restraint("needs")
+		_outcomes[worker.ant.id] = "needs"
 		return false
 	if not _drops.is_empty() and _recover_drop(worker):
 		return true
@@ -460,6 +463,7 @@ func cancel(worker: Worker, reason: String = "interrupted") -> void:
 	if job == null:
 		return
 	_record_restraint(reason)
+	_outcomes[worker.ant.id] = reason
 	job.last_cell = worker.cell
 	_release_position(job)
 	_release_load(job)
@@ -484,6 +488,28 @@ func opened_cells() -> Array[Vector3i]:
 	return _opened.duplicate()
 
 
+func side_on_inspection() -> int:
+	for id: int in _jobs:
+		var job := _jobs[id]
+		if job.phase == Phase.INSPECT and job.stand.z == job.face.z:
+			return id
+	return -1
+
+
+func observe_worker(id: int) -> Dictionary:
+	var result := {}
+	var decision: Dictionary = _decisions.get(id, {})
+	if not decision.is_empty():
+		result.merge(decision)
+	if _outcomes.has(id):
+		result["reason"] = _outcomes[id]
+	var job: Job = _jobs.get(id)
+	if job != null:
+		result["activity"] = PHASES[job.phase]
+		result["soil_load"] = job.load
+	return result
+
+
 func read_view() -> Dictionary:
 	var view := {"removed": 0, "loose": 0, "carried": 0, "deposited": 0, "opened": _opened.size(),
 		"piles": [], "jobs": [], "faces": [], "restraints": _restraints.duplicate(),
@@ -496,10 +522,10 @@ func read_view() -> Dictionary:
 			view.faces.append({"cell": cell, "amount": face.loose, "kind": Soil.at(cell).kind})
 	for key: Vector4i in _piles:
 		view.deposited += _piles[key]
-		view.piles.append({"cell": Vector3i(key.x, key.y, key.z), "amount": _piles[key], "kind": key.w})
+		view.piles.append({"cell": Vector3i(key.x, key.y, key.z), "amount": _piles[key], "kind": key.w, "deposited": true})
 	for key: Vector4i in _drops:
 		view.loose += _drops[key]
-		view.piles.append({"cell": Vector3i(key.x, key.y, key.z), "amount": _drops[key], "kind": key.w})
+		view.piles.append({"cell": Vector3i(key.x, key.y, key.z), "amount": _drops[key], "kind": key.w, "deposited": false})
 	for worker: int in _jobs:
 		var job := _jobs[worker]
 		view.carried += job.load
