@@ -75,6 +75,7 @@ Im Linux-Export liegt der Einstieg unter `build/linux/superorganism.x86_64`.
 | [Spieldesign](docs/GAME_DESIGN.md) | Spielschleife, Verhaltensregeln, Körpergestaltung und Bedienung |
 | [Architektur](docs/ARCHITECTURE.md) | Schichten, Zustandsbesitz, Datenmodell und technische Risiken |
 | [Nestbau](docs/NEST_CONSTRUCTION.md) | Lokale Grabregeln, Materialfluss und Darstellung |
+| [Formicarium · Technischer Entwurf](docs/FORMICARIUM_TECHNICAL_DESIGN.md) | Erdreich, Animation, Beobachtung, Parameter und Abnahme |
 | [Biologie](docs/BIOLOGY.md) | Abstraktion von Körper, Entwicklung und Umwelt |
 | [Technologie](docs/TECHNOLOGY.md) | Plattformen, Toolchain und lokale Umgebungsprüfung |
 | [Anforderungen](docs/REQUIREMENTS.md) | Verbindliche Vorgaben, Zielwerte und Abnahmegrundlagen |

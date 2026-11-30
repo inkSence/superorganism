@@ -1,5 +1,9 @@
 # Entwicklungsstand
 
+Der [technische Formicarium-Entwurf](FORMICARIUM_TECHNICAL_DESIGN.md) plant als
+nächstes visuelles Inkrement eine reproduzierbare Grabdemo mit sichtbarem
+Materialfluss. Darstellung, Inspektor und Versuchsvergleich sind vorgeschlagen.
+
 ## Aktuell · Selbstregulierender Nestbau
 
 - Arbeiterinnen reagieren nach der Nestöffnung auf lokale Enge,
