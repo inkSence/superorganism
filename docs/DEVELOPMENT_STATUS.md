@@ -6,6 +6,13 @@
   Einschlüsse, feine Wurzeln und einen wärmeren Ton an den Arbeitsflächen.
   Diese Details entstehen im Shader aus Weltkoordinaten, Wandkontakt und
   Teilabtrag. Öffnungen und Ablagen folgen weiter der Grabaufzeichnung.
+- Die Unity-Arbeiterin hat ein gestuftes Mesosoma, eine Petiolusschuppe
+  und ein gemeinsames, modelliertes Gaster-Mesh. Zwei Dreiergruppen
+  wechseln zwischen Stütz- und Schwungphase entlang der aufgezeichneten
+  Wegstrecke. Fühler und zweiteilige Mandibeln reagieren auf die
+  Grabhandlung. Der Linux-Player renderte alle Grabphasen und der
+  Zoomtest lief erfolgreich. Bei Drehungen und an unebenen Wänden
+  bleibt der Fußkontakt eine Annäherung.
 
 - Acht normalisierte Mausradschritte verdoppeln die Vergrößerung. Der
   Linux-Aufnahmetest prüfte den Zoom in beide Richtungen mit simulierten
