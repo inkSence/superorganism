@@ -84,6 +84,7 @@ Im Linux-Export liegt der Einstieg unter `build/linux/superorganism.x86_64`.
 | [Technologie](docs/TECHNOLOGY.md) | Plattformen, Toolchain und lokale Umgebungsprüfung |
 | [Anforderungen](docs/REQUIREMENTS.md) | Verbindliche Vorgaben, Zielwerte und Abnahmegrundlagen |
 | [Roadmap](docs/ROADMAP.md) | Entwicklungsschritte und minimaler technischer Prototyp |
+| [Unity-Vergleich](docs/UNITY_MIGRATION.md) | Grafikversuch, Geräteprüfung und mögliche Migration |
 | [Entwicklungsstand](docs/DEVELOPMENT_STATUS.md) | Verifizierte Funktionen, offene Prüfungen und nächster Schritt |
 | [Offene Fragen](docs/OPEN_QUESTIONS.md) | Freigaben und offene Architektur- und Designentscheidungen |
 | [ADR](docs/adr/) | Wesentliche Architekturentscheidungen und ihre Begründung |

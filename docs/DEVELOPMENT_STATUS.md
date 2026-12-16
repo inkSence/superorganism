@@ -1,5 +1,13 @@
 # Entwicklungsstand
 
+## Geplant · Unity-Vergleich
+
+[Versuchsplan](UNITY_MIGRATION.md) dokumentiert. Unity 6000.7.0f1 und Web
+Build Support sind installiert. Nächster Schritt ist der Start einer kleinen
+URP-Szene als Linux- und Webbuild und die Aufnahme der Godot-Referenz.
+Editor, Lizenz, Unity-Builds und Safari sind noch ungeprüft. Godot bleibt
+die verbindliche Basis.
+
 ## Aktuell · Beobachtbares 3D-Formicarium
 
 - Die Grabdemo startet über den Linux-Schalter oder den Knopf im Spiel beim

@@ -1,8 +1,9 @@
 # Roadmap
 
-1. Die Konzeption abschließen und die Umsetzung des technischen Prototyps freigeben.
-2. Architektur, Browser-Kompatibilität und Performance am technischen Prototyp prüfen.
-3. Auf Basis der Ergebnisse den ersten spielbaren Prototyp ausarbeiten.
+Der spielbare Godot-Prototyp ist die Referenz. Als Nächstes sollen die
+Bildqualität und die mobile Leistung mit Unity 6 verglichen werden.
+Der [Versuchs- und Migrationsplan](UNITY_MIGRATION.md) beschreibt die
+Abnahme vor einer möglichen Portierung.
 
 ## Räumlicher Bau
 
