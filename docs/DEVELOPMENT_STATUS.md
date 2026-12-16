@@ -1,12 +1,35 @@
 # Entwicklungsstand
 
-## Geplant · Unity-Vergleich
+## Versuch · Unity 6 und URP
 
-[Versuchsplan](UNITY_MIGRATION.md) dokumentiert. Unity 6000.7.0f1 und Web
-Build Support sind installiert. Nächster Schritt ist der Start einer kleinen
-URP-Szene als Linux- und Webbuild und die Aufnahme der Godot-Referenz.
-Editor, Lizenz, Unity-Builds und Safari sind noch ungeprüft. Godot bleibt
-die verbindliche Basis.
+- Auf `experiment/unity-6` spielt Unity 6000.7.0f1 die echte Grabdemo
+  von Godot als 3D-Querschnitt ab. Der Kopf, die Beine, Antennen und
+  Mandibeln reagieren auf Pose, Wegstrecke und Handlung. Geländedreiecke
+  ändern sich mit der jeweiligen Geometrierevision. Fracht und Ablagen
+  übernehmen Mengen aus der Aufzeichnung. Abspielen, Pause, Einzeltick,
+  Neustart und eine verfolgende Seitenkamera sind verfügbar.
+- Seed 42 liefert 36 aufeinanderfolgende Ticks (3906–3941) für dieselbe
+  Arbeiterin. Zwei Aufnahmen waren bytegleich. Unity hat den vollständigen
+  Grabzyklus beim Build geprüft. Die Godot-Referenzbilder zeigen alle sechs
+  Phasen sowohl mit Compatibility als auch mit Forward+. Alle sieben
+  vorhandenen Godot-Testsuiten sind erfolgreich durchgelaufen.
+- Der Linux-Player wurde gebaut und auf Intel UHD 620 gestartet.
+  Er renderte sechs Arbeitsphasen und den Endzustand, meldete 36 Frames
+  und kehrte im automatisierten Ablauf zu Tick 3906 zurück. Die
+  Referenzbilder liegen lokal unter `build/unity/reference/`. Ein neu
+  erzeugtes Godot-Ressourcenpaket startete die Grabdemo headless. Unity
+  und die beiden Aufnahmewerkzeuge waren aus dem Paket ausgeschlossen.
+- Die Szene verwendet eine eigene vereinfachte Ameisengeometrie und ein
+  prozedurales Bodenmaterial. Die Referenzen unterscheiden sich noch bei
+  Beleuchtung, Modellen und Bildausschnitt. In der URP-Aufnahme werfen die
+  Ameisen deutlich sichtbare Schatten. In den Godot-Bildern ist die
+  Graböffnung durch die vorhandene lokale Verdunkelung stärker abgesetzt.
+  Die Erdladung ist in der Unity-Aufnahme beim Ablegen gut zu sehen.
+  Diese Unterschiede schließen einen direkten Rückschluss auf die Engine aus. Der geplante kontrollierte Vergleich bei 100 und 1.000
+  Individuen steht aus. Die Wiedergabe misst keinen Simulationskern.
+- Start und Reproduktion sind in der [Unity-Anleitung](../unity/README.md)
+  dokumentiert. Die Prüfung in Safari auf dem iPhone SE 2020 und die
+  Entscheidung über die Portierung stehen aus.
 
 ## Aktuell · Beobachtbares 3D-Formicarium
 

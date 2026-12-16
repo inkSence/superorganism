@@ -12,3 +12,12 @@
 /.vscode/
 *~
 .DS_Store
+
+# Unity comparison project
+/unity/Library/
+/unity/Logs/
+/unity/Temp/
+/unity/UserSettings/
+/unity/obj/
+/unity/Assets/Resources/Excavation.json*
+/unity/ProjectSettings/PackageManager.policy

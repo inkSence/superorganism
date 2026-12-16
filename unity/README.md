@@ -1,0 +1,59 @@
+# Unity-Vergleich für Superorganism
+
+Die Szene spielt die Godot-Grabdemo als räumlichen Querschnitt ab.
+Die Aufzeichnung enthält Seed 42, Ticks, Posen der Arbeiterinnen, die
+Geländedreiecke je Geometrierevision, Erdladungen und Ablagen.
+Die Oberfläche zeigt den beobachteten Handlungsschritt und die insgesamt
+abgelagerte Erdmenge. **Abspielen** verwendet Vierteltempo. **Einzeltick**
+hält die Wiedergabe an und führt den nächsten aufgezeichneten Schritt aus.
+Ziehen verschiebt die Seitenkamera. Das Mausrad oder eine Pinch-Geste zoomt.
+
+## Start auf Linux
+
+Vom Repository-Stammverzeichnis mit Godot 4.7.2 und Unity 6000.7.0f1 ausführen.
+
+```bash
+./scripts/build-unity-comparison.sh linux
+./build/unity/linux/Superorganism.x86_64
+```
+
+Der Build erzeugt eine neue Aufnahme und prüft Ticks, Grabphasen,
+Geländerevision und Ablage. Liegen die Programme an anderen Orten,
+`GODOT_BIN` und `UNITY_EDITOR` setzen. Das Buildlog liegt unter
+`build/unity/linux.log`. Nach einem Build kann die generierte Szene
+`Assets/Generated/Excavation.unity` im Editor geöffnet werden.
+
+Der Linux-Player kann die Phasen auch einzeln rendern und speichern.
+
+```bash
+./build/unity/linux/Superorganism.x86_64 --capture-excavation "$PWD/build/unity/reference/urp"
+```
+
+## Webexport
+
+```bash
+./scripts/build-unity-comparison.sh web
+python3 -m http.server 8000 --bind 127.0.0.1 --directory build/unity/web
+```
+
+Am selben Rechner `http://127.0.0.1:8000` öffnen. Für die iPhone-Prüfung
+den Build über einen temporären Server im lokalen Netz mit der IP-Adresse
+des Rechners aufrufen. Der Versuch verwendet URP und unkomprimierte
+Webdateien, damit der einfache Testserver ohne besondere Header genügt.
+
+[Versuchs- und Migrationsplan](../docs/UNITY_MIGRATION.md)
+
+## Godot-Referenzbilder
+
+Mit demselben Seed und Fensterformat lassen sich die sechs Grabphasen
+aus dem normalen Godot-Einstieg aufnehmen. Beide Referenzbilder enthalten
+die jeweilige Spieloberfläche. Für die Bildbeurteilung den Ausschnitt der
+Spielwelt vergleichen.
+
+```bash
+for renderer in gl_compatibility forward_plus; do
+  godot --path . --rendering-method "$renderer" \
+    --script res://src/adapters/inbound/godot/tools/capture_excavation.gd -- \
+    "$PWD/build/unity/reference/$renderer"
+done
+```

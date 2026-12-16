@@ -5,6 +5,10 @@
 lebendigeres, besser lesbares 3D-Formicarium auf Linux und im Web auf dem
 iPhone SE 2020. Eine schönere Desktopaufnahme allein genügt dafür nicht.
 
+Der Versuchsbranch `experiment/unity-6` enthält den Godot-Aufzeichnungstreiber
+und die URP-Wiedergabe. Die [Startanleitung](../unity/README.md) beschreibt
+den Linux- und Webbuild.
+
 ## 1. Zuerst die beiden wichtigsten Risiken prüfen
 
 - Aus dem Stand mit diesem Plan einen lokalen Branch `experiment/unity-6`
