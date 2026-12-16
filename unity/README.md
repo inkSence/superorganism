@@ -14,6 +14,11 @@ mit dem aufgezeichneten Tick. **Neustart** stellt die Nahansicht wieder her.
 Ziehen verschiebt die Seitenkamera. Acht Mausradschritte verdoppeln oder
 halbieren die Vergrößerung. Auf dem Touchscreen zoomst du per Pinch-Geste.
 
+Mit **Oberfläche** öffnest du den Wetterversuch. **Trockener Tag** und
+**Regentag** lassen jeweils einen Tag vergehen. Feuchte, Pflanzengröße,
+Blattläuse und die Mengen an Nektar, Honigtau und Insektenresten reagieren
+auf den Versuch. **Zum Bau** führt zurück zur Grabaufzeichnung.
+
 ## Start auf Linux
 
 Vom Repository-Stammverzeichnis mit Godot 4.7.2 und Unity 6000.7.0f1 ausführen.

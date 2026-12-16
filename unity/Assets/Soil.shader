@@ -5,6 +5,8 @@ Shader "Superorganism/Soil"
         _BaseColor("Earth", Color) = (1,1,1,1)
         _BaseMap("Grain", 2D) = "white" {}
         _SurfaceY("Surface height", Float) = 0
+        _WetCentres("Surface patch centres", Vector) = (0,0,0,0)
+        _Moisture("Surface patch moisture", Vector) = (0,0,0,0)
     }
     SubShader
     {
@@ -20,6 +22,8 @@ Shader "Superorganism/Soil"
             CBUFFER_START(UnityPerMaterial)
                 half4 _BaseColor;
                 float _SurfaceY;
+                float4 _WetCentres;
+                half4 _Moisture;
             CBUFFER_END
 
             struct Varyings
@@ -103,6 +107,11 @@ Shader "Superorganism/Soil"
                 half facing = saturate(dot(normalize(i.normal), half3(0.32,0.62,-0.71)));
                 half light = lerp(0.51 + facing * 0.64, contact, i.relief.x);
                 half3 freshlyCut = lerp(earth, earth * half3(1.19,1.01,0.81), i.relief.z);
+                half3 wetPatches = (1 - smoothstep(0.13,0.57,
+                    abs(i.world.x - _WetCentres.xyz))) * _Moisture.xyz;
+                half wet = max(wetPatches.x,max(wetPatches.y,wetPatches.z)) *
+                    (1 - smoothstep(0.06,0.63,depth)) * step(1,_WetCentres.w);
+                freshlyCut *= lerp(half3(1,1,1),half3(0.60,0.70,0.76),wet);
                 return half4(freshlyCut * light * (1 - 0.42 * i.relief.z), 1);
             }
             ENDHLSL

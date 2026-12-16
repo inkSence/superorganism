@@ -78,6 +78,8 @@ public sealed class ExcavationReplay : MonoBehaviour
     private Vector2? drag;
     private float pinch;
     private Vector2 pan;
+    private SurfaceEcologyView ecology;
+    private bool showSurface;
 
     public static Recording LoadRecording()
     {
@@ -96,6 +98,9 @@ public sealed class ExcavationReplay : MonoBehaviour
         float ground = recording.ground * recording.cell_size - 0.5f;
         soil.SetFloat("_SurfaceY", ground);
         section.SetFloat("_SurfaceY", ground);
+        var surface = WorldPoint(recording.focus);
+        surface.y = ground - 0.055f;
+        ecology = new SurfaceEcologyView(transform, surface, joints, soil, section);
         sideCamera.orthographicSize = InitialZoom;
         ApplyFrame(recording.frames[0]);
         Debug.Log($"Excavation ready: {recording.frames.Length} frames, {recording.frames[0].workers.Length} workers.");
@@ -106,6 +111,8 @@ public sealed class ExcavationReplay : MonoBehaviour
             StartCoroutine(Capture(args[capture + 1]));
 #endif
     }
+
+    private void OnDestroy() => ecology?.Dispose();
 
 #if UNITY_STANDALONE_LINUX
     private IEnumerator Capture(string directory)
@@ -129,6 +136,16 @@ public sealed class ExcavationReplay : MonoBehaviour
             Advance();
         } while (true);
         Restart();
+        SurfaceEcologyView.VerifyModel();
+        SetSurfaceView(true);
+        for (int day = 0; day < 5; day++)
+            ecology.Advance(day % 2 == 0 ? Superorganism.Application.Weather.Rain : Superorganism.Application.Weather.Dry);
+        yield return new WaitForEndOfFrame();
+        var surfaceImage = ScreenCapture.CaptureScreenshotAsTexture();
+        File.WriteAllBytes(Path.Combine(directory, "surface.png"), surfaceImage.EncodeToPNG());
+        Destroy(surfaceImage);
+        SetSurfaceView(false);
+        ecology.Reset();
         float startSize = sideCamera.orthographicSize;
         for (int step = 0; step < 8; step++) ZoomWheel(1f);
         float zoomedSize = sideCamera.orthographicSize;
@@ -193,6 +210,7 @@ public sealed class ExcavationReplay : MonoBehaviour
         sideCamera.orthographicSize = InitialZoom;
         elapsed = 0;
         playing = false;
+        showSurface = false;
         ApplyFrame(recording.frames[index]);
     }
 
@@ -266,9 +284,7 @@ public sealed class ExcavationReplay : MonoBehaviour
             Vector3 position = WorldPoint(Vector3.Lerp(worker.position, next.position, fraction));
             if (worker.id == recording.worker)
             {
-                Vector3 focus = position;
-                sideCamera.transform.position = new Vector3(focus.x + pan.x, focus.y + pan.y + 0.05f,
-                    WorldPoint(recording.focus).z - 35);
+                FocusCamera(showSurface ? ecology.Focus : position + Vector3.up * 0.05f);
             }
             if (worker.id != recording.worker)
             {
@@ -292,6 +308,18 @@ public sealed class ExcavationReplay : MonoBehaviour
     private bool InSection(Vector3 cell) =>
         cell.y >= recording.ground || cell.z <= sectionDepth + 0.5f;
 
+    private void FocusCamera(Vector3 focus) =>
+        sideCamera.transform.position = new Vector3(focus.x + pan.x, focus.y + pan.y,
+            WorldPoint(recording.focus).z - 35);
+
+    private void SetSurfaceView(bool show)
+    {
+        showSurface = show;
+        pan = Vector2.zero;
+        sideCamera.orthographicSize = show ? 1.16f : InitialZoom;
+        PresentWorkers(recording.frames[index], 0);
+    }
+
     private void HandleCamera()
     {
         var touch = Touchscreen.current;
@@ -314,7 +342,7 @@ public sealed class ExcavationReplay : MonoBehaviour
             return;
         }
         Vector2 point = pointer.position.ReadValue();
-        if (drag == null && point.y > Screen.height - 70) return;
+        if (drag == null && point.x < 520 && point.y > Screen.height - (showSurface ? 169 : 74)) return;
         if (drag is Vector2 previous)
         {
             Vector2 offset = (point - previous) * (2 * sideCamera.orthographicSize / Screen.height);
@@ -353,6 +381,9 @@ public sealed class ExcavationReplay : MonoBehaviour
         }
         GUI.DrawTexture(new Rect(12, 68, 384f * (index + 1) / recording.frames.Length, 2), Texture2D.whiteTexture);
         if (GUI.Button(new Rect(212, 34, 102, 28), "Neustart")) Restart();
+        if (GUI.Button(new Rect(410, 34, 102, 28), showSurface ? "Zum Bau" : "Oberfläche"))
+            SetSurfaceView(!showSurface);
+        if (showSurface) ecology.DrawControls();
     }
 
     private static string PhaseLabel(string phase) => phase switch

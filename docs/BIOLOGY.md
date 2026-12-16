@@ -93,6 +93,15 @@ Spielabstraktionen.
 [Insekten als Nahrung bei L. niger](https://pmc.ncbi.nlm.nih.gov/articles/PMC2773997/#s3) ·
 [Nahrungstyp und Brutbedarf bei L. niger](https://academic.oup.com/beheco/article-abstract/13/6/776/196385)
 
+Der Unity-Oberflächenversuch führt Bodenfeuchte, Pflanzengröße und
+Blattlausbesatz je Standort. Die Pflanzen liefern bei ausreichender Größe
+und Feuchte Nektar. Blattlausbesatz auf vitalen Pflanzen liefert Honigtau.
+Abgelagerte Insektenreste sind eine separate, mit der Zeit abnehmende Quelle.
+Die Tagesraten, der Feuchtebereich, die periodischen Insektenreste und die
+Abbildung sichtbarer Läuse aus einer relativen Besatzgröße sind
+Spielapproximationen. Die Versorgung der aufgezeichneten Arbeiterinnen
+bleibt vom Wetterversuch getrennt.
+
 ## Reproduzierbare Experimente
 
 `colony_founding_test.gd` prüft an drei Seeds die Abfolge von Einzelgründung,

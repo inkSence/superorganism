@@ -13,6 +13,15 @@
   Grabhandlung. Der Linux-Player renderte alle Grabphasen und der
   Zoomtest lief erfolgreich. Bei Drehungen und an unebenen Wänden
   bleibt der Fußkontakt eine Annäherung.
+- Der Unity-Oberflächenversuch zeigt drei Pflanzenstandorte, Regen und
+  Austrocknung, Blattläuse sowie getrennte Mengen für Nektar, Honigtau und
+  Insektenreste. Die Schaltfläche **Oberfläche** öffnet die Ansicht.
+  **Trockener Tag** und **Regentag** ändern den Zustand um je einen
+  Versuchstag. Im Linux-Test lag die Feuchte nach 14 Tagen mit
+  wechselndem Wetter bei 86 % gegenüber 0 % in der Trockenprobe.
+  Der Test prüfte Wiederholbarkeit, die Entwicklung der Pflanzen und
+  Blattläuse sowie die begrenzte Honigtauentnahme. In der Aufzeichnung
+  bleibt die Nahrungssuche unverändert.
 
 - Acht normalisierte Mausradschritte verdoppeln die Vergrößerung. Der
   Linux-Aufnahmetest prüfte den Zoom in beide Richtungen mit simulierten
