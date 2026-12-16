@@ -130,9 +130,9 @@ public sealed class ExcavationReplay : MonoBehaviour
         } while (true);
         Restart();
         float startSize = sideCamera.orthographicSize;
-        for (int step = 0; step < 4; step++) ZoomWheel(1f);
+        for (int step = 0; step < 8; step++) ZoomWheel(1f);
         float zoomedSize = sideCamera.orthographicSize;
-        ZoomWheel(-4f);
+        ZoomWheel(-8f);
         Debug.Log($"Wheel zoom sizes: {startSize} -> {zoomedSize} -> {sideCamera.orthographicSize}");
         if (!Mathf.Approximately(zoomedSize, startSize / 2f) ||
             !Mathf.Approximately(sideCamera.orthographicSize, startSize))
@@ -324,7 +324,7 @@ public sealed class ExcavationReplay : MonoBehaviour
         drag = point;
     }
 
-    private void ZoomWheel(float steps) => Zoom(Mathf.Pow(2f, -steps / 4f));
+    private void ZoomWheel(float steps) => Zoom(Mathf.Pow(2f, -steps / 8f));
 
     private void Zoom(float factor) =>
         sideCamera.orthographicSize = Mathf.Clamp(sideCamera.orthographicSize * factor, 0.16f, 18f);

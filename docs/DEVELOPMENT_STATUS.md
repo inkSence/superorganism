@@ -2,7 +2,7 @@
 
 ## Versuch · Unity 6 und URP
 
-- Vier normalisierte Mausradschritte verdoppeln die Vergrößerung. Der
+- Acht normalisierte Mausradschritte verdoppeln die Vergrößerung. Der
   Linux-Aufnahmetest prüfte den Zoom in beide Richtungen mit simulierten
   Schritten (Kameragröße 0,594 → 0,297 → 0,594). Pinch bleibt unverändert.
 
