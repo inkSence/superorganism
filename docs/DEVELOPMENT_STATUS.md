@@ -2,6 +2,22 @@
 
 ## Versuch · Unity 6 und URP
 
+### Nächstes Inkrement · Laufende Kolonie in Unity
+
+Freigegeben für den Versuchsbranch ab dem 17. Dezember 2026 um 05:19
+Uhr Berliner Zeit. Die laufende Kolonie erhält einen eigenen Modus neben
+der Referenzaufnahme. Das nass-trocken-Experiment liefert endliche
+Futterquellen. Die Kolonie soll aus einer claustralen Gründung entstehen.
+Eigene Brut entwickelt sich abhängig von Versorgung, und Arbeiterinnen
+übernehmen zunehmend Pflege und Nahrungssuche aus lokalen Reizen.
+Die [Biologie](BIOLOGY.md) und die
+[Koloniegründung](COLONY_FOUNDING.md) liefern Versuchsregeln und
+Referenzfälle. Der Spieler soll pausieren, beschleunigen, die Kamera frei
+bewegen und kontrollierte Eingriffe mit festem Startseed vergleichen können.
+Headless-Prüfungen sollen Gründung, Nahrungsbeschaffung und die Wirkung
+unterschiedlicher Versuchsbedingungen belegen. Dieses Inkrement erprobt
+einen engineunabhängigen Simulationskern innerhalb des Unity-Experiments.
+
 - Der Unity-Erdschnitt zeigt unregelmäßige Bodenhorizonte, mineralische
   Einschlüsse, feine Wurzeln und einen wärmeren Ton an den Arbeitsflächen.
   Diese Details entstehen im Shader aus Weltkoordinaten, Wandkontakt und
