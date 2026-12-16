@@ -2,6 +2,11 @@
 
 ## Versuch · Unity 6 und URP
 
+- Der Unity-Erdschnitt zeigt unregelmäßige Bodenhorizonte, mineralische
+  Einschlüsse, feine Wurzeln und einen wärmeren Ton an den Arbeitsflächen.
+  Diese Details entstehen im Shader aus Weltkoordinaten, Wandkontakt und
+  Teilabtrag. Öffnungen und Ablagen folgen weiter der Grabaufzeichnung.
+
 - Acht normalisierte Mausradschritte verdoppeln die Vergrößerung. Der
   Linux-Aufnahmetest prüfte den Zoom in beide Richtungen mit simulierten
   Schritten (Kameragröße 0,594 → 0,297 → 0,594). Pinch bleibt unverändert.

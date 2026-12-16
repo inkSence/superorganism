@@ -45,6 +45,12 @@ Shader "Superorganism/Soil"
                 return SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv).a;
             }
 
+            float2 Scatter(float2 cell)
+            {
+                return frac(sin(float2(dot(cell, float2(127.1, 311.7)),
+                    dot(cell, float2(269.5, 183.3)))) * 43758.5453);
+            }
+
             half4 Frag(Varyings i) : SV_Target
             {
                 float2 uv = i.world.xy + i.world.z * float2(0.61, 0.37);
@@ -53,15 +59,51 @@ Shader "Superorganism/Soil"
                 half dust = Grain(uv * 3.9);
                 half seams = smoothstep(0.24, 0.54, lumps + 0.16 * (grit - 0.5));
                 half minerals = smoothstep(0.70, 0.83, grit) * dust;
-                half depth = _SurfaceY - i.world.y + 0.17 * (lumps - 0.5);
-                half3 tint = lerp(half3(0.44,0.5,0.41), half3(1.0,0.97,0.91), smoothstep(0,0.42,depth));
-                half3 earth = _BaseColor.rgb * tint * (0.49 + 0.29 * seams + 0.31 * grit + 0.25 * dust);
-                earth += _BaseColor.rgb * minerals * 0.63;
+                float depth = _SurfaceY - i.world.y;
+                float horizon = depth + 0.09 * sin(uv.x * 6.1) +
+                    0.039 * sin(uv.x * 17.7) + 0.16 * (lumps - 0.5);
+                half3 earth = lerp(half3(0.42,0.39,0.30), half3(1.16,0.99,0.78),
+                    smoothstep(0.035,0.21,horizon));
+                earth = lerp(earth, half3(0.88,0.82,0.75), smoothstep(0.43,0.82,horizon));
+                earth *= _BaseColor.rgb * (0.56 + 0.26 * seams + 0.29 * grit + 0.21 * dust);
+                earth += _BaseColor.rgb * minerals * 0.47;
+
+                // Broken mineral fragments sit at stable world positions across mesh updates.
+                float2 pebbleCell = uv * float2(9.4,11.1);
+                float2 scatter = Scatter(floor(pebbleCell));
+                float2 centre = 0.5 + 0.31 * (scatter - 0.5);
+                float2 local = (frac(pebbleCell) - centre) * float2(1.1,1.66);
+                local.x += local.y * (scatter.y - 0.5);
+                float edge = length(local) + 0.03 * (dust - 0.5);
+                float radius = 0.081 + 0.16 * scatter.y;
+                float aa = max(fwidth(edge), 0.012);
+                half stone = (1 - smoothstep(radius - aa, radius + aa, edge)) *
+                    step(0.55,scatter.x) * (1 - smoothstep(0.13,0.27,aa));
+                earth = lerp(earth, half3(0.37,0.33,0.25) *
+                    (0.72 + 0.32 * grit + 0.9 * local.y), stone * 0.85);
+
+                // Root cross-sections are a surface detail and must stay within solid earth.
+                float rootBand = uv.x * 3.2;
+                float2 rootSeed = Scatter(float2(floor(rootBand), 53.0));
+                float rootDepth = max(depth, 0) * (1.36 + rootSeed.y);
+                float drift = 0.49 + 0.18 * sin(rootDepth * 6.3 + rootSeed.y * 8.0) * rootDepth;
+                float x = frac(rootBand) - drift;
+                float branch = abs(x - (rootDepth - 0.17) * (rootSeed.y > 0.5 ? 0.42 : -0.42));
+                float rootAA = max(fwidth(rootBand), 0.008);
+                half root = 1 - smoothstep(0.027 * saturate(1-rootDepth), rootAA + 0.027, abs(x));
+                half rootlet = (1 - smoothstep(0.009, rootAA + 0.013, branch)) *
+                    smoothstep(0.17,0.23,rootDepth) * (1 - smoothstep(0.38,0.69,rootDepth));
+                half rootMask = step(0.49,rootSeed.x) * smoothstep(0,0.02,depth) *
+                    (1 - smoothstep(0.6,0.9,rootDepth)) * (1 - smoothstep(0.05,0.15,rootAA));
+                earth = lerp(earth, half3(0.35,0.24,0.13) * (0.77 + grit * 0.43),
+                    rootMask * max(root, rootlet * 0.72) * lerp(1,0.44,i.relief.x));
+
                 // The recorder supplies gallery, wall contact and excavation recess.
-                half contact = lerp(1, 0.31, smoothstep(0.08, 0.98, i.relief.y));
+                half contact = lerp(1, 0.38, smoothstep(0.05, 0.98, i.relief.y));
                 half facing = saturate(dot(normalize(i.normal), half3(0.32,0.62,-0.71)));
                 half light = lerp(0.51 + facing * 0.64, contact, i.relief.x);
-                return half4(earth * light * (1 - 0.48 * i.relief.z), 1);
+                half3 freshlyCut = lerp(earth, earth * half3(1.19,1.01,0.81), i.relief.z);
+                return half4(freshlyCut * light * (1 - 0.42 * i.relief.z), 1);
             }
             ENDHLSL
         }
