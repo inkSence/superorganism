@@ -2,6 +2,10 @@
 
 ## Versuch · Unity 6 und URP
 
+- Vier normalisierte Mausradschritte verdoppeln die Vergrößerung. Der
+  Linux-Aufnahmetest prüfte den Zoom in beide Richtungen mit simulierten
+  Schritten (Kameragröße 0,594 → 0,297 → 0,594). Pinch bleibt unverändert.
+
 - Auf `experiment/unity-6` spielt Unity 6000.7.0f1 die echte Grabdemo
   von Godot als 3D-Querschnitt ab. Der Kopf, die Beine, Antennen und
   Mandibeln reagieren auf Pose, Wegstrecke und Handlung. Geländedreiecke

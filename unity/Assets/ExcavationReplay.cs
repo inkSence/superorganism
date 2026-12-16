@@ -129,6 +129,17 @@ public sealed class ExcavationReplay : MonoBehaviour
             Advance();
         } while (true);
         Restart();
+        float startSize = sideCamera.orthographicSize;
+        for (int step = 0; step < 4; step++) ZoomWheel(1f);
+        float zoomedSize = sideCamera.orthographicSize;
+        ZoomWheel(-4f);
+        Debug.Log($"Wheel zoom sizes: {startSize} -> {zoomedSize} -> {sideCamera.orthographicSize}");
+        if (!Mathf.Approximately(zoomedSize, startSize / 2f) ||
+            !Mathf.Approximately(sideCamera.orthographicSize, startSize))
+        {
+            Application.Quit(1);
+            yield break;
+        }
         Debug.Log($"Captured {captured.Count} excavation states and reset to tick {recording.frames[index].tick}.");
         Application.Quit();
     }
@@ -295,8 +306,8 @@ public sealed class ExcavationReplay : MonoBehaviour
         pinch = 0;
         var pointer = Pointer.current;
         var mouse = Mouse.current;
-        if (mouse != null)
-            Zoom(Mathf.Exp(-mouse.scroll.ReadValue().y * 0.001f));
+        float steps = mouse?.scroll.ReadValue().y ?? 0f;
+        if (steps != 0f) ZoomWheel(steps);
         if (pointer == null || !pointer.press.isPressed)
         {
             drag = null;
@@ -312,6 +323,8 @@ public sealed class ExcavationReplay : MonoBehaviour
         }
         drag = point;
     }
+
+    private void ZoomWheel(float steps) => Zoom(Mathf.Pow(2f, -steps / 4f));
 
     private void Zoom(float factor) =>
         sideCamera.orthographicSize = Mathf.Clamp(sideCamera.orthographicSize * factor, 0.16f, 18f);

@@ -11,7 +11,8 @@ hält die Wiedergabe an und führt den nächsten aufgezeichneten Schritt aus.
 Der Querschnitt folgt dem Tiefenwechsel der Arbeiterin bei Tick 3917.
 Die Bewegung zwischen zwei Ticks wird interpoliert. Die Erdmenge wechselt
 mit dem aufgezeichneten Tick. **Neustart** stellt die Nahansicht wieder her.
-Ziehen verschiebt die Seitenkamera. Das Mausrad oder eine Pinch-Geste zoomt.
+Ziehen verschiebt die Seitenkamera. Vier Mausradschritte verdoppeln oder
+halbieren die Vergrößerung. Auf dem Touchscreen zoomst du per Pinch-Geste.
 
 ## Start auf Linux
 
