@@ -27,6 +27,11 @@
   Die Erdladung ist in der Unity-Aufnahme beim Ablegen gut zu sehen.
   Diese Unterschiede schließen einen direkten Rückschluss auf die Engine aus. Der geplante kontrollierte Vergleich bei 100 und 1.000
   Individuen steht aus. Die Wiedergabe misst keinen Simulationskern.
+- Der unkomprimierte Unity-Webbuild umfasst rund 44 MiB. Chromium
+  renderte ihn über HTTP auf dem lokalen Rechner mit WebGL und
+  Software-Rendering. Ein Klick auf Abspielen führte bis Tick 3941
+  mit insgesamt 21 abgelagerten Erdmengeneinheiten. Der Test misst
+  weder mobile Ladezeiten noch die Leistung der GPU.
 - Start und Reproduktion sind in der [Unity-Anleitung](../unity/README.md)
   dokumentiert. Die Prüfung in Safari auf dem iPhone SE 2020 und die
   Entscheidung über die Portierung stehen aus.
