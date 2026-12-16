@@ -19,15 +19,26 @@
   Referenzbilder liegen lokal unter `build/unity/reference/`. Ein neu
   erzeugtes Godot-Ressourcenpaket startete die Grabdemo headless. Unity
   und die beiden Aufnahmewerkzeuge waren aus dem Paket ausgeschlossen.
-- Die Szene verwendet eine eigene vereinfachte Ameisengeometrie und ein
-  prozedurales Bodenmaterial. Die Referenzen unterscheiden sich noch bei
-  Beleuchtung, Modellen und Bildausschnitt. In der URP-Aufnahme werfen die
-  Ameisen deutlich sichtbare Schatten. In den Godot-Bildern ist die
-  Graböffnung durch die vorhandene lokale Verdunkelung stärker abgesetzt.
-  Die Erdladung ist in der Unity-Aufnahme beim Ablegen gut zu sehen.
-  Diese Unterschiede schließen einen direkten Rückschluss auf die Engine aus. Der geplante kontrollierte Vergleich bei 100 und 1.000
-  Individuen steht aus. Die Wiedergabe misst keinen Simulationskern.
-- Der unkomprimierte Unity-Webbuild umfasst rund 44 MiB. Chromium
+- Die zweite Aufnahmeversion wechselt bei Tick 3917 von Schnitttiefe 5
+  auf 6. Der alte Schnitt verdeckte die Arbeiterin auf dem Rückweg. Der
+  Export erhält die Dreiecksreihenfolge und überträgt Wandkontakt und
+  Abtrag an den Bodenshader. Der Build prüft zusätzlich Blickrichtung
+  der Schnittflächen, Abdeckung der Arbeiterin und vollständige
+  Schattierungsdaten. Zwei Aufnahmen mit Seed 42 waren bytegleich.
+- In der Nahansicht interpoliert Unity Position, Orientierung, Laufweg
+  und Fortschritt einer Handlung. Ladung und Abtrag folgen den Ticks.
+  Bei nahezu deckungsgleicher Projektion blendet die Ansicht andere
+  Arbeiterinnen aus. Abstand zum Boden, Verteilung der Erdkörner und
+  Wiesenhintergrund sind grafische Näherungen. Die Aufnahme vergleicht
+  weiterhin unterschiedliche Modelle, Beleuchtung und Bildausschnitte.
+  Der kontrollierte Vergleich bei 100 und 1.000 Individuen steht aus.
+  Die Wiedergabe misst keinen Simulationskern.
+- Linux mit Aufnahme v2 erfolgreich gebaut und gestartet. Die acht
+  Kontrollbilder unter `build/unity/reference/improved/` enthalten jetzt
+  auch die Fahrt im Tunnel bei Tick 3924. Bodenabstand und kantige
+  Tunnelränder bleiben sichtbar. Die automatische Aufnahme prüft
+  Einzelbilder und Neustart, die neuen Tempostufen sind manuell zu prüfen.
+- Der bisherige Unity-Webbuild mit Aufnahme v1 umfasst rund 44 MiB. Chromium
   renderte ihn über HTTP auf dem lokalen Rechner mit WebGL und
   Software-Rendering. Ein Klick auf Abspielen führte bis Tick 3941
   mit insgesamt 21 abgelagerten Erdmengeneinheiten. Der Test misst

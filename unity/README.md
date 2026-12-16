@@ -4,8 +4,13 @@ Die Szene spielt die Godot-Grabdemo als räumlichen Querschnitt ab.
 Die Aufzeichnung enthält Seed 42, Ticks, Posen der Arbeiterinnen, die
 Geländedreiecke je Geometrierevision, Erdladungen und Ablagen.
 Die Oberfläche zeigt den beobachteten Handlungsschritt und die insgesamt
-abgelagerte Erdmenge. **Abspielen** verwendet Vierteltempo. **Einzeltick**
+abgelagerte Erdmenge. **Abspielen** startet mit Vierteltempo. Über die
+Tempoanzeige wechselst du zwischen ⅛×, ¼×, ½× und 1×. Der helle Balken zeigt,
+wie weit die Aufnahme abgespielt ist. **Einzeltick**
 hält die Wiedergabe an und führt den nächsten aufgezeichneten Schritt aus.
+Der Querschnitt folgt dem Tiefenwechsel der Arbeiterin bei Tick 3917.
+Die Bewegung zwischen zwei Ticks wird interpoliert. Die Erdmenge wechselt
+mit dem aufgezeichneten Tick. **Neustart** stellt die Nahansicht wieder her.
 Ziehen verschiebt die Seitenkamera. Das Mausrad oder eine Pinch-Geste zoomt.
 
 ## Start auf Linux
@@ -17,7 +22,7 @@ Vom Repository-Stammverzeichnis mit Godot 4.7.2 und Unity 6000.7.0f1 ausführen.
 ./build/unity/linux/Superorganism.x86_64
 ```
 
-Der Build erzeugt eine neue Aufnahme und prüft Ticks, Grabphasen,
+Der Build erzeugt eine neue Aufnahme (Format v2 mit Schnitt und Wandrelief) und prüft Ticks, Grabphasen,
 Geländerevision und Ablage. Liegen die Programme an anderen Orten,
 `GODOT_BIN` und `UNITY_EDITOR` setzen. Das Buildlog liegt unter
 `build/unity/linux.log`. Nach einem Build kann die generierte Szene

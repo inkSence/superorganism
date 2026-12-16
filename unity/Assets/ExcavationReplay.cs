@@ -19,11 +19,22 @@ public sealed class ExcavationReplay : MonoBehaviour
 
     [Serializable] public sealed class Frame
     {
-        public int tick, revision, removed, deposited;
+        public int tick, cut, revision, removed, deposited;
         public string activity;
         public Block[] blocks;
         public Worker[] workers;
         public Pile[] piles;
+
+        public bool OverlapsSubject(Worker worker, int subject)
+        {
+            foreach (var other in workers)
+                if (other.id == subject)
+                {
+                    Vector2 projectedOffset = worker.position - other.position;
+                    return projectedOffset.sqrMagnitude < 0.1f;
+                }
+            return false;
+        }
     }
 
     [Serializable] public sealed class Block
@@ -34,7 +45,7 @@ public sealed class ExcavationReplay : MonoBehaviour
 
     [Serializable] public sealed class Surface
     {
-        public Vector3[] vertices;
+        public Vector3[] vertices, shading;
         public int[] triangles;
     }
 
@@ -61,6 +72,9 @@ public sealed class ExcavationReplay : MonoBehaviour
     private int index;
     private bool playing;
     private float elapsed;
+    private float speed = 0.25f;
+    private int sectionDepth = -1;
+    private float InitialZoom => recording.height * 0.27f;
     private Vector2? drag;
     private float pinch;
     private Vector2 pan;
@@ -70,7 +84,7 @@ public sealed class ExcavationReplay : MonoBehaviour
         var asset = Resources.Load<TextAsset>("Excavation");
         if (!asset) throw new InvalidOperationException("Run the Godot excavation recorder first.");
         var data = JsonUtility.FromJson<Recording>(asset.text);
-        if (data.format != "superorganism-excavation-v1" || data.tick_rate <= 0 ||
+        if (data.format != "superorganism-excavation-v2" || data.tick_rate <= 0 ||
             data.cell_size <= 0 || data.frames == null || data.frames.Length == 0)
             throw new InvalidOperationException("Invalid excavation recording.");
         return data;
@@ -79,7 +93,10 @@ public sealed class ExcavationReplay : MonoBehaviour
     private void Start()
     {
         recording = LoadRecording();
-        sideCamera.orthographicSize = recording.height / 2;
+        float ground = recording.ground * recording.cell_size - 0.5f;
+        soil.SetFloat("_SurfaceY", ground);
+        section.SetFloat("_SurfaceY", ground);
+        sideCamera.orthographicSize = InitialZoom;
         ApplyFrame(recording.frames[0]);
         Debug.Log($"Excavation ready: {recording.frames.Length} frames, {recording.frames[0].workers.Length} workers.");
 #if UNITY_STANDALONE_LINUX
@@ -95,16 +112,17 @@ public sealed class ExcavationReplay : MonoBehaviour
     {
         Directory.CreateDirectory(directory);
         var captured = new HashSet<string>();
-        yield return new WaitForSecondsRealtime(1f);
+        while (!SplashScreen.isFinished) yield return null;
+        yield return new WaitForSecondsRealtime(0.5f);
         do
         {
             var frame = recording.frames[index];
-            if (captured.Add(frame.activity))
+            if (captured.Add(frame.activity) || (frame.activity == "haul" && index == recording.frames.Length / 2))
             {
                 yield return null;
                 yield return new WaitForEndOfFrame();
                 var screenshot = ScreenCapture.CaptureScreenshotAsTexture();
-                File.WriteAllBytes(Path.Combine(directory, frame.activity + ".png"), screenshot.EncodeToPNG());
+                File.WriteAllBytes(Path.Combine(directory, index == recording.frames.Length / 2 ? "tunnel.png" : frame.activity + ".png"), screenshot.EncodeToPNG());
                 Destroy(screenshot);
             }
             if (index + 1 == recording.frames.Length) break;
@@ -128,13 +146,13 @@ public sealed class ExcavationReplay : MonoBehaviour
         HandleCamera();
         if (!playing) return;
         elapsed += Time.unscaledDeltaTime;
-        // Quarter speed makes the individual excavation actions observable.
-        float interval = 4f / recording.tick_rate;
+        float interval = 1f / (speed * recording.tick_rate);
         while (playing && elapsed >= interval)
         {
             elapsed -= interval;
             Advance();
         }
+        if (playing) PresentWorkers(recording.frames[index], elapsed / interval);
     }
 
     private void Advance()
@@ -145,7 +163,7 @@ public sealed class ExcavationReplay : MonoBehaviour
             playing = false;
     }
 
-    private void Restart()
+    private void ClearTerrain()
     {
         foreach (var group in terrain.Values)
             foreach (var surface in group)
@@ -154,9 +172,14 @@ public sealed class ExcavationReplay : MonoBehaviour
                 Destroy(surface.gameObject);
             }
         terrain.Clear();
+    }
+
+    private void Restart()
+    {
+        ClearTerrain();
         index = 0;
         pan = Vector2.zero;
-        sideCamera.orthographicSize = recording.height / 2;
+        sideCamera.orthographicSize = InitialZoom;
         elapsed = 0;
         playing = false;
         ApplyFrame(recording.frames[index]);
@@ -164,6 +187,11 @@ public sealed class ExcavationReplay : MonoBehaviour
 
     private void ApplyFrame(Frame frame)
     {
+        if (frame.cut != sectionDepth)
+        {
+            ClearTerrain();
+            sectionDepth = frame.cut;
+        }
         foreach (var block in frame.blocks)
         {
             if (!terrain.TryGetValue(block.key, out var meshes))
@@ -187,53 +215,71 @@ public sealed class ExcavationReplay : MonoBehaviour
                 var mesh = new Mesh { indexFormat = geometry.vertices.Length > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
                 mesh.vertices = geometry.vertices;
                 mesh.triangles = geometry.triangles;
-                var uv = new Vector2[geometry.vertices.Length];
-                for (int vertex = 0; vertex < uv.Length; vertex++)
-                {
-                    Vector3 point = geometry.vertices[vertex];
-                    uv[vertex] = new Vector2(point.x + point.z * 0.61f, point.y + point.z * 0.37f) * 2f;
-                }
-                mesh.uv = uv;
+                mesh.SetUVs(0, geometry.shading);
                 mesh.RecalculateNormals();
                 filter.sharedMesh = mesh;
             }
         }
 
-        foreach (var ant in ants.Values) ant.Root.SetActive(false);
+        PresentWorkers(frame, 0);
+        int count = 0;
+        foreach (var pile in frame.piles)
+        {
+            if (!InSection(pile.cell)) continue;
+            for (int grain = 0; grain < pile.amount; grain++)
+            {
+                if (count == piles.Count) piles.Add(ReplayAnt.Part(transform, "Soil pellet", load));
+                Transform pellet = piles[count++];
+                pellet.gameObject.SetActive(true);
+                float angle = count * 2.4f;
+                float distance = Mathf.Sqrt(count % 13) * 0.041f;
+                pellet.localScale = new Vector3(0.062f, 0.047f, 0.056f);
+                pellet.position = WorldPoint(pile.cell) + new Vector3(
+                    Mathf.Cos(angle) * distance + 0.165f, 0.005f - distance * 0.32f - recording.cell_size * 0.5f,
+                    Mathf.Sin(angle) * distance);
+            }
+        }
+        for (int i = count; i < piles.Count; i++) piles[i].gameObject.SetActive(false);
+    }
+
+    private void PresentWorkers(Frame frame, float fraction)
+    {
+        if (fraction == 0)
+            foreach (var ant in ants.Values) ant.Root.SetActive(false);
         foreach (var worker in frame.workers)
         {
+            Worker next = worker;
+            if (fraction > 0)
+                foreach (var candidate in recording.frames[index + 1].workers)
+                    if (candidate.id == worker.id) { next = candidate; break; }
+            Vector3 position = WorldPoint(Vector3.Lerp(worker.position, next.position, fraction));
             if (worker.id == recording.worker)
             {
-                Vector3 focus = WorldPoint(worker.position);
+                Vector3 focus = position;
                 sideCamera.transform.position = new Vector3(focus.x + pan.x, focus.y + pan.y + 0.05f,
                     WorldPoint(recording.focus).z - 35);
             }
-            if (!InSection(worker.position)) continue;
+            if (worker.id != recording.worker)
+            {
+                if (!InSection(worker.position)) continue;
+                // Suppress projected overlaps in this side-on close-up.
+                if (frame.OverlapsSubject(worker, recording.worker)) continue;
+            }
             if (!ants.TryGetValue(worker.id, out var ant))
             {
                 ant = new ReplayAnt(transform, shell, joints, load);
                 ants.Add(worker.id, ant);
             }
-            ant.Root.SetActive(true);
-            ant.Present(worker, WorldPoint(worker.position), recording.cell_size);
-        }
-        while (piles.Count < frame.piles.Length)
-            piles.Add(ReplayAnt.Part(transform, "Soil pile", load));
-        for (int i = 0; i < piles.Count; i++)
-        {
-            var pile = piles[i];
-            bool visible = i < frame.piles.Length && InSection(frame.piles[i].cell);
-            pile.gameObject.SetActive(visible);
-            if (!visible) continue;
-            var state = frame.piles[i];
-            float radius = 0.07f * Mathf.Pow(state.amount, 1f / 3);
-            pile.localScale = new Vector3(radius * 1.5f, radius * 0.7f, radius * 1.3f);
-            pile.position = WorldPoint(state.cell) + Vector3.down * (recording.cell_size * 0.5f - radius * 0.3f);
+            if (!ant.Root.activeSelf) ant.Root.SetActive(true);
+            // The cut rim projects in front of the gallery floor.
+            float surface = Mathf.Clamp01(position.y / recording.cell_size + 0.5f - recording.ground + 1);
+            float support = recording.cell_size * Mathf.Lerp(0.445f, 0.6f, surface);
+            ant.Present(worker, next, fraction, position, support);
         }
     }
 
     private bool InSection(Vector3 cell) =>
-        cell.y >= recording.ground || cell.z <= recording.focus.z + 0.49f;
+        cell.y >= recording.ground || cell.z <= sectionDepth + 0.5f;
 
     private void HandleCamera()
     {
@@ -274,7 +320,7 @@ public sealed class ExcavationReplay : MonoBehaviour
     {
         if (recording == null) return;
         var frame = recording.frames[index];
-        GUI.Box(new Rect(8, 8, 315, 62), $"Tick {frame.tick} · {PhaseLabel(frame.activity)} · Ablage {frame.deposited}");
+        GUI.Box(new Rect(8, 8, 392, 66), $"Tick {frame.tick} · {PhaseLabel(frame.activity)} · Ablage {frame.deposited}");
         if (GUI.Button(new Rect(16, 34, 96, 28), playing ? "Pause" : "Abspielen"))
         {
             if (!playing && index == recording.frames.Length - 1) Restart();
@@ -286,6 +332,13 @@ public sealed class ExcavationReplay : MonoBehaviour
             elapsed = 0;
             Advance();
         }
+        if (GUI.Button(new Rect(318, 34, 72, 28), $"{speed:0.###}×"))
+        {
+            float previous = speed;
+            speed = speed >= 1 ? 0.125f : speed * 2;
+            elapsed *= previous / speed;
+        }
+        GUI.DrawTexture(new Rect(12, 68, 384f * (index + 1) / recording.frames.Length, 2), Texture2D.whiteTexture);
         if (GUI.Button(new Rect(212, 34, 102, 28), "Neustart")) Restart();
     }
 
