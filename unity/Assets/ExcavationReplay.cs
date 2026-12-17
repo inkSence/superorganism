@@ -178,6 +178,7 @@ public sealed class ExcavationReplay : MonoBehaviour
     {
         ecology?.Dispose();
         live?.Dispose();
+        ReplayAnt.ReleaseMeshes();
     }
 
 #if UNITY_STANDALONE_LINUX
@@ -187,6 +188,8 @@ public sealed class ExcavationReplay : MonoBehaviour
         while (!SplashScreen.isFinished) yield return null;
         yield return new WaitForSecondsRealtime(0.5f);
         yield return SaveCapture(directory, "foundress");
+        live.FocusQueen();
+        yield return SaveCapture(directory, "queen-profile");
         if (!live.AdvanceTo(3000, c => c.Queen().Position.Y < -1f && c.Queen().Soil && !c.Queen().Moving))
         {
             Application.Quit(1);
@@ -406,7 +409,7 @@ public sealed class ExcavationReplay : MonoBehaviour
             }
             if (!ants.TryGetValue(worker.id, out var ant))
             {
-                ant = new ReplayAnt(transform, shell, joints, load);
+                ant = new ReplayAnt(transform, shell, load);
                 ants.Add(worker.id, ant);
             }
             if (!ant.Root.activeSelf) ant.Root.SetActive(true);

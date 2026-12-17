@@ -38,7 +38,7 @@ internal sealed class LiveColonyView : IDisposable
         root = new GameObject("Live colony").transform;
         root.SetParent(parent, false);
         root.position = origin;
-        queenShell = Tint(shell, new Color(0.21f, 0.105f, 0.066f));
+        queenShell = Tint(shell, new Color(0.154f, 0.132f, 0.124f));
         youngShell = Tint(shell, new Color(0.65f, 0.43f, 0.25f));
         broodMaterial = Tint(joints, new Color(0.84f, 0.75f, 0.60f));
         foodMaterials = new[]
@@ -198,7 +198,7 @@ internal sealed class LiveColonyView : IDisposable
         if (!ants.TryGetValue(ant.Id, out var model))
         {
             Material body = ant.Id == 1 ? queenShell : ant.Hardened ? shell : youngShell;
-            model = new ReplayAnt(root, body, joints, soilLoad);
+            model = new ReplayAnt(root, body, soilLoad, ant.Id == 1);
             ants.Add(ant.Id, model);
         }
         model.SetHardened(ant.Hardened, youngShell, shell);
@@ -230,7 +230,12 @@ internal sealed class LiveColonyView : IDisposable
         if (ant.Contact.HasValue && ant.Id != 1)
             position = root.position + Convert(ant.Contact.Value) - heading * (0.173f * ant.Size);
         else if (!vertical && !ant.Expanding && !ant.Contact.HasValue)
-            position += normal * (0.075f * ant.Size);
+        {
+            // The walking plane is slightly above the irregular turf mesh.
+            float clearance = ant.Position.Y >= 0 && ant.Position.Y <= LiveColonySession.SoilSpacing
+                ? Mathf.Max(0, ant.Position.Y - 0.003f) : 0;
+            position += normal * (0.075f * ant.Size - clearance);
+        }
         Material cargo = ant.Soil ? soilLoad : foodMaterials[(int)ant.Food];
         model.Present(pose, pose, 0, position, 0.075f * ant.Size, (float)ant.Load, cargo, 140f);
     }

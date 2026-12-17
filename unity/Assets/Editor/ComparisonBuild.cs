@@ -45,7 +45,7 @@ public static class ComparisonBuild
         var texture = SoilTexture();
         replay.soil = Lit("Soil", new Color(0.37f, 0.225f, 0.14f), texture);
         replay.section = Lit("Section", new Color(0.59f, 0.405f, 0.26f), texture);
-        replay.shell = Lit("Ant shell", new Color(0.16f, 0.104f, 0.085f), null, 0.43f);
+        replay.shell = Lit("Ant shell", new Color(0.178f, 0.148f, 0.13f), null);
         replay.joints = Lit("Ant joints", new Color(0.22f, 0.12f, 0.076f), null, 0.26f);
         replay.load = Lit("Carried earth", new Color(0.85f, 0.51f, 0.25f), texture);
 
@@ -93,7 +93,7 @@ public static class ComparisonBuild
         string path = Generated + "/" + name + ".mat";
         var material = AssetDatabase.LoadAssetAtPath<Material>(path);
         var shader = Shader.Find(name == "Soil" || name == "Section"
-            ? "Superorganism/Soil" : "Universal Render Pipeline/Lit");
+            ? "Superorganism/Soil" : name == "Ant shell" ? "Superorganism/Cuticle" : "Universal Render Pipeline/Lit");
         if (!shader || ShaderUtil.ShaderHasError(shader))
             throw new InvalidOperationException($"Shader unavailable for {name}.");
         if (!material)
@@ -103,7 +103,7 @@ public static class ComparisonBuild
         }
         material.shader = shader;
         material.SetColor("_BaseColor", color);
-        material.SetTexture("_BaseMap", texture);
+        if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", texture);
         if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
         EditorUtility.SetDirty(material);
         return material;

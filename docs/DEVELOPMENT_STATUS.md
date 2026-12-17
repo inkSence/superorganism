@@ -4,6 +4,20 @@
 
 ### Laufende Kolonie
 
+- Königin und Arbeiterinnen verwenden in Unity eigene Körperprofile nach
+  [Lasius niger](BIOLOGY.md#körperform-von-lasius-niger-in-unity).
+  **Neustart → Königin** zeigt die Gründerin im Profil. In der
+  **Grabaufnahme** lässt sich die Arbeiterin mit Erdladung vergleichen.
+  Die prozeduralen Formen und das Material liegen in `AntAnatomy.cs`
+  und `Cuticle.shader`. Die Simulation bleibt unverändert.
+- Linux-Player neu gebaut und `--verify-colony` mit Seeds 17/42/73
+  bestanden. `--capture-colony` erzeugt jetzt zusätzlich `queen-profile.png`.
+  Die Seitenansicht, die Rückenansicht im Schacht und die Grabhandlungen
+  aus `--capture-excavation` wurden visuell geprüft. In engen Gängen können
+  Beine und Fühler im Erdreich verschwinden. Bewegungen der einzelnen
+  Fußglieder, Behaarung und Reflexe sind angenähert. Web und iPhone
+  wurden mit diesen Modellen noch nicht getestet.
+
 - Im Unity-Versuch verwenden Material und Wegprüfung dasselbe Raster
   mit 541 × 320 × 5 Proben. Der Abstand im Schnitt beträgt rund 0,17 mm.
   Arbeiterinnen prüfen auch schräge Passagen auf individuelle Körperfreiheit.

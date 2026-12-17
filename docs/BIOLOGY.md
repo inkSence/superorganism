@@ -111,10 +111,11 @@ Aushubvolumens bei milder Oberflächentemperatur in 3,69 cm Tiefe.
 Dieser Wert dient als Orientierung für die Kammermitte im Spiel.
 Die Übertragung auf die Einzelgründung ist eine Modellannahme.
 
-Vom Hinterleibsende bis zur Kopfkapsel misst das Modell ohne Fühler
-(0,249 + 0,136) × 1,65 = 0,63525 Welteinheiten. Die Kammermitte
-liegt 220 Rasterabstände unter der Oberfläche (2,75 Einheiten, rund
-4,33 Körperlängen oder 36,8 mm), der Boden bei 40,1 mm.
+Vom Hinterleibsende bis zur Kopfkapsel misst das Modell je nach
+Kopfhaltung rund 0,64 Welteinheiten. Die Kammermitte liegt 220
+Rasterabstände unter der Oberfläche (2,75 Einheiten, rund 4,3
+Körperlängen). Beim bisherigen Weltmaßstab bleiben das rund 36,8 mm,
+der Boden liegt bei 40,1 mm.
 Im längeren Gründungsversuch gelten 6,6 Spieleinheiten Fett, 0,00105
 Energieverbrauch und 0,00015 Muskelabbau pro Tick vor dem Verschluss.
 Die angenommene Umgebungsfeuchte beim Graben liegt bei 0,49.
@@ -136,6 +137,29 @@ Nestfeuchte, Nährstoffumwandlung und Bodengeometrie sind Spielparameter.
 Die Gründungskammer entsteht aus einzelnen Erdportionen nach einem kleinen
 räumlichen Grabmuster. Arbeiterinnen öffnen den Pfropf und nutzen lokale
 Wegpunkte. Die chemische Rekrutierung bleibt im Unity-Versuch offen.
+
+### Körperform von Lasius niger in Unity
+
+[Seiferts Bestimmungsschlüssel](https://bwars.com/sites/default/files/diary_downloads/2561_Seifert%20Lasius%201992.pdf)
+beschreibt das hohe Mesosoma der Königin und die Behaarung beider
+Formen. Als visuelle Referenzen dienen das
+[Profil einer Arbeiterin bei AntWeb](https://commons.wikimedia.org/wiki/File:Lasius_niger_casent0005404_profile_1.jpg)
+und die [Makroaufnahme einer Königin mit Arbeiterinnen](https://www.nationalgeographic.com/magazine/article/explore-basic-instincts-black-ant-queen-sex)
+von Antcenter. Die Fotos dienen ausschließlich zum Vergleich.
+
+Die flügellose Gründerin hat einen kräftigen, gewölbten Brustabschnitt
+mit Flügelnarben, drei Punktaugen zusätzlich zu den seitlichen Facettenaugen,
+einen relativ kleinen Kopf und eine breite Gaster. Bei der Arbeiterin
+sind der Einschnitt im Rückenprofil und die einzelne Schuppe am
+Hinterleibsstiel deutlicher sichtbar. Die Panzerplatten überlappen sich
+optisch. Brauntöne an den Gelenken und feine helle Haare brechen das
+dunkle Erscheinungsbild auf.
+
+Die Profile, Lichtreflexe und Haardichte sind gestalterische Annäherungen.
+Die Antennengeißel und die Fußglieder bewegen sich jeweils gemeinsam.
+Körpergröße und Aushärtung stammen weiterhin aus dem individuellen
+Simulationszustand. Die sichtbaren Körperteile verändern weder
+Grabreichweite noch Durchlassprüfung.
 
 ### Nestausbau nach der Gründung in Unity
 
