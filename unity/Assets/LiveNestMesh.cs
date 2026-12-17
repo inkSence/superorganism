@@ -14,13 +14,22 @@ internal sealed class LiveNestMesh
     private const float Depth = LiveColonySession.SliceDepth;
     private const int Width = LiveColonySession.SoilWidth, Rows = LiveColonySession.SoilLayers;
     private const int Slice = LiveColonySession.SoilDepth / 2;
+    private readonly Texture2D openings = new(Width, Rows, TextureFormat.R8, true, true)
+    {
+        name = "Section openings", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear
+    };
 
     public LiveNestMesh(Transform parent, Material material)
     {
         var terrain = new GameObject("Live soil", typeof(MeshFilter), typeof(MeshRenderer));
         terrain.transform.SetParent(parent, false);
         terrain.GetComponent<MeshFilter>().sharedMesh = mesh;
-        terrain.GetComponent<MeshRenderer>().sharedMaterial = material;
+        var renderer = terrain.GetComponent<MeshRenderer>();
+        renderer.sharedMaterial = material;
+        var properties = new MaterialPropertyBlock();
+        properties.SetTexture("_Openings", openings);
+        properties.SetVector("_SectionScale", new Vector4(1 / (Width * Step), 1 / (Rows * Step), Step, 1));
+        renderer.SetPropertyBlock(properties);
     }
 
     public void Rebuild(LiveColonySession session)
@@ -28,6 +37,17 @@ internal sealed class LiveNestMesh
         vertices.Clear();
         triangles.Clear();
         shading.Clear();
+        // Reuse the front sample plane for contact shadows. Bounds include resealed cells.
+        var pixels = openings.GetPixelData<byte>(0);
+        if (session.Tick == 0)
+            for (int i = 0; i < pixels.Length; i++) pixels[i] = 0;
+        for (int y = 0; y < Rows; y++)
+        {
+            int last = session.LastAir(y, Slice);
+            for (int x = session.FirstAir(y, Slice); x <= last; x++)
+                pixels[y * Width + x] = session.IsAir(x, y, Slice) ? byte.MaxValue : (byte)0;
+        }
+        openings.Apply();
         // March between sample centres. Merge solid runs and skip untouched margins.
         for (int z = Slice; z < LiveColonySession.SoilDepth; z++)
         {
@@ -59,6 +79,12 @@ internal sealed class LiveNestMesh
                 if (start < Width - 1) Strip(start, Width - 1, top, bottom, depth, recess);
             }
         }
+        // Continue the darkening soil beyond the playable section at overview zoom.
+        const int margin = 2000;
+        const float floor = -(Rows - 0.5f) * Step;
+        Strip(-margin, 0, 0, floor, -Depth / 2, 0);
+        Strip(Width - 1, Width + margin, 0, floor, -Depth / 2, 0);
+        Strip(-margin, Width + margin, floor, -margin * Step, -Depth / 2, 0);
         mesh.Clear();
         mesh.indexFormat = vertices.Count > 65535 ? UnityEngine.Rendering.IndexFormat.UInt32 :
             UnityEngine.Rendering.IndexFormat.UInt16;
@@ -70,6 +96,11 @@ internal sealed class LiveNestMesh
 
     private void Strip(int from, int to, float top, float bottom, float z, float recess)
     {
+        if (top == 0 && to - from > 1 && from >= 0 && to < Width)
+        {
+            for (int x = from; x < to; x++) Strip(x, x + 1, top, bottom, z, recess);
+            return;
+        }
         float left = (from - Width / 2) * Step, right = (to - Width / 2) * Step;
         outline[0] = new Vector3(left, top, z);
         outline[1] = new Vector3(right, top, z);
@@ -127,5 +158,9 @@ internal sealed class LiveNestMesh
         }
     }
 
-    public void Release() => Object.Destroy(mesh);
+    public void Release()
+    {
+        Object.Destroy(openings);
+        Object.Destroy(mesh);
+    }
 }

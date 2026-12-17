@@ -8,6 +8,8 @@ internal sealed class ReplayAnt
     private readonly Transform[] antennae = new Transform[4];
     private readonly Transform[] mandibles = new Transform[4];
     private readonly Transform cargo;
+    private readonly MeshFilter cargoShape;
+    private readonly Mesh droplet;
     private bool promoted;
     private const float StrideLength = 0.235f;
     private const float StanceFraction = 0.62f;
@@ -42,6 +44,8 @@ internal sealed class ReplayAnt
         for (int i = 0; i < antennae.Length; i++) antennae[i] = Part(head, "Antenna segment", joints);
         for (int i = 0; i < mandibles.Length; i++) mandibles[i] = Part(head, "Mandible", joints);
         cargo = Part(head, "Earth in mandibles", load);
+        cargoShape = cargo.GetComponent<MeshFilter>();
+        droplet = cargoShape.sharedMesh;
     }
 
     private static Quaternion Orientation(ExcavationReplay.Worker state)
@@ -126,6 +130,9 @@ internal sealed class ReplayAnt
                 new Vector3(sign * (0.012f + 0.029f * opening), -0.02f, 0.088f), 0.013f);
         }
         cargo.gameObject.SetActive(state.soil_load > 0 || foodLoad > 0);
+        if (!cargo.gameObject.activeSelf) return;
+        var shape = state.soil_load > 0 ? ClodMesh(droplet) : droplet;
+        if (cargoShape.sharedMesh != shape) cargoShape.sharedMesh = shape;
         if (foodMaterial)
             cargo.GetComponent<MeshRenderer>().sharedMaterial = foodMaterial;
         cargo.localPosition = new Vector3(0, -0.023f, 0.089f);
@@ -138,6 +145,35 @@ internal sealed class ReplayAnt
         state.activity is "inspect" or "brace" or "cut" or "load" or "unload" or "rest" or "feed" or "harden";
 
     private static Mesh gasterMesh;
+    private static Mesh clodMesh;
+
+    internal static Transform SoilPellet(Transform parent, Material material)
+    {
+        var pellet = Part(parent, "Soil pellet", material);
+        var filter = pellet.GetComponent<MeshFilter>();
+        filter.sharedMesh = ClodMesh(filter.sharedMesh);
+        return pellet;
+    }
+
+    private static Mesh ClodMesh(Mesh sphere)
+    {
+        if (clodMesh) return clodMesh;
+        clodMesh = Object.Instantiate(sphere);
+        clodMesh.name = "Broken soil aggregate";
+        var vertices = clodMesh.vertices;
+        for (int i = 0; i < vertices.Length; i++)
+        {
+            var p = vertices[i];
+            // Use position rather than vertex index so UV seams stay closed.
+            float ridge = Mathf.Sin(15 * p.x + 7 * p.z) * Mathf.Cos(12 * p.y - p.z);
+            float chips = Mathf.Sin(37 * p.y + 23 * p.z) * Mathf.Sin(29 * p.x - p.y);
+            vertices[i] *= 1 + 0.16f * ridge + 0.09f * chips;
+        }
+        clodMesh.vertices = vertices;
+        clodMesh.RecalculateNormals();
+        clodMesh.RecalculateBounds();
+        return clodMesh;
+    }
 
     private static Mesh GasterMesh()
     {

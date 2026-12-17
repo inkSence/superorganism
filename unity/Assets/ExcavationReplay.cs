@@ -95,6 +95,18 @@ public sealed class ExcavationReplay : MonoBehaviour
 
     private void Start()
     {
+        var soilColor = Resources.Load<Texture2D>("brown_mud_diff_2k");
+        var soilNormal = Resources.Load<Texture2D>("brown_mud_nor_gl_2k");
+        if (!soilColor || !soilNormal) throw new InvalidOperationException("Missing soil texture.");
+        foreach (var material in new[] { soil, section })
+        {
+            material.SetTexture("_Loam", soilColor);
+            material.SetTexture("_LoamNormal", soilNormal);
+        }
+        load.SetTexture("_BaseMap", soilColor);
+        load.SetTextureScale("_BaseMap", new Vector2(0.14f, 0.09f));
+        load.SetColor("_BaseColor", new Color(1.12f, 0.99f, 0.83f));
+        load.SetFloat("_Smoothness", 0.02f);
 #if UNITY_STANDALONE_LINUX
         string[] args = Environment.GetCommandLineArgs();
         if (Array.IndexOf(args, "--verify-colony") >= 0)
@@ -357,7 +369,7 @@ public sealed class ExcavationReplay : MonoBehaviour
             if (!InSection(pile.cell)) continue;
             for (int grain = 0; grain < pile.amount; grain++)
             {
-                if (count == piles.Count) piles.Add(ReplayAnt.Part(transform, "Soil pellet", load));
+                if (count == piles.Count) piles.Add(ReplayAnt.SoilPellet(transform, load));
                 Transform pellet = piles[count++];
                 pellet.gameObject.SetActive(true);
                 float angle = count * 2.4f;

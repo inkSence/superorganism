@@ -60,10 +60,26 @@
 
 ### Grafik und Referenzaufnahme
 
-- Der Unity-Erdschnitt zeigt unregelmäßige Bodenhorizonte, mineralische
-  Einschlüsse, feine Wurzeln und einen wärmeren Ton an den Arbeitsflächen.
-  Diese Details entstehen im Shader aus Weltkoordinaten, Wandkontakt und
-  Teilabtrag. Öffnungen und Ablagen folgen weiter der Grabaufzeichnung.
+- Der Unity-Erdschnitt nutzt Farb- und Normalentextur von
+  [Brown Mud](https://polyhaven.com/a/brown_mud) von Rob Tuytel,
+  Poly Haven, [CC0](https://polyhaven.com/license). Die beiden unveränderten
+  2K-JPEGs liegen unter `unity/Assets/Resources/brown_mud_*_2k.jpg`.
+  Der Shader kombiniert zwei Maßstäbe und färbt das Material nach Tiefe
+  und lokaler Bodenfeuchte. Der Scan einer Bodenoberfläche dient als
+  Strukturvorlage. Schichtung und Wurzelfasern sind optische Details.
+  Sie beeinflussen weder die Grabkosten noch die Begehbarkeit.
+- Im Live-Spiel folgt die Schattierung der Gangränder den Luftproben der
+  Schnittebene. Die Grabaufnahme nutzt die gespeicherten Angaben zu
+  Wandkontakt und Teilabtrag.
+- Getragene und abgelegte Erdportionen teilen sich eine unregelmäßige
+  Grundform. Die Masse bestimmt die Größe. Am Ablageort verteilt die
+  Live-Ansicht die Portionen in drei Reihen übereinander. Die Position
+  jedes Krümels innerhalb des Haufens ist eine Darstellungsnäherung.
+- Linux-Build mit neuem Erdreich geprüft. `--verify-colony` reproduzierte
+  die bisherigen Ergebnisse für 17/42/73. `--capture-colony` erzeugte
+  sechs Bilder und `--capture-excavation` neun einschließlich Oberfläche
+  und Tunnel. Schacht, Kammer, Aushub und Transport wurden visuell geprüft.
+  WebGL und iPhone stehen für dieses Material noch aus.
 - Die Unity-Arbeiterin hat ein gestuftes Mesosoma, eine Petiolusschuppe
   und ein gemeinsames, modelliertes Gaster-Mesh. Zwei Dreiergruppen
   wechseln zwischen Stütz- und Schwungphase entlang der aufgezeichneten

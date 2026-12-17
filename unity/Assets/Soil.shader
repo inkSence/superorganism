@@ -4,6 +4,10 @@ Shader "Superorganism/Soil"
     {
         _BaseColor("Earth", Color) = (1,1,1,1)
         _BaseMap("Grain", 2D) = "white" {}
+        [NoScaleOffset] _Loam("Loam", 2D) = "white" {}
+        [Normal][NoScaleOffset] _LoamNormal("Loam relief", 2D) = "bump" {}
+        [PerRendererData] _Openings("Section openings", 2D) = "black" {}
+        [PerRendererData] _SectionScale("Section scale", Vector) = (0,0,0,0)
         _SurfaceY("Surface height", Float) = 0
         _WetCentres("Surface patch centres", Vector) = (0,0,0,0)
         _Moisture("Surface patch moisture", Vector) = (0,0,0,0)
@@ -14,12 +18,20 @@ Shader "Superorganism/Soil"
         Pass
         {
             HLSLPROGRAM
+            #pragma target 3.5
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             TEXTURE2D(_BaseMap);
             SAMPLER(sampler_BaseMap);
+            TEXTURE2D(_Loam);
+            SAMPLER(sampler_Loam);
+            TEXTURE2D(_LoamNormal);
+            SAMPLER(sampler_LoamNormal);
+            TEXTURE2D(_Openings);
+            SAMPLER(sampler_Openings);
             CBUFFER_START(UnityPerMaterial)
+                float4 _SectionScale;
                 half4 _BaseColor;
                 float _SurfaceY;
                 float4 _WetCentres;
@@ -38,6 +50,12 @@ Shader "Superorganism/Soil"
             {
                 Varyings o;
                 o.world = TransformObjectToWorld(position);
+                // Break the turf line within one sample, leaving the gallery contours intact.
+                if (_SectionScale.w > 0 && position.y == 0)
+                {
+                    float x = position.x;
+                    o.world.y += 0.003 + 0.003 * sin(45 * x) + 0.0035 * sin(174 * x + sin(x * 23));
+                }
                 o.position = TransformWorldToHClip(o.world);
                 o.normal = TransformObjectToWorldNormal(normal);
                 o.relief = relief;
@@ -49,70 +67,101 @@ Shader "Superorganism/Soil"
                 return SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv).a;
             }
 
-            float2 Scatter(float2 cell)
+            // Elongated roots fork below the actual plants. The mesh clips them at voids.
+            half Roots(float x, float depth, half grit)
             {
-                return frac(sin(float2(dot(cell, float2(127.1, 311.7)),
-                    dot(cell, float2(269.5, 183.3)))) * 43758.5453);
+                float3 d = depth * float3(1.09, 0.91, 1.37);
+                float3 phase = float3(0, 3.6, 1.2);
+                float3 stem = x - _WetCentres.xyz + d * (0.086 * sin(6 * d + phase)
+                    + 0.033 * sin(19 * d + phase) + 0.012 * sin(41 * d));
+                float3 split = max(d - 0.11, 0);
+                float3 fork = stem + split * float3(0.52, -0.55, 0.65) + 0.014 * sin(32 * split);
+                float3 side = stem - max(d - 0.24, 0) * float3(0.68, -0.76, 0.37);
+                float aa = max(fwidth(x) * 0.65, 0.0007);
+                float3 width = max((0.012 - d * 0.014) * (0.75 + 0.5 * grit), 0);
+                float3 dist = min(abs(stem) - width, min(abs(fork) - 0.48 * width,
+                    abs(side) - 0.32 * width));
+                half3 mask = (1 - smoothstep(-aa, aa, dist)) * (1 - smoothstep(0.44, 0.84, d));
+                return max(mask.x, max(mask.y, mask.z)) * step(1, _WetCentres.w);
+            }
+
+            half Air(float2 uv, float level)
+            {
+                return SAMPLE_TEXTURE2D_LOD(_Openings, sampler_Openings, uv, level).r;
+            }
+
+            half SectionLight(float2 coords, half gallery, half grain)
+            {
+                // Sample both sides of the actual cut towards and away from the light.
+                float2 uv = float2(0.5, 0) + coords * _SectionScale.xy;
+                float2 offset = float2(-1.3, -1.9) * _SectionScale.z * _SectionScale.xy;
+                half above = Air(uv + offset, 1.85);
+                half below = Air(uv - offset, 1.85);
+                half opening = Air(uv, 2.8);
+                half lip = saturate(above + below);
+                half edge = 1 + (above - below) * 0.47 + lip * (grain - 0.5) * 0.36;
+                half inside = (0.17 + 0.42 * opening) * (0.53 + 0.47 * above);
+                float border = max(abs(uv.x - 0.5) * 2, uv.y);
+                return lerp(edge, inside, gallery) * lerp(1, 0.41, smoothstep(0.95, 1.15, border));
             }
 
             half4 Frag(Varyings i) : SV_Target
             {
-                float2 uv = i.world.xy + i.world.z * float2(0.61, 0.37);
-                half lumps = Grain(uv * float2(0.26, 0.39));
-                half grit = Grain(uv * 1.31);
-                half dust = Grain(uv * 3.9);
-                half seams = smoothstep(0.24, 0.54, lumps + 0.16 * (grit - 0.5));
-                half minerals = smoothstep(0.70, 0.83, grit) * dust;
                 float depth = _SurfaceY - i.world.y;
-                float horizon = depth + 0.09 * sin(uv.x * 6.1) +
-                    0.039 * sin(uv.x * 17.7) + 0.16 * (lumps - 0.5);
-                half3 earth = lerp(half3(0.42,0.39,0.30), half3(1.16,0.99,0.78),
-                    smoothstep(0.035,0.21,horizon));
-                earth = lerp(earth, half3(0.88,0.82,0.75), smoothstep(0.43,0.82,horizon));
-                earth *= _BaseColor.rgb * (0.56 + 0.26 * seams + 0.29 * grit + 0.21 * dust);
-                earth += _BaseColor.rgb * minerals * 0.47;
+                float2 p = i.world.xy + i.world.z * float2(0.61, 0.37);
+                // Bend the bedding and blend two scales so no repeat lines follow the grid.
+                float2 warp = float2(Grain(p * 0.051), Grain(p * 0.073 + 0.45)) - 0.5;
+                float2 uv = p + 0.064 * warp + 0.08 * sin(p.yx * 2.6);
+                float2 coarse = uv * float2(0.37, 0.47);
+                float2 fine = uv * 0.91 + 0.27;
+                half blend = smoothstep(0.27, 0.78, Grain(p * 0.096));
+                half3 a = SAMPLE_TEXTURE2D(_Loam, sampler_Loam, coarse).rgb;
+                half3 b = SAMPLE_TEXTURE2D(_Loam, sampler_Loam, fine).rgb;
+                half3 color = lerp(a, b, 0.18 + 0.59 * blend);
+                half3 n1 = UnpackNormal(SAMPLE_TEXTURE2D(_LoamNormal, sampler_LoamNormal, coarse));
+                half3 n2 = UnpackNormal(SAMPLE_TEXTURE2D(_LoamNormal, sampler_LoamNormal, fine));
+                half3 normal = normalize(lerp(n1, n2, 0.24 + 0.5 * blend));
+                half light = 0.49 + 0.81 * saturate(dot(normal, half3(-0.49, 0.66, 0.57)));
 
-                // Broken mineral fragments sit at stable world positions across mesh updates.
-                float2 pebbleCell = uv * float2(9.4,11.1);
-                float2 scatter = Scatter(floor(pebbleCell));
-                float2 centre = 0.5 + 0.31 * (scatter - 0.5);
-                float2 local = (frac(pebbleCell) - centre) * float2(1.1,1.66);
-                local.x += local.y * (scatter.y - 0.5);
-                float edge = length(local) + 0.03 * (dust - 0.5);
-                float radius = 0.081 + 0.16 * scatter.y;
-                float aa = max(fwidth(edge), 0.012);
-                half stone = (1 - smoothstep(radius - aa, radius + aa, edge)) *
-                    step(0.55,scatter.x) * (1 - smoothstep(0.13,0.27,aa));
-                earth = lerp(earth, half3(0.37,0.33,0.25) *
-                    (0.72 + 0.32 * grit + 0.9 * local.y), stone * 0.85);
+                half grit = Grain(uv * 0.87);
+                float horizon = depth + 0.15 * sin(p.x * 2.7) + 0.22 * warp.x + 0.054 * (grit - 0.5);
+                half organic = 1 - smoothstep(0.11, 0.68, horizon);
+                half clay = smoothstep(0.72, 1.93, horizon + 0.42 * warp.y);
+                half sand = 1 - smoothstep(0.04, 0.29, abs(horizon - 1.43 + 0.27 * warp.y));
+                half3 tint = lerp(half3(1.39, 1.08, 0.84), half3(1.14, 0.94, 0.79), clay);
+                tint = lerp(tint, half3(0.83, 0.75, 0.63), organic);
+                tint += sand * half3(0.22, 0.23, 0.23);
+                half3 earth = color * tint * (0.97 + 0.39 * warp.y + 0.18 * (grit - 0.5));
+                earth *= _BaseColor.rgb / half3(0.59, 0.405, 0.26);
 
-                // Root cross-sections are a surface detail and must stay within solid earth.
-                float rootBand = uv.x * 3.2;
-                float2 rootSeed = Scatter(float2(floor(rootBand), 53.0));
-                float rootDepth = max(depth, 0) * (1.36 + rootSeed.y);
-                float drift = 0.49 + 0.18 * sin(rootDepth * 6.3 + rootSeed.y * 8.0) * rootDepth;
-                float x = frac(rootBand) - drift;
-                float branch = abs(x - (rootDepth - 0.17) * (rootSeed.y > 0.5 ? 0.42 : -0.42));
-                float rootAA = max(fwidth(rootBand), 0.008);
-                half root = 1 - smoothstep(0.027 * saturate(1-rootDepth), rootAA + 0.027, abs(x));
-                half rootlet = (1 - smoothstep(0.009, rootAA + 0.013, branch)) *
-                    smoothstep(0.17,0.23,rootDepth) * (1 - smoothstep(0.38,0.69,rootDepth));
-                half rootMask = step(0.49,rootSeed.x) * smoothstep(0,0.02,depth) *
-                    (1 - smoothstep(0.6,0.9,rootDepth)) * (1 - smoothstep(0.05,0.15,rootAA));
-                earth = lerp(earth, half3(0.35,0.24,0.13) * (0.77 + grit * 0.43),
-                    rootMask * max(root, rootlet * 0.72) * lerp(1,0.44,i.relief.x));
+                half3 patches = 1 - smoothstep(0.09, 0.59, abs(i.world.x - _WetCentres.xyz));
+                patches *= _Moisture.xyz;
+                half wet = max(patches.x, max(patches.y, patches.z)) * step(1, _WetCentres.w)
+                    * (1 - smoothstep(0.04, 0.79, depth + 0.12 * warp.x));
+                earth *= lerp(half3(1,1,1), half3(0.57,0.65,0.74), wet);
+                if (depth < 1)
+                {
+                    half roots = Roots(i.world.x + 0.012 * (grit - 0.5), depth, grit);
+                    earth = lerp(earth, half3(0.58,0.41,0.24) * (grit * 0.45 + 0.67),
+                        roots * (1 - i.relief.x) * 0.88);
+                    earth *= 1 + 0.32 * (1 - smoothstep(0, 0.027, depth));
+                }
 
-                // The recorder supplies gallery, wall contact and excavation recess.
-                half contact = lerp(1, 0.38, smoothstep(0.05, 0.98, i.relief.y));
-                half facing = saturate(dot(normalize(i.normal), half3(0.32,0.62,-0.71)));
-                half light = lerp(0.51 + facing * 0.64, contact, i.relief.x);
-                half3 freshlyCut = lerp(earth, earth * half3(1.19,1.01,0.81), i.relief.z);
-                half3 wetPatches = (1 - smoothstep(0.13,0.57,
-                    abs(i.world.x - _WetCentres.xyz))) * _Moisture.xyz;
-                half wet = max(wetPatches.x,max(wetPatches.y,wetPatches.z)) *
-                    (1 - smoothstep(0.06,0.63,depth)) * step(1,_WetCentres.w);
-                freshlyCut *= lerp(half3(1,1,1),half3(0.60,0.70,0.76),wet);
-                return half4(freshlyCut * light * (1 - 0.42 * i.relief.z), 1);
+                if (_SectionScale.w > 0)
+                {
+                    light *= SectionLight(float2(i.world.x, depth), i.relief.x, grit);
+                    earth = lerp(earth, dot(earth, half3(0.3,0.6,0.1)) * half3(1.12,0.96,0.83),
+                        0.52 * i.relief.x);
+                }
+                else
+                {
+                    // In replay mode, use recorded contact and recess information.
+                    half contact = lerp(1, 0.38, smoothstep(0.05, 0.98, i.relief.y));
+                    half facing = saturate(dot(normalize(i.normal), half3(0.32,0.62,-0.71)));
+                    light *= lerp(0.51 + facing * 0.64, contact, i.relief.x);
+                    earth *= lerp(half3(1,1,1), half3(1.19,1.01,0.81) * 0.58, i.relief.z);
+                }
+                return half4(earth * light, 1);
             }
             ENDHLSL
         }

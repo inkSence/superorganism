@@ -19,6 +19,8 @@ internal sealed class LiveColonyView : IDisposable
     private readonly HashSet<int> visible = new();
     private readonly List<int> expired = new();
     private readonly List<Transform> spoil = new();
+    private readonly float[,] mound = new float[3, 17];
+    private int presentedPile = -1, firstMass, presentedDrops;
     private int revision = -1;
     private int speed = 4;
     private float ticks;
@@ -41,8 +43,8 @@ internal sealed class LiveColonyView : IDisposable
         broodMaterial = Tint(joints, new Color(0.84f, 0.75f, 0.60f));
         foodMaterials = new[]
         {
-            Tint(load, new Color(0.94f, 0.57f, 0.13f)),
-            Tint(load, new Color(0.56f, 0.78f, 0.76f)),
+            Tint(joints, new Color(0.94f, 0.57f, 0.13f)),
+            Tint(joints, new Color(0.56f, 0.78f, 0.76f)),
             Tint(joints, new Color(0.28f, 0.15f, 0.083f))
         };
         ecology = new SurfaceEcologyView(root, origin, joints, soilMaterial, sectionMaterial);
@@ -75,7 +77,7 @@ internal sealed class LiveColonyView : IDisposable
         colony.Reset(seed);
         running = false;
         ticks = 0;
-        revision = -1;
+        revision = presentedPile = -1;
         foreach (var ant in ants.Values) UnityEngine.Object.Destroy(ant.Root);
         ants.Clear();
         foreach (var young in brood.Values) UnityEngine.Object.Destroy(young.gameObject);
@@ -111,22 +113,7 @@ internal sealed class LiveColonyView : IDisposable
             revision = colony.SoilRevision;
         }
 
-        int portions = colony.SoilPile + colony.DroppedCount;
-        for (int i = 0; i < portions; i++)
-        {
-            if (i == spoil.Count) spoil.Add(ReplayAnt.Part(root, "Excavated soil", soilLoad));
-            Transform lump = spoil[i];
-            lump.gameObject.SetActive(true);
-            float angle = i * 2.4f;
-            float radius = Mathf.Sqrt(i) * 0.026f;
-            float height = 0.02f + 0.025f * (Mathf.Sqrt(colony.SoilPile) - Mathf.Sqrt(i));
-            lump.localPosition = i < colony.SoilPile
-                ? Convert(colony.PilePosition) + new Vector3(Mathf.Cos(angle) * radius, height, Mathf.Sin(angle) * radius)
-                : Convert(colony.DroppedPosition(i - colony.SoilPile));
-            lump.localScale = new Vector3(0.066f, 0.046f, 0.057f) * Mathf.Pow(colony.SoilMass(i) / 140f, 1f / 3);
-        }
-        for (int i = portions; i < spoil.Count; i++) spoil[i].gameObject.SetActive(false);
-
+        PresentSpoil();
         visible.Clear();
         if (colony.QueenAlive) DrawAnt(colony.Queen());
         for (int i = 0; i < colony.WorkerCount; i++) DrawAnt(colony.Worker(i));
@@ -158,6 +145,51 @@ internal sealed class LiveColonyView : IDisposable
         foreach (var item in brood)
             if (!visible.Contains(item.Key)) expired.Add(item.Key);
         foreach (int id in expired) { UnityEngine.Object.Destroy(brood[id].gameObject); brood.Remove(id); }
+    }
+
+    private void PresentSpoil()
+    {
+        // The queen can reclaim part of the first load to seal the chamber.
+        int mass = colony.SoilPile == 0 ? 0 : colony.SoilMass(0);
+        if (presentedPile == colony.SoilPile && presentedDrops == colony.DroppedCount && firstMass == mass)
+            return;
+        presentedPile = colony.SoilPile;
+        presentedDrops = colony.DroppedCount;
+        firstMass = mass;
+        Array.Clear(mound, 0, mound.Length);
+        int portions = presentedPile + presentedDrops;
+        for (int i = 0; i < portions; i++)
+        {
+            if (i == spoil.Count) spoil.Add(ReplayAnt.SoilPellet(root, soilLoad));
+            Transform lump = spoil[i];
+            lump.gameObject.SetActive(true);
+            lump.localScale = new Vector3(0.066f, 0.046f, 0.057f) * Mathf.Pow(colony.SoilMass(i) / 140f, 1f / 3);
+            lump.localRotation = Quaternion.Euler(12 * Mathf.Sin(i), 137 * i, 19 * Mathf.Cos(i * 5));
+            lump.localPosition = i < presentedPile
+                ? new Vector3(colony.PilePosition.X, 0, colony.PilePosition.Z) + StackPellet(i, lump.localScale.y)
+                : Convert(colony.DroppedPosition(i - presentedPile));
+        }
+        for (int i = portions; i < spoil.Count; i++) spoil[i].gameObject.SetActive(false);
+    }
+
+    private Vector3 StackPellet(int index, float height)
+    {
+        // Rest each visible load on the ground or a previous pellet, sloping away from the deposit.
+        int row = index % mound.GetLength(0);
+        int centre = mound.GetLength(1) / 2;
+        int column = centre;
+        float best = float.MaxValue;
+        for (int x = 0; x < mound.GetLength(1); x++)
+        {
+            float cost = mound[row, x] + Mathf.Abs(x - centre) * 0.022f + 0.005f * Mathf.Sin(x * 13 + index);
+            if (cost >= best) continue;
+            best = cost;
+            column = x;
+        }
+        float bottom = mound[row, column];
+        mound[row, column] += height * 0.77f;
+        return new Vector3((column - centre) * 0.038f + 0.007f * Mathf.Sin(index * 3),
+            bottom + height * 0.38f, (row - 1) * 0.037f);
     }
 
     private void DrawAnt(LiveColonySession.AntView ant)
