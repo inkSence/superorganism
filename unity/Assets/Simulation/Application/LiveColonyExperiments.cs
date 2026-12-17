@@ -17,7 +17,7 @@ namespace Superorganism.Application
                 int sealedAt = 0, hatchAt = 0, openedAt = 0, deliveryAt = 0;
                 double foundingReserve = colony.Reserves;
                 Require(colony.WorkerCount == 0 && colony.BroodCount == 0, "Start with queen alone");
-                for (int tick = 1; tick <= 4200; tick++)
+                for (int tick = 1; tick <= 6200; tick++)
                 {
                     colony.Step();
                     repeated.Step();
@@ -26,7 +26,12 @@ namespace Superorganism.Application
                     Require(colony.Queen().Position == repeated.Queen().Position &&
                         colony.Hatched == repeated.Hatched && colony.Donations == repeated.Donations,
                         "Replay experiment with the same seed");
-                    if (colony.Sealed && sealedAt == 0) sealedAt = tick;
+                    if (colony.Sealed && sealedAt == 0)
+                    {
+                        sealedAt = tick;
+                        Require(colony.Queen().Position == colony.Chamber && colony.SoilPile == 27,
+                            "Queen reached the deep chamber and deposited all spoil except the plug");
+                    }
                     if (colony.Hatched > 0 && hatchAt == 0) hatchAt = tick;
                     if (colony.Opened && openedAt == 0) openedAt = tick;
                     if (colony.Donations > 0 && deliveryAt == 0) deliveryAt = tick;
@@ -45,7 +50,7 @@ namespace Superorganism.Application
             var warm = new LiveColonySession();
             var cool = new LiveColonySession { Cool = true };
             var dry = new LiveColonySession { Climate = Climate.Dry };
-            for (int i = 0; i < 4200; i++)
+            for (int i = 0; i < 6200; i++)
             {
                 warm.Step();
                 cool.Step();
@@ -56,12 +61,16 @@ namespace Superorganism.Application
                 "Surface drought constrains sugar collection");
 
             var removal = new LiveColonySession();
-            for (int i = 0; i < 2400; i++) removal.Step();
+            for (int i = 0; i < 4600; i++) removal.Step();
             int queenFeeds = removal.QueenFeeds;
             double priorSupport = removal.QueenSupport;
             removal.RemoveWorkers();
             Require(removal.WorkerCount == 0 && removal.MaterialBalanced, "Worker removal");
-            for (int i = 0; i < 160; i++) removal.Step();
+            for (int i = 0; i < 160; i++)
+            {
+                removal.Step();
+                removal.RemoveWorkers(); // Keep newly emerged workers out of the isolation trial.
+            }
             Require(removal.QueenFeeds > queenFeeds && removal.QueenSupport < priorSupport,
                 "Queen resumed feeding after worker loss");
             return string.Join(" | ", summaries) +

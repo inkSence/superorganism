@@ -102,6 +102,23 @@ Abbildung sichtbarer Läuse aus einer relativen Besatzgröße sind
 Spielapproximationen. Die Versorgung der aufgezeichneten Arbeiterinnen
 bleibt vom Wetterversuch getrennt.
 
+Für die Unity-Gründung setzen wir 8,5 mm Körperlänge an. Die
+[Bestimmungskarte des BUND](https://streuobstwiesen-buendnis-niedersachsen.de/documents/10133/86113/BUND_Bestimmungskarten_Tiere_klein.pdf#page=68)
+nennt 8–9 mm. Eine typische Tiefe der allein gegrabenen ersten Kammer
+konnten wir nicht belegen. [García Ibarra et al.](https://doi.org/10.1111/1365-2656.14040)
+untersuchten 17 junge Kolonien. Am Tag 88 lag das Maximum des relativen
+Aushubvolumens bei milder Oberflächentemperatur in 3,69 cm Tiefe.
+Dieser Wert dient als Orientierung für die Kammermitte im Spiel.
+Die Übertragung auf die Einzelgründung ist eine Modellannahme.
+
+Vom Hinterleibsende bis zur Kopfkapsel misst das Modell ohne Fühler
+(0,249 + 0,136) × 1,65 = 0,63525 Welteinheiten. Die Kammermitte
+liegt elf Zellhöhen unter der Oberfläche (2,75 Einheiten, rund
+4,33 Körperlängen oder 36,8 mm), der Boden bei 40,1 mm.
+Für die längere Transportzeit steigt das Fettbudget von 2,4 auf 6,6
+Spieleinheiten. Der Muskelabbau vor dem Verschluss sinkt auf 0,00015
+pro Tick. Beide Werte sind Spielabstimmungen.
+
 Die laufende Unity-Kolonie verwendet eigene Individuen und dieselben
 Oberflächenquellen. Die Königin verbraucht bei Gründung und Aufzucht
 Fettreserven und nutzbare Baustoffe aus der Flugmuskulatur. Separate

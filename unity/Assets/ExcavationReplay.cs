@@ -175,13 +175,13 @@ public sealed class ExcavationReplay : MonoBehaviour
         while (!SplashScreen.isFinished) yield return null;
         yield return new WaitForSecondsRealtime(0.5f);
         yield return SaveCapture(directory, "foundress");
-        if (!live.AdvanceTo(3900, colony => colony.Sealed, new System.Numerics.Vector3(0, -0.5f, 0)))
+        if (!live.AdvanceTo(3900, colony => colony.Sealed))
         {
             Application.Quit(1);
             yield break;
         }
         yield return SaveCapture(directory, "sealed");
-        if (!live.AdvanceTo(4200, colony => colony.Donations > 0, new System.Numerics.Vector3(0, -0.55f, 0)))
+        if (!live.AdvanceTo(6200, colony => colony.Donations > 0))
         {
             Application.Quit(1);
             yield break;

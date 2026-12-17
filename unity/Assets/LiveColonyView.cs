@@ -72,7 +72,13 @@ internal sealed class LiveColonyView : IDisposable
         foreach (var young in brood.Values) UnityEngine.Object.Destroy(young.gameObject);
         brood.Clear();
         Present();
-        Focus(colony.Queen().Position, 1.23f);
+        FocusNest();
+    }
+
+    private void FocusNest()
+    {
+        float depth = -colony.Chamber.Y;
+        Focus(new System.Numerics.Vector3(0, -depth * 0.45f, 0), depth * 0.5f + 0.68f);
     }
 
     private void Focus(System.Numerics.Vector3 point, float zoom)
@@ -236,11 +242,11 @@ internal sealed class LiveColonyView : IDisposable
         UnityEngine.Object.Destroy(broodMaterial);
     }
 
-    public bool AdvanceTo(int tick, System.Func<LiveColonySession, bool> condition, System.Numerics.Vector3? focus = null)
+    public bool AdvanceTo(int tick, System.Func<LiveColonySession, bool> condition)
     {
         while (colony.Tick < tick && !condition(colony)) colony.Step();
         Present();
-        if (focus.HasValue) Focus(focus.Value, 1.1f);
+        FocusNest();
         return condition(colony);
     }
 }

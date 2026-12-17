@@ -6,8 +6,10 @@ namespace Superorganism.Domain
 {
     internal sealed class FoundingNest
     {
-        public const int Width = 27, Layers = 9, Depth = 5;
+        public const int Width = 27, Layers = ChamberFloor + 4, Depth = 5;
         public const float CellSize = 0.25f, Ground = 0.012f;
+        // Chamber centre at 11 cells, about 4.33 queen lengths (37 mm).
+        private const int ChamberFloor = 12, ChamberRoof = ChamberFloor - 2;
         private readonly bool[,,] air = new bool[Width, Layers, Depth];
         private readonly Queue<Cell> excavation = new();
         private Cell plug;
@@ -20,7 +22,7 @@ namespace Superorganism.Domain
         public bool OpenedByWorker { get; private set; }
         public bool HasWork => excavation.Count > 0;
         public float X => (Entrance - Width / 2) * CellSize;
-        public Vector3 Chamber => new(X, -1.22f, 0);
+        public Vector3 Chamber => new(X, -ChamberFloor * CellSize + 0.03f, 0);
         public Vector3 Mouth => new(X, Ground, 0);
         public Vector3 Spoil => new(X - 0.46f, Ground, 0);
 
@@ -39,8 +41,8 @@ namespace Superorganism.Domain
         {
             Entrance = x;
             plug = new Cell(x, 0, Depth / 2);
-            for (int h = 0; h < 5; h++) excavation.Enqueue(new Cell(x, h, Depth / 2));
-            for (int h = 3; h < 5; h++)
+            for (int h = 0; h < ChamberFloor; h++) excavation.Enqueue(new Cell(x, h, Depth / 2));
+            for (int h = ChamberRoof; h < ChamberFloor; h++)
             for (int offset = -1; offset <= 1; offset++)
             for (int z = 1; z <= 3; z++)
                 if (offset != 0 || z != Depth / 2) excavation.Enqueue(new Cell(x + offset, h, z));
@@ -109,7 +111,7 @@ namespace Superorganism.Domain
 
         public Vector3 NextLeg(Vector3 from, Vector3 target)
         {
-            if (from.Y < -0.002f && target.Y < -0.002f && from.Y > -0.78f && target.Y < -0.78f)
+            if (from.Y < -0.002f && target.Y < -0.002f && from.Y > -ChamberRoof * CellSize && target.Y < -ChamberRoof * CellSize)
                 return new Vector3(X, target.Y, 0);
             if ((from.Y < -0.002f) == (target.Y < -0.002f)) return target;
             // Keep the crossing within the vertical shaft.

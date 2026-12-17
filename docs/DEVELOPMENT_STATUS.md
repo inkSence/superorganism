@@ -4,6 +4,14 @@
 
 ### Laufende Kolonie
 
+- Die Gründungskammer liegt mit ihrer Mitte rund 4,33 Königinnenlängen
+  tief. Die Königin bewegt 28 Portionen und verwendet eine zum Verschluss.
+  Die Startkamera zeigt den gesamten Schacht. Arbeiterinnen entscheiden
+  über Eiweißbedarf in der Kammer. Der Isolationstest entfernt auch
+  nachschlüpfende Tiere. Im C#-Test erreichten die Seeds 17, 42 und 73
+  die erste Übergabe zwischen Tick 4315 und 4351.
+  [Maßstab und Annahmen](BIOLOGY.md)
+
 - Der Unity-Linux-Player startet mit einer Königin und einem
   engineunabhängigen C#-Kern im Versuchsbranch. Die Arbeiterinnen entstehen
   aus individueller Brut. Sie öffnen den Pfropf, pflegen Larven, suchen

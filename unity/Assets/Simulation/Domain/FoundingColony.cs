@@ -11,7 +11,7 @@ namespace Superorganism.Domain
         private readonly List<ColonyAnt> workers = new();
         private int nextId = 2, nextEgg, nextQueenFeeding, carrier;
         private bool siteChosen, chamberClosed;
-        private double fat = 2.4, muscle = 2.25, energy = 0.62, protein = 0.62;
+        private double fat = 6.6, muscle = 2.25, energy = 0.62, protein = 0.62;
         private double hydration = 0.82;
         public ColonyAnt Queen { get; } = new(1, new Vector3(-0.88f, FoundingNest.Ground, 0), 1.65f);
         public FoundingNest Nest { get; } = new();
@@ -103,7 +103,7 @@ namespace Superorganism.Domain
             double release = Math.Min(Math.Min(fat, 0.0028), Math.Max(0, 0.60 - energy));
             fat -= release;
             energy += release;
-            double histolysis = Math.Min(muscle, chamberClosed ? 0.0015 : 0.0004);
+            double histolysis = Math.Min(muscle, chamberClosed ? 0.0015 : 0.00015);
             muscle -= histolysis;
             protein += histolysis * 0.8;
             double moisture = chamberClosed ? 0.54 + Habitat.Patch(1).Moisture * 0.18 : 0.45;
@@ -233,7 +233,7 @@ namespace Superorganism.Domain
             if (worker.Load > 0) { Deliver(worker); return; }
             if (worker.FoodPatch >= 0) { Collect(worker); return; }
 
-            if (worker.Position.Y < 0)
+            if (worker.Position.Y <= Nest.Chamber.Y + 0.25f)
             {
                 var young = HungryBrood(worker.Position);
                 // Contacts drive task choice. Nurses use the chamber's limited supplies.
