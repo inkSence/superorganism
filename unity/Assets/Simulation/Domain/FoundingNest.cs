@@ -10,13 +10,16 @@ namespace Superorganism.Domain
         public const float CellSize = 0.25f, Ground = 0.012f;
         // Chamber centre at 11 cells, about 4.33 queen lengths (37 mm).
         private const int ChamberFloor = 12, ChamberRoof = ChamberFloor - 2;
-        private readonly bool[,,] air = new bool[Width, Layers, Depth];
+        private readonly SoilFace[,,] soil = new SoilFace[Width, Layers, Depth];
+        private readonly List<int> pile = new();
+        public int PortionMass(int index) => pile[index];
+        public SoilFace Section(int x, int layer, int z) => soil[x, layer, z];
         private readonly Queue<Cell> excavation = new();
         private Cell plug;
         private int loose;
         public int Entrance { get; private set; }
-        public int OpenCells { get; private set; }
-        public int Pile { get; private set; }
+        private int extracted, deposited, fallen;
+        public int Pile => pile.Count;
         public int Revision { get; private set; }
         public bool Sealed { get; private set; }
         public bool OpenedByWorker { get; private set; }
@@ -35,7 +38,7 @@ namespace Superorganism.Domain
         public static Vector3 Centre(int x, int layer, int z) =>
             new((x - Width / 2) * CellSize, -(layer + 0.5f) * CellSize, (z - Depth / 2) * CellSize);
 
-        public bool IsOpen(int x, int layer, int z) => air[x, layer, z];
+        public bool IsOpen(int x, int layer, int z) => soil[x, layer, z]?.Clear == true;
 
         public void ChooseSite(int x)
         {
@@ -46,6 +49,15 @@ namespace Superorganism.Domain
             for (int offset = -1; offset <= 1; offset++)
             for (int z = 1; z <= 3; z++)
                 if (offset != 0 || z != Depth / 2) excavation.Enqueue(new Cell(x + offset, h, z));
+        }
+
+        public Vector3 DigTarget
+        {
+            get
+            {
+                var cell = excavation.Peek();
+                return Centre(cell.X, cell.Layer, cell.Z);
+            }
         }
 
         public Vector3 WorkFace
@@ -59,53 +71,69 @@ namespace Superorganism.Domain
 
         public bool Excavate()
         {
-            if (loose != 0 || !HasWork) return false;
-            Cell c = excavation.Dequeue();
-            SetAir(c, true);
-            loose++;
+            if (!HasWork) return false;
+            Cell c = excavation.Peek();
+            var section = soil[c.X, c.Layer, c.Z] ??= new SoilFace(c, 0, 1, true);
+            loose += Scrape(section, 3 + (c.Layer + section.Mass) % 3);
+            if (!section.Clear) return false;
+            excavation.Dequeue();
             return true;
+        }
+
+        private int Scrape(SoilFace section, int capacity)
+        {
+            int amount = section.Scrape(capacity);
+            extracted += amount;
+            if (amount > 0) Revision++;
+            return amount;
         }
 
         public void Deposit()
         {
             if (loose == 0) return;
-            Pile += loose;
+            pile.Add(loose);
+            deposited += loose;
             loose = 0;
         }
 
         public void FetchPlugMaterial()
         {
             if (HasWork || Sealed || Pile == 0 || loose != 0) return;
-            Pile--;
-            loose++;
+            loose = pile[0];
+            deposited -= loose;
+            pile.RemoveAt(0);
         }
 
         public bool Seal()
         {
             if (HasWork || Sealed || loose == 0) return false;
-            loose--;
-            SetAir(plug, false);
+            extracted -= loose;
+            loose = 0;
+            soil[plug.X, plug.Layer, plug.Z] = null;
+            Revision++;
             Sealed = true;
             return true;
         }
 
         public bool ClearPlug()
         {
-            if (!Sealed || loose != 0) return false;
-            SetAir(plug, true);
-            loose++;
+            if (!Sealed) return false;
+            var section = soil[plug.X, plug.Layer, plug.Z] ??= new SoilFace(plug, 0, -1, true);
+            loose += Scrape(section, 3);
+            if (!section.Clear) return false;
             Sealed = false;
             OpenedByWorker = true;
             return true;
         }
 
+        public int FoundingLoad => loose;
         private readonly Dictionary<Cell, Cell> workplaces = new();
         private int inTransit;
-        private readonly List<Vector3> dropped = new();
-        public IReadOnlyList<Vector3> Dropped => dropped;
+        private readonly List<(Vector3 Position, int Mass)> dropped = new();
+        public IReadOnlyList<(Vector3 Position, int Mass)> Dropped => dropped;
         public int ExpansionCuts { get; private set; }
         public Cell Nursery => new(Entrance, ChamberFloor - 1, Depth / 2);
-        public bool MaterialBalanced => OpenCells == Pile + loose + inTransit + dropped.Count;
+        public bool MaterialBalanced => extracted == deposited + loose + inTransit + fallen;
 
         public bool StartCut(Cell here, Cell face)
         {
@@ -114,6 +142,7 @@ namespace Superorganism.Domain
                 here.Z != face.Z || Math.Abs(here.X - face.X) + Math.Abs(here.Layer - face.Layer) != 1 ||
                 !IsOpen(here.X, here.Layer, here.Z) || IsOpen(face.X, face.Layer, face.Z) ||
                 workplaces.ContainsKey(here) || workplaces.ContainsValue(face)) return false;
+            soil[face.X, face.Layer, face.Z] ??= new SoilFace(face, face.X - here.X, face.Layer - here.Layer, false);
             workplaces.Add(here, face);
             return true;
         }
@@ -121,36 +150,32 @@ namespace Superorganism.Domain
         public bool CancelCut(Cell here, Cell face) =>
             workplaces.TryGetValue(here, out Cell target) && target.Equals(face) && workplaces.Remove(here);
 
-        public bool FinishCut(Cell here, Cell face)
+        public int Bite(Cell here, Cell face, int capacity)
         {
-            if (!CancelCut(here, face)) return false;
-            SetAir(face, true);
-            inTransit++;
+            if (!workplaces.TryGetValue(here, out Cell target) || !target.Equals(face) || capacity <= 0)
+                throw new InvalidOperationException("No reserved soil face");
+            int amount = Scrape(Section(face.X, face.Layer, face.Z), capacity);
+            inTransit += amount;
+            return amount;
+        }
+
+        public void UnloadPortion(int mass)
+        {
+            if (mass <= 0 || mass > inTransit) throw new InvalidOperationException("Invalid soil load");
+            inTransit -= mass;
+            deposited += mass;
+            pile.Add(mass);
             ExpansionCuts++;
-            return true;
         }
 
-        public void UnloadPortion()
+        public void DropPortion(Vector3 position, int mass)
         {
-            if (inTransit <= 0) throw new InvalidOperationException("No excavated portion to deposit");
-            inTransit--;
-            Pile++;
+            if (mass <= 0 || mass > inTransit) throw new InvalidOperationException("Invalid soil load");
+            inTransit -= mass;
+            fallen += mass;
+            dropped.Add((position, mass));
         }
 
-        public void DropPortion(Vector3 position)
-        {
-            if (inTransit <= 0) throw new InvalidOperationException("No excavated portion to drop");
-            inTransit--;
-            dropped.Add(position);
-        }
-        public bool Loaded => loose > 0;
-
-        private void SetAir(Cell c, bool value)
-        {
-            air[c.X, c.Layer, c.Z] = value;
-            OpenCells += value ? 1 : -1;
-            Revision++;
-        }
 
         public Vector3 NextLeg(Vector3 from, Vector3 target)
         {

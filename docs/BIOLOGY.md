@@ -160,13 +160,35 @@ die Suche. Diese Schwellen, Reichweiten und Wahrscheinlichkeiten sind
 Spielannahmen. Die Königin gibt keine Bauaufträge.
 
 Am Ende einer Suche reserviert die Arbeiterin Standplatz und Erdfläche,
-richtet sich aus und löst nach größenabhängiger Arbeit eine Zelle.
+richtet sich aus und sammelt mehrere kleine Abträge zu einer Ladung.
 Sie kehrt über die besuchten Zellen und den Schacht zur Ablage zurück.
 Die Portion bleibt beim Verlust der Trägerin an ihrer Position.
 Der Ausbau ist im 3D-Raster vorerst auf die mittlere Schnittebene
 beschränkt. Brut und Versorgungsverkehr bleiben in der Gründungskammer.
 Die zusätzliche Fläche wirkt über die Suche nach erreichbaren Wänden,
 eine aktive Umsiedlung der Brut steht noch aus.
+
+### Erdportionen und Gangprofil in Unity
+
+Bei *Lasius niger* beschreiben [Khuong et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC4747701/)
+das Formen, Transportieren und Ablegen von Materialportionen. Nahaufnahmen
+von Feuerameisen zeigen je nach Korngröße das Herausziehen einzelner Körner
+oder das Sammeln und Verdichten feiner Partikel mit Mandibeln und Vorderbeinen.
+[Monaenkova et al. (2015)](https://doi.org/10.1242/jeb.113795)
+
+Die Übertragung auf die Schwarze Wegameise ist eine Annäherung.
+Eine bearbeitete 3D-Zelle besitzt im Schnitt 6 × 6 Materialelemente.
+Jedes ist bei unserem Maßstab rund 0,56 mm breit und umfasst die Tiefe
+dieser Zelle. Das sind Bilanzgrößen, keine einzelnen Sandkörner.
+Die Arbeiterin beginnt an der zugänglichen Seite. Je Griff entfernt sie
+ein bis fünf Elemente, begrenzt durch Restmaterial und Ladekapazität.
+Lokaler Widerstand beeinflusst Dauer und Ausbeute, Körpergröße und
+Streuung begrenzen die Portion. Ein Restprofil bleibt über mehrere
+Besuche erhalten. Erst der zusammenhängende Durchlass gibt den Weg frei.
+Die Königin bearbeitet größere Portionen in mehreren Griffen je Fahrt.
+Die Gründung und die Eingangssperre haben eigene vereinfachte Abläufe.
+Die Fangbewegungen sind stilisiert. Der Bodenwiderstand ist ortsfest.
+Bei starkem Zeitraffer können mehrere Griffe in ein Bild fallen.
 
 ## Reproduzierbare Experimente
 

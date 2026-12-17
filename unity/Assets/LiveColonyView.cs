@@ -111,7 +111,7 @@ internal sealed class LiveColonyView : IDisposable
             lump.localPosition = i < colony.SoilPile
                 ? Convert(colony.PilePosition) + new Vector3(Mathf.Cos(angle) * radius, height, Mathf.Sin(angle) * radius)
                 : Convert(colony.DroppedPosition(i - colony.SoilPile));
-            lump.localScale = new Vector3(0.066f, 0.046f, 0.057f);
+            lump.localScale = new Vector3(0.066f, 0.046f, 0.057f) * Mathf.Pow(colony.SoilMass(i) / 18f, 1f / 3);
         }
         for (int i = portions; i < spoil.Count; i++) spoil[i].gameObject.SetActive(false);
 
@@ -177,11 +177,11 @@ internal sealed class LiveColonyView : IDisposable
                 _ => "walk"
             },
             action_progress = (ant.ActionTicks % 16) / 16f,
-            soil_load = ant.Soil ? 1 : 0
+            soil_load = ant.Mass
         };
         Vector3 position = root.position + Convert(ant.Position) + normal * (0.075f * ant.Size);
         Material cargo = ant.Soil ? soilLoad : foodMaterials[(int)ant.Food];
-        model.Present(pose, pose, 0, position, 0.075f * ant.Size, (float)ant.Load, cargo);
+        model.Present(pose, pose, 0, position, 0.075f * ant.Size, (float)ant.Load, cargo, 18f);
     }
 
     public void DrawControls(Action returnToReplay)

@@ -9,7 +9,7 @@ namespace Superorganism.Domain
         private readonly Random random;
         private readonly List<Brood> brood = new();
         private readonly List<ColonyAnt> workers = new();
-        private int nextId = 2, nextEgg, nextQueenFeeding, carrier;
+        private int nextId = 2, nextEgg, nextQueenFeeding, carrier, opener;
         private bool siteChosen, chamberClosed;
         private double fat = 6.6, muscle = 2.25, energy = 0.62, protein = 0.62;
         private double hydration = 0.82;
@@ -31,7 +31,13 @@ namespace Superorganism.Domain
         public double QueenEnergy => energy;
         public double Hydration => hydration;
         public bool QueenAlive { get; private set; } = true;
-        public bool IsCarryingSoil(int id) => carrier == id && Nest.Loaded;
+        public int SoilLoad(ColonyAnt ant)
+        {
+            if (carrier == ant.Id || (ant == Queen && ant.Action == AntAction.Dig) ||
+                opener == ant.Id)
+                return Nest.FoundingLoad;
+            return ant.Expansion.Mass;
+        }
 
         public FoundingColony(int seed)
         {
@@ -81,6 +87,7 @@ namespace Superorganism.Domain
                 {
                     if (carrier == worker.Id) { Nest.Deposit(); carrier = 0; }
                     worker.Expansion.Interrupt(Nest, worker.Position);
+                    if (opener == worker.Id) opener = 0;
                     workers.RemoveAt(i);
                     continue;
                 }
@@ -96,6 +103,7 @@ namespace Superorganism.Domain
                 carrier = 0;
             }
             foreach (var worker in workers) worker.Expansion.Interrupt(Nest, worker.Position);
+            opener = 0;
             workers.Clear();
         }
 
@@ -136,6 +144,7 @@ namespace Superorganism.Domain
             {
                 Queen.Act(AntAction.Dig);
                 if (!Move(Queen, Nest.WorkFace) || Queen.ActionTicks < 6) return;
+                Queen.FaceSoil(Nest.DigTarget);
                 if (Nest.Excavate())
                 {
                     energy = Math.Max(0, energy - 0.006);
@@ -227,9 +236,18 @@ namespace Superorganism.Domain
             }
             if (Nest.Sealed)
             {
+                if (opener != 0 && opener != worker.Id) { worker.Act(AntAction.Rest); return; }
                 worker.Act(AntAction.Open);
-                if (Move(worker, new Vector3(Nest.X, -0.26f, 0)) &&
-                    worker.ActionTicks >= 12 && Nest.ClearPlug()) carrier = worker.Id;
+                if (Move(worker, new Vector3(Nest.X, -0.26f, 0)))
+                {
+                    opener = worker.Id;
+                    worker.FaceSoil(worker.Position + Vector3.UnitY);
+                    if (worker.ActionTicks >= 12 && Nest.ClearPlug())
+                    {
+                        carrier = worker.Id;
+                        opener = 0;
+                    }
+                }
                 return;
             }
             if (worker.Expansion.Busy) { worker.Expansion.Step(worker, Nest, random); return; }
@@ -364,7 +382,7 @@ namespace Superorganism.Domain
         private bool Move(ColonyAnt ant, Vector3 target)
         {
             Vector3 leg = Nest.NextLeg(ant.Position, target);
-            ant.Move(leg, ant.Id == Queen.Id ? 0.044f : 0.046f);
+            ant.Move(leg, ant.Id == Queen.Id ? 0.048f : 0.046f);
             return Vector3.DistanceSquared(ant.Position, target) < 0.00001f;
         }
     }

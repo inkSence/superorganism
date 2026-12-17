@@ -11,7 +11,9 @@ namespace Superorganism.Domain
         private int side, reach, cuts, restUntil;
         private bool returning;
         private FoundingNest.Cell face;
-        public bool Carrying { get; private set; }
+        private int capacity;
+        public int Mass { get; private set; }
+        public bool Carrying => Mass > 0;
         public bool Busy => route.Count > 0 || returning;
 
         public void Consider(ColonyAnt ant, FoundingNest nest, int neighbours, Random random)
@@ -39,8 +41,8 @@ namespace Superorganism.Domain
                 {
                     if (!ant.Move(nest.NextLeg(ant.Position, nest.Spoil), 0.031f) ||
                         Vector3.DistanceSquared(ant.Position, nest.Spoil) > 0.00001f) return;
-                    nest.UnloadPortion();
-                    Carrying = false;
+                    nest.UnloadPortion(Mass);
+                    Mass = 0;
                 }
                 returning = false;
                 restUntil = ant.Age + 180;
@@ -57,8 +59,16 @@ namespace Superorganism.Domain
             {
                 ant.Act(AntAction.Dig);
                 if (--cuts > 0) return;
-                Carrying = nest.FinishCut(here, face);
-                if (Carrying) ant.PayForDigging();
+                var soil = nest.Section(face.X, face.Layer, face.Z);
+                int bite = Math.Min(capacity - Mass, random.Next(2, 6) - (soil.Resistance - 1) / 2);
+                Mass += nest.Bite(here, face, bite);
+                if (Mass < capacity && !soil.Clear)
+                {
+                    cuts = 2 + soil.Resistance;
+                    return;
+                }
+                nest.CancelCut(here, face);
+                ant.PayForDigging();
                 returning = true;
                 return;
             }
@@ -93,13 +103,14 @@ namespace Superorganism.Domain
             }
             ant.FaceSoil(Foot(face));
             ant.Act(AntAction.Dig);
-            cuts = (int)Math.Ceiling(22 / ant.Size);
+            capacity = Math.Max(5, (int)(ant.Size * random.Next(12, 21)));
+            cuts = 5;
         }
 
         public void Interrupt(FoundingNest nest, Vector3 position)
         {
             if (cuts > 0) nest.CancelCut(route.Peek(), face);
-            if (Carrying) nest.DropPortion(position);
+            if (Carrying) nest.DropPortion(position, Mass);
         }
 
         private static Vector3 Foot(FoundingNest.Cell cell) =>

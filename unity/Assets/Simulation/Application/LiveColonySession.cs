@@ -35,7 +35,13 @@ namespace Superorganism.Application
         public bool MaterialBalanced => world.Nest.MaterialBalanced;
         public int SoilRevision => world.Nest.Revision;
         public int DroppedCount => world.Nest.Dropped.Count;
-        public Vector3 DroppedPosition(int index) => world.Nest.Dropped[index];
+        public Vector3 DroppedPosition(int index) => world.Nest.Dropped[index].Position;
+        public int SoilMass(int index) => index < SoilPile ? world.Nest.PortionMass(index)
+            : world.Nest.Dropped[index - SoilPile].Mass;
+        public const int Resolution = SoilFace.Resolution;
+        public bool Worked(int x, int layer, int z) => world.Nest.Section(x, layer, z) != null;
+        public bool Removed(int x, int layer, int z, int u, int v) =>
+            world.Nest.Section(x, layer, z)?.Missing(u, v) == true;
         public int ExpansionCuts => world.Nest.ExpansionCuts;
         public int SoilPile => world.Nest.Pile;
         public Vector3 PilePosition => world.Nest.Spoil;
@@ -74,7 +80,7 @@ namespace Superorganism.Application
         }
 
         private AntView ReadAnt(ColonyAnt ant) => new(ant.Id, ant.Position, ant.Heading, ant.Size,
-            ant.Travel, ant.Action, ant.ActionTicks, ant.Load, ant.Food, ant.Expansion.Carrying || world.IsCarryingSoil(ant.Id), ant.Active, ant.Moving);
+            ant.Travel, ant.Action, ant.ActionTicks, ant.Load, ant.Food, world.SoilLoad(ant), ant.Active, ant.Moving);
 
         internal readonly struct AntView
         {
@@ -84,10 +90,12 @@ namespace Superorganism.Application
             public readonly AntAction Action;
             public readonly double Load;
             public readonly SurfaceFood Food;
-            public readonly bool Soil, Hardened, Moving;
+            public readonly bool Hardened, Moving;
+            public readonly int Mass;
+            public bool Soil => Mass > 0;
             public AntView(int id, Vector3 position, Vector3 heading, float size, float travel, AntAction action,
-                int actionTicks, double load, SurfaceFood food, bool soil, bool hardened, bool moving) =>
-                (Id, Position, Heading, Size, Travel, Action, ActionTicks, Load, Food, Soil, Hardened, Moving) =
+                int actionTicks, double load, SurfaceFood food, int soil, bool hardened, bool moving) =>
+                (Id, Position, Heading, Size, Travel, Action, ActionTicks, Load, Food, Mass, Hardened, Moving) =
                 (id, position, heading, size, travel, action, actionTicks, load, food, soil, hardened, moving);
         }
 

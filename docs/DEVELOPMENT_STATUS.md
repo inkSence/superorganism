@@ -4,22 +4,24 @@
 
 ### Laufende Kolonie
 
-- Unity-Arbeiterinnen erweitern nach der Öffnung selbstständig den Bau.
-  Vorher blieb der Haufen bis Tick 18000 bei 28 Portionen. Im C#-Versuch
-  mit Seeds 17, 42, 73 lagen dort anschließend 70, 60 und 52 Portionen.
-  Bei vier lokalen Nachbarinnen wurden bei den ersten und letzten 60 von
-  180 kontrollierten Versuchen 13/0, 12/1 und 14/0 Zellen gelöst.
-  Ohne Nachbarinnen blieb der Start aus. Der Test prüft auch
-  Materialbilanz, Transport und die Versorgung der Kolonie.
-  Die Kameraaufnahme `expansion.png` zeigt den Stand nach 20 Schnitten.
-  [Mechanismus und Grenzen](BIOLOGY.md#nestausbau-nach-der-gründung-in-unity)
+- Die laufende Unity-Kolonie baut Gänge in mehreren Griffen und
+  Transporten aus. `SoilFace` unterteilt den Querschnitt bearbeiteter
+  Zellen in 6 × 6 Elemente. Navigation und Z-Tiefe behalten das gröbere
+  Raster. Die Masse bestimmt die Größe der Ladung und der Ablage.
+  Der Test prüft Teilabtrag, Sperre, Abbruch, Wiederaufnahme,
+  unterschiedliche Traglasten und die Materialbilanz.
+  Bei Tick 18000 liegen für die Seeds 17/42/73 insgesamt 71/59/70
+  Ladungen auf dem Haufen. Im kontrollierten Versuch bei vier Nachbarinnen
+  wurden in den ersten und letzten 60 Versuchen 27/0, 30/0 und 25/3
+  Ladungen abgelegt. Ohne Nachbarinnen begann kein Ausbau.
+  [Biologische Einordnung](BIOLOGY.md#erdportionen-und-gangprofil-in-unity)
 
 - Die Gründungskammer liegt mit ihrer Mitte rund 4,33 Königinnenlängen
   tief. Die Königin bewegt 28 Portionen und verwendet eine zum Verschluss.
   Die Startkamera zeigt den gesamten Schacht. Arbeiterinnen entscheiden
   über Eiweißbedarf in der Kammer. Der Isolationstest entfernt auch
   nachschlüpfende Tiere. Im C#-Test erreichten die Seeds 17, 42 und 73
-  die erste Übergabe zwischen Tick 4315 und 4351.
+  die erste Übergabe zwischen Tick 4242 und 4262.
   [Maßstab und Annahmen](BIOLOGY.md)
 
 - Der Unity-Linux-Player startet mit einer Königin und einem

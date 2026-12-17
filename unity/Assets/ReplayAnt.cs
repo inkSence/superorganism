@@ -52,7 +52,7 @@ internal sealed class ReplayAnt
     }
 
     public void Present(ExcavationReplay.Worker state, ExcavationReplay.Worker next,
-        float fraction, Vector3 position, float supportDistance, float foodLoad = 0, Material foodMaterial = null)
+        float fraction, Vector3 position, float supportDistance, float foodLoad = 0, Material foodMaterial = null, float soilUnit = 1f)
     {
         var body = Root.transform;
         var rotation = Quaternion.Slerp(Orientation(state), Orientation(next), fraction);
@@ -129,7 +129,7 @@ internal sealed class ReplayAnt
         if (foodMaterial)
             cargo.GetComponent<MeshRenderer>().sharedMaterial = foodMaterial;
         cargo.localPosition = new Vector3(0, -0.023f, 0.089f);
-        float lump = state.soil_load > 0 ? 0.063f * Mathf.Pow(state.soil_load, 1f / 3)
+        float lump = state.soil_load > 0 ? 0.063f * Mathf.Pow(state.soil_load / soilUnit, 1f / 3)
             : 0.064f * Mathf.Pow(foodLoad, 1f / 3);
         cargo.localScale = new Vector3(1.05f, 0.78f, 1.15f) * lump;
     }

@@ -8,6 +8,7 @@ namespace Superorganism.Application
     {
         public static string Verify()
         {
+            CheckSoil();
             var summaries = new List<string>();
             foreach (int seed in new[] { 17, 42, 73 })
             {
@@ -47,6 +48,7 @@ namespace Superorganism.Application
                     "Reserve depletion, shared brood care and food transfer");
                 int before = colony.SoilPile;
                 bool digging = false, hauling = false;
+                var masses = new HashSet<int>();
                 for (int tick = 6201; tick <= 18000; tick++)
                 {
                     colony.Step();
@@ -55,11 +57,15 @@ namespace Superorganism.Application
                     {
                         var worker = colony.Worker(i);
                         digging |= worker.Action == AntAction.Dig;
-                        hauling |= worker.Soil;
+                        if (worker.Soil && worker.Action == AntAction.CarrySoil)
+                        {
+                            hauling = true;
+                            masses.Add(worker.Mass);
+                        }
                         Require(!worker.Soil || worker.Load == 0, "Exclusive mandible load");
                     }
                 }
-                Require(digging && hauling && colony.SoilPile > before, "Worker excavation and deposition");
+                Require(digging && hauling && masses.Count > 1 && colony.SoilPile > before, "Worker excavation and deposition");
                 int early = VisitFront(seed, 4, out int late);
                 Require(early > late && VisitFront(seed, 0, out _) == 0, "Space and contact feedback");
                 summaries.Add($"{seed} pile {colony.SoilPile}, cuts per 60 visits {early}/{late}, sealed {sealedAt}, hatch {hatchAt}, opened {openedAt}, fed {deliveryAt}");
@@ -79,7 +85,7 @@ namespace Superorganism.Application
                 "Surface drought constrains sugar collection");
 
             var removal = new LiveColonySession();
-            for (int i = 0; i < 4600; i++) removal.Step();
+            for (int i = 0; i < 4260; i++) removal.Step();
             int queenFeeds = removal.QueenFeeds;
             double priorSupport = removal.QueenSupport;
             removal.RemoveWorkers();
@@ -96,16 +102,42 @@ namespace Superorganism.Application
         }
 
 
+        private static void CheckSoil()
+        {
+            var nest = OpenNest();
+            var here = new FoundingNest.Cell(nest.Entrance + 1, nest.Nursery.Layer, nest.Nursery.Z);
+            var face = new FoundingNest.Cell(here.X + 1, here.Layer, here.Z);
+            Require(nest.StartCut(here, face) && !nest.StartCut(here, face), "Exclusive face");
+            int mass = nest.Bite(here, face, 3);
+            var section = nest.Section(face.X, face.Layer, face.Z);
+            Require(section.Mass == 3 && section.Missing(0, 2) && !section.Clear, "Partial cut");
+            nest.CancelCut(here, face);
+            nest.DropPortion(nest.Chamber, mass);
+            Require(nest.MaterialBalanced && nest.StartCut(here, face), "Resume after interrupted cut");
+            int rest = nest.Bite(here, face, 36);
+            nest.CancelCut(here, face);
+            nest.UnloadPortion(rest);
+            Require(section.Clear && section.Mass == rest + mass && section.Mass < 36 &&
+                nest.MaterialBalanced && !nest.StartCut(here, face), "Uneven passage and conserved mass");
+        }
+
         // Repeated visits at fixed crowding isolate the effect of newly opened space.
-        private static int VisitFront(int seed, int contacts, out int late)
+        private static FoundingNest OpenNest()
         {
             var nest = new FoundingNest();
             nest.ChooseSite(FoundingNest.Width / 2);
-            while (nest.Excavate()) nest.Deposit();
+            while (nest.HasWork)
+                if (nest.Excavate()) nest.Deposit();
             nest.FetchPlugMaterial();
             nest.Seal();
-            nest.ClearPlug();
+            while (nest.Sealed) nest.ClearPlug();
             nest.Deposit();
+            return nest;
+        }
+
+        private static int VisitFront(int seed, int contacts, out int late)
+        {
+            var nest = OpenNest();
             var random = new Random(seed);
             int early = 0, middle = 0;
             for (int i = 0; i < 180; i++)
