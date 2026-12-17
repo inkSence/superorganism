@@ -10,6 +10,7 @@ namespace Superorganism.Application
         {
             CheckSoil();
             CheckHost();
+            CheckRoots();
             var summaries = new List<string>();
             foreach (int seed in new[] { 17, 42, 73 })
             {
@@ -124,6 +125,49 @@ namespace Superorganism.Application
                 $" | seasonal sugar {warm.DeliveredSugar:F3} vs drought {dry.DeliveredSugar:F3}";
         }
 
+
+        private static void CheckRoots()
+        {
+            var wet = new SurfaceExperiment();
+            var dry = new SurfaceExperiment();
+            var repeat = new SurfaceExperiment();
+            var initial = wet.Observe(1);
+            var prior = wet.RootSample(1, 0, 30).point;
+            for (int day = 0; day < 14; day++)
+            {
+                Weather weather = day % 2 == 0 ? Weather.Rain : Weather.Dry;
+                wet.AdvanceDay(weather);
+                repeat.AdvanceDay(weather);
+                dry.AdvanceDay(Weather.Dry);
+            }
+            Require(initial.RootDepth > 70 * BroadBean.Millimetre &&
+                wet.Observe(1).RootDepth > dry.Observe(1).RootDepth &&
+                wet.RootSample(1, 0, 30).point == prior, "Growth from the root tip depends on water");
+            for (int i = 0; i < wet.PatchCount; i++)
+            {
+                var plant = wet.Observe(i);
+                int[] active = new int[3];
+                for (int j = 0; j < plant.RootBranches; j++)
+                {
+                    var (order, extent) = wet.RootBranch(i, j);
+                    if (extent == 0) continue;
+                    active[order]++;
+                    var start = wet.RootSample(i, j, 0);
+                    var tip = wet.RootSample(i, j, extent);
+                    Require(start.point.Y > tip.point.Y && tip.point.Y >= -plant.RootDepth - .0001f &&
+                        tip.radius > 0 && tip.radius < start.radius &&
+                        tip == repeat.RootSample(i, j, extent), "Tapered, repeatable underground roots");
+                }
+                Require(active[0] == 1 && active[1] > 1 && active[2] > 1 &&
+                    wet.RootSample(i, 0, 0).point == System.Numerics.Vector3.Zero,
+                    "One attached taproot with two lateral orders");
+            }
+            var roots = new BroadBean(1, .39, 0).Roots;
+            double uptake = roots.Uptake(.75);
+            roots.Grow(1);
+            Require(roots.Uptake(0) == 0 && roots.Uptake(.75) > uptake && roots.Uptake(.75) <= .75,
+                "Growing roots improve uptake without creating water");
+        }
 
         private static void CheckHost()
         {

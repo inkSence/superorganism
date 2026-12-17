@@ -24,7 +24,9 @@ internal sealed class LiveColonyView : IDisposable
     private int revision = -1;
     private int speed = 4;
     private float ticks;
-    private bool running;
+    private bool running, watchingRoots;
+    private Vector3 rootFrame;
+    private float rootZoom;
     public const float PanelHeight = 177;
     public const float PanelWidth = 504;
 
@@ -88,6 +90,21 @@ internal sealed class LiveColonyView : IDisposable
 
     public void FocusPlants() => Focus(System.Numerics.Vector3.UnitY * 5.2f, 6.35f);
 
+    public void FocusRoots()
+    {
+        float shoot = 0, depth = 0;
+        for (int i = 0; i < colony.Surface.PatchCount; i++)
+        {
+            var plant = colony.Surface.Observe(i);
+            shoot = Mathf.Max(shoot, plant.Height);
+            depth = Mathf.Max(depth, plant.RootDepth);
+        }
+        Focus(System.Numerics.Vector3.UnitY * ((shoot - depth) * .5f + .55f), (shoot + depth) * .5f + 1.65f);
+        watchingRoots = true;
+        rootFrame = camera.transform.position;
+        rootZoom = camera.orthographicSize;
+    }
+
     public void FocusAphids() => Focus(SurfaceExperiment.PatchPosition(1) + SurfaceExperiment.ColonyCentre - System.Numerics.Vector3.UnitY*.22f, 1.03f);
 
     public void FocusQueen() => Focus(colony.Queen().Position, 0.48f);
@@ -101,6 +118,7 @@ internal sealed class LiveColonyView : IDisposable
 
     private void Focus(System.Numerics.Vector3 point, float zoom)
     {
+        watchingRoots = false;
         Vector3 position = root.position + Convert(point);
         camera.transform.position = new Vector3(position.x, position.y + 0.08f, root.position.z - 35);
         camera.orthographicSize = zoom;
@@ -110,6 +128,9 @@ internal sealed class LiveColonyView : IDisposable
 
     public void Present()
     {
+        // Preserve manual pans and wheel/pinch zoom while plants grow.
+        if (watchingRoots && camera.transform.position == rootFrame && camera.orthographicSize == rootZoom)
+            FocusRoots();
         ecology.Observe(colony.Surface);
         if (revision != colony.SoilRevision)
         {
@@ -268,13 +289,22 @@ internal sealed class LiveColonyView : IDisposable
             colony.Climate = (Climate)(((int)colony.Climate + 1) % 3);
         if (Button(393, 60, 95, colony.Cool ? "Kühl" : "Temperiert")) colony.Cool = !colony.Cool;
 
-        if (Button(369, 155, 119, "Blattläuse")) FocusAphids();
+        if (watchingRoots)
+        {
+            var plant = colony.Surface.Observe(1);
+            const float cm = 10 * SurfaceExperiment.Millimetre;
+            GUI.Box(new Rect(8, Screen.height - 59, 336, 50), $"Mittlere Ackerbohne · Tag {colony.Surface.Day}");
+            GUI.Label(new Rect(20, Screen.height - 38, 315, 23),
+                $"Spross {plant.Height / cm:F1} cm   ·   Wurzeltiefe {plant.RootDepth / cm:F1} cm");
+        }
+        if (Button(321, 155, 83, "Wurzeln")) FocusRoots();
+        if (Button(408, 155, 80, "Blattläuse")) FocusAphids();
         string nest = colony.Sealed ? "Verschlossen" : colony.Opened ? "Geöffnet" : "Gründung";
         string queen = colony.QueenAlive ? ActivityLabel(colony.Queen().Action) : "Verendet";
         GUI.Label(new Rect(16, 87, 472, 19), $"{nest} · Königin {queen} · Reserven {colony.Reserves:0.00} · Wasser {colony.Hydration:P0}");
         GUI.Label(new Rect(16, 107, 472, 19), $"Brut {colony.BroodCount} · Arbeiterinnen {colony.WorkerCount} · Futterübergaben {colony.Donations}");
         GUI.Label(new Rect(16, 131, 295, 23), $"Brutpflege durch Königin {colony.QueenFeeds} · Arbeiterinnen {colony.WorkerFeeds}");
-        GUI.Label(new Rect(16, 155, 350, 21), $"Nestausbau {colony.ExpansionCuts} Portionen · Erdhaufen {colony.SoilPile}");
+        GUI.Label(new Rect(16, 155, 302, 21), $"Nestausbau {colony.ExpansionCuts} Portionen · Erdhaufen {colony.SoilPile}");
         if (Button(320, 130, 168, "Arbeiterinnen entfernen"))
         {
             colony.RemoveWorkers();

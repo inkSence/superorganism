@@ -14,6 +14,14 @@ klettern zu den Läusen und trinken die hellen Tropfen am Hinterleib.
 Der orangefarbene Tropfen weiter oben am Nebenblatt ist Nektar.
 [Maßstab und Biologie](../docs/BIOLOGY.md#ackerbohne-und-schwarze-bohnenlaus-in-unity)
 
+**Wurzeln** zeigt die Ackerbohnen vom obersten Blatt bis zur Spitze der
+Pfahlwurzel. Unten links stehen Sprosshöhe und Wurzeltiefe der mittleren
+Pflanze. Bei **Start** wächst der Bildausschnitt mit, bis du selbst
+zoomst oder verschiebst. Ein erneuter Klick auf **Wurzeln** stellt die
+Übersicht wieder her. Vergleiche bei gleichem Saatwert **Wechselwetter**
+und **Trockenheit** nach 14 Spieltagen (Tick 3360).
+[Wachstum und Modellgrenzen](../docs/BIOLOGY.md#wurzelsystem-der-ackerbohne-in-unity)
+
 Mit **Neustart** wiederholst du denselben Saatwert und behältst
 Wetter und Temperatur. Über **Seed +1** änderst du den Zufallsstart.
 Vergleiche etwa Trockenheit mit feuchten Tagen oder beobachte nach

@@ -109,30 +109,38 @@ internal sealed class SurfaceAnatomy
     internal Mesh Bean(int index, float height, float vigour)
     {
         float r = SurfaceExperiment.StemRadius;
-        Color stem = new(.34f,.527f,.167f,.8f);
-        Color green = Color.Lerp(new(.427f,.428f,.162f),new(.143f,.396f,.217f),Mathf.Sqrt(vigour));
+        Color stem = new(.37f,.55f,.216f,.64f);
+        Color green = Color.Lerp(new(.482f,.414f,.121f),new(.147f,.405f,.251f),Mathf.Pow(vigour,.36f));
         float node = SurfaceExperiment.Nectary.Y;
-        Rod(Vector3.down*.002f,Vector3.up*node,r,r,stem,true);
-        Vector3 Shoot(float t) => new((index-1)*.86f*t*t+.13f*Mathf.Sin(t*5),
+        Rod(Vector3.down*.012f,Vector3.up*.39f,r*1.07f,r,stem,true);
+        Rod(Vector3.up*.39f,Vector3.up*node,r,r,stem,true);
+        Vector3 Shoot(float t) => new((index-1)*.86f*t*t+.086f*Mathf.Sin(t*5+index)*t,
             node+(height-node)*t,.22f*Mathf.Sin(t*4));
         for (int k = 0; k < 10; k++)
             Rod(Shoot(k*.1f),Shoot((k+1)*.1f),r-k*.01f,r-(k+1)*.01f,stem,true);
         var random = new System.Random(87 + index * 13);
-        for (int i = 0; i < 5; i++)
+        for (int i = 0; i < 6; i++)
         {
             int side = (i + index) % 2 == 0 ? 1 : -1;
-            Vector3 start = i == 0 ? Vector3.up*(1.22f+.22f*index) : Shoot((i-1)*.28f);
-            float size = i == 0 ? .87f : i == 1 ? 1 : Mathf.Min(1,(height-node)*.25f) * (1.22f-.13f*i);
-            var axis = new Vector3(side, .41f + .13f*i, .04f + .81f*(float)random.NextDouble()).normalized;
-            var joint = start + axis * (.94f*size);
+            if (i == 0 && index == 0) side = -1;
+            Vector3 start = i == 0 ? Vector3.up*(1.18f+.36f*index) : Shoot((i-1)*.216f);
+            float size = i == 0 ? .78f : i == 1 ? 1 : Mathf.Clamp01((height-node-.61f*(i-2))*.29f) * (1.24f-.123f*i);
+            if (size < .13f) continue;
+            var axis = new Vector3(side, .26f + .12f*i, -.31f + 1.15f*(float)random.NextDouble()).normalized;
+            var joint = start + axis * ((.84f+.42f*(float)random.NextDouble())*size);
+            if (i != 1)
+                Leaf(start, new Vector3(side*.62f,1,-.38f),.61f*size,.19f*size,stem,side*.73f);
             Rod(start,joint,.058f*size,.036f*size,stem);
             for (int s = -1; s <= 1; s += 2)
             {
                 var tip = joint + new Vector3(side*.1f,.04f,s*.24f)*size;
                 Rod(joint,tip,.037f*size,.026f*size,stem);
-                float rise = .37f + (float)random.NextDouble()*.59f - (1-vigour)*.34f;
-                var dir = new Vector3(side * (s < 0 ? 1.24f : .27f),rise,s*.74f);
-                Leaf(tip,dir,2.73f*size,.87f*size,green*(.79f+.105f*i),side*(s < 0 ? .86f : -.32f));
+                float rise = .21f + .13f*i + (float)random.NextDouble()*.42f - (1-vigour)*.49f;
+                var dir = new Vector3(side * (s < 0 ? 1.21f : .37f),rise,s*.74f);
+                if (i == 0) dir.y = Mathf.Max(-.12f, dir.y - .22f);
+                float curl = .63f+.34f*(float)random.NextDouble();
+                var pigment = Color.Lerp(green,stem,i*i*.019f) * (.81f+.081f*i);
+                Leaf(tip,dir,(2.25f+.68f*curl)*size,.81f*size,pigment,side*(s < 0 ? curl : -.42f));
             }
         }
         for (int s = -1; s <= 1; s += 2)
@@ -153,11 +161,16 @@ internal sealed class SurfaceAnatomy
         {
             float t = i/24f;
             float w = width * Mathf.Pow(Mathf.Max(0,Mathf.Sin(t*Mathf.PI)),.64f) * (.79f+.38f*t);
-            var mid = root + length * (axis*t - Vector3.up*(.225f*t*t*t + .04f*t));
+            float curve = .21f + .099f * Mathf.Cos(7*root.y+root.x);
+            var mid = root + length * (axis*t - Vector3.up*(curve*t*t*t + .04f*t)
+                + across*(.041f*Mathf.Sin(3.9f*t)*roll));
+            Vector3 face = Vector3.Cross(across, axis);
+            if (face.y < 0) face = -face;
             for (int j = -6; j <= 6; j++)
             {
                 float x = j/6f;
-                var p = mid + w * (across*x + Vector3.up*(.126f*Mathf.Abs(x)+.023f*x*Mathf.Sin(t*19)));
+                float fold = .16f*Mathf.Abs(x) + x*(.36f*(t-.5f)*roll + .031f*Mathf.Sin(t*19+root.y));
+                var p = mid + w * (across*x + face*(fold + .025f*x*x*Mathf.Sin(t*33 + x*3)));
                 Vertex(p,color,x,t);
                 if (i > 0 && j > -6) Quad(vertices.Count-2,vertices.Count-1,13);
             }

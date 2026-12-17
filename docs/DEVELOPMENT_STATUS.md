@@ -4,6 +4,19 @@
 
 ### Laufende Kolonie
 
+- **Wurzeln** zeigt alle drei Ackerbohnen mit Maßangaben zur mittleren.
+  Jede Pflanze besitzt ein [Wurzelsystem](BIOLOGY.md#wurzelsystem-der-ackerbohne-in-unity).
+  `BeanRootSystem` bestimmt Wachstum und Wasseraufnahme, `RootSection`
+  projiziert die Wurzelkörper ins Bodenmaterial. Neue Fiederblätter,
+  Nebenblätter, Blattadern und Wurzelhälse ergänzen das Sprossmodell.
+  `--capture-colony` schreibt zusätzlich `roots.png` und `grown.png`.
+  Der grabbare Bereich endet weiter bei 5,3 cm. Wurzeln behindern
+  die Ameisen bisher nicht. Mobile Leistung und WebGL sind ungeprüft.
+- Vergleich im .NET-Test mit Seed 42 nach 3360 Ticks. Die mittlere
+  Pfahlwurzel wuchs von 10,0 cm auf 14,1 cm bei Wechselwetter und auf
+  10,6 cm bei Trockenheit. Die Prüfungen umfassen außerdem feste
+  Verzweigungsansätze, Verjüngung, Wasseraufnahme und Reproduzierbarkeit.
+
 - **Oberfläche** zeigt die Ackerbohnen, **Blattläuse** die mittlere
   Pflanze in Nahaufnahme. Im Linux-Player mit Seed 42 erscheinen die
   ersten Arbeiterinnen ab Tick 5167. Nach der Nestöffnung auf 1×
@@ -15,10 +28,10 @@
   Die Kameraaufnahmen **beans.png** und **aphids.png** liegen nach
   `--capture-colony` im gewählten Zielverzeichnis.
 - .NET und Linux-Player mit `--verify-colony` bestanden. Für 17/42/73
-  gab es bis Tick 8500 jeweils 35/27/29 Honigtauaufnahmen mit verbleibender
+  gab es bis Tick 8500 jeweils 37/27/28 Honigtauaufnahmen mit verbleibender
   Ladung. Die Tests prüfen unter anderem eine lausfreie Kontrollpflanze,
   einzelne Entnahmen, Nachwachsen, erneute Sekretion und Dürre.
-  Bei Seed 42 gelangten 3,023 Zuckereinheiten zur Königin, bei
+  Bei Seed 42 gelangten 3,001 Zuckereinheiten zur Königin, bei
   Trockenheit 0. Beide Bildserien liefen einschließlich Wetter- und
   Zoomprüfung. Übersichten und Nahaufnahme beim Trinken visuell geprüft.
   Die Läuse bleiben ortsfest. Kletterwege und Fußkontakt sind angenähert,
@@ -101,8 +114,8 @@
   2K-JPEGs liegen unter `unity/Assets/Resources/brown_mud_*_2k.jpg`.
   Der Shader kombiniert zwei Maßstäbe und färbt das Material nach Tiefe
   und lokaler Bodenfeuchte. Der Scan einer Bodenoberfläche dient als
-  Strukturvorlage. Schichtung und Wurzelfasern sind optische Details.
-  Sie beeinflussen weder die Grabkosten noch die Begehbarkeit.
+  Strukturvorlage. Bodenschichten und Wurzeln beeinflussen weder die
+  Grabkosten noch die Begehbarkeit.
 - Im Live-Spiel folgt die Schattierung der Gangränder den Luftproben der
   Schnittebene. Die Grabaufnahme nutzt die gespeicherten Angaben zu
   Wandkontakt und Teilabtrag.

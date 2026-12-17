@@ -18,7 +18,7 @@ namespace Superorganism.Domain
 
         public void AdvanceDay(double rain, bool insectFallsHere)
         {
-            Moisture = Math.Clamp(Moisture + Math.Clamp(rain, 0, 1) * .62 - .11 - Plant.Vigour * .045, 0, 1);
+            Moisture = Math.Clamp(Moisture + Math.Clamp(rain, 0, 1) * .62 - .11 - Plant.Vigour * Plant.Roots.Uptake(1) * .045, 0, 1);
             Plant.AdvanceDay(Math.Max(0, 1 - Math.Abs(Moisture - .64) / .64));
             Insect = Math.Min(3, Insect * .78 + (insectFallsHere ? 1.25 : 0));
         }

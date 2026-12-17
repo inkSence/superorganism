@@ -8,6 +8,8 @@ Shader "Superorganism/Soil"
         [Normal][NoScaleOffset] _LoamNormal("Loam relief", 2D) = "bump" {}
         [PerRendererData] _Openings("Section openings", 2D) = "black" {}
         [PerRendererData] _SectionScale("Section scale", Vector) = (0,0,0,0)
+        [NoScaleOffset] _RootMap("Bean roots", 2D) = "black" {}
+        _RootOrigin("Root section", Vector) = (0,0,0,0)
         _SurfaceY("Surface height", Float) = 0
         _WetCentres("Surface patch centres", Vector) = (0,0,0,0)
         _Moisture("Surface patch moisture", Vector) = (0,0,0,0)
@@ -28,10 +30,13 @@ Shader "Superorganism/Soil"
             SAMPLER(sampler_Loam);
             TEXTURE2D(_LoamNormal);
             SAMPLER(sampler_LoamNormal);
+            TEXTURE2D(_RootMap);
+            SAMPLER(sampler_RootMap);
             TEXTURE2D(_Openings);
             SAMPLER(sampler_Openings);
             CBUFFER_START(UnityPerMaterial)
                 float4 _SectionScale;
+                float4 _RootOrigin;
                 half4 _BaseColor;
                 float _SurfaceY;
                 float4 _WetCentres;
@@ -65,24 +70,6 @@ Shader "Superorganism/Soil"
             half Grain(float2 uv)
             {
                 return SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv).a;
-            }
-
-            // Elongated roots fork below the actual plants. The mesh clips them at voids.
-            half Roots(float x, float depth, half grit)
-            {
-                float3 d = depth * float3(1.09, 0.91, 1.37);
-                float3 phase = float3(0, 3.6, 1.2);
-                float3 stem = x - _WetCentres.xyz + d * (0.086 * sin(6 * d + phase)
-                    + 0.033 * sin(19 * d + phase) + 0.012 * sin(41 * d));
-                float3 split = max(d - 0.11, 0);
-                float3 fork = stem + split * float3(0.52, -0.55, 0.65) + 0.014 * sin(32 * split);
-                float3 side = stem - max(d - 0.24, 0) * float3(0.68, -0.76, 0.37);
-                float aa = max(fwidth(x) * 0.65, 0.0007);
-                float3 width = max((0.012 - d * 0.014) * (0.75 + 0.5 * grit), 0);
-                float3 dist = min(abs(stem) - width, min(abs(fork) - 0.48 * width,
-                    abs(side) - 0.32 * width));
-                half3 mask = (1 - smoothstep(-aa, aa, dist)) * (1 - smoothstep(0.44, 0.84, d));
-                return max(mask.x, max(mask.y, mask.z)) * step(1, _WetCentres.w);
             }
 
             half Air(float2 uv, float level)
@@ -139,13 +126,18 @@ Shader "Superorganism/Soil"
                 half wet = max(patches.x, max(patches.y, patches.z)) * step(1, _WetCentres.w)
                     * (1 - smoothstep(0.04, 0.79, depth + 0.12 * warp.x));
                 earth *= lerp(half3(1,1,1), half3(0.57,0.65,0.74), wet);
-                if (depth < 1)
+                float2 rootUV = (i.world.xy - _RootOrigin.xy) * float2(1,-1) * _RootOrigin.z + float2(.5,0);
+                half3 tissue = 0;
+                if (all(rootUV >= 0) && all(rootUV <= 1) && i.relief.x < .5 && _RootOrigin.z > 0)
                 {
-                    half roots = Roots(i.world.x + 0.012 * (grit - 0.5), depth, grit);
-                    earth = lerp(earth, half3(0.58,0.41,0.24) * (grit * 0.45 + 0.67),
-                        roots * (1 - i.relief.x) * 0.88);
-                    earth *= 1 + 0.32 * (1 - smoothstep(0, 0.027, depth));
+                    float2 at = rootUV + .0007 * (grit - .5);
+                    half4 root = SAMPLE_TEXTURE2D(_RootMap,sampler_RootMap,at);
+                    half shadow = SAMPLE_TEXTURE2D_LOD(_RootMap,sampler_RootMap,at - .0014,2.4).a;
+                    half crust = saturate(.62 + .48 * grit - .16 * normal.x);
+                    earth *= (1 - .49 * shadow) * (1 - root.a * crust);
+                    tissue = root.rgb * crust * (.76 + .42 * grit);
                 }
+                earth *= 1 + 0.32 * (1 - smoothstep(0, 0.027, depth));
 
                 if (_SectionScale.w > 0)
                 {
@@ -161,7 +153,7 @@ Shader "Superorganism/Soil"
                     light *= lerp(0.51 + facing * 0.64, contact, i.relief.x);
                     earth *= lerp(half3(1,1,1), half3(1.19,1.01,0.81) * 0.58, i.relief.z);
                 }
-                return half4(earth * light, 1);
+                return half4(earth * light + tissue * (.43 + .59 * light), 1);
             }
             ENDHLSL
         }

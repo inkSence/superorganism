@@ -190,6 +190,8 @@ public sealed class ExcavationReplay : MonoBehaviour
         yield return SaveCapture(directory, "foundress");
         live.FocusPlants();
         yield return SaveCapture(directory, "beans");
+        live.FocusRoots();
+        yield return SaveCapture(directory, "roots");
         live.FocusQueen();
         yield return SaveCapture(directory, "queen-profile");
         if (!live.AdvanceTo(3000, c => c.Queen().Position.Y < -1f && c.Queen().Soil && !c.Queen().Moving))
@@ -224,6 +226,8 @@ public sealed class ExcavationReplay : MonoBehaviour
             yield break;
         }
         yield return SaveCapture(directory, "expansion");
+        live.FocusRoots();
+        yield return SaveCapture(directory, "grown");
         live.FocusChamber();
         yield return SaveCapture(directory, "passages");
         Debug.Log("Live colony captured from founding through worker excavation.");

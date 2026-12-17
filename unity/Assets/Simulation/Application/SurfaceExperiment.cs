@@ -27,6 +27,28 @@ namespace Superorganism.Application
             return aphid == null ? null : new AphidView(aphid);
         }
 
+        public (int order, float extent) RootBranch(int index, int branch)
+        {
+            var axis = habitat.Patch(index).Plant.Roots.Branch(branch);
+            return (axis.Order, axis.Extent);
+        }
+
+        // Axial distances in millimetres. Return position and radius in world units.
+        public (Vector3 point, float radius) RootSample(int index, int branch, float distance)
+        {
+            var roots = habitat.Patch(index).Plant.Roots;
+            var axis = roots.Branch(branch);
+            float radius = axis.Radius(distance);
+            Vector3 point = axis.Offset(distance);
+            while (axis.Parent >= 0)
+            {
+                distance = axis.Insertion;
+                axis = roots.Branch(axis.Parent);
+                point += axis.Offset(distance);
+            }
+            return (point * Millimetre, radius * Millimetre);
+        }
+
         internal readonly struct AphidView
         {
             public readonly int Id;
@@ -41,13 +63,15 @@ namespace Superorganism.Application
         internal readonly struct PatchView
         {
             public readonly double Moisture, Vigour, Nectar, Honeydew, Insect;
-            public readonly int Aphids;
-            public readonly float Height;
+            public readonly int Aphids, RootBranches;
+            public readonly float Height, RootDepth;
             public PatchView(SurfacePatch patch)
             {
                 Moisture = patch.Moisture;
                 var plant = patch.Plant;
                 Height = plant.Height;
+                RootDepth = plant.Roots.Depth * Millimetre;
+                RootBranches = plant.Roots.Count;
                 Vigour = plant.Vigour;
                 Aphids = plant.AphidCount;
                 Nectar = plant.Nectar;

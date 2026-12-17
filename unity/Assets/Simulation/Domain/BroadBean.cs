@@ -14,6 +14,7 @@ namespace Superorganism.Domain
         public static Vector3 Nectary => Flank(0) * (Radius + .04f) + Vector3.UnitY * (56 * Millimetre);
         public int Id { get; }
         public double Vigour { get; private set; }
+        public BeanRootSystem Roots { get; }
         public float Height { get; private set; }
         public double Nectar { get; private set; }
         public int AphidCount { get; private set; }
@@ -35,6 +36,7 @@ namespace Superorganism.Domain
             Id = id;
             Vigour = vigour;
             Height = (65 + 45 * (float)vigour) * Millimetre;
+            Roots = new BeanRootSystem(id, Height / Millimetre);
             for (int i = 0; i < founders; i++) Settle(i, 8 + i);
         }
 
@@ -44,11 +46,13 @@ namespace Superorganism.Domain
             AphidCount++;
         }
 
-        public void AdvanceDay(double hydration)
+        public void AdvanceDay(double availableWater)
         {
+            double hydration = Roots.Uptake(availableWater);
             Vigour = Math.Clamp(Vigour + hydration * .11 * (1 - Vigour)
                 - (1 - hydration) * .036 - AphidCount * .001, 0, 1);
             double sap = Vigour * hydration;
+            Roots.Grow(sap);
             // Growth is apical. Established lower feeding sites stay on the stem.
             float potential = (135 + (Id - 1) * 13) * Millimetre;
             Height += (potential - Height) * (float)sap * .19f;

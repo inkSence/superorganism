@@ -141,6 +141,39 @@ Sekretion aus. Schutz vor Feinden, Wirtswechsel und geflügelte Tiere
 sind offen. Das Wetterexperiment der Grabaufnahme beeinflusst die
 aufgezeichneten Ameisen weiterhin nicht.
 
+### Wurzelsystem der Ackerbohne in Unity
+
+**Beobachtung.** [Belachew et al. (2018), Abb. 2–3 und Tab. 5](https://pmc.ncbi.nlm.nih.gov/articles/PMC5826991/)
+vermaßen die Pfahlwurzel und zwei Ordnungen von Seitenwurzeln junger
+Ackerbohnen. Im Rhizotron erreichten acht Herkünfte 19 Tage nach
+Behandlungsbeginn im Mittel 72 cm Tiefe bei guter Wasserversorgung und
+36 cm bei Wassermangel. Das sind Tiefen des Wurzelsystems, keine
+Summen aller Wurzellängen. In einem [anderen Versuch, Tab. 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC11436915/)
+wurden an Kontrollkeimlingen 14,5 cm Spross- und 7 cm Wurzellänge
+gemessen. Die Bedingungen und Messgrößen unterscheiden sich. Ein
+festes Verhältnis von Wurzeltiefe zu Pflanzenhöhe lässt sich daraus
+nicht ableiten. Als Formreferenz dient ein [Feldfoto mit Maßband](https://static.tygodnik-rolniczy.pl/images/2024/05/20/536397.jpg).
+Alle Geometrien und Farben sind selbst erzeugt.
+
+**Simulation.** Jede `BroadBean` besitzt ein `BeanRootSystem`. Ein
+kräftiger Wurzelhals verjüngt sich zur Pfahlwurzel. Mit wachsender
+Distanz zur Spitze entwickeln sich versetzt Seitenwurzeln, später
+feinere Verzweigungen. Ihre dreidimensionalen Ansätze bleiben beim
+Wachstum ortsfest. Mehr Seitenwurzeln verbessern bis zur Sättigung
+die Wasseraufnahme. Diese beeinflusst Vitalität, weiteres Wachstum,
+Nektar und die Versorgung der Läuse. Es gibt je Standort eine gemeinsame
+Bodenfeuchte, keine zusätzlichen Wasservorräte in der Tiefe.
+
+**Maßstab und Grenzen.** Der Unity-Versuch zeigt ein begrenztes
+Jungpflanzenstadium. Anfangstiefen von rund 10 cm und Endtiefen von
+16,5 bis 18,9 cm, Verzweigungswinkel, Dicken, Wasseraufnahme und
+Wachstum pro Spieltag sind Spielannahmen. Die Wurzeln reichen über
+den rund 5,3 cm tiefen grabbaren Bereich hinaus. `RootSection` projiziert
+die räumlichen Wurzelkörper bei Wachstum in das Bodenmaterial. Offene
+Gänge lassen den Blick auf die Ameisen frei. Die Projektion simuliert
+weder das Durchbeißen von Wurzeln noch ihren Widerstand beim Graben.
+Wurzelknöllchen und Stickstofffixierung sind nicht modelliert.
+
 ### Gründung und Maßstab in Unity
 
 Für die Unity-Gründung setzen wir 8,5 mm Körperlänge an. Die

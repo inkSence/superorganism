@@ -8,6 +8,7 @@ internal sealed class SurfaceEcologyView : IDisposable
     private readonly Transform root;
     private readonly Material anatomy, nectar, honeydew, insect;
     private readonly Mesh aphidMesh;
+    private readonly RootSection roots;
     private readonly PlantView[] plants;
     private readonly Material soil, section;
     private SurfaceExperiment experiment = new();
@@ -28,6 +29,7 @@ internal sealed class SurfaceEcologyView : IDisposable
         honeydew.SetFloat("_Smoothness", .95f);
         nectar.SetFloat("_Smoothness", .87f);
         insect = Tint(template, new Color(0.20f, 0.12f, 0.085f));
+        roots = new RootSection(experiment.PatchCount, surface, soil, section);
         plants = new PlantView[experiment.PatchCount];
         for (int i = 0; i < plants.Length; i++)
         {
@@ -65,6 +67,7 @@ internal sealed class SurfaceEcologyView : IDisposable
 
     private void Refresh()
     {
+        roots.Refresh(experiment);
         var centres = Vector4.zero;
         var moisture = Vector4.zero;
         for (int i = 0; i < plants.Length; i++)
@@ -97,6 +100,9 @@ internal sealed class SurfaceEcologyView : IDisposable
 
     public void Dispose()
     {
+        roots.Dispose();
+        foreach (var plant in plants) plant.Release();
+        UnityEngine.Object.Destroy(aphidMesh);
         if (root) UnityEngine.Object.Destroy(root.gameObject);
         foreach (Material material in new[] { anatomy, nectar, honeydew, insect })
             UnityEngine.Object.Destroy(material);
