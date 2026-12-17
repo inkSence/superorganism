@@ -175,24 +175,33 @@ public sealed class ExcavationReplay : MonoBehaviour
         while (!SplashScreen.isFinished) yield return null;
         yield return new WaitForSecondsRealtime(0.5f);
         yield return SaveCapture(directory, "foundress");
-        if (!live.AdvanceTo(3900, colony => colony.Sealed))
+        if (!live.AdvanceTo(3000, c => c.Queen().Position.Y < -1f && c.Queen().Soil && !c.Queen().Moving))
+        {
+            Application.Quit(1);
+            yield break;
+        }
+        live.FocusQueen();
+        yield return SaveCapture(directory, "shaft");
+        if (!live.AdvanceTo(7000, colony => colony.Sealed))
         {
             Application.Quit(1);
             yield break;
         }
         yield return SaveCapture(directory, "sealed");
-        if (!live.AdvanceTo(6200, colony => colony.Donations > 0))
+        if (!live.AdvanceTo(8500, colony => colony.Donations > 0))
         {
             Application.Quit(1);
             yield break;
         }
         yield return SaveCapture(directory, "first-delivery");
-        if (!live.AdvanceTo(18000, colony => colony.ExpansionCuts >= 20))
+        if (!live.AdvanceTo(42000, colony => colony.ExpansionCuts >= 60))
         {
             Application.Quit(1);
             yield break;
         }
         yield return SaveCapture(directory, "expansion");
+        live.FocusChamber();
+        yield return SaveCapture(directory, "passages");
         Debug.Log("Live colony captured from founding through worker excavation.");
         Application.Quit();
     }

@@ -109,14 +109,14 @@ namespace Superorganism.Domain
 
         private void MetabolizeQueen()
         {
-            energy = Math.Max(0, energy - (chamberClosed ? 0.00055 : 0.0016));
+            energy = Math.Max(0, energy - (chamberClosed ? 0.00055 : 0.00105));
             double release = Math.Min(Math.Min(fat, 0.0028), Math.Max(0, 0.60 - energy));
             fat -= release;
             energy += release;
             double histolysis = Math.Min(muscle, chamberClosed ? 0.0015 : 0.00015);
             muscle -= histolysis;
             protein += histolysis * 0.8;
-            double moisture = chamberClosed ? 0.54 + Habitat.Patch(1).Moisture * 0.18 : 0.45;
+            double moisture = chamberClosed ? 0.54 + Habitat.Patch(1).Moisture * 0.18 : 0.49;
             hydration = Math.Max(0, Math.Min(1, hydration + (moisture - 0.53) * 0.0018 - 0.00006));
             QueenAlive = energy > 0 && hydration > 0;
             if (!QueenAlive && carrier == Queen.Id) { Nest.Deposit(); carrier = 0; }
@@ -128,7 +128,7 @@ namespace Superorganism.Domain
             {
                 Queen.Act(AntAction.SearchSite);
                 if (!Queen.Move(new Vector3(-0.25f, FoundingNest.Ground, 0), 0.023f)) return;
-                int site = FoundingNest.Width / 2 + random.Next(-1, 2);
+                int site = FoundingNest.Width / 2 + random.Next(-1, 2) * 20;
                 Nest.ChooseSite(site);
                 siteChosen = true;
             }
@@ -165,8 +165,16 @@ namespace Superorganism.Domain
             }
 
             Queen.Act(AntAction.Seal);
+            if (!Nest.Sealed)
+            {
+                if (!Move(Queen, Nest.SealPosition)) return;
+                Queen.FaceSoil(Queen.Position + Vector3.UnitY * 0.28f);
+                Nest.Seal();
+                carrier = 0;
+                return;
+            }
             if (!Move(Queen, Nest.Chamber)) return;
-            chamberClosed = Nest.Seal();
+            chamberClosed = true;
             Queen.Face(Queen.Position + Vector3.UnitX);
             carrier = 0;
             nextEgg = Tick + 16;
@@ -238,10 +246,10 @@ namespace Superorganism.Domain
             {
                 if (opener != 0 && opener != worker.Id) { worker.Act(AntAction.Rest); return; }
                 worker.Act(AntAction.Open);
-                if (Move(worker, new Vector3(Nest.X, -0.26f, 0)))
+                if (Move(worker, Nest.OpeningPosition))
                 {
                     opener = worker.Id;
-                    worker.FaceSoil(worker.Position + Vector3.UnitY);
+                    worker.FaceSoil(worker.Position + Vector3.UnitY * 0.16f);
                     if (worker.ActionTicks >= 12 && Nest.ClearPlug())
                     {
                         carrier = worker.Id;

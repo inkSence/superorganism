@@ -1,46 +1,96 @@
 using System;
+using System.Collections.Generic;
+using static Superorganism.Domain.FoundingNest;
 
 namespace Superorganism.Domain
 {
-    // A transverse section through one navigation cell. Cut inward from the exposed edge.
+    // An ordered set of exposed samples, not a tile that must be removed as a unit.
     internal sealed class SoilFace
     {
-        public const int Resolution = 6;
-        private readonly int[] order = new int[Resolution * Resolution];
-        private readonly int count;
-        private ulong removed;
-        public int Mass { get; private set; }
-        public bool Clear => Mass == count;
-        public int Resistance { get; }
-        public bool Missing(int x, int y) => (removed & (1UL << (x + Resolution * y))) != 0;
+        private readonly Queue<Cell> front = new();
+        public bool Clear => front.Count == 0;
+        public Cell Next => front.Peek();
+        public int Resistance => 1 + Texture(Next) % 3;
+        private static int Texture(Cell p) =>
+            ((p.X / 4 * 73 ^ p.Layer / 5 * 157 ^ p.Z * 31) & 0x7fffffff);
 
-        public SoilFace(FoundingNest.Cell cell, int dx, int dy, bool founding)
+        private static int Shoulder(int x, int row, int side)
         {
-            int texture = cell.X * 73 + cell.Layer * 157 + cell.Z * 31;
-            Resistance = 1 + texture % 3;
-            for (int step = 0; step < Resolution; step++)
+            double contour = Math.Sin(row * 0.21 + x + side) + 0.65 * Math.Sin(row * 0.41 + side * 2);
+            return 10 + (int)Math.Round(contour);
+        }
+
+        public static SoilFace Founding(int x)
+        {
+            var face = new SoilFace();
+            // The queen makes a slightly uneven shaft, then widens the chamber from inside.
+            // Work in small neighbouring patches. The middle leads the shoulders.
+            for (int band = 0; band < ChamberCentre + 9; band += 3)
+            for (int u = -12; u <= 12; u++)
             {
-                // A connected central passage with uneven shoulders. Keep the walking floor clear.
-                int depth = dx + dy < 0 ? Resolution - 1 - step : step;
-                int grain = (texture + depth * (founding ? 17 : 1)) % 7;
-                foreach (int cross in new[] { 2, 3, 1, 4, 0, 5 })
+                int i = band % 2 == 0 ? u : -u;
+                int delay = i * i / 18;
+                for (int j = 0; j < 3; j++)
                 {
-                    if (founding && cell.Layer > 0 && cross == 0 && grain == 1) continue;
-                    if (!founding && cross == 0 && grain < 5) continue;
-                    if (!founding && cross == 5 && dx == 0 && grain > 2) continue;
-                    if (!founding && cross == 1 && dx != 0 && grain == 0) continue;
-                    int x = dx == 0 ? cross : depth;
-                    int y = dx == 0 ? depth : cross;
-                    order[count++] = x + Resolution * y;
+                    int y = band + j - delay;
+                    if (y < 0 || y >= ChamberCentre || Math.Abs(i) > Shoulder(x, y, Math.Sign(i))) continue;
+                    face.front.Enqueue(new Cell(x + i, y));
                 }
             }
+            foreach (int z in new[] { Slice, Slice + 1, Slice - 1 })
+            {
+                int width = z == Slice ? 34 : 24;
+                int height = z == Slice ? 20 : 16;
+                // Sweep adjacent strips outwards from the shaft on each side.
+                for (int side = 1; side >= -1; side -= 2)
+                for (int i = side == 1 ? 0 : 1; i <= width; i++)
+                {
+                    int h = (int)(height * Math.Sqrt(1 - (double)i * i / (width * width)));
+                    for (int j = -h; j <= h; j++)
+                    {
+                        int y = ChamberCentre + (i % 2 == 0 ? j : -j);
+                        int column = x + side * i;
+                        if (z == Slice && y < ChamberCentre &&
+                            i <= Shoulder(x, y, side)) continue;
+                        face.front.Enqueue(new Cell(column, y, z));
+                    }
+                }
+            }
+            return face;
         }
 
-        public int Scrape(int capacity)
+        // Sweep a body-width corridor between two nearby positions. The same samples
+        // govern both movement and excavation, including diagonal steps and corners.
+        public static bool Passage(FoundingNest nest, Cell from, Cell to, int radius, SoilFace cut = null)
         {
-            int amount = Math.Min(capacity, count - Mass);
-            for (int i = 0; i < amount; i++) removed |= 1UL << order[Mass++];
-            return amount;
+            int dx = to.X - from.X, dy = to.Layer - from.Layer;
+            int steps = Math.Max(Math.Abs(dx), Math.Abs(dy));
+            var selected = cut == null ? null : new HashSet<Cell>();
+            for (int i = 0; i <= steps; i++)
+            {
+                int x = from.X + (int)Math.Round((double)dx * i / Math.Max(1, steps));
+                int y = from.Layer + (int)Math.Round((double)dy * i / Math.Max(1, steps));
+                for (int u = -radius; u <= radius; u++)
+                for (int v = -radius; v <= radius; v++)
+                {
+                    if (u * u + v * v > radius * radius) continue;
+                    var p = new Cell(x + u, y + v, from.Z);
+                    if (nest.IsOpen(p)) continue;
+                    if (cut == null) return false;
+                    if (selected.Add(p)) cut.front.Enqueue(p);
+                }
+            }
+            return cut == null || cut.Clear;
         }
+
+        // A coarse inclusion pulls free in one grip. Fine soil takes several scrapes.
+        public int Grip(int free, float size)
+        {
+            int texture = Texture(Next);
+            int grains = texture % 4 == 0 ? 8 + texture % 5 : 3 + texture % 4;
+            return Math.Min(free, Math.Max(1, (int)(grains * size / Math.Sqrt(Resistance))));
+        }
+
+        public Cell Take() => front.Dequeue();
     }
 }

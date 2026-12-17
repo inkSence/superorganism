@@ -4,24 +4,38 @@
 
 ### Laufende Kolonie
 
-- Die laufende Unity-Kolonie baut Gänge in mehreren Griffen und
-  Transporten aus. `SoilFace` unterteilt den Querschnitt bearbeiteter
-  Zellen in 6 × 6 Elemente. Navigation und Z-Tiefe behalten das gröbere
-  Raster. Die Masse bestimmt die Größe der Ladung und der Ablage.
-  Der Test prüft Teilabtrag, Sperre, Abbruch, Wiederaufnahme,
-  unterschiedliche Traglasten und die Materialbilanz.
-  Bei Tick 18000 liegen für die Seeds 17/42/73 insgesamt 71/59/70
-  Ladungen auf dem Haufen. Im kontrollierten Versuch bei vier Nachbarinnen
-  wurden in den ersten und letzten 60 Versuchen 27/0, 30/0 und 25/3
-  Ladungen abgelegt. Ohne Nachbarinnen begann kein Ausbau.
+- Im Unity-Versuch verwenden Material und Wegprüfung dasselbe Raster
+  mit 541 × 320 × 5 Proben. Der Abstand im Schnitt beträgt rund 0,17 mm.
+  Arbeiterinnen prüfen auch schräge Passagen auf individuelle Körperfreiheit.
+  Die Tiefenauflösung bleibt unverändert. Marching Squares bildet die
+  Konturen ab. Bei 1× und 4× endet ein Bild spätestens nach einem Tick mit
+  Materialänderung. Bei mehrfachem Zeitraffer ab 8× können mehrere Griffe
+  im selben Bild liegen. Zum Beobachten **Kolonie live** starten, während
+  des Grabens **Königin** oder später **Kammer** wählen und per **Einzeltick**
+  den Abtrag prüfen. **Grabaufnahme** zeigt weiterhin die alte Aufzeichnung.
   [Biologische Einordnung](BIOLOGY.md#erdportionen-und-gangprofil-in-unity)
+- Die Tests prüfen unterschiedliche Durchlassbreiten, Griff- und
+  Ladungsgrößen, Sperre, Abbruch, Wiederaufnahme und die Materialbilanz.
+  Beim Verschluss und bei Tick 18000 vergleichen sie alle Luftproben mit
+  der Summe aus abgelegter und getragener Erde. Für die Seeds 17/42/73
+  liegen nach 18000 Ticks 53/42/67 Ladungen auf dem Haufen. Bei vier
+  Nachbarinnen wurden in den ersten und letzten 60 von 180 kontrollierten
+  Versuchen 35/7, 37/7 und 38/11 Ladungen abgelegt. Ohne Nachbarinnen
+  begann kein Ausbau.
+- Die Prüfungen liefen mit .NET und im neu gebauten Unity-Linux-Player
+  über `--verify-colony`. Die Bildserie aus `--capture-colony` enthält
+  Nahaufnahmen von Schacht und Kammer nach 60 Ausbauportionen
+  (`shaft.png` und `passages.png`). Bei Seed 42 zeigt der Seitenschnitt
+  nach 31878 Ticks zwei verschieden lange seitliche Gänge. In der Kammer
+  überlagern sich einzelne Tiere weiterhin. Der Schacht verläuft noch
+  weitgehend senkrecht. Für das neue Raster fehlt eine mobile Messung.
 
 - Die Gründungskammer liegt mit ihrer Mitte rund 4,33 Königinnenlängen
-  tief. Die Königin bewegt 28 Portionen und verwendet eine zum Verschluss.
+  tief. Die Königin setzt den Verschluss am Schachthals aus eigenem Aushub.
   Die Startkamera zeigt den gesamten Schacht. Arbeiterinnen entscheiden
   über Eiweißbedarf in der Kammer. Der Isolationstest entfernt auch
   nachschlüpfende Tiere. Im C#-Test erreichten die Seeds 17, 42 und 73
-  die erste Übergabe zwischen Tick 4242 und 4262.
+  die erste Übergabe zwischen Tick 5415 und 5475.
   [Maßstab und Annahmen](BIOLOGY.md)
 
 - Der Unity-Linux-Player startet mit einer Königin und einem

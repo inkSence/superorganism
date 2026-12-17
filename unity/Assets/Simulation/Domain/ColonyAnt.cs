@@ -9,8 +9,19 @@ namespace Superorganism.Domain
     {
         public int Id { get; }
         public NestExpansion Expansion { get; } = new();
-        public void FaceSoil(Vector3 target) => Heading = Vector3.Normalize(target - Position);
-        public void PayForDigging() => Energy = Math.Max(0, Energy - 0.025 * Size);
+        public Vector3? Contact { get; private set; }
+
+        public void FaceSoil(Vector3 target)
+        {
+            Vector3 delta = target - Position;
+            if (delta.LengthSquared() < 0.000001f) return;
+            Contact = target;
+            Vector3 aim = Vector3.Normalize(delta);
+            Heading = Vector3.Dot(aim, Heading) > 0.4f ?
+                Vector3.Normalize(Vector3.Lerp(Heading, aim, 0.35f)) : aim;
+        }
+
+        public void PayForDigging(double fraction) => Energy = Math.Max(0, Energy - 0.025 * Size * fraction);
         public float Size { get; }
         public Vector3 Position { get; private set; }
         public Vector3 Heading { get; private set; } = Vector3.UnitX;
@@ -23,7 +34,7 @@ namespace Superorganism.Domain
         public double Energy { get; private set; } = 1;
         public int Age { get; private set; }
         public bool Moving { get; private set; }
-        public void BeginStep() => Moving = false;
+        public void BeginStep() { Moving = false; Contact = null; }
 
         public void Face(Vector3 target)
         {

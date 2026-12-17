@@ -113,11 +113,12 @@ Die Übertragung auf die Einzelgründung ist eine Modellannahme.
 
 Vom Hinterleibsende bis zur Kopfkapsel misst das Modell ohne Fühler
 (0,249 + 0,136) × 1,65 = 0,63525 Welteinheiten. Die Kammermitte
-liegt elf Zellhöhen unter der Oberfläche (2,75 Einheiten, rund
+liegt 220 Rasterabstände unter der Oberfläche (2,75 Einheiten, rund
 4,33 Körperlängen oder 36,8 mm), der Boden bei 40,1 mm.
-Für die längere Transportzeit steigt das Fettbudget von 2,4 auf 6,6
-Spieleinheiten. Der Muskelabbau vor dem Verschluss sinkt auf 0,00015
-pro Tick. Beide Werte sind Spielabstimmungen.
+Im längeren Gründungsversuch gelten 6,6 Spieleinheiten Fett, 0,00105
+Energieverbrauch und 0,00015 Muskelabbau pro Tick vor dem Verschluss.
+Die angenommene Umgebungsfeuchte beim Graben liegt bei 0,49.
+Diese Spielparameter lassen Zeit für die zusätzlichen Griffe und Wege.
 
 Die laufende Unity-Kolonie verwendet eigene Individuen und dieselben
 Oberflächenquellen. Die Königin verbraucht bei Gründung und Aufzucht
@@ -170,25 +171,41 @@ eine aktive Umsiedlung der Brut steht noch aus.
 
 ### Erdportionen und Gangprofil in Unity
 
-Bei *Lasius niger* beschreiben [Khuong et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC4747701/)
-das Formen, Transportieren und Ablegen von Materialportionen. Nahaufnahmen
-von Feuerameisen zeigen je nach Korngröße das Herausziehen einzelner Körner
-oder das Sammeln und Verdichten feiner Partikel mit Mandibeln und Vorderbeinen.
+**Befunde.** [Toffin et al. (2010)](https://pmc.ncbi.nlm.nih.gov/articles/PMC2982035/)
+verglichen den Aushub von *Lasius niger* in körnigem und bindigem Boden.
+Die Bodenart beeinflusste den Verlauf der Grabung und die entstehenden
+Formen. Bei *Lasius niger* beschreiben
+[Khuong et al. (2016)](https://pmc.ncbi.nlm.nih.gov/articles/PMC4747701/)
+das Formen, Transportieren und Ablegen von Materialportionen beim Bauen.
+Nahaufnahmen von **Feuerameisen** zeigen zwei Techniken. Ein grobes Korn
+kann mit den Mandibeln gegriffen und rückwärts herausgezogen werden.
+Feine Partikel sammeln und verdichten die Tiere mit Unterstützung von
+Vorderbeinen und Fühlern zu einem transportierbaren Klümpchen.
 [Monaenkova et al. (2015)](https://doi.org/10.1242/jeb.113795)
 
-Die Übertragung auf die Schwarze Wegameise ist eine Annäherung.
-Eine bearbeitete 3D-Zelle besitzt im Schnitt 6 × 6 Materialelemente.
-Jedes ist bei unserem Maßstab rund 0,56 mm breit und umfasst die Tiefe
-dieser Zelle. Das sind Bilanzgrößen, keine einzelnen Sandkörner.
-Die Arbeiterin beginnt an der zugänglichen Seite. Je Griff entfernt sie
-ein bis fünf Elemente, begrenzt durch Restmaterial und Ladekapazität.
-Lokaler Widerstand beeinflusst Dauer und Ausbeute, Körpergröße und
-Streuung begrenzen die Portion. Ein Restprofil bleibt über mehrere
-Besuche erhalten. Erst der zusammenhängende Durchlass gibt den Weg frei.
-Die Königin bearbeitet größere Portionen in mehreren Griffen je Fahrt.
-Die Gründung und die Eingangssperre haben eigene vereinfachte Abläufe.
-Die Fangbewegungen sind stilisiert. Der Bodenwiderstand ist ortsfest.
-Bei starkem Zeitraffer können mehrere Griffe in ein Bild fallen.
+**Modellannahmen.** Griff, Ladung und Durchlass haben verschiedene Größen.
+Im Seitenquerschnitt liegen die Messpunkte bei einem Abstand von 0,0125
+Welteinheiten rund 0,17 mm auseinander. Die Tiefe einer Schicht bleibt
+0,25 Einheiten. Die Proben bilanzieren Materialvolumen. Sie stehen nicht
+für einzelne Körner. Die Simulation bildet die beiden Techniken vereinfacht
+über unterschiedlich große Griffe und den Aufwand zum Lösen ab.
+Ein lokales Muster bestimmt Korngruppe und Widerstand. Körpergröße und
+freie Tragkapazität begrenzen die Ausbeute. Die Mengen, Abstände und
+Rhythmen sind Spielparameter. Eine physikalische Verdichtung einzelner
+Körner oder eine artspezifisch kalibrierte Griffgröße ist damit nicht belegt.
+
+Die Königin arbeitet von der Mitte aus zu den Schultern des Schachts.
+Sie folgt einem vereinfachten Gründungsmuster und trägt unterschiedlich
+große Ladungen ab. Den Pfropf setzt sie mit einem Teil des Aushubs am
+Schachthals über der Kammer. Die erste Arbeiterin öffnet ihn von innen.
+Arbeiterinnen prüfen auf kurzen, auch schrägen Wegen an jedem Zwischenpunkt
+den freien Querschnitt für ihren Körper einschließlich Bewegungsspielraum.
+Sie können in eine Vertiefung nachrücken, kleine Mengen zu einer Ladung
+sammeln und für einen größeren Körper eine Engstelle nacharbeiten.
+Die Körperfreiheit ist eine kreisförmige Näherung im Schnitt. Beine und
+Fühler haben keine eigene Kollisionsprüfung. Die Gangwahl bezieht sich
+auf die Erweiterung durch Arbeiterinnen. Der Gründungsschacht und die
+Wege zur Versorgung bleiben vereinfacht.
 
 ## Reproduzierbare Experimente
 

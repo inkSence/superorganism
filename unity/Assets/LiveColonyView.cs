@@ -56,8 +56,17 @@ internal sealed class LiveColonyView : IDisposable
         ticks += delta * speed * LiveColonySession.TicksPerSecond;
         int budget = Mathf.Min((int)ticks, 48);
         if (budget == 0) return;
-        ticks -= budget;
-        for (int i = 0; i < budget; i++) colony.Step();
+        for (int i = 0; i < budget; i++)
+        {
+            colony.Step();
+            ticks--;
+            // Keep each grip visible at inspection speeds even on a slow frame.
+            if (speed <= 4 && revision != colony.SoilRevision)
+            {
+                ticks = Mathf.Min(ticks, 1);
+                break;
+            }
+        }
         Present();
     }
 
@@ -74,6 +83,9 @@ internal sealed class LiveColonyView : IDisposable
         Present();
         FocusNest();
     }
+
+    public void FocusQueen() => Focus(colony.Queen().Position, 0.48f);
+    public void FocusChamber() => Focus(colony.Chamber, 0.72f);
 
     private void FocusNest()
     {
@@ -111,7 +123,7 @@ internal sealed class LiveColonyView : IDisposable
             lump.localPosition = i < colony.SoilPile
                 ? Convert(colony.PilePosition) + new Vector3(Mathf.Cos(angle) * radius, height, Mathf.Sin(angle) * radius)
                 : Convert(colony.DroppedPosition(i - colony.SoilPile));
-            lump.localScale = new Vector3(0.066f, 0.046f, 0.057f) * Mathf.Pow(colony.SoilMass(i) / 18f, 1f / 3);
+            lump.localScale = new Vector3(0.066f, 0.046f, 0.057f) * Mathf.Pow(colony.SoilMass(i) / 140f, 1f / 3);
         }
         for (int i = portions; i < spoil.Count; i++) spoil[i].gameObject.SetActive(false);
 
@@ -159,14 +171,15 @@ internal sealed class LiveColonyView : IDisposable
         }
         model.SetHardened(ant.Hardened, youngShell, shell);
         Vector3 heading = Convert(ant.Heading);
-        Vector3 normal = Mathf.Abs(heading.y) > 0.94f ? Vector3.back : Vector3.up;
+        bool vertical = Mathf.Abs(heading.y) > 0.83f;
+        Vector3 normal = vertical ? Vector3.back : Vector3.up;
         var pose = new ExcavationReplay.Worker
         {
             heading = new Vector3(heading.x, heading.y, -heading.z),
             up = new Vector3(normal.x, normal.y, -normal.z),
             size = ant.Size,
             travel = ant.Travel,
-            activity = ant.Moving ? ant.Soil || ant.Load > 0 ? "haul" : "walk" : ant.Action switch
+            activity = ant.Contact.HasValue ? "cut" : ant.Moving ? ant.Soil || ant.Load > 0 ? "haul" : "walk" : ant.Action switch
             {
                 AntAction.Dig or AntAction.Open => "cut",
                 AntAction.Care or AntAction.Donate => "feed",
@@ -179,9 +192,15 @@ internal sealed class LiveColonyView : IDisposable
             action_progress = (ant.ActionTicks % 16) / 16f,
             soil_load = ant.Mass
         };
-        Vector3 position = root.position + Convert(ant.Position) + normal * (0.075f * ant.Size);
+        Vector3 position = root.position + Convert(ant.Position);
+        // In the fine tunnels positions describe the body axis. On the surface they
+        // describe the feet. Brace against the indicated face with the jaw tips.
+        if (ant.Contact.HasValue && ant.Id != 1)
+            position = root.position + Convert(ant.Contact.Value) - heading * (0.173f * ant.Size);
+        else if (!vertical && !ant.Expanding && !ant.Contact.HasValue)
+            position += normal * (0.075f * ant.Size);
         Material cargo = ant.Soil ? soilLoad : foodMaterials[(int)ant.Food];
-        model.Present(pose, pose, 0, position, 0.075f * ant.Size, (float)ant.Load, cargo, 18f);
+        model.Present(pose, pose, 0, position, 0.075f * ant.Size, (float)ant.Load, cargo, 140f);
     }
 
     public void DrawControls(Action returnToReplay)
@@ -194,8 +213,8 @@ internal sealed class LiveColonyView : IDisposable
         if (Button(320, 33, 68, "Seed +1")) Reset(colony.Seed + 1);
         if (Button(392, 33, 96, "Grabaufnahme")) returnToReplay();
 
-        if (Button(16, 60, 75, "Königin")) Focus(colony.Queen().Position, 0.63f);
-        if (Button(95, 60, 83, "Kammer")) Focus(colony.Chamber, 0.86f);
+        if (Button(16, 60, 75, "Königin")) FocusQueen();
+        if (Button(95, 60, 83, "Kammer")) FocusChamber();
         if (Button(182, 60, 86, "Oberfläche")) Focus(System.Numerics.Vector3.Zero, 1.37f);
         if (Button(272, 60, 117, WeatherLabel(colony.Climate)))
             colony.Climate = (Climate)(((int)colony.Climate + 1) % 3);

@@ -19,7 +19,7 @@ namespace Superorganism.Application
                 int sealedAt = 0, hatchAt = 0, openedAt = 0, deliveryAt = 0;
                 double foundingReserve = colony.Reserves;
                 Require(colony.WorkerCount == 0 && colony.BroodCount == 0, "Start with queen alone");
-                for (int tick = 1; tick <= 6200; tick++)
+                for (int tick = 1; tick <= 8500; tick++)
                 {
                     colony.Step();
                     repeated.Step();
@@ -31,8 +31,11 @@ namespace Superorganism.Application
                     if (colony.Sealed && sealedAt == 0)
                     {
                         sealedAt = tick;
-                        Require(colony.Queen().Position == colony.Chamber && colony.SoilPile == 27,
-                            "Queen reached the deep chamber and deposited all spoil except the plug");
+                        var loads = new HashSet<int>();
+                        for (int i = 0; i < colony.SoilPile; i++) loads.Add(colony.SoilMass(i));
+                        Require(colony.Queen().Position.Y < -2.5f && loads.Count > 3,
+                            "Queen reached the chamber with varying portions");
+                        CheckBalance(colony);
                     }
                     if (colony.Hatched > 0 && hatchAt == 0) hatchAt = tick;
                     if (colony.Opened && openedAt == 0) openedAt = tick;
@@ -49,7 +52,7 @@ namespace Superorganism.Application
                 int before = colony.SoilPile;
                 bool digging = false, hauling = false;
                 var masses = new HashSet<int>();
-                for (int tick = 6201; tick <= 18000; tick++)
+                for (int tick = 8501; tick <= 18000; tick++)
                 {
                     colony.Step();
                     Require(colony.MaterialBalanced, "Expansion soil mass");
@@ -66,6 +69,7 @@ namespace Superorganism.Application
                     }
                 }
                 Require(digging && hauling && masses.Count > 1 && colony.SoilPile > before, "Worker excavation and deposition");
+                CheckBalance(colony);
                 int early = VisitFront(seed, 4, out int late);
                 Require(early > late && VisitFront(seed, 0, out _) == 0, "Space and contact feedback");
                 summaries.Add($"{seed} pile {colony.SoilPile}, cuts per 60 visits {early}/{late}, sealed {sealedAt}, hatch {hatchAt}, opened {openedAt}, fed {deliveryAt}");
@@ -74,7 +78,7 @@ namespace Superorganism.Application
             var warm = new LiveColonySession();
             var cool = new LiveColonySession { Cool = true };
             var dry = new LiveColonySession { Climate = Climate.Dry };
-            for (int i = 0; i < 6200; i++)
+            for (int i = 0; i < 8500; i++)
             {
                 warm.Step();
                 cool.Step();
@@ -85,7 +89,7 @@ namespace Superorganism.Application
                 "Surface drought constrains sugar collection");
 
             var removal = new LiveColonySession();
-            for (int i = 0; i < 4260; i++) removal.Step();
+            while (removal.Tick < 9000 && removal.QueenSupport <= 0) removal.Step();
             int queenFeeds = removal.QueenFeeds;
             double priorSupport = removal.QueenSupport;
             removal.RemoveWorkers();
@@ -102,23 +106,45 @@ namespace Superorganism.Application
         }
 
 
+        // Count actual void samples independently of the domain's transfer counters.
+        private static void CheckBalance(LiveColonySession colony)
+        {
+            int removed = 0;
+            for (int z = 0; z < LiveColonySession.SoilDepth; z++)
+            for (int y = 0; y < LiveColonySession.SoilLayers; y++)
+            for (int x = 0; x < LiveColonySession.SoilWidth; x++)
+            {
+                if (!colony.IsAir(x, y, z)) continue;
+                Require(x >= colony.FirstAir(y, z) && x <= colony.LastAir(y, z), "Visible excavation");
+                removed++;
+            }
+            int mass = colony.Queen().Mass;
+            for (int i = 0; i < colony.WorkerCount; i++) mass += colony.Worker(i).Mass;
+            for (int i = 0; i < colony.SoilPile + colony.DroppedCount; i++) mass += colony.SoilMass(i);
+            Require(removed == mass, "Void volume equals all carried and deposited soil");
+        }
+
         private static void CheckSoil()
         {
             var nest = OpenNest();
-            var here = new FoundingNest.Cell(nest.Entrance + 1, nest.Nursery.Layer, nest.Nursery.Z);
-            var face = new FoundingNest.Cell(here.X + 1, here.Layer, here.Z);
-            Require(nest.StartCut(here, face) && !nest.StartCut(here, face), "Exclusive face");
-            int mass = nest.Bite(here, face, 3);
-            var section = nest.Section(face.X, face.Layer, face.Z);
-            Require(section.Mass == 3 && section.Missing(0, 2) && !section.Clear, "Partial cut");
-            nest.CancelCut(here, face);
+            var here = nest.Nursery;
+            const int radius = 5;
+            while (SoilFace.Passage(nest, here, new FoundingNest.Cell(here.X + 4, here.Layer), radius))
+                here = new FoundingNest.Cell(here.X + 4, here.Layer);
+            var face = new FoundingNest.Cell(here.X + 6, here.Layer + 2);
+            Require(nest.StartCut(here, face, radius, out var work) &&
+                !nest.StartCut(here, face, radius, out _), "Exclusive face");
+            int mass = nest.Bite(here, work, 1, 1);
+            Require(mass == 1 && !SoilFace.Passage(nest, here, face, radius), "Partial cut");
+            nest.CancelCut(here);
             nest.DropPortion(nest.Chamber, mass);
-            Require(nest.MaterialBalanced && nest.StartCut(here, face), "Resume after interrupted cut");
-            int rest = nest.Bite(here, face, 36);
-            nest.CancelCut(here, face);
+            Require(nest.MaterialBalanced && nest.StartCut(here, face, radius, out work), "Resume after interrupted cut");
+            int rest = 0;
+            while (!work.Clear) rest += nest.Bite(here, work, 100, 1);
+            nest.CancelCut(here);
             nest.UnloadPortion(rest);
-            Require(section.Clear && section.Mass == rest + mass && section.Mass < 36 &&
-                nest.MaterialBalanced && !nest.StartCut(here, face), "Uneven passage and conserved mass");
+            Require(SoilFace.Passage(nest, here, face, radius) && !SoilFace.Passage(nest, here, face, radius + 2)
+                && nest.MaterialBalanced && !nest.StartCut(here, face, radius, out _), "Size-specific passage");
         }
 
         // Repeated visits at fixed crowding isolate the effect of newly opened space.
@@ -126,10 +152,20 @@ namespace Superorganism.Application
         {
             var nest = new FoundingNest();
             nest.ChooseSite(FoundingNest.Width / 2);
+            var grips = new HashSet<int>();
             while (nest.HasWork)
-                if (nest.Excavate()) nest.Deposit();
+            {
+                int prior = nest.FoundingLoad;
+                bool full = nest.Excavate();
+                int amount = nest.FoundingLoad - prior;
+                Require(amount > 0 && amount <= 20, "A grip removes at most 5% of the former cell");
+                grips.Add(amount);
+                if (full) nest.Deposit();
+            }
+            Require(grips.Count > 3, "Variable grip sizes");
             nest.FetchPlugMaterial();
             nest.Seal();
+            Require(nest.Sealed && nest.MaterialBalanced, "Seal with collected soil");
             while (nest.Sealed) nest.ClearPlug();
             nest.Deposit();
             return nest;
