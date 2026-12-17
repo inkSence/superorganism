@@ -9,6 +9,14 @@ Der Versuchsbranch `experiment/unity-6` enthält den Godot-Aufzeichnungstreiber
 und die URP-Wiedergabe. Die [Startanleitung](../unity/README.md) beschreibt
 den Linux- und Webbuild.
 
+Der Unity-Versuch auf Linux bietet zusätzlich **Kolonie live**. Ein eigener
+C#-Kern simuliert die Koloniegründung und verwendet die Wetter- und
+Futterquellen des Unity-Oberflächenversuchs. Die Aufzeichnung bleibt für
+den Vergleich über **Grabaufnahme** erreichbar. Der Gründungsversuch
+liefert reproduzierbare Ergebnisse für drei Seeds. Die Vergleichstests
+auf dem iPhone und die Entscheidung zur Engine für das Hauptspiel stehen
+weiterhin aus.
+
 ## 1. Zuerst die beiden wichtigsten Risiken prüfen
 
 - Aus dem Stand mit diesem Plan einen lokalen Branch `experiment/unity-6`

@@ -1,0 +1,358 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+
+namespace Superorganism.Domain
+{
+    internal sealed class FoundingColony
+    {
+        private readonly Random random;
+        private readonly List<Brood> brood = new();
+        private readonly List<ColonyAnt> workers = new();
+        private int nextId = 2, nextEgg, nextQueenFeeding, carrier;
+        private bool siteChosen, chamberClosed;
+        private double fat = 2.4, muscle = 2.25, energy = 0.62, protein = 0.62;
+        private double hydration = 0.82;
+        public ColonyAnt Queen { get; } = new(1, new Vector3(-0.88f, FoundingNest.Ground, 0), 1.65f);
+        public FoundingNest Nest { get; } = new();
+        public SurfaceHabitat Habitat { get; } = new();
+        public IReadOnlyList<Brood> Brood => brood;
+        public IReadOnlyList<ColonyAnt> Workers => workers;
+        public int Tick { get; private set; }
+        public int Hatched { get; private set; }
+        public int LostBrood { get; private set; }
+        public int QueenFeeds { get; private set; }
+        public int WorkerFeeds { get; private set; }
+        public int Donations { get; private set; }
+        public double DeliveredSugar { get; private set; }
+        public double DeliveredProtein { get; private set; }
+        public double Support { get; private set; }
+        public double Reserves => fat + muscle;
+        public double QueenEnergy => energy;
+        public double Hydration => hydration;
+        public bool QueenAlive { get; private set; } = true;
+        public bool IsCarryingSoil(int id) => carrier == id && Nest.Loaded;
+
+        public FoundingColony(int seed)
+        {
+            random = new Random(seed);
+            Habitat.AdvanceDay(0.35);
+        }
+
+        public void Step(float temperatureGrowth, double rain, bool newDay)
+        {
+            Tick++;
+            if (newDay) Habitat.AdvanceDay(rain);
+            if (QueenAlive)
+            {
+                Queen.BeginStep();
+                MetabolizeQueen();
+                if (QueenAlive)
+                {
+                    if (chamberClosed) TendColony();
+                    else FoundNest();
+                }
+            }
+
+            // New adults keep the identity and position of their pupae.
+            for (int i = brood.Count - 1; i >= 0; i--)
+            {
+                var young = brood[i];
+                young.Develop(temperatureGrowth);
+                if (young.Stage == BroodStage.Emerged)
+                {
+                    workers.Add(new ColonyAnt(young.Id, young.Position, young.AdultSize));
+                    brood.RemoveAt(i);
+                    Hatched++;
+                }
+                else if (young.Lost)
+                {
+                    brood.RemoveAt(i);
+                    LostBrood++;
+                }
+            }
+
+            for (int i = workers.Count - 1; i >= 0; i--)
+            {
+                var worker = workers[i];
+                worker.BeginStep();
+                worker.Metabolize();
+                if (worker.Energy <= 0)
+                {
+                    if (carrier == worker.Id) { Nest.Deposit(); carrier = 0; }
+                    workers.RemoveAt(i);
+                    continue;
+                }
+                Work(worker);
+            }
+        }
+
+        public void RemoveWorkers()
+        {
+            if (carrier != 0 && carrier != Queen.Id)
+            {
+                Nest.Deposit();
+                carrier = 0;
+            }
+            workers.Clear();
+        }
+
+        private void MetabolizeQueen()
+        {
+            energy = Math.Max(0, energy - (chamberClosed ? 0.00055 : 0.0016));
+            double release = Math.Min(Math.Min(fat, 0.0028), Math.Max(0, 0.60 - energy));
+            fat -= release;
+            energy += release;
+            double histolysis = Math.Min(muscle, chamberClosed ? 0.0015 : 0.0004);
+            muscle -= histolysis;
+            protein += histolysis * 0.8;
+            double moisture = chamberClosed ? 0.54 + Habitat.Patch(1).Moisture * 0.18 : 0.45;
+            hydration = Math.Max(0, Math.Min(1, hydration + (moisture - 0.53) * 0.0018 - 0.00006));
+            QueenAlive = energy > 0 && hydration > 0;
+            if (!QueenAlive && carrier == Queen.Id) { Nest.Deposit(); carrier = 0; }
+        }
+
+        private void FoundNest()
+        {
+            if (!siteChosen)
+            {
+                Queen.Act(AntAction.SearchSite);
+                if (!Queen.Move(new Vector3(-0.25f, FoundingNest.Ground, 0), 0.023f)) return;
+                int site = FoundingNest.Width / 2 + random.Next(-1, 2);
+                Nest.ChooseSite(site);
+                siteChosen = true;
+            }
+
+            if (carrier == Queen.Id && Nest.HasWork)
+            {
+                Queen.Act(AntAction.CarrySoil);
+                if (Move(Queen, Nest.Spoil)) { Nest.Deposit(); carrier = 0; }
+                return;
+            }
+
+            if (Nest.HasWork)
+            {
+                Queen.Act(AntAction.Dig);
+                if (!Move(Queen, Nest.WorkFace) || Queen.ActionTicks < 6) return;
+                if (Nest.Excavate())
+                {
+                    energy = Math.Max(0, energy - 0.006);
+                    carrier = Queen.Id;
+                    Queen.Act(AntAction.CarrySoil);
+                }
+                return;
+            }
+
+            if (carrier == Queen.Id && Queen.Action != AntAction.Seal)
+            {
+                Queen.Act(AntAction.CarrySoil);
+                if (!Move(Queen, Nest.Spoil)) return;
+                Nest.Deposit();
+                Nest.FetchPlugMaterial();
+                Queen.Act(AntAction.Seal);
+                return;
+            }
+
+            Queen.Act(AntAction.Seal);
+            if (!Move(Queen, Nest.Chamber)) return;
+            chamberClosed = Nest.Seal();
+            Queen.Face(Queen.Position + Vector3.UnitX);
+            carrier = 0;
+            nextEgg = Tick + 16;
+        }
+
+        private void TendColony()
+        {
+            Support *= 0.994;
+            foreach (var worker in workers)
+                if (worker.Active && worker.Action == AntAction.Care &&
+                    Vector3.DistanceSquared(worker.Position, Queen.Position) < 0.21f)
+                    Support = Math.Min(1, Support + 0.018);
+
+            Brood needy = HungryBrood(Queen.Position);
+            if (needy != null && protein >= 0.035 && energy > 0.08)
+            {
+                Queen.Act(AntAction.Care);
+                Queen.Face(needy.Position);
+                if (Queen.ActionTicks >= 12 && Tick >= nextQueenFeeding)
+                {
+                    double dose = Math.Min(protein, 0.16);
+                    protein -= dose;
+                    energy -= 0.013;
+                    needy.Feed(dose);
+                    QueenFeeds++;
+                    nextQueenFeeding = Tick + 12 + (int)(65 * Support);
+                }
+                return;
+            }
+
+            if (Tick >= nextEgg && protein >= 0.13 && energy >= 0.20 && brood.Count < 12)
+            {
+                Queen.Act(AntAction.Lay);
+                if (Queen.ActionTicks < 10) return;
+                float x = Nest.X + (float)(random.NextDouble() - 0.5) * 0.43f;
+                float z = (float)(random.NextDouble() - 0.5) * 0.43f;
+                brood.Add(new Brood(nextId++, new Vector3(x, Nest.Chamber.Y, z)));
+                protein -= 0.13;
+                energy -= 0.046;
+                nextEgg = Tick + 126;
+                return;
+            }
+            Queen.Act(AntAction.Rest);
+        }
+
+        private Brood HungryBrood(Vector3 origin)
+        {
+            Brood result = null;
+            float closest = 0.30f;
+            foreach (var young in brood)
+            {
+                if (!young.NeedsCare) continue;
+                float distance = Vector3.DistanceSquared(origin, young.Position);
+                if (distance < closest) { result = young; closest = distance; }
+            }
+            return result;
+        }
+
+        private void Work(ColonyAnt worker)
+        {
+            if (!worker.Active) { worker.Act(AntAction.Harden); return; }
+            if (carrier == worker.Id)
+            {
+                worker.Act(AntAction.CarrySoil);
+                if (Move(worker, Nest.Spoil)) { Nest.Deposit(); carrier = 0; }
+                return;
+            }
+            if (Nest.Sealed)
+            {
+                worker.Act(AntAction.Open);
+                if (Move(worker, new Vector3(Nest.X, -0.26f, 0)) &&
+                    worker.ActionTicks >= 12 && Nest.ClearPlug()) carrier = worker.Id;
+                return;
+            }
+            if (worker.Load > 0) { Deliver(worker); return; }
+            if (worker.FoodPatch >= 0) { Collect(worker); return; }
+
+            if (worker.Position.Y < 0)
+            {
+                var young = HungryBrood(worker.Position);
+                // Contacts drive task choice. Nurses use the chamber's limited supplies.
+                worker.SeekProtein = young != null && protein < 0.95;
+                if (young != null && protein > 0.13 && worker.Energy > worker.NursingThreshold)
+                {
+                    worker.Act(AntAction.Care);
+                    if (Move(worker, young.Position + new Vector3(0.07f, 0, 0)) &&
+                        worker.ActionTicks >= 9 && worker.ActionTicks % 9 == 0)
+                    {
+                        double dose = Math.Min(0.15, protein);
+                        protein -= dose;
+                        young.Feed(dose);
+                        WorkerFeeds++;
+                    }
+                    return;
+                }
+            }
+
+            Explore(worker);
+        }
+
+        private void Deliver(ColonyAnt worker)
+        {
+            // Give at physical contact. The transfer needs a sustained encounter.
+            Vector3 meeting = Queen.Position + new Vector3(worker.Id % 2 == 0 ? 0.12f : -0.12f, 0, 0.03f);
+            if (!QueenAlive || !Move(worker, meeting)) { worker.Act(AntAction.Return); return; }
+            worker.Act(AntAction.Donate);
+            worker.Face(Queen.Position);
+            if (worker.ActionTicks == 8 && Queen.Action == AntAction.Rest) Queen.Face(worker.Position);
+            if (worker.ActionTicks < 8 || worker.ActionTicks % 8 != 0) return;
+            worker.Sip();
+            double capacity = worker.Food == SurfaceFood.Insect ? 1.85 - protein : (1.35 - energy) / 0.8;
+            if (capacity < Math.Min(worker.Load, 0.034)) return;
+            double accepted = worker.Give(capacity);
+            if (accepted <= 0) return;
+            if (worker.Food == SurfaceFood.Insect)
+            {
+                protein += accepted;
+                DeliveredProtein += accepted;
+            }
+            else
+            {
+                energy += accepted * 0.8;
+                DeliveredSugar += accepted;
+            }
+            Donations++;
+        }
+
+        private void Explore(ColonyAnt worker)
+        {
+            worker.Act(AntAction.Explore);
+            if (worker.Position.Y < -0.002f) { Move(worker, Nest.Mouth); return; }
+            if (worker.Position.Y > 0.09f)
+            {
+                Move(worker, new Vector3(worker.Position.X, FoundingNest.Ground, worker.Position.Z));
+                return;
+            }
+            if (worker.MemoryPause > 0) worker.MemoryPause--;
+            bool revisiting = worker.Memory >= 0 && worker.MemoryPause == 0;
+            float stimulus = worker.Energy < 0.48 ? 1f : 0.62f;
+            for (int i = 0; i < Habitat.Count; i++)
+            {
+                if (Vector3.DistanceSquared(worker.Position, SurfaceHabitat.Position(i)) > stimulus * stimulus * 0.32f)
+                    continue;
+                if (ChooseFood(worker, i)) return;
+                if (i == worker.Memory) worker.MemoryPause = 80;
+            }
+            if (revisiting && worker.MemoryPause == 0)
+            {
+                Move(worker, SurfaceHabitat.Position(worker.Memory) + Vector3.UnitY * FoundingNest.Ground);
+                return;
+            }
+            if (Math.Abs(worker.Position.X - worker.SearchX) < 0.09f || worker.ActionTicks % 58 == 0)
+                worker.SearchX = (float)(random.NextDouble() * 4.35 - 2.05);
+            Move(worker, new Vector3(worker.SearchX, FoundingNest.Ground, 0.045f * (worker.Id % 4 - 1)));
+        }
+
+        private bool ChooseFood(ColonyAnt worker, int patch)
+        {
+            SurfacePatch source = Habitat.Patch(patch);
+            SurfaceFood sugar = source.Nectar > source.Honeydew ? SurfaceFood.Nectar : SurfaceFood.Honeydew;
+            if (worker.Energy > 0.39 && source.Insect > 0.11 &&
+                (source.Available(sugar) < 0.09 || worker.SeekProtein || (worker.Id + Tick / 95) % 5 == 0))
+                worker.Food = SurfaceFood.Insect;
+            else if (source.Available(sugar) > 0.035)
+                worker.Food = sugar;
+            else return false;
+            worker.FoodPatch = patch;
+            return true;
+        }
+
+        private void Collect(ColonyAnt worker)
+        {
+            worker.Act(AntAction.Collect);
+            Vector3 target = Habitat.FoodPosition(worker.FoodPatch, worker.Food);
+            if (worker.Position.Y < 0.07f && target.Y > 0.10f &&
+                Math.Abs(worker.Position.X - target.X) > 0.045f)
+            {
+                Move(worker, new Vector3(target.X, FoundingNest.Ground, target.Z));
+                return;
+            }
+            if (!Move(worker, target) || worker.ActionTicks < 7) return;
+            double collected = Habitat.Patch(worker.FoodPatch).Take(worker.Food, worker.Size * 0.34);
+            if (collected > 0)
+            {
+                worker.Memory = worker.FoodPatch;
+                worker.Receive(worker.Food, collected);
+                worker.Sip();
+            }
+            else worker.MemoryPause = 80;
+            worker.FoodPatch = -1;
+        }
+
+        private bool Move(ColonyAnt ant, Vector3 target)
+        {
+            Vector3 leg = Nest.NextLeg(ant.Position, target);
+            ant.Move(leg, ant.Id == Queen.Id ? 0.044f : 0.046f);
+            return Vector3.DistanceSquared(ant.Position, target) < 0.00001f;
+        }
+    }
+}

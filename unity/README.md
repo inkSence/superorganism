@@ -1,5 +1,22 @@
 # Unity-Vergleich für Superorganism
 
+Der Linux-Player startet im Modus **Kolonie live** mit einer einzelnen
+Königin. Mit **Start** läuft die Simulation. Pause, Einzeltick und das
+Tempo bis 32× steuern denselben festen Takt. **Königin**, **Kammer** und
+**Oberfläche** setzen den Kameraausschnitt. Ziehen und Mausrad bewegen
+die Kamera frei.
+
+Mit **Neustart** wiederholst du denselben Saatwert und behältst
+Wetter und Temperatur. Über **Seed +1** änderst du den Zufallsstart.
+Vergleiche etwa Trockenheit mit feuchten Tagen oder beobachte nach
+**Arbeiterinnen entfernen**, wie die Königin bei ausreichender Energie
+und vorhandener Larvenbrut wieder selbst füttert.
+
+**Grabaufnahme** öffnet die frühere Referenzsequenz. **Zur Kolonie live**
+beginnt eine neue Gründung.
+
+## Grabaufnahme
+
 Die Szene spielt die Godot-Grabdemo als räumlichen Querschnitt ab.
 Die Aufzeichnung enthält Seed 42, Ticks, Posen der Arbeiterinnen, die
 Geländedreiecke je Geometrierevision, Erdladungen und Ablagen.
@@ -26,6 +43,14 @@ Vom Repository-Stammverzeichnis mit Godot 4.7.2 und Unity 6000.7.0f1 ausführen.
 ```bash
 ./scripts/build-unity-comparison.sh linux
 ./build/unity/linux/Superorganism.x86_64
+```
+
+Die Experimente und Momentaufnahmen der Live-Kolonie lassen sich
+reproduzieren.
+
+```bash
+./build/unity/linux/Superorganism.x86_64 -batchmode -nographics -logFile - --verify-colony
+./build/unity/linux/Superorganism.x86_64 --capture-colony "$PWD/build/unity/reference/live"
 ```
 
 Der Build erzeugt eine neue Aufnahme (Format v2 mit Schnitt und Wandrelief) und prüft Ticks, Grabphasen,

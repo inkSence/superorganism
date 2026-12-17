@@ -57,8 +57,9 @@ Mit Godot 4.7.2 startest du im Projektverzeichnis mit `godot --path .`.
 Im Linux-Export liegt der Einstieg unter `build/linux/superorganism.x86_64`.
 [Builds und Tests](docs/TECHNOLOGY.md#prototyp-starten-und-prüfen)
 
-Der Branch `experiment/unity-6` enthält eine Unity-URP-Wiedergabe der
-Grabdemo. Start, Webbuild und Godot-Referenzbilder sind in der
+Der Branch `experiment/unity-6` enthält eine laufende Koloniegründung in
+Unity und die aufgezeichnete Grabdemo zum Vergleich. Start, Versuche und
+Godot-Referenzbilder sind in der
 [Anleitung für den Vergleich](unity/README.md) beschrieben.
 
 ## Architektur im Überblick

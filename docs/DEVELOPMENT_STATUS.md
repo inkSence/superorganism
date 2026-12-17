@@ -2,21 +2,29 @@
 
 ## Versuch · Unity 6 und URP
 
-### Nächstes Inkrement · Laufende Kolonie in Unity
+### Laufende Kolonie
 
-Freigegeben für den Versuchsbranch ab dem 17. Dezember 2026 um 05:19
-Uhr Berliner Zeit. Die laufende Kolonie erhält einen eigenen Modus neben
-der Referenzaufnahme. Das nass-trocken-Experiment liefert endliche
-Futterquellen. Die Kolonie soll aus einer claustralen Gründung entstehen.
-Eigene Brut entwickelt sich abhängig von Versorgung, und Arbeiterinnen
-übernehmen zunehmend Pflege und Nahrungssuche aus lokalen Reizen.
-Die [Biologie](BIOLOGY.md) und die
-[Koloniegründung](COLONY_FOUNDING.md) liefern Versuchsregeln und
-Referenzfälle. Der Spieler soll pausieren, beschleunigen, die Kamera frei
-bewegen und kontrollierte Eingriffe mit festem Startseed vergleichen können.
-Headless-Prüfungen sollen Gründung, Nahrungsbeschaffung und die Wirkung
-unterschiedlicher Versuchsbedingungen belegen. Dieses Inkrement erprobt
-einen engineunabhängigen Simulationskern innerhalb des Unity-Experiments.
+- Der Unity-Linux-Player startet mit einer Königin und einem
+  engineunabhängigen C#-Kern im Versuchsbranch. Die Arbeiterinnen entstehen
+  aus individueller Brut. Sie öffnen den Pfropf, pflegen Larven, suchen
+  lokal am Pflanzenstandort, merken sich Futterquellen und geben Nahrung
+  bei Kontakt weiter. Pause, Einzeltick und Zeitraffer verwenden 20
+  fachliche Ticks pro Sekunde bei Normaltempo.
+- Saatwert, Wetter, Kühlung und Entfernen der Arbeiterinnen erlauben
+  kontrollierte Versuche. Tests für die Seeds 17, 42 und 73 prüfen
+  Materialbilanz, Reihenfolge und Wiederholung der Gründung, lokale
+  Futterübergabe und geteilte Brutpflege. Der Vergleich prüft spätere
+  Entwicklung bei Kühlung und weniger Zucker bei Trockenheit. Nach dem
+  Entfernen der Arbeiterinnen nimmt die Königin unter den getesteten
+  Bedingungen die Pflege wieder auf. [Start und Tests](../unity/README.md)
+- Das kleine Grabmuster, die Bewegungswege durch den Schacht und die
+  komprimierten Entwicklungszeiten bilden einen Gründungsversuch.
+  Der spätere selbstorganisierte Nestausbau, Pheromonrekrutierung,
+  persistente Versuche und die Messung im iPhone-Browser bleiben offen.
+  Als nächstes eignen sich ein Vergleich der Gründungsabläufe beider
+  Engines und reproduzierbare Bedingungen für den späteren Nestausbau.
+
+### Grafik und Referenzaufnahme
 
 - Der Unity-Erdschnitt zeigt unregelmäßige Bodenhorizonte, mineralische
   Einschlüsse, feine Wurzeln und einen wärmeren Ton an den Arbeitsflächen.

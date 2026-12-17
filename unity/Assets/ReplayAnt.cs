@@ -8,6 +8,7 @@ internal sealed class ReplayAnt
     private readonly Transform[] antennae = new Transform[4];
     private readonly Transform[] mandibles = new Transform[4];
     private readonly Transform cargo;
+    private bool promoted;
     private const float StrideLength = 0.235f;
     private const float StanceFraction = 0.62f;
     private const float FootHeight = -0.075f;
@@ -51,7 +52,7 @@ internal sealed class ReplayAnt
     }
 
     public void Present(ExcavationReplay.Worker state, ExcavationReplay.Worker next,
-        float fraction, Vector3 position, float supportDistance)
+        float fraction, Vector3 position, float supportDistance, float foodLoad = 0, Material foodMaterial = null)
     {
         var body = Root.transform;
         var rotation = Quaternion.Slerp(Orientation(state), Orientation(next), fraction);
@@ -71,6 +72,7 @@ internal sealed class ReplayAnt
         {
             "unload" => 12 + 19 * progress,
             "load" => 20 * (1 - progress),
+            "feed" => 8 + 4 * Mathf.Sin(progress * Mathf.PI * 2),
             "brace" => 8 * progress,
             "cut" => 8 + 14 * swing,
             "haul" => carried * 4,
@@ -114,6 +116,7 @@ internal sealed class ReplayAnt
             {
                 "cut" => 0.63f + 0.37f * swing,
                 "load" => 1f - progress,
+                "feed" => 0.21f + 0.12f * Mathf.Sin(progress * Mathf.PI * 2),
                 "unload" => progress,
                 _ => 0.11f
             };
@@ -122,13 +125,17 @@ internal sealed class ReplayAnt
             Segment(mandibles[side * 2 + 1], jointPoint,
                 new Vector3(sign * (0.012f + 0.029f * opening), -0.02f, 0.088f), 0.013f);
         }
-        cargo.gameObject.SetActive(state.soil_load > 0);
+        cargo.gameObject.SetActive(state.soil_load > 0 || foodLoad > 0);
+        if (foodMaterial)
+            cargo.GetComponent<MeshRenderer>().sharedMaterial = foodMaterial;
         cargo.localPosition = new Vector3(0, -0.023f, 0.089f);
-        cargo.localScale = new Vector3(1.05f, 0.78f, 1.15f) * (0.063f * Mathf.Pow(state.soil_load, 1f / 3));
+        float lump = state.soil_load > 0 ? 0.063f * Mathf.Pow(state.soil_load, 1f / 3)
+            : 0.064f * Mathf.Pow(foodLoad, 1f / 3);
+        cargo.localScale = new Vector3(1.05f, 0.78f, 1.15f) * lump;
     }
 
     private static bool IsPlanted(ExcavationReplay.Worker state) =>
-        state.activity is "inspect" or "brace" or "cut" or "load" or "unload" or "rest";
+        state.activity is "inspect" or "brace" or "cut" or "load" or "unload" or "rest" or "feed" or "harden";
 
     private static Mesh gasterMesh;
 
@@ -161,6 +168,14 @@ internal sealed class ReplayAnt
         gasterMesh = new Mesh { name = "Worker gaster", vertices = vertices, triangles = indices };
         gasterMesh.RecalculateNormals();
         return gasterMesh;
+    }
+
+    public void SetHardened(bool hardened, Material young, Material mature)
+    {
+        if (!hardened || promoted) return;
+        foreach (MeshRenderer renderer in Root.GetComponentsInChildren<MeshRenderer>())
+            if (renderer.sharedMaterial == young) renderer.sharedMaterial = mature;
+        promoted = true;
     }
 
     internal static Transform Part(Transform parent, string name, Material material)

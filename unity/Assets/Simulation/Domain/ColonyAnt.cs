@@ -1,0 +1,81 @@
+using System;
+using System.Numerics;
+
+namespace Superorganism.Domain
+{
+    internal enum AntAction { SearchSite, Dig, CarrySoil, Seal, Lay, Care, Rest, Harden, Open, Explore, Collect, Return, Donate }
+
+    internal sealed class ColonyAnt
+    {
+        public int Id { get; }
+        public float Size { get; }
+        public Vector3 Position { get; private set; }
+        public Vector3 Heading { get; private set; } = Vector3.UnitX;
+        public float Travel { get; private set; }
+        public AntAction Action { get; private set; }
+        public int ActionTicks { get; private set; }
+        public int FoodPatch { get; set; } = -1;
+        public SurfaceFood Food { get; set; }
+        public double Load { get; private set; }
+        public double Energy { get; private set; } = 1;
+        public int Age { get; private set; }
+        public bool Moving { get; private set; }
+        public void BeginStep() => Moving = false;
+
+        public void Face(Vector3 target)
+        {
+            Vector3 delta = target - Position;
+            delta.Y = 0;
+            if (delta.LengthSquared() > 0.0001f) Heading = Vector3.Normalize(delta);
+        }
+        public bool Active => Age >= 36;
+        public int Memory { get; set; } = -1;
+        public int MemoryPause { get; set; }
+        public float SearchX { get; set; }
+        public bool SeekProtein { get; set; }
+        public double NursingThreshold => 0.26 + (Id % 5) * 0.10;
+
+        public ColonyAnt(int id, Vector3 position, float size)
+        {
+            (Id, Position, Size) = (id, position, size);
+            SearchX = position.X;
+        }
+
+        public void Act(AntAction action)
+        {
+            ActionTicks = Action == action ? ActionTicks + 1 : 0;
+            Action = action;
+        }
+
+        public bool Move(Vector3 target, float distance)
+        {
+            Vector3 delta = target - Position;
+            float remaining = delta.Length();
+            if (remaining < 0.00001f) return true;
+            Vector3 heading = delta / remaining;
+            Vector3 eased = Vector3.Lerp(Heading, heading, 0.42f);
+            Heading = eased.LengthSquared() < 0.05f ? heading : Vector3.Normalize(eased);
+            var step = Math.Min(remaining, distance);
+            Position += heading * step;
+            Travel += step;
+            Moving = true;
+            return remaining <= distance;
+        }
+
+        public void Metabolize() { Age++; Energy = Math.Max(0, Energy - 0.00017); }
+        public void Receive(SurfaceFood kind, double amount) { Food = kind; Load = amount; }
+        public double Give(double capacity)
+        {
+            double amount = Math.Min(Load, Math.Max(0, capacity));
+            Load -= amount;
+            return amount;
+        }
+        public void Sip()
+        {
+            if (Food == SurfaceFood.Insect || Load <= 0) return;
+            double amount = Math.Min(Load, Math.Max(0, (0.72 - Energy) / 0.8));
+            Energy += amount * 0.8;
+            Load -= amount;
+        }
+    }
+}

@@ -102,6 +102,24 @@ Abbildung sichtbarer Läuse aus einer relativen Besatzgröße sind
 Spielapproximationen. Die Versorgung der aufgezeichneten Arbeiterinnen
 bleibt vom Wetterversuch getrennt.
 
+Die laufende Unity-Kolonie verwendet eigene Individuen und dieselben
+Oberflächenquellen. Die Königin verbraucht bei Gründung und Aufzucht
+Fettreserven und nutzbare Baustoffe aus der Flugmuskulatur. Separate
+Zustände für Ei, Larve, Puppe und frisch geschlüpfte Arbeiterin erhalten
+die Identität jedes Tiers. Kühlung verlangsamt die Entwicklung.
+Die Versorgung der Larve beeinflusst die spätere Körpergröße.
+Aushärtung geht der ersten Arbeit voraus. Arbeiterinnen suchen lokal,
+merken sich erfolgreiche Standorte und übergeben tatsächlich
+aufgenommene Nahrung in der Kammer. Die Königin reagiert auf die Nähe
+pflegender Arbeiterinnen. Das Unterstützungssignal fällt mit der Zeit ab.
+
+Die Entwicklungsdauer ist stark komprimiert. Physiologische Schwellen,
+Nestfeuchte, Nährstoffumwandlung und Bodengeometrie sind Spielparameter.
+Die Gründungskammer entsteht aus einzelnen Erdportionen nach einem kleinen
+räumlichen Grabmuster. Arbeiterinnen öffnen den Pfropf und nutzen lokale
+Wegpunkte. Der Versuch bildet den späteren selbstorganisierten
+Nestausbau und chemische Rekrutierung noch nicht ab.
+
 ## Reproduzierbare Experimente
 
 `colony_founding_test.gd` prüft an drei Seeds die Abfolge von Einzelgründung,

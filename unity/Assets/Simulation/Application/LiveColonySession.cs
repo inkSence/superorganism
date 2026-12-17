@@ -1,0 +1,102 @@
+using System.Numerics;
+using Superorganism.Domain;
+
+namespace Superorganism.Application
+{
+    internal enum Climate { Seasonal, Dry, Moist }
+
+    internal sealed class LiveColonySession
+    {
+        public const int TicksPerSecond = 20;
+        public const int SoilWidth = FoundingNest.Width, SoilLayers = FoundingNest.Layers, SoilDepth = FoundingNest.Depth;
+        public const float SoilCellSize = FoundingNest.CellSize;
+        private const int TicksPerSurfaceDay = 240;
+        private FoundingColony world;
+        public int Seed { get; private set; } = 42;
+        public Climate Climate { get; set; }
+        public bool Cool { get; set; }
+        public SurfaceExperiment Surface { get; private set; }
+        public int Tick => world.Tick;
+        public int Hatched => world.Hatched;
+        public int WorkerCount => world.Workers.Count;
+        public int BroodCount => world.Brood.Count;
+        public int Donations => world.Donations;
+        public int QueenFeeds => world.QueenFeeds;
+        public int WorkerFeeds => world.WorkerFeeds;
+        public double DeliveredSugar => world.DeliveredSugar;
+        public double DeliveredProtein => world.DeliveredProtein;
+        public double Reserves => world.Reserves;
+        public double Energy => world.QueenEnergy;
+        public double Hydration => world.Hydration;
+        public double QueenSupport => world.Support;
+        public bool QueenAlive => world.QueenAlive;
+        public bool Opened => world.Nest.OpenedByWorker;
+        public bool Sealed => world.Nest.Sealed;
+        public bool MaterialBalanced => world.Nest.MaterialBalanced;
+        public int SoilRevision => world.Nest.Revision;
+        public int SoilPile => world.Nest.Pile;
+        public Vector3 PilePosition => world.Nest.Spoil;
+        public Vector3 Chamber => world.Nest.Chamber;
+
+        public LiveColonySession() => Reset(42);
+
+        public void Reset(int seed)
+        {
+            Seed = seed;
+            world = new FoundingColony(seed);
+            Surface = new SurfaceExperiment(world.Habitat);
+        }
+
+        public void Step()
+        {
+            double rain = Climate switch
+            {
+                Climate.Dry => 0,
+                Climate.Moist => 0.37,
+                _ => Surface.Day % 3 == 0 ? 0 : 0.46
+            };
+            world.Step(Cool ? 0.59f : 1, rain, (Tick + 1) % TicksPerSurfaceDay == 0);
+        }
+
+        public void RemoveWorkers() => world.RemoveWorkers();
+        public static Vector3 SoilCentre(int x, int layer, int z) => FoundingNest.Centre(x, layer, z);
+        public bool IsAir(int x, int layer, int z) => world.Nest.IsOpen(x, layer, z);
+
+        public AntView Queen() => ReadAnt(world.Queen);
+        public AntView Worker(int index) => ReadAnt(world.Workers[index]);
+        public BroodView Young(int index)
+        {
+            var young = world.Brood[index];
+            return new BroodView(young.Id, young.Position, young.Stage, young.Progress, young.Nutrition);
+        }
+
+        private AntView ReadAnt(ColonyAnt ant) => new(ant.Id, ant.Position, ant.Heading, ant.Size,
+            ant.Travel, ant.Action, ant.ActionTicks, ant.Load, ant.Food, world.IsCarryingSoil(ant.Id), ant.Active, ant.Moving);
+
+        internal readonly struct AntView
+        {
+            public readonly int Id, ActionTicks;
+            public readonly Vector3 Position, Heading;
+            public readonly float Size, Travel;
+            public readonly AntAction Action;
+            public readonly double Load;
+            public readonly SurfaceFood Food;
+            public readonly bool Soil, Hardened, Moving;
+            public AntView(int id, Vector3 position, Vector3 heading, float size, float travel, AntAction action,
+                int actionTicks, double load, SurfaceFood food, bool soil, bool hardened, bool moving) =>
+                (Id, Position, Heading, Size, Travel, Action, ActionTicks, Load, Food, Soil, Hardened, Moving) =
+                (id, position, heading, size, travel, action, actionTicks, load, food, soil, hardened, moving);
+        }
+
+        internal readonly struct BroodView
+        {
+            public readonly int Id;
+            public readonly Vector3 Position;
+            public readonly BroodStage Stage;
+            public readonly float Progress;
+            public readonly double Nutrition;
+            public BroodView(int id, Vector3 position, BroodStage stage, float progress, double nutrition) =>
+                (Id, Position, Stage, Progress, Nutrition) = (id, position, stage, progress, nutrition);
+        }
+    }
+}

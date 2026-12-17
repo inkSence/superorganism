@@ -29,9 +29,16 @@ internal sealed class SurfaceEcologyView : IDisposable
         plants = new PlantView[experiment.PatchCount];
         for (int i = 0; i < plants.Length; i++)
         {
-            Vector3 offset = new(i == 0 ? -1.35f : i == 1 ? 0.5f : 1.4f, 0, 0.04f * i);
+            var position = SurfaceExperiment.PatchPosition(i);
+            Vector3 offset = new(position.X, position.Y, position.Z);
             plants[i] = new PlantView(root, offset, leaf, petal, aphid, nectar, honeydew, insect);
         }
+        Refresh();
+    }
+
+    public void Observe(SurfaceExperiment current)
+    {
+        experiment = current;
         Refresh();
     }
 
@@ -136,7 +143,7 @@ internal sealed class SurfaceEcologyView : IDisposable
 
         public void Present(SurfaceExperiment.PatchView patch)
         {
-            plant.localScale = Vector3.one * Mathf.Lerp(0.32f, 0.98f, (float)patch.PlantSize);
+            plant.localScale = Vector3.one * SurfaceExperiment.PlantScale(patch.PlantSize);
             flower.gameObject.SetActive(patch.PlantSize > 0.31);
             int visibleAphids = Mathf.CeilToInt((float)patch.Aphids * 14);
             for (int i = 0; i < aphids.Length; i++) aphids[i].gameObject.SetActive(i < visibleAphids);

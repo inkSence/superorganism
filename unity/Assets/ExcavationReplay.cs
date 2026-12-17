@@ -80,6 +80,7 @@ public sealed class ExcavationReplay : MonoBehaviour
     private Vector2 pan;
     private SurfaceEcologyView ecology;
     private bool showSurface;
+    private LiveColonyView live;
 
     public static Recording LoadRecording()
     {
@@ -94,27 +95,111 @@ public sealed class ExcavationReplay : MonoBehaviour
 
     private void Start()
     {
-        recording = LoadRecording();
+#if UNITY_STANDALONE_LINUX
+        string[] args = Environment.GetCommandLineArgs();
+        if (Array.IndexOf(args, "--verify-colony") >= 0)
+        {
+            try
+            {
+                Debug.Log("Verified live colony: " + Superorganism.Application.LiveColonyExperiments.Verify());
+                Application.Quit();
+            }
+            catch (Exception problem)
+            {
+                Debug.LogException(problem);
+                Application.Quit(1);
+            }
+            enabled = false;
+            return;
+        }
+        int capture = Array.IndexOf(args, "--capture-excavation");
+        if (capture >= 0 && capture + 1 < args.Length)
+        {
+            StartReplay();
+            StartCoroutine(Capture(args[capture + 1]));
+            return;
+        }
+        int captureColony = Array.IndexOf(args, "--capture-colony");
+        if (captureColony >= 0 && captureColony + 1 < args.Length)
+        {
+            StartLive();
+            StartCoroutine(CaptureColony(args[captureColony + 1]));
+            return;
+        }
+#endif
+        StartLive();
+    }
+
+    private void StartLive()
+    {
+        playing = false;
+        drag = null;
+        ClearTerrain();
+        foreach (var ant in ants.Values) ant.Root.SetActive(false);
+        foreach (var pile in piles) pile.gameObject.SetActive(false);
+        ecology?.Dispose();
+        ecology = null;
+        showSurface = false;
+        const float ground = 9.5f;
+        soil.SetFloat("_SurfaceY", ground);
+        section.SetFloat("_SurfaceY", ground);
+        live = new LiveColonyView(transform, sideCamera, new Vector3(0, ground, -2.5f),
+            shell, joints, load, soil, section);
+    }
+
+    private void StartReplay()
+    {
+        live?.Dispose();
+        live = null;
+        recording ??= LoadRecording();
         float ground = recording.ground * recording.cell_size - 0.5f;
         soil.SetFloat("_SurfaceY", ground);
         section.SetFloat("_SurfaceY", ground);
         var surface = WorldPoint(recording.focus);
         surface.y = ground - 0.055f;
         ecology = new SurfaceEcologyView(transform, surface, joints, soil, section);
-        sideCamera.orthographicSize = InitialZoom;
-        ApplyFrame(recording.frames[0]);
+        Restart();
         Debug.Log($"Excavation ready: {recording.frames.Length} frames, {recording.frames[0].workers.Length} workers.");
-#if UNITY_STANDALONE_LINUX
-        string[] args = Environment.GetCommandLineArgs();
-        int capture = Array.IndexOf(args, "--capture-excavation");
-        if (capture >= 0 && capture + 1 < args.Length)
-            StartCoroutine(Capture(args[capture + 1]));
-#endif
     }
 
-    private void OnDestroy() => ecology?.Dispose();
+    private void OnDestroy()
+    {
+        ecology?.Dispose();
+        live?.Dispose();
+    }
 
 #if UNITY_STANDALONE_LINUX
+    private IEnumerator CaptureColony(string directory)
+    {
+        Directory.CreateDirectory(directory);
+        while (!SplashScreen.isFinished) yield return null;
+        yield return new WaitForSecondsRealtime(0.5f);
+        yield return SaveCapture(directory, "foundress");
+        if (!live.AdvanceTo(3900, colony => colony.Sealed, new System.Numerics.Vector3(0, -0.5f, 0)))
+        {
+            Application.Quit(1);
+            yield break;
+        }
+        yield return SaveCapture(directory, "sealed");
+        if (!live.AdvanceTo(4200, colony => colony.Donations > 0, new System.Numerics.Vector3(0, -0.55f, 0)))
+        {
+            Application.Quit(1);
+            yield break;
+        }
+        yield return SaveCapture(directory, "first-delivery");
+        Debug.Log("Live colony captured from a single queen to first delivery.");
+        Application.Quit();
+    }
+
+    private IEnumerator SaveCapture(string directory, string name)
+    {
+        yield return null;
+        yield return new WaitForEndOfFrame();
+        var screenshot = ScreenCapture.CaptureScreenshotAsTexture();
+        File.WriteAllBytes(Path.Combine(directory, name + ".png"), screenshot.EncodeToPNG());
+        Destroy(screenshot);
+    }
+
     private IEnumerator Capture(string directory)
     {
         Directory.CreateDirectory(directory);
@@ -170,9 +255,9 @@ public sealed class ExcavationReplay : MonoBehaviour
 
     private void Update()
     {
-        if (recording == null) return;
         HandleCamera();
-        if (!playing) return;
+        if (live != null) { live.Update(Time.unscaledDeltaTime); return; }
+        if (recording == null || !playing) return;
         elapsed += Time.unscaledDeltaTime;
         float interval = 1f / (speed * recording.tick_rate);
         while (playing && elapsed >= interval)
@@ -342,7 +427,9 @@ public sealed class ExcavationReplay : MonoBehaviour
             return;
         }
         Vector2 point = pointer.position.ReadValue();
-        if (drag == null && point.x < 520 && point.y > Screen.height - (showSurface ? 169 : 74)) return;
+        float panelWidth = live != null ? LiveColonyView.PanelWidth : 542;
+        float panelHeight = live != null ? LiveColonyView.PanelHeight : showSurface ? 169 : 74;
+        if (drag == null && point.x < panelWidth && point.y > Screen.height - panelHeight) return;
         if (drag is Vector2 previous)
         {
             Vector2 offset = (point - previous) * (2 * sideCamera.orthographicSize / Screen.height);
@@ -359,6 +446,7 @@ public sealed class ExcavationReplay : MonoBehaviour
 
     private void OnGUI()
     {
+        if (live != null) { live.DrawControls(StartReplay); return; }
         if (recording == null) return;
         var frame = recording.frames[index];
         GUI.Box(new Rect(8, 8, 392, 66), $"Tick {frame.tick} · {PhaseLabel(frame.activity)} · Ablage {frame.deposited}");
@@ -383,7 +471,8 @@ public sealed class ExcavationReplay : MonoBehaviour
         if (GUI.Button(new Rect(212, 34, 102, 28), "Neustart")) Restart();
         if (GUI.Button(new Rect(410, 34, 102, 28), showSurface ? "Zum Bau" : "Oberfläche"))
             SetSurfaceView(!showSurface);
-        if (showSurface) ecology.DrawControls();
+        if (GUI.Button(new Rect(410, 8, 131, 23), "Zur Kolonie live")) StartLive();
+        if (showSurface) ecology?.DrawControls();
     }
 
     private static string PhaseLabel(string phase) => phase switch
