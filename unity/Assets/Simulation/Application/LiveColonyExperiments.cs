@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Superorganism.Domain;
 
 namespace Superorganism.Application
 {
@@ -44,7 +45,24 @@ namespace Superorganism.Application
                 Require(colony.Reserves < foundingReserve && colony.QueenAlive &&
                     colony.QueenFeeds > 0 && colony.WorkerFeeds > 0 && colony.DeliveredSugar > 0,
                     "Reserve depletion, shared brood care and food transfer");
-                summaries.Add($"{seed} sealed {sealedAt}, hatch {hatchAt}, opened {openedAt}, fed {deliveryAt}");
+                int before = colony.SoilPile;
+                bool digging = false, hauling = false;
+                for (int tick = 6201; tick <= 18000; tick++)
+                {
+                    colony.Step();
+                    Require(colony.MaterialBalanced, "Expansion soil mass");
+                    for (int i = 0; i < colony.WorkerCount; i++)
+                    {
+                        var worker = colony.Worker(i);
+                        digging |= worker.Action == AntAction.Dig;
+                        hauling |= worker.Soil;
+                        Require(!worker.Soil || worker.Load == 0, "Exclusive mandible load");
+                    }
+                }
+                Require(digging && hauling && colony.SoilPile > before, "Worker excavation and deposition");
+                int early = VisitFront(seed, 4, out int late);
+                Require(early > late && VisitFront(seed, 0, out _) == 0, "Space and contact feedback");
+                summaries.Add($"{seed} pile {colony.SoilPile}, cuts per 60 visits {early}/{late}, sealed {sealedAt}, hatch {hatchAt}, opened {openedAt}, fed {deliveryAt}");
             }
 
             var warm = new LiveColonySession();
@@ -77,6 +95,33 @@ namespace Superorganism.Application
                 $" | seasonal sugar {warm.DeliveredSugar:F3} vs drought {dry.DeliveredSugar:F3}";
         }
 
+
+        // Repeated visits at fixed crowding isolate the effect of newly opened space.
+        private static int VisitFront(int seed, int contacts, out int late)
+        {
+            var nest = new FoundingNest();
+            nest.ChooseSite(FoundingNest.Width / 2);
+            while (nest.Excavate()) nest.Deposit();
+            nest.FetchPlugMaterial();
+            nest.Seal();
+            nest.ClearPlug();
+            nest.Deposit();
+            var random = new Random(seed);
+            int early = 0, middle = 0;
+            for (int i = 0; i < 180; i++)
+            {
+                var ant = new ColonyAnt(i + 2, nest.Chamber, 1);
+                for (int step = 0; step < 36; step++) ant.Metabolize();
+                ant.Expansion.Consider(ant, nest, contacts, random);
+                for (int step = 0; step < 400 && ant.Expansion.Busy; step++)
+                    ant.Expansion.Step(ant, nest, random);
+                Require(!ant.Expansion.Busy && nest.MaterialBalanced, "Excursion completed");
+                if (i == 59) early = nest.ExpansionCuts;
+                if (i == 119) middle = nest.ExpansionCuts;
+            }
+            late = nest.ExpansionCuts - middle;
+            return early;
+        }
 
         private static void Require(bool condition, string message)
         {

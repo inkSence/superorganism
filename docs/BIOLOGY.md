@@ -134,8 +134,39 @@ Die Entwicklungsdauer ist stark komprimiert. Physiologische Schwellen,
 Nestfeuchte, Nährstoffumwandlung und Bodengeometrie sind Spielparameter.
 Die Gründungskammer entsteht aus einzelnen Erdportionen nach einem kleinen
 räumlichen Grabmuster. Arbeiterinnen öffnen den Pfropf und nutzen lokale
-Wegpunkte. Der Versuch bildet den späteren selbstorganisierten
-Nestausbau und chemische Rekrutierung noch nicht ab.
+Wegpunkte. Die chemische Rekrutierung bleibt im Unity-Versuch offen.
+
+### Nestausbau nach der Gründung in Unity
+
+**Befund bei Lasius niger.** In den Bodensäulen von
+[García Ibarra et al.](https://doi.org/10.1111/1365-2656.14040)
+hatten junge Kolonien beim ersten CT an Tag 7 bereits ihre maximale Tiefe
+erreicht. Später vergrößerten sie Kammern. Die Grabaktivität sank nach
+Tag 28. Diese Zeiten gelten für das Experiment mit jungen Kolonien.
+[Toffin et al.](https://doi.org/10.1073/pnas.0902685106) beobachteten
+in flachen Versuchsanordnungen Übergänge von kompakten Hohlräumen zu
+verzweigten Strukturen. Die Dichte spielte im Modell eine wichtige Rolle.
+Zur Regulation der Nestgröße siehe auch
+[Rasse und Deneubourg](https://doi.org/10.1023/A:1011163804217).
+
+**Übertragung ins Spiel.** Jede Arbeiterin besitzt ein eigenes
+`NestExpansion`. Nach der Öffnung konkurriert der Ausbau mit Brutpflege
+und Futtertransport. Ausreichend Energie und nahe Nestgenossinnen in
+der Brutkammer begünstigen den Aufbruch. Die individuelle Schwelle liegt
+bei zwei bis vier Nachbarinnen. Die Arbeiterin behält häufig die vorige
+Seite bei. Jeder erkundete Wegabschnitt und zusätzlicher offener
+Seitenraum schwächen den Grabimpuls. Stärkere lokale Enge verlängert
+die Suche. Diese Schwellen, Reichweiten und Wahrscheinlichkeiten sind
+Spielannahmen. Die Königin gibt keine Bauaufträge.
+
+Am Ende einer Suche reserviert die Arbeiterin Standplatz und Erdfläche,
+richtet sich aus und löst nach größenabhängiger Arbeit eine Zelle.
+Sie kehrt über die besuchten Zellen und den Schacht zur Ablage zurück.
+Die Portion bleibt beim Verlust der Trägerin an ihrer Position.
+Der Ausbau ist im 3D-Raster vorerst auf die mittlere Schnittebene
+beschränkt. Brut und Versorgungsverkehr bleiben in der Gründungskammer.
+Die zusätzliche Fläche wirkt über die Suche nach erreichbaren Wänden,
+eine aktive Umsiedlung der Brut steht noch aus.
 
 ## Reproduzierbare Experimente
 

@@ -4,6 +4,16 @@
 
 ### Laufende Kolonie
 
+- Unity-Arbeiterinnen erweitern nach der Öffnung selbstständig den Bau.
+  Vorher blieb der Haufen bis Tick 18000 bei 28 Portionen. Im C#-Versuch
+  mit Seeds 17, 42, 73 lagen dort anschließend 70, 60 und 52 Portionen.
+  Bei vier lokalen Nachbarinnen wurden bei den ersten und letzten 60 von
+  180 kontrollierten Versuchen 13/0, 12/1 und 14/0 Zellen gelöst.
+  Ohne Nachbarinnen blieb der Start aus. Der Test prüft auch
+  Materialbilanz, Transport und die Versorgung der Kolonie.
+  Die Kameraaufnahme `expansion.png` zeigt den Stand nach 20 Schnitten.
+  [Mechanismus und Grenzen](BIOLOGY.md#nestausbau-nach-der-gründung-in-unity)
+
 - Die Gründungskammer liegt mit ihrer Mitte rund 4,33 Königinnenlängen
   tief. Die Königin bewegt 28 Portionen und verwendet eine zum Verschluss.
   Die Startkamera zeigt den gesamten Schacht. Arbeiterinnen entscheiden
@@ -27,10 +37,10 @@
   Bedingungen die Pflege wieder auf. [Start und Tests](../unity/README.md)
 - Das kleine Grabmuster, die Bewegungswege durch den Schacht und die
   komprimierten Entwicklungszeiten bilden einen Gründungsversuch.
-  Der spätere selbstorganisierte Nestausbau, Pheromonrekrutierung,
+  Die Nutzung neuer Kammern für Brut, Pheromonrekrutierung,
   persistente Versuche und die Messung im iPhone-Browser bleiben offen.
   Als nächstes eignen sich ein Vergleich der Gründungsabläufe beider
-  Engines und reproduzierbare Bedingungen für den späteren Nestausbau.
+  Engines und der Transport von Brut in neu geschaffene Räume.
 
 ### Grafik und Referenzaufnahme
 

@@ -8,6 +8,9 @@ namespace Superorganism.Domain
     internal sealed class ColonyAnt
     {
         public int Id { get; }
+        public NestExpansion Expansion { get; } = new();
+        public void FaceSoil(Vector3 target) => Heading = Vector3.Normalize(target - Position);
+        public void PayForDigging() => Energy = Math.Max(0, Energy - 0.025 * Size);
         public float Size { get; }
         public Vector3 Position { get; private set; }
         public Vector3 Heading { get; private set; } = Vector3.UnitX;

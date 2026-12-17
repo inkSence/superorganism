@@ -99,18 +99,21 @@ internal sealed class LiveColonyView : IDisposable
             revision = colony.SoilRevision;
         }
 
-        for (int i = 0; i < colony.SoilPile; i++)
+        int portions = colony.SoilPile + colony.DroppedCount;
+        for (int i = 0; i < portions; i++)
         {
             if (i == spoil.Count) spoil.Add(ReplayAnt.Part(root, "Excavated soil", soilLoad));
             Transform lump = spoil[i];
             lump.gameObject.SetActive(true);
             float angle = i * 2.4f;
             float radius = Mathf.Sqrt(i) * 0.026f;
-            lump.localPosition = Convert(colony.PilePosition) +
-                new Vector3(Mathf.Cos(angle) * radius, 0.018f + 0.052f * (1 - radius * 9), Mathf.Sin(angle) * radius);
+            float height = 0.02f + 0.025f * (Mathf.Sqrt(colony.SoilPile) - Mathf.Sqrt(i));
+            lump.localPosition = i < colony.SoilPile
+                ? Convert(colony.PilePosition) + new Vector3(Mathf.Cos(angle) * radius, height, Mathf.Sin(angle) * radius)
+                : Convert(colony.DroppedPosition(i - colony.SoilPile));
             lump.localScale = new Vector3(0.066f, 0.046f, 0.057f);
         }
-        for (int i = colony.SoilPile; i < spoil.Count; i++) spoil[i].gameObject.SetActive(false);
+        for (int i = portions; i < spoil.Count; i++) spoil[i].gameObject.SetActive(false);
 
         visible.Clear();
         if (colony.QueenAlive) DrawAnt(colony.Queen());
@@ -183,7 +186,7 @@ internal sealed class LiveColonyView : IDisposable
 
     public void DrawControls(Action returnToReplay)
     {
-        GUI.Box(new Rect(8, 8, 488, 161), $"Kolonie live · Tick {colony.Tick} · Saatwert {colony.Seed}");
+        GUI.Box(new Rect(8, 8, 488, 180), $"Kolonie live · Tick {colony.Tick} · Saatwert {colony.Seed}");
         if (Button(16, 33, 75, running ? "Pause" : "Start")) running = !running;
         if (Button(95, 33, 83, "Einzeltick")) { running = false; colony.Step(); Present(); }
         if (Button(182, 33, 58, speed + "×")) speed = speed >= 32 ? 1 : speed * (speed < 4 ? 4 : 2);
@@ -203,6 +206,7 @@ internal sealed class LiveColonyView : IDisposable
         GUI.Label(new Rect(16, 87, 472, 19), $"{nest} · Königin {queen} · Reserven {colony.Reserves:0.00} · Wasser {colony.Hydration:P0}");
         GUI.Label(new Rect(16, 107, 472, 19), $"Brut {colony.BroodCount} · Arbeiterinnen {colony.WorkerCount} · Futterübergaben {colony.Donations}");
         GUI.Label(new Rect(16, 131, 295, 23), $"Brutpflege durch Königin {colony.QueenFeeds} · Arbeiterinnen {colony.WorkerFeeds}");
+        GUI.Label(new Rect(16, 155, 470, 21), $"Nestausbau {colony.ExpansionCuts} Portionen · Erdhaufen {colony.SoilPile}");
         if (Button(320, 130, 168, "Arbeiterinnen entfernen"))
         {
             colony.RemoveWorkers();

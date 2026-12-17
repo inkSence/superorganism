@@ -187,7 +187,13 @@ public sealed class ExcavationReplay : MonoBehaviour
             yield break;
         }
         yield return SaveCapture(directory, "first-delivery");
-        Debug.Log("Live colony captured from a single queen to first delivery.");
+        if (!live.AdvanceTo(18000, colony => colony.ExpansionCuts >= 20))
+        {
+            Application.Quit(1);
+            yield break;
+        }
+        yield return SaveCapture(directory, "expansion");
+        Debug.Log("Live colony captured from founding through worker excavation.");
         Application.Quit();
     }
 

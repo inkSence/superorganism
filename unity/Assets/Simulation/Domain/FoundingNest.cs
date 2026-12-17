@@ -99,7 +99,50 @@ namespace Superorganism.Domain
             return true;
         }
 
-        public bool MaterialBalanced => OpenCells == Pile + loose;
+        private readonly Dictionary<Cell, Cell> workplaces = new();
+        private int inTransit;
+        private readonly List<Vector3> dropped = new();
+        public IReadOnlyList<Vector3> Dropped => dropped;
+        public int ExpansionCuts { get; private set; }
+        public Cell Nursery => new(Entrance, ChamberFloor - 1, Depth / 2);
+        public bool MaterialBalanced => OpenCells == Pile + loose + inTransit + dropped.Count;
+
+        public bool StartCut(Cell here, Cell face)
+        {
+            if (!OpenedByWorker || face.X < 1 || face.X >= Width - 1 ||
+                face.Layer < 1 || face.Layer >= Layers - 1 || face.Z != Depth / 2 ||
+                here.Z != face.Z || Math.Abs(here.X - face.X) + Math.Abs(here.Layer - face.Layer) != 1 ||
+                !IsOpen(here.X, here.Layer, here.Z) || IsOpen(face.X, face.Layer, face.Z) ||
+                workplaces.ContainsKey(here) || workplaces.ContainsValue(face)) return false;
+            workplaces.Add(here, face);
+            return true;
+        }
+
+        public bool CancelCut(Cell here, Cell face) =>
+            workplaces.TryGetValue(here, out Cell target) && target.Equals(face) && workplaces.Remove(here);
+
+        public bool FinishCut(Cell here, Cell face)
+        {
+            if (!CancelCut(here, face)) return false;
+            SetAir(face, true);
+            inTransit++;
+            ExpansionCuts++;
+            return true;
+        }
+
+        public void UnloadPortion()
+        {
+            if (inTransit <= 0) throw new InvalidOperationException("No excavated portion to deposit");
+            inTransit--;
+            Pile++;
+        }
+
+        public void DropPortion(Vector3 position)
+        {
+            if (inTransit <= 0) throw new InvalidOperationException("No excavated portion to drop");
+            inTransit--;
+            dropped.Add(position);
+        }
         public bool Loaded => loose > 0;
 
         private void SetAir(Cell c, bool value)

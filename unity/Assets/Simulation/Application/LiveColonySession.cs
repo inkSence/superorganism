@@ -34,6 +34,9 @@ namespace Superorganism.Application
         public bool Sealed => world.Nest.Sealed;
         public bool MaterialBalanced => world.Nest.MaterialBalanced;
         public int SoilRevision => world.Nest.Revision;
+        public int DroppedCount => world.Nest.Dropped.Count;
+        public Vector3 DroppedPosition(int index) => world.Nest.Dropped[index];
+        public int ExpansionCuts => world.Nest.ExpansionCuts;
         public int SoilPile => world.Nest.Pile;
         public Vector3 PilePosition => world.Nest.Spoil;
         public Vector3 Chamber => world.Nest.Chamber;
@@ -71,7 +74,7 @@ namespace Superorganism.Application
         }
 
         private AntView ReadAnt(ColonyAnt ant) => new(ant.Id, ant.Position, ant.Heading, ant.Size,
-            ant.Travel, ant.Action, ant.ActionTicks, ant.Load, ant.Food, world.IsCarryingSoil(ant.Id), ant.Active, ant.Moving);
+            ant.Travel, ant.Action, ant.ActionTicks, ant.Load, ant.Food, ant.Expansion.Carrying || world.IsCarryingSoil(ant.Id), ant.Active, ant.Moving);
 
         internal readonly struct AntView
         {
