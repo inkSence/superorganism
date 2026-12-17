@@ -6,6 +6,15 @@ Tempo bis 32× steuern denselben festen Takt. **Königin**, **Kammer** und
 **Oberfläche** setzen den Kameraausschnitt. Ziehen und Mausrad bewegen
 die Kamera frei.
 
+**Nestbau** hält die Gründungskammer und den seitlichen Ausbau im Bild,
+bis du selbst zoomst oder die Ansicht verschiebst. Zum Vergleich mit
+**Kammer** bei Saatwert 42 und Wechselwetter auf 32× beschleunigen.
+Um Tick 18000 sind die Gänge gut erkennbar. Zwischen Tick 24000 und
+36000 lassen sich zwei Seitenkammern beobachten. Mit **Pause** und
+**Einzeltick** kannst du die Griffbewegungen bei einer Grabung verfolgen.
+`--capture-colony` speichert den späteren Überblick als `galleries.png`.
+[Grabverhalten und Messung](../docs/BIOLOGY.md#nestausbau-nach-der-gründung-in-unity)
+
 **Oberfläche** zeigt die drei jungen Ackerbohnen. **Blattläuse** vergrößert
 die Kolonie am mittleren Stängel. Die Läuse sind schon beim Start
 sichtbar. Lass bei Seed 42 zunächst die Arbeiterinnen schlüpfen.

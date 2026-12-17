@@ -4,6 +4,30 @@
 
 ### Laufende Kolonie
 
+- **Nestbau** folgt den Seitengängen bis zum manuellen Zoom oder
+  Verschieben. In der laufenden Kolonie bei Saatwert 42, Wechselwetter
+  und 32× zwischen Tick 18000 und 36000 beobachten. Die Arbeiterinnen
+  orientieren sich an beiden Wänden. Nach anhaltender Enge oder beim
+  Eintritt in eine Nische können sie abbiegen und diese erweitern.
+  Abstand zur Wand und verfügbarer Platz begrenzen den Abtrag.
+  [Mechanismus und Messverfahren](BIOLOGY.md#nestausbau-nach-der-gründung-in-unity)
+- Bei Tick 36000 ergab dieselbe Schnittmessung auf dem Vorgänger
+  `b2c3c05` für 17/42/73 keine separate Seitenkammer. Mit der neuen
+  Grabstellenwahl betrugen die Kreisdurchmesser links/rechts in mm
+  5,50/5,83, 4,83/6,17 und 5,17/5,83. .NET und der neu gebaute
+  Linux-Player bestanden `--verify-colony` einschließlich Materialbilanz.
+  Die Bilder `passages.png` und `galleries.png` aus `--capture-colony`
+  wurden geprüft. Die Arbeiterinnen graben weiter in der mittleren
+  Schicht. Die Brut bleibt vorerst in der Gründungskammer.
+- Ergänzender .NET-Lauf bei Wechselwetter mit Saatwerten 40–49.
+  Bei Tick 30000 hatten alle zehn Kolonien beidseits eine messbare
+  Erweiterung. Bei 43 und 49 erschöpfte die Königin ihre Energie bei
+  Tick 35709 bzw. 33858. Im Vorgänger überlebten diese beiden bis
+  Tick 36000. Ab Tick 30400 gab es dort im neuen Lauf keine weiteren
+  Ablagen mehr, die Zuckerlieferungen deckten zuletzt den Bedarf nicht.
+  Nächster Prüfpunkt ist die langfristige Nahrungssuche bei rund 50
+  Arbeiterinnen. WebGL und iPhone bleiben ungeprüft.
+
 - **Wurzeln** zeigt alle drei Ackerbohnen mit Maßangaben zur mittleren.
   Jede Pflanze besitzt ein [Wurzelsystem](BIOLOGY.md#wurzelsystem-der-ackerbohne-in-unity).
   `BeanRootSystem` bestimmt Wachstum und Wasseraufnahme, `RootSection`
@@ -28,10 +52,10 @@
   Die Kameraaufnahmen **beans.png** und **aphids.png** liegen nach
   `--capture-colony` im gewählten Zielverzeichnis.
 - .NET und Linux-Player mit `--verify-colony` bestanden. Für 17/42/73
-  gab es bis Tick 8500 jeweils 37/27/28 Honigtauaufnahmen mit verbleibender
+  gab es bis Tick 8500 jeweils 27/32/28 Honigtauaufnahmen mit verbleibender
   Ladung. Die Tests prüfen unter anderem eine lausfreie Kontrollpflanze,
   einzelne Entnahmen, Nachwachsen, erneute Sekretion und Dürre.
-  Bei Seed 42 gelangten 3,001 Zuckereinheiten zur Königin, bei
+  Bei Seed 42 gelangten 3,165 Zuckereinheiten zur Königin, bei
   Trockenheit 0. Beide Bildserien liefen einschließlich Wetter- und
   Zoomprüfung. Übersichten und Nahaufnahme beim Trinken visuell geprüft.
   Die Läuse bleiben ortsfest. Kletterwege und Fußkontakt sind angenähert,
@@ -64,11 +88,11 @@
   [Biologische Einordnung](BIOLOGY.md#erdportionen-und-gangprofil-in-unity)
 - Die Tests prüfen unterschiedliche Durchlassbreiten, Griff- und
   Ladungsgrößen, Sperre, Abbruch, Wiederaufnahme und die Materialbilanz.
-  Beim Verschluss und bei Tick 18000 vergleichen sie alle Luftproben mit
+  Beim Verschluss sowie bei Tick 18000 und 36000 vergleichen sie alle Luftproben mit
   der Summe aus abgelegter und getragener Erde. Für die Seeds 17/42/73
-  liegen nach 18000 Ticks 82/73/97 Ladungen auf dem Haufen. Bei vier
+  liegen nach 36000 Ticks 179/182/173 Ladungen auf dem Haufen. Bei vier
   Nachbarinnen wurden in den ersten und letzten 60 von 180 kontrollierten
-  Versuchen 35/7, 37/7 und 38/11 Ladungen abgelegt. Ohne Nachbarinnen
+  Versuchen 39/21, 46/9 und 44/14 Ladungen abgelegt. Ohne Nachbarinnen
   begann kein Ausbau.
 - Die Prüfungen liefen mit .NET und im neu gebauten Unity-Linux-Player
   über `--verify-colony`. Die Bildserie aus `--capture-colony` enthält

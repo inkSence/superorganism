@@ -230,6 +230,9 @@ public sealed class ExcavationReplay : MonoBehaviour
         yield return SaveCapture(directory, "grown");
         live.FocusChamber();
         yield return SaveCapture(directory, "passages");
+        live.AdvanceTo(36000, c => c.Tick >= 36000);
+        live.FocusGalleries();
+        yield return SaveCapture(directory, "galleries");
         Debug.Log("Live colony captured from founding through worker excavation.");
         Application.Quit();
     }

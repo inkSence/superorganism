@@ -90,9 +90,17 @@ namespace Superorganism.Application
                 }
                 Require(digging && hauling && masses.Count > 1 && colony.SoilPile > before, "Worker excavation and deposition");
                 CheckBalance(colony);
+                for (int tick = 18001; tick <= 36000; tick++)
+                {
+                    colony.Step();
+                    Require(colony.MaterialBalanced, "Late excavation soil mass");
+                }
+                CheckBalance(colony);
+                int left = SideChamberDiameter(colony, -1), right = SideChamberDiameter(colony, 1);
+                Require(Math.Max(left, right) >= 27, "A distinct chamber beyond a narrow passage");
                 int early = VisitFront(seed, 4, out int late);
                 Require(early > late && VisitFront(seed, 0, out _) == 0, "Space and contact feedback");
-                summaries.Add($"{seed} honeydew pickups {honeydewVisits}, pile {colony.SoilPile}, cuts per 60 visits {early}/{late}, sealed {sealedAt}, hatch {hatchAt}, opened {openedAt}, fed {deliveryAt}");
+                summaries.Add($"{seed} honeydew pickups {honeydewVisits}, pile {colony.SoilPile}, side diameters {left}/{right} samples, cuts per 60 visits {early}/{late}, sealed {sealedAt}, hatch {hatchAt}, opened {openedAt}, fed {deliveryAt}");
             }
 
             var warm = new LiveColonySession();
@@ -125,6 +133,48 @@ namespace Superorganism.Application
                 $" | seasonal sugar {warm.DeliveredSugar:F3} vs drought {dry.DeliveredSugar:F3}";
         }
 
+
+        // Measure the largest inscribed disc beyond a sustained constriction
+        // in the actual section. The founding cavity and shaft do not count.
+        private static int SideChamberDiameter(LiveColonySession colony, int side)
+        {
+            int origin = LiveColonySession.SoilWidth / 2 +
+                (int)Math.Round(colony.Chamber.X / LiveColonySession.SoilSpacing);
+            const int z = LiveColonySession.SoilDepth / 2;
+            int neck = 0, diameter = 0;
+            for (int x = origin + side * 34; x >= 0 && x < LiveColonySession.SoilWidth; x += side)
+            {
+                int top = LiveColonySession.SoilLayers, bottom = -1;
+                for (int y = 0; y < LiveColonySession.SoilLayers; y++)
+                {
+                    if (!colony.IsAir(x, y, z)) continue;
+                    top = Math.Min(top, y);
+                    bottom = y;
+                }
+                if (bottom < 0) break;
+                if (neck < 12)
+                {
+                    neck = bottom - top + 1 <= 21 ? neck + 1 : 0;
+                    continue;
+                }
+                for (int y = top + 13; y <= bottom - 13; y++)
+                for (int r = Math.Max(13, (diameter + 1) / 2); r <= Math.Min(y - top, bottom - y); r++)
+                {
+                    if (!DiscFits(x, y, r)) break;
+                    diameter = 2 * r + 1;
+                }
+            }
+            return diameter;
+
+            bool DiscFits(int x, int y, int radius)
+            {
+                for (int dx = -radius; dx <= radius; dx++)
+                for (int dy = -radius; dy <= radius; dy++)
+                    if (dx * dx + dy * dy <= radius * radius && !colony.IsAir(x + dx, y + dy, z))
+                        return false;
+                return true;
+            }
+        }
 
         private static void CheckRoots()
         {

@@ -281,7 +281,7 @@ namespace Superorganism.Domain
                     return;
                 }
 
-                if (!worker.SeekProtein && worker.Age % 5 == 0)
+                if (!worker.SeekProtein && worker.Age % 3 == 0)
                 {
                     int neighbours = 0;
                     foreach (var other in workers)

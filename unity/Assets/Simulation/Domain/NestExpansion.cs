@@ -10,6 +10,8 @@ namespace Superorganism.Domain
     {
         private readonly Stack<Cell> route = new();
         private int side, reach, cuts, restUntil, radius;
+        private int confinedSteps, stepsToTurn, inclination, wall;
+        private const int NarrowSpan = 19, WallReach = 16;
         private bool returning;
         private SoilFace front;
         private Cell goal;
@@ -23,10 +25,12 @@ namespace Superorganism.Domain
             if (Busy || !nest.OpenedByWorker || ant.Load > 0 || ant.Energy < 0.38 ||
                 ant.Age < restUntil || neighbours < 2 + ant.Id % 3) return;
             restUntil = ant.Age + 90;
-            if (random.NextDouble() > 0.65) return;
+            if (random.NextDouble() > 0.81) return;
             if (side == 0 || random.NextDouble() < 0.3) side = random.Next(2) == 0 ? -1 : 1;
-            reach = Math.Min(56, (neighbours + 1) * 4);
-            radius = (int)Math.Ceiling(ant.Size * 0.065f / Spacing) + ant.Id % 2;
+            reach = Math.Min(56, (neighbours + 1) * 5);
+            radius = (int)Math.Ceiling(ant.Size * 0.058f / Spacing) + ant.Id % 2;
+            confinedSteps = stepsToTurn = wall = 0;
+            inclination = random.Next(-2, 3);
             route.Push(nest.Nursery);
         }
 
@@ -70,7 +74,8 @@ namespace Superorganism.Domain
                 front = null;
 
                 // Advance into a cleared notch while the same pellet is still small.
-                if (Mass < capacity * 0.75 && reach > 0) route.Push(goal);
+                double advanceLimit = wall == 0 ? 0.75 : 0.4;
+                if (Mass < capacity * advanceLimit && reach > 0) route.Push(goal);
                 else returning = true;
                 return;
             }
@@ -79,53 +84,95 @@ namespace Superorganism.Domain
             if (!ant.Move(here.Centre, 0.046f)) return;
             if (--reach < 0) { returning = true; return; }
 
-            // Probe a short fan. A clear route is more attractive than a fresh wall,
-            // but some workers widen the shoulders or start a new branch.
-            int tilt = random.Next(-2, 3);
-            int step = random.Next(4, 7);
-            var ahead = new Cell(here.X + side * step, here.Layer + tilt);
-            var level = new Cell(ahead.X, here.Layer);
-            var other = new Cell(ahead.X, here.Layer - tilt);
-            var branch = new Cell(here.X + side * 2, here.Layer + (random.Next(2) == 0 ? -step : step));
-            bool pass = SoilFace.Passage(nest, here, ahead, radius);
-            if (!pass && SoilFace.Passage(nest, here, level, radius)) { ahead = level; pass = true; }
-            if (!pass && SoilFace.Passage(nest, here, other, radius)) { ahead = other; pass = true; }
-            // Stay in a narrow channel by feeling for a little more room ahead.
-            if (pass)
+            if (wall != 0)
             {
-                int clearance = 0;
-                for (int probe = 0; probe < 5; probe++)
-                {
-                    int slope = probe switch { 0 => tilt, 1 => 0, 2 => -tilt, 3 => -3, _ => 3 };
-                    var candidate = new Cell(ahead.X, here.Layer + slope);
-                    int free = 0;
-                    while (free < 8 && nest.IsOpen(new Cell(candidate.X + side * (radius + free), candidate.Layer)))
-                        free++;
-                    if (free <= clearance || !SoilFace.Passage(nest, here, candidate, radius)) continue;
-                    clearance = free;
-                    ahead = candidate;
-                    if (free == 8) break;
-                }
-            }
-            if (SoilFace.Passage(nest, here, branch, radius))
-            {
-                reach--;
-                if (random.NextDouble() < (pass ? 0.025 : 0.12)) { route.Push(branch); return; }
-            }
-            if (pass && random.NextDouble() < 0.99) { route.Push(ahead); return; }
-            var face = pass || random.NextDouble() < 0.10 ? branch : ahead;
-            if (!nest.StartCut(here, face, radius, out var work))
-            {
-                if (pass) route.Push(ahead);
-                else returning = true;
+                if (!ProbeWall(ant, nest, random, here)) returning = true;
                 return;
             }
+
+            // Steer between the walls rather than shaving off every bend.
+            var ahead = new Cell(here.X + side * 4, here.Layer);
+            int above = Clearance(nest, ahead, -1), below = Clearance(nest, ahead, 1);
+            int width = above + below + 1;
+            if (TurnsAside(width, ant.Id, random))
+            {
+                wall = ChooseWall(nest, here, random);
+                if (wall != 0 && ProbeWall(ant, nest, random, here)) return;
+                wall = 0;
+            }
+
+            int slope = above < 0 ? inclination : Math.Clamp((below - above) / 2, -4, 4);
+            var next = new Cell(ahead.X, here.Layer + slope);
+            if (SoilFace.Passage(nest, here, next, radius))
+            {
+                if (slope != 0) inclination = slope;
+                route.Push(next);
+                return;
+            }
+            if (width < radius * 2 + 1)
+            {
+                inclination = Math.Clamp(inclination + random.Next(-3, 4), -5, 5);
+                next = new Cell(ahead.X, here.Layer + inclination);
+            }
+            if (!TryCut(ant, nest, random, here, next)) returning = true;
+        }
+
+        // A transition from a tight passage to a recess encourages turning.
+        // Prolonged confinement can also start a recess in an unworked wall.
+        private bool TurnsAside(int span, int id, Random random)
+        {
+            if (stepsToTurn == 0 && span > 0 && span <= NarrowSpan) confinedSteps++;
+            if ((confinedSteps >= 4 && span > NarrowSpan) ||
+                (confinedSteps >= 7 + id % 8 && random.NextDouble() < 0.28))
+            {
+                // Scatter turns around the opening rather than eroding its lip.
+                if (random.NextDouble() < 0.84) stepsToTurn = random.Next(2, 8) + random.Next(0, 7);
+                confinedSteps = 0;
+            }
+            if (span > NarrowSpan) confinedSteps = 0;
+            return stepsToTurn > 0 && --stepsToTurn == 0;
+        }
+
+        private static int ChooseWall(FoundingNest nest, Cell here, Random random)
+        {
+            int up = Clearance(nest, here, -1), down = Clearance(nest, here, 1);
+            int direction = random.Next(2) == 0 ? 1 : -1;
+            if (up + down >= 36 || (up > WallReach && down > WallReach)) return 0;
+            if (up > WallReach) return 1;
+            if (down > WallReach) return -1;
+            return direction;
+        }
+
+        // A negative clearance means the first sample ahead is already solid.
+        private static int Clearance(FoundingNest nest, Cell centre, int direction)
+        {
+            int free = 0;
+            while (free < 26 && nest.IsOpen(new Cell(centre.X, centre.Layer + direction * free))) free++;
+            return free - 1;
+        }
+
+        private bool ProbeWall(ColonyAnt ant, FoundingNest nest, Random random, Cell here)
+        {
+            if (Clearance(nest, here, wall) > 20) return false;
+            var next = new Cell(here.X + random.Next(-2, 3), here.Layer + wall * 5);
+            if (SoilFace.Passage(nest, here, next, radius))
+            {
+                route.Push(next);
+                return true;
+            }
+            return TryCut(ant, nest, random, here, next);
+        }
+
+        private bool TryCut(ColonyAnt ant, FoundingNest nest, Random random, Cell here, Cell face)
+        {
+            if (!nest.StartCut(here, face, radius, out var work)) return false;
             goal = face;
             front = work;
             ant.FaceSoil(front.Next.Centre);
             ant.Act(AntAction.Dig);
             if (!Carrying) capacity = Math.Max(12, (int)(ant.Size * random.Next(36, 76)));
             cuts = 5;
+            return true;
         }
 
         public void Interrupt(FoundingNest nest, Vector3 position)

@@ -240,7 +240,10 @@ Grabreichweite noch Durchlassprüfung.
 **Befund bei Lasius niger.** In den Bodensäulen von
 [García Ibarra et al.](https://doi.org/10.1111/1365-2656.14040)
 hatten junge Kolonien beim ersten CT an Tag 7 bereits ihre maximale Tiefe
-erreicht. Später vergrößerten sie Kammern. Die Grabaktivität sank nach
+erreicht. Später vergrößerten sie Kammern. Im CT unterschieden sich
+röhrenförmige Gänge und bauchige Kammern. Die Autoren berichten mittlere
+Dicken von 1,68–3,67 mm beziehungsweise 4,41–7,61 mm, bestimmt mit
+einbeschriebenen Kugeln. Die Grabaktivität sank nach
 Tag 28. Diese Zeiten gelten für das Experiment mit jungen Kolonien.
 [Toffin et al.](https://doi.org/10.1073/pnas.0902685106) beobachteten
 in flachen Versuchsanordnungen Übergänge von kompakten Hohlräumen zu
@@ -253,10 +256,21 @@ Zur Regulation der Nestgröße siehe auch
 und Futtertransport. Ausreichend Energie und nahe Nestgenossinnen in
 der Brutkammer begünstigen den Aufbruch. Die individuelle Schwelle liegt
 bei zwei bis vier Nachbarinnen. Die Arbeiterin behält häufig die vorige
-Seite bei. Jeder erkundete Wegabschnitt und zusätzlicher offener
-Seitenraum schwächen den Grabimpuls. Stärkere lokale Enge verlängert
-die Suche. Diese Schwellen, Reichweiten und Wahrscheinlichkeiten sind
-Spielannahmen. Die Königin gibt keine Bauaufträge.
+Seite bei. Stärkere lokale Enge verlängert die Suche. Jeder erkundete
+Wegabschnitt verbraucht einen Teil dieser Reichweite.
+
+**Vom Gang zur Kammer.** Arbeiterinnen orientieren sich an beiden Wänden
+und behalten an der Grabfront die letzte Neigung mit kleinen Abweichungen
+bei. Auf dem Weg merken sie sich, wie lange sie durch einen engen Abschnitt
+gelaufen sind. Längere Enge kann eine erste seitliche Grabung auslösen.
+Weitet sich der Gang nach einer Engstelle, biegen nachfolgende Tiere dort
+häufiger zur Wand ab. Der Abstand bis zur Wendung streut. So bearbeiten
+mehrere Tiere benachbarte Stellen und lassen einen schmalen Zugang stehen.
+Sind die Wände weit entfernt oder ist schon genug Platz zum Wenden,
+nimmt die seitliche Grabung ab. Körpergröße und Bewegungsreserve bestimmen
+den nötigen Durchlass. Diese Verhaltensregeln, Schwellen und Reichweiten
+sind Spielannahmen. Die Studien belegen die Formunterschiede, der genaue
+Auslöser für das Abbiegen bei *Lasius niger* bleibt offen.
 
 Am Ende einer Suche reserviert die Arbeiterin Standplatz und Erdfläche,
 richtet sich aus und sammelt mehrere kleine Abträge zu einer Ladung.
@@ -266,6 +280,16 @@ Der Ausbau ist im 3D-Raster vorerst auf die mittlere Schnittebene
 beschränkt. Brut und Versorgungsverkehr bleiben in der Gründungskammer.
 Die zusätzliche Fläche wirkt über die Suche nach erreichbaren Wänden,
 eine aktive Umsiedlung der Brut steht noch aus.
+
+**Messung im Schnitt.** Nur der Test sucht abseits der Gründungskammer
+nach einer Engstelle von mindestens 12 aufeinanderfolgenden Spalten
+(2 mm Länge, jeweils höchstens 3,5 mm hoch). Dahinter muss ein vollständig
+freier Kreis von mindestens 27 Rasterpunkten Durchmesser (rund 4,5 mm)
+Platz finden. So zählt ein durchgehend breiter Gang nicht als neue Kammer.
+Diese Prüfgrößen orientieren sich an den CT-Daten. Ein Kreis im sichtbaren
+Schnitt misst keine räumliche Kugel. Insbesondere bleibt die bearbeitete
+Schicht in Blickrichtung nur rund 3,3 mm tief. Keine Ameise verwendet
+diese Auswertung zur Aufgabenwahl.
 
 ### Erdportionen und Gangprofil in Unity
 
