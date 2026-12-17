@@ -28,7 +28,49 @@ namespace Superorganism.Domain
         public float Travel { get; private set; }
         public AntAction Action { get; private set; }
         public int ActionTicks { get; private set; }
-        public int FoodPatch { get; set; } = -1;
+        public int FoodPatch { get; private set; } = -1;
+        public int StemSide { get; private set; }
+        public bool Descending { get; private set; }
+        public int AttendedId { get; private set; }
+        public Vector3? SupportNormal { get; private set; }
+
+        public void Visit(int patch, SurfaceFood kind, int side)
+        {
+            FoodPatch = patch;
+            Food = kind;
+            StemSide = side;
+        }
+
+        public void Cling(Vector3 normal) => SupportNormal = normal;
+
+        public bool Attend(int aphidId)
+        {
+            if (AttendedId != aphidId) ActionTicks = 0;
+            AttendedId = aphidId;
+            Act(AntAction.Collect);
+            return ActionTicks >= 8;
+        }
+
+        public void LeaveSource(double amount)
+        {
+            AttendedId = 0;
+            if (amount > 0)
+            {
+                Memory = FoodPatch;
+                Receive(Food, amount);
+                Sip();
+            }
+            else MemoryPause = 80;
+            if (SupportNormal.HasValue) Descending = true;
+            else FoodPatch = -1;
+        }
+
+        public void Dismount()
+        {
+            SupportNormal = null;
+            Descending = false;
+            FoodPatch = -1;
+        }
         public SurfaceFood Food { get; set; }
         public double Load { get; private set; }
         public double Energy { get; private set; } = 1;
@@ -57,6 +99,7 @@ namespace Superorganism.Domain
 
         public void Act(AntAction action)
         {
+            if (action != AntAction.Collect) AttendedId = 0;
             ActionTicks = Action == action ? ActionTicks + 1 : 0;
             Action = action;
         }
@@ -68,7 +111,7 @@ namespace Superorganism.Domain
             if (remaining < 0.00001f) return true;
             Vector3 heading = delta / remaining;
             Vector3 eased = Vector3.Lerp(Heading, heading, 0.42f);
-            Heading = eased.LengthSquared() < 0.05f ? heading : Vector3.Normalize(eased);
+            Heading = SupportNormal.HasValue || eased.LengthSquared() < 0.05f ? heading : Vector3.Normalize(eased);
             var step = Math.Min(remaining, distance);
             Position += heading * step;
             Travel += step;

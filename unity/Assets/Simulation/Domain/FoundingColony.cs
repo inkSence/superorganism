@@ -259,8 +259,8 @@ namespace Superorganism.Domain
                 return;
             }
             if (worker.Expansion.Busy) { worker.Expansion.Step(worker, Nest, random); return; }
-            if (worker.Load > 0) { Deliver(worker); return; }
             if (worker.FoodPatch >= 0) { Collect(worker); return; }
+            if (worker.Load > 0) { Deliver(worker); return; }
 
             if (worker.Position.Y <= Nest.Chamber.Y + 0.25f)
             {
@@ -347,44 +347,90 @@ namespace Superorganism.Domain
                 return;
             }
             if (Math.Abs(worker.Position.X - worker.SearchX) < 0.09f || worker.ActionTicks % 58 == 0)
-                worker.SearchX = (float)(random.NextDouble() * 4.35 - 2.05);
+                worker.SearchX = (float)(random.NextDouble() * 5.85 - 2.7);
             Move(worker, new Vector3(worker.SearchX, FoundingNest.Ground, 0.045f * (worker.Id % 4 - 1)));
         }
 
         private bool ChooseFood(ColonyAnt worker, int patch)
         {
             SurfacePatch source = Habitat.Patch(patch);
-            SurfaceFood sugar = source.Nectar > source.Honeydew ? SurfaceFood.Nectar : SurfaceFood.Honeydew;
-            if (worker.Energy > 0.39 && source.Insect > 0.11 &&
-                (source.Available(sugar) < 0.09 || worker.SeekProtein || (worker.Id + Tick / 95) % 5 == 0))
-                worker.Food = SurfaceFood.Insect;
-            else if (source.Available(sugar) > 0.035)
-                worker.Food = sugar;
+            // A worker at the foot cannot know the yield several centimetres above.
+            if (worker.Energy > .39 && source.Insect > .11 &&
+                (worker.SeekProtein || (worker.Id + Tick / 95) % 5 == 0))
+                worker.Visit(patch, SurfaceFood.Insect, 0);
+            else if (source.Moisture > .025)
+                worker.Visit(patch, SurfaceFood.Nectar, (worker.Id + Tick / 170) % 2);
             else return false;
-            worker.FoodPatch = patch;
             return true;
         }
 
         private void Collect(ColonyAnt worker)
         {
-            worker.Act(AntAction.Collect);
-            Vector3 target = Habitat.FoodPosition(worker.FoodPatch, worker.Food);
-            if (worker.Position.Y < 0.07f && target.Y > 0.10f &&
-                Math.Abs(worker.Position.X - target.X) > 0.045f)
+            int index = worker.FoodPatch;
+            var patch = Habitat.Patch(index);
+            var root = SurfaceHabitat.Position(index);
+            double capacity = worker.Size * .34;
+            if (worker.Food == SurfaceFood.Insect)
             {
-                Move(worker, new Vector3(target.X, FoundingNest.Ground, target.Z));
+                if (!Move(worker, root + SurfaceHabitat.InsectOffset)) worker.Act(AntAction.Explore);
+                else if (worker.Attend(0)) worker.LeaveSource(patch.TakeInsect(capacity));
                 return;
             }
-            if (!Move(worker, target) || worker.ActionTicks < 7) return;
-            double collected = Habitat.Patch(worker.FoodPatch).Take(worker.Food, worker.Size * 0.34);
-            if (collected > 0)
+
+            var normal = BroadBean.Flank(worker.StemSide);
+            var foot = root + normal * BroadBean.Radius + Vector3.UnitY * FoundingNest.Ground;
+            if (worker.Descending)
             {
-                worker.Memory = worker.FoodPatch;
-                worker.Receive(worker.Food, collected);
-                worker.Sip();
+                worker.Act(AntAction.Return);
+                if (Move(worker, new Vector3(worker.Position.X, FoundingNest.Ground, worker.Position.Z)))
+                    worker.Dismount();
+                return;
             }
-            else worker.MemoryPause = 80;
-            worker.FoodPatch = -1;
+            if (!worker.SupportNormal.HasValue)
+            {
+                worker.Act(AntAction.Explore);
+                if (Move(worker, foot)) worker.Cling(normal);
+                return;
+            }
+
+            // Inspect the near face only. Never debit a patch-wide sugar pool.
+            float reach = .164f * worker.Size;
+            float mouth = worker.Position.Y + reach;
+            for (int site = worker.StemSide; site < BroadBean.Sites; site += 2)
+            {
+                var aphid = patch.Plant.Resident(site);
+                if (aphid == null || aphid.Honeydew < .035 || aphid.Drop.Y < mouth - .03f ||
+                    aphid.Drop.Y > mouth + .22f) continue;
+                bool occupied = false;
+                foreach (var other in workers)
+                    if (other != worker && other.FoodPatch == index && other.AttendedId == aphid.Id)
+                    {
+                        occupied = true;
+                        break;
+                    }
+                if (occupied) continue;
+                var perch = root + Vector3.Normalize(new Vector3(aphid.Drop.X, 0, aphid.Drop.Z)) * BroadBean.Radius;
+                if (AtSource(worker, perch, aphid.Drop.Y - reach, aphid.Id))
+                {
+                    worker.Food = SurfaceFood.Honeydew;
+                    worker.LeaveSource(aphid.Drink(capacity));
+                }
+                return;
+            }
+
+            // Extrafloral nectar is on the left stipule. Descend an empty shoot too.
+            if (!AtSource(worker, foot, BroadBean.Nectary.Y - reach, 0)) return;
+            worker.LeaveSource(worker.StemSide == 0 ? patch.Plant.DrinkNectar(capacity) : 0);
+        }
+
+        private bool AtSource(ColonyAnt worker, Vector3 foot, float height, int aphidId)
+        {
+            bool there = Move(worker, new Vector3(foot.X, height, foot.Z));
+            Vector3 offset = worker.Position - SurfaceHabitat.Position(worker.FoodPatch);
+            worker.Cling(Vector3.Normalize(new Vector3(offset.X, 0, offset.Z)));
+            if (there) return worker.Attend(aphidId);
+            worker.Act(AntAction.Explore);
+            return false;
         }
 
         private bool Move(ColonyAnt ant, Vector3 target)

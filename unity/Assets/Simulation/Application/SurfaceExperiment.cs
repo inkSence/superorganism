@@ -1,4 +1,5 @@
 using Superorganism.Domain;
+using System.Numerics;
 
 namespace Superorganism.Application
 {
@@ -12,31 +13,46 @@ namespace Superorganism.Application
 
         public int Day => habitat.Day;
         public int PatchCount => habitat.Count;
-        public static System.Numerics.Vector3 PatchPosition(int index) => SurfaceHabitat.Position(index);
-        public static float PlantScale(double size) => SurfaceHabitat.PlantHeight(size);
-        public void AdvanceDay(Weather weather) => habitat.AdvanceDay(weather == Weather.Rain ? 0.57 : 0);
-
-        public PatchView Observe(int index)
+        public const int Sites = BroadBean.Sites;
+        public const float StemRadius = BroadBean.Radius, Millimetre = BroadBean.Millimetre;
+        public static Vector3 PatchPosition(int index) => SurfaceHabitat.Position(index);
+        public static Vector3 Nectary => BroadBean.Nectary;
+        public static Vector3 InsectOffset => SurfaceHabitat.InsectOffset;
+        public static Vector3 ColonyCentre => Vector3.UnitY * (BroadBean.ColonyBase + .49f);
+        public void AdvanceDay(Weather weather) => habitat.AdvanceDay(weather == Weather.Rain ? .57 : 0);
+        public PatchView Observe(int index) => new(habitat.Patch(index));
+        public AphidView? ObserveAphid(int index, int site)
         {
-            SurfacePatch patch = habitat.Patch(index);
-            return new PatchView(patch.Moisture, patch.PlantSize, patch.Aphids, patch.Nectar,
-                patch.Honeydew, patch.Insect);
+            var aphid = habitat.Patch(index).Plant.Resident(site);
+            return aphid == null ? null : new AphidView(aphid);
         }
 
-        public double Take(int index, SurfaceFood kind, double requested) => habitat.Patch(index).Take(kind, requested);
+        internal readonly struct AphidView
+        {
+            public readonly int Id;
+            public readonly float Length, Tilt;
+            public readonly Vector3 Feet, Normal, Drop;
+            public readonly double Honeydew;
+
+            public AphidView(BlackBeanAphid aphid) => (Id, Length, Tilt, Feet, Normal, Drop, Honeydew) =
+                (aphid.Id, aphid.Length, aphid.Tilt, aphid.Feet, aphid.Normal, aphid.Drop, aphid.Honeydew);
+        }
 
         internal readonly struct PatchView
         {
-            public readonly double Moisture, PlantSize, Aphids, Nectar, Honeydew, Insect;
-
-            public PatchView(double moisture, double plantSize, double aphids, double nectar, double honeydew, double insect)
+            public readonly double Moisture, Vigour, Nectar, Honeydew, Insect;
+            public readonly int Aphids;
+            public readonly float Height;
+            public PatchView(SurfacePatch patch)
             {
-                Moisture = moisture;
-                PlantSize = plantSize;
-                Aphids = aphids;
-                Nectar = nectar;
-                Honeydew = honeydew;
-                Insect = insect;
+                Moisture = patch.Moisture;
+                var plant = patch.Plant;
+                Height = plant.Height;
+                Vigour = plant.Vigour;
+                Aphids = plant.AphidCount;
+                Nectar = plant.Nectar;
+                Honeydew = plant.Honeydew;
+                Insect = patch.Insect;
             }
         }
     }

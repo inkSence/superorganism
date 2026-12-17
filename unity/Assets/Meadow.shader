@@ -46,6 +46,11 @@ Shader "Superorganism/Meadow"
                 float2 p = i.coordinates;
                 if (p.y < -0.07) return half4(0.19, 0.105, 0.063, 1);
                 half3 sky = lerp(half3(0.63,0.69,0.51), half3(0.51,0.68,0.72), saturate(p.y * 1.65));
+                // Defocused blades and sunlit gaps far beyond the host stems.
+                float haze = .47 + .18*sin(p.x*1.1 + p.y*.53) + .11*cos(p.x*2.7-p.y*.48)
+                    + .08*sin(p.y*2.6 + sin(p.x*2.5)) + .07*cos(p.x*4.8 + p.y);
+                half3 canopy = lerp(half3(.24,.38,.18),half3(.81,.83,.49),haze);
+                sky = lerp(canopy,sky,smoothstep(1.0,11.0,p.y + 2.4*haze));
                 float ridge = 0.21 + 0.08 * sin(p.x * 2.9) + 0.045 * sin(p.x * 7.6);
                 half3 field = lerp(half3(0.33,0.43,0.28), sky, smoothstep(ridge - 0.12, ridge + 0.12, p.y));
                 field = lerp(field, half3(0.21,0.31,0.16), Grass(p, 18, 19));

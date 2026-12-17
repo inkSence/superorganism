@@ -188,6 +188,8 @@ public sealed class ExcavationReplay : MonoBehaviour
         while (!SplashScreen.isFinished) yield return null;
         yield return new WaitForSecondsRealtime(0.5f);
         yield return SaveCapture(directory, "foundress");
+        live.FocusPlants();
+        yield return SaveCapture(directory, "beans");
         live.FocusQueen();
         yield return SaveCapture(directory, "queen-profile");
         if (!live.AdvanceTo(3000, c => c.Queen().Position.Y < -1f && c.Queen().Soil && !c.Queen().Moving))
@@ -209,6 +211,13 @@ public sealed class ExcavationReplay : MonoBehaviour
             yield break;
         }
         yield return SaveCapture(directory, "first-delivery");
+        if (!live.AdvanceTo(12000, c => c.AttendingMiddlePlant))
+        {
+            Application.Quit(1);
+            yield break;
+        }
+        live.FocusAphids();
+        yield return SaveCapture(directory, "aphids");
         if (!live.AdvanceTo(42000, colony => colony.ExpansionCuts >= 60))
         {
             Application.Quit(1);
@@ -431,7 +440,7 @@ public sealed class ExcavationReplay : MonoBehaviour
     {
         showSurface = show;
         pan = Vector2.zero;
-        sideCamera.orthographicSize = show ? 1.16f : InitialZoom;
+        sideCamera.orthographicSize = show ? 6.35f : InitialZoom;
         PresentWorkers(recording.frames[index], 0);
     }
 

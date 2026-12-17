@@ -6,6 +6,14 @@ Tempo bis 32× steuern denselben festen Takt. **Königin**, **Kammer** und
 **Oberfläche** setzen den Kameraausschnitt. Ziehen und Mausrad bewegen
 die Kamera frei.
 
+**Oberfläche** zeigt die drei jungen Ackerbohnen. **Blattläuse** vergrößert
+die Kolonie am mittleren Stängel. Die Läuse sind schon beim Start
+sichtbar. Lass bei Seed 42 zunächst die Arbeiterinnen schlüpfen.
+Ab etwa Tick 5400 lohnt sich der Wechsel auf 1×. Die Arbeiterinnen
+klettern zu den Läusen und trinken die hellen Tropfen am Hinterleib.
+Der orangefarbene Tropfen weiter oben am Nebenblatt ist Nektar.
+[Maßstab und Biologie](../docs/BIOLOGY.md#ackerbohne-und-schwarze-bohnenlaus-in-unity)
+
 Mit **Neustart** wiederholst du denselben Saatwert und behältst
 Wetter und Temperatur. Über **Seed +1** änderst du den Zufallsstart.
 Vergleiche etwa Trockenheit mit feuchten Tagen oder beobachte nach

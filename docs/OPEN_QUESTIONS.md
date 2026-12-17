@@ -13,8 +13,9 @@ Vorgaben fest.
 
 ## Weitere Spielentscheidungen
 
-- Wie entsteht und regeneriert sich sichtbarer Honigtau an der Futterpflanze,
-  und welche Rolle spielen Blattläuse und Ameisen dabei?
+- Wie stark soll das Betasten einer Laus die Abgabe von Honigtau
+  beeinflussen? Im [Unity-Versuch](BIOLOGY.md#ackerbohne-und-schwarze-bohnenlaus-in-unity)
+  erzeugt jede Laus ihre Portion beim Saugen unabhängig vom Besuch.
 
 - Wie soll eine frei kombinierbare Regel dargestellt und ausgeführt werden,
   falls die drei Verhaltensoptionen für weitere Szenarien zu wenig Ausdruck bieten?

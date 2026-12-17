@@ -1,12 +1,13 @@
 using System;
 using UnityEngine;
 using Superorganism.Application;
-using Superorganism.Domain;
+
 
 internal sealed class SurfaceEcologyView : IDisposable
 {
     private readonly Transform root;
-    private readonly Material leaf, petal, aphid, nectar, honeydew, insect;
+    private readonly Material anatomy, nectar, honeydew, insect;
+    private readonly Mesh aphidMesh;
     private readonly PlantView[] plants;
     private readonly Material soil, section;
     private SurfaceExperiment experiment = new();
@@ -14,24 +15,25 @@ internal sealed class SurfaceEcologyView : IDisposable
 
     public SurfaceEcologyView(Transform parent, Vector3 surface, Material template, Material soil, Material section)
     {
-        Focus = surface + Vector3.up * 0.19f;
+        Focus = surface + Vector3.up * 5.1f;
         this.soil = soil;
         this.section = section;
         root = new GameObject("Surface ecosystem").transform;
         root.SetParent(parent, false);
         root.position = surface;
-        leaf = Tint(template, new Color(0.13f, 0.32f, 0.083f));
-        petal = Tint(template, new Color(0.84f, 0.75f, 0.53f));
-        aphid = Tint(template, new Color(0.48f, 0.59f, 0.18f));
+        anatomy = new Material(Resources.Load<Shader>("Bean"));
+        aphidMesh = new SurfaceAnatomy().Aphid();
         nectar = Tint(template, new Color(0.95f, 0.59f, 0.16f));
         honeydew = Tint(template, new Color(0.55f, 0.73f, 0.71f));
+        honeydew.SetFloat("_Smoothness", .95f);
+        nectar.SetFloat("_Smoothness", .87f);
         insect = Tint(template, new Color(0.20f, 0.12f, 0.085f));
         plants = new PlantView[experiment.PatchCount];
         for (int i = 0; i < plants.Length; i++)
         {
             var position = SurfaceExperiment.PatchPosition(i);
             Vector3 offset = new(position.X, position.Y, position.Z);
-            plants[i] = new PlantView(root, offset, leaf, petal, aphid, nectar, honeydew, insect);
+            plants[i] = new PlantView(this, offset, i);
         }
         Refresh();
     }
@@ -68,7 +70,7 @@ internal sealed class SurfaceEcologyView : IDisposable
         for (int i = 0; i < plants.Length; i++)
         {
             SurfaceExperiment.PatchView patch = experiment.Observe(i);
-            plants[i].Present(patch);
+            plants[i].Present(experiment, patch);
             centres[i] = plants[i].Position.x;
             moisture[i] = (float)patch.Moisture;
         }
@@ -88,73 +90,92 @@ internal sealed class SurfaceEcologyView : IDisposable
         if (GUI.Button(new Rect(x + 238, y + 22, 145, 24), "Versuch zurücksetzen")) Reset();
         var patch = experiment.Observe(1);
         GUI.Label(new Rect(x + 8, y + 47, 378, 20),
-            $"Mittlere Pflanze · Bodenfeuchte {patch.Moisture:P0} · Größe {patch.PlantSize:P0}");
+            $"Mittlere Pflanze · Bodenfeuchte {patch.Moisture:P0} · {patch.Height / SurfaceExperiment.Millimetre / 10:F1} cm");
         GUI.Label(new Rect(x + 8, y + 65, 384, 20),
-            $"Nektar {patch.Nectar:0.0} · Honigtau {patch.Honeydew:0.0} · Insekt {patch.Insect:0.0}");
+            $"{patch.Aphids} Läuse · Honigtau {patch.Honeydew:0.0} · Nektar {patch.Nectar:0.0} · Insekt {patch.Insect:0.0}");
     }
 
     public void Dispose()
     {
         if (root) UnityEngine.Object.Destroy(root.gameObject);
-        foreach (Material material in new[] { leaf, petal, aphid, nectar, honeydew, insect })
+        foreach (Material material in new[] { anatomy, nectar, honeydew, insect })
             UnityEngine.Object.Destroy(material);
     }
 
     private sealed class PlantView
     {
-        private readonly Transform origin, plant, flower, nectar, honeydew, insect;
-        private readonly Transform[] aphids = new Transform[7];
+        private readonly int index;
+        private readonly Transform origin, nectar, insect;
+        private readonly MeshFilter bean;
+        private readonly Transform[] aphids = new Transform[SurfaceExperiment.Sites];
+        private readonly Transform[] drops = new Transform[SurfaceExperiment.Sites];
+        private float height, vigour;
         public Vector3 Position => origin.position;
 
-        public PlantView(Transform parent, Vector3 offset, Material leaf, Material petal,
-            Material aphid, Material nectarMaterial, Material honeydewMaterial, Material insectMaterial)
+        public PlantView(SurfaceEcologyView view, Vector3 offset, int index)
         {
-            origin = new GameObject("Surface patch").transform;
-            origin.SetParent(parent, false);
+            this.index = index;
+            origin = new GameObject("Broad bean " + index).transform;
+            origin.SetParent(view.root, false);
             origin.localPosition = offset;
-            plant = new GameObject("Plant").transform;
-            plant.SetParent(origin, false);
-            Part(plant, "Stem", leaf, new Vector3(0, 0.36f, 0), new Vector3(0.045f, 0.78f, 0.054f), -7);
-            for (int i = 0; i < 5; i++)
-            {
-                float side = i % 2 == 0 ? -1 : 1;
-                Part(plant, "Leaf", leaf, new Vector3(side * 0.10f, 0.15f + i * 0.104f, 0),
-                    new Vector3(0.25f, 0.063f, 0.10f), side * 31);
-            }
-            flower = new GameObject("Flower").transform;
-            flower.SetParent(plant, false);
-            flower.localPosition = new Vector3(0.048f, 0.71f, 0f);
-            for (int i = 0; i < 5; i++)
-            {
-                float angle = i * Mathf.PI * 0.4f;
-                Part(flower, "Petal", petal, new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0) * 0.09f,
-                    new Vector3(0.13f, 0.065f, 0.04f), angle * Mathf.Rad2Deg);
-            }
-            nectar = Part(flower, "Nectar", nectarMaterial, new Vector3(0, 0, -0.035f), Vector3.zero);
-            honeydew = Part(plant, "Honeydew", honeydewMaterial, new Vector3(0.147f, 0.51f, -0.063f), Vector3.zero);
+            bean = MeshPart("Stem and foliage", view.anatomy);
+            nectar = Part(origin, "Extrafloral nectar", view.nectar,
+                Convert(SurfaceExperiment.Nectary) + Vector3.back*.053f, Vector3.zero);
             for (int i = 0; i < aphids.Length; i++)
             {
-                float side = i % 2 == 0 ? 1 : -1;
-                aphids[i] = Part(plant, "Aphid", aphid, new Vector3(side * (0.084f + (i % 3) * 0.021f),
-                    0.26f + 0.04f * i, -0.063f), new Vector3(0.039f, 0.059f, 0.032f), side * 57);
+                var body = MeshPart("Black bean aphid", view.anatomy);
+                body.sharedMesh = view.aphidMesh;
+                aphids[i] = body.transform;
+                drops[i] = Part(origin, "Honeydew", view.honeydew, Vector3.zero, Vector3.zero);
             }
-            insect = Part(origin, "Insect remains", insectMaterial, new Vector3(0.29f, 0.043f, -0.04f), Vector3.zero, 19);
+            insect = Part(origin, "Insect remains", view.insect, Convert(SurfaceExperiment.InsectOffset), Vector3.zero, 19);
         }
 
-        public void Present(SurfaceExperiment.PatchView patch)
+        private MeshFilter MeshPart(string name, Material material)
         {
-            plant.localScale = Vector3.one * SurfaceExperiment.PlantScale(patch.PlantSize);
-            flower.gameObject.SetActive(patch.PlantSize > 0.31);
-            int visibleAphids = Mathf.CeilToInt((float)patch.Aphids * 14);
-            for (int i = 0; i < aphids.Length; i++) aphids[i].gameObject.SetActive(i < visibleAphids);
-            UpdatePortion(nectar, patch.Nectar, new Vector3(0.087f, 0.082f, 0.06f));
-            UpdatePortion(honeydew, patch.Honeydew, new Vector3(0.064f, 0.081f, 0.065f));
-            UpdatePortion(insect, patch.Insect, new Vector3(0.12f, 0.052f, 0.066f));
+            var part = new GameObject(name);
+            part.transform.SetParent(origin, false);
+            part.AddComponent<MeshRenderer>().sharedMaterial = material;
+            return part.AddComponent<MeshFilter>();
+        }
+
+        public void Release() => UnityEngine.Object.Destroy(bean.sharedMesh);
+
+        private static Vector3 Convert(System.Numerics.Vector3 p) => new(p.X,p.Y,p.Z);
+
+        public void Present(SurfaceExperiment surface, SurfaceExperiment.PatchView patch)
+        {
+            if (height != patch.Height || vigour != (float)patch.Vigour)
+            {
+                Release();
+                height = patch.Height;
+                vigour = (float)patch.Vigour;
+                bean.sharedMesh = new SurfaceAnatomy().Bean(index, height, vigour);
+            }
+            for (int i = 0; i < aphids.Length; i++)
+            {
+                var current = surface.ObserveAphid(index, i);
+                aphids[i].gameObject.SetActive(current.HasValue);
+                if (!current.HasValue)
+                {
+                    drops[i].gameObject.SetActive(false);
+                    continue;
+                }
+                var aphid = current.Value;
+                aphids[i].localPosition = Convert(aphid.Feet);
+                aphids[i].localRotation = Quaternion.FromToRotation(Vector3.right, Convert(aphid.Normal))
+                    * Quaternion.AngleAxis(aphid.Tilt * Mathf.Rad2Deg, Vector3.right);
+                aphids[i].localScale = Vector3.one * aphid.Length;
+                drops[i].localPosition = Convert(aphid.Drop);
+                UpdatePortion(drops[i], aphid.Honeydew, Vector3.one * .057f);
+            }
+            UpdatePortion(nectar, patch.Nectar, Vector3.one * .067f);
+            UpdatePortion(insect, patch.Insect, new Vector3(.12f,.052f,.066f));
         }
 
         private static void UpdatePortion(Transform item, double amount, Vector3 fullSize)
         {
-            item.gameObject.SetActive(amount >= 0.015);
+            item.gameObject.SetActive(amount > 0);
             item.localScale = fullSize * Mathf.Pow((float)amount, 1f / 3);
         }
 
@@ -183,14 +204,10 @@ internal sealed class SurfaceEcologyView : IDisposable
         }
         var a = dry.Observe(1);
         var b = wet.Observe(1);
-        if (b.Moisture <= a.Moisture || b.PlantSize <= a.PlantSize || b.Aphids <= a.Aphids ||
+        if (b.Moisture <= a.Moisture || b.Height <= a.Height || b.Aphids <= a.Aphids ||
             b.Nectar <= a.Nectar || b.Honeydew <= a.Honeydew || b.Insect <= 0 ||
             b.Honeydew != duplicate.Observe(1).Honeydew)
             throw new InvalidOperationException("The repeatable surface experiment did not distinguish rain from drought.");
-        double removed = wet.Take(1, SurfaceFood.Honeydew, 100);
-        if (removed != b.Honeydew || wet.Observe(1).Honeydew != 0 ||
-            wet.Take(1, SurfaceFood.Honeydew, -10) != 0)
-            throw new InvalidOperationException("Surface food was not depleted exactly.");
         Debug.Log($"Verified surface experiment day {wet.Day}, moisture {b.Moisture:F2} vs {a.Moisture:F2}.");
     }
 }

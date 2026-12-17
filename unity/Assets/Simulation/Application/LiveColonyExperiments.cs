@@ -9,6 +9,7 @@ namespace Superorganism.Application
         public static string Verify()
         {
             CheckSoil();
+            CheckHost();
             var summaries = new List<string>();
             foreach (int seed in new[] { 17, 42, 73 })
             {
@@ -17,6 +18,8 @@ namespace Superorganism.Application
                 var repeated = new LiveColonySession();
                 repeated.Reset(seed);
                 int sealedAt = 0, hatchAt = 0, openedAt = 0, deliveryAt = 0;
+                var contacts = new HashSet<int>();
+                int honeydewVisits = 0;
                 double foundingReserve = colony.Reserves;
                 Require(colony.WorkerCount == 0 && colony.BroodCount == 0, "Start with queen alone");
                 for (int tick = 1; tick <= 8500; tick++)
@@ -28,6 +31,21 @@ namespace Superorganism.Application
                     Require(colony.Queen().Position == repeated.Queen().Position &&
                         colony.Hatched == repeated.Hatched && colony.Donations == repeated.Donations,
                         "Replay experiment with the same seed");
+                    for (int i = 0; i < colony.WorkerCount; i++)
+                    {
+                        var worker = colony.Worker(i);
+                        if (worker.AttendedId > 0)
+                        {
+                            Require(worker.SupportNormal.HasValue && worker.Action == AntAction.Collect,
+                                "Aphid contact on the stem");
+                            contacts.Add(worker.Id);
+                        }
+                        if (worker.Action != AntAction.Collect || worker.Food != SurfaceFood.Honeydew || worker.Load <= 0)
+                            continue;
+                        Require(worker.ActionTicks >= 8 && contacts.Remove(worker.Id) && worker.Position.Y > 2,
+                            "Honeydew only after a sustained visit");
+                        honeydewVisits++;
+                    }
                     if (colony.Sealed && sealedAt == 0)
                     {
                         sealedAt = tick;
@@ -44,6 +62,7 @@ namespace Superorganism.Application
                         Require(colony.Queen().Position.Y < 0 && colony.Donations == 0, "Claustral phase");
                 }
 
+                Require(honeydewVisits > 0, "Foragers collect individual drops");
                 Require(sealedAt > 0 && hatchAt > sealedAt && openedAt >= hatchAt + 35 &&
                     deliveryAt > openedAt, "Founding milestones in order");
                 Require(colony.Reserves < foundingReserve && colony.QueenAlive &&
@@ -72,7 +91,7 @@ namespace Superorganism.Application
                 CheckBalance(colony);
                 int early = VisitFront(seed, 4, out int late);
                 Require(early > late && VisitFront(seed, 0, out _) == 0, "Space and contact feedback");
-                summaries.Add($"{seed} pile {colony.SoilPile}, cuts per 60 visits {early}/{late}, sealed {sealedAt}, hatch {hatchAt}, opened {openedAt}, fed {deliveryAt}");
+                summaries.Add($"{seed} honeydew pickups {honeydewVisits}, pile {colony.SoilPile}, cuts per 60 visits {early}/{late}, sealed {sealedAt}, hatch {hatchAt}, opened {openedAt}, fed {deliveryAt}");
             }
 
             var warm = new LiveColonySession();
@@ -105,6 +124,31 @@ namespace Superorganism.Application
                 $" | seasonal sugar {warm.DeliveredSugar:F3} vs drought {dry.DeliveredSugar:F3}";
         }
 
+
+        private static void CheckHost()
+        {
+            var surface = new SurfaceHabitat();
+            var host = surface.Patch(1).Plant;
+            var clean = surface.Patch(0).Plant;
+            surface.AdvanceDay(.38);
+            Require(clean.Nectar > 0 && clean.AphidCount == 0 && clean.Honeydew == 0,
+                "No honeydew without aphids");
+            var aphid = host.Resident(0);
+            double available = aphid.Honeydew, total = host.Honeydew, nectar = host.Nectar;
+            Require(available > 0 && aphid.Drink(-1) == 0 && aphid.Drink(double.NaN) == 0 &&
+                aphid.Drink(10) == available && aphid.Drink(10) == 0 &&
+                Math.Abs(host.Honeydew + available - total) < 1e-10 && host.Nectar == nectar,
+                "Only the visited aphid loses its droplet, once");
+            var nymph = host.Resident(3);
+            float initial = nymph.Length;
+            for (int day = 0; day < 14; day++) surface.AdvanceDay(day % 2 == 0 ? .57 : 0);
+            Require(host.Resident(3) == nymph && nymph.Adult && nymph.Length > initial &&
+                nymph.Length >= 1.5f * BroadBean.Millimetre && nymph.Length <= 3 * BroadBean.Millimetre &&
+                host.Height > 100 * BroadBean.Millimetre && aphid.Honeydew > 0 && clean.Honeydew == 0,
+                "Host growth, nymph maturation and renewed secretion");
+            for (int day = 0; day < 18; day++) surface.AdvanceDay(0);
+            Require(host.AphidCount == 0 && host.Honeydew == 0, "Drought removes the colony and its drops");
+        }
 
         // Count actual void samples independently of the domain's transfer counters.
         private static void CheckBalance(LiveColonySession colony)

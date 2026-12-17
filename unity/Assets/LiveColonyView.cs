@@ -86,6 +86,10 @@ internal sealed class LiveColonyView : IDisposable
         FocusNest();
     }
 
+    public void FocusPlants() => Focus(System.Numerics.Vector3.UnitY * 5.2f, 6.35f);
+
+    public void FocusAphids() => Focus(SurfaceExperiment.PatchPosition(1) + SurfaceExperiment.ColonyCentre - System.Numerics.Vector3.UnitY*.22f, 1.03f);
+
     public void FocusQueen() => Focus(colony.Queen().Position, 0.48f);
     public void FocusChamber() => Focus(colony.Chamber, 0.72f);
 
@@ -205,6 +209,11 @@ internal sealed class LiveColonyView : IDisposable
         Vector3 heading = Convert(ant.Heading);
         bool vertical = Mathf.Abs(heading.y) > 0.83f;
         Vector3 normal = vertical ? Vector3.back : Vector3.up;
+        if (ant.SupportNormal.HasValue)
+        {
+            normal = Convert(ant.SupportNormal.Value);
+            heading = ant.Action == AntAction.Return ? Vector3.down : Vector3.up;
+        }
         var pose = new ExcavationReplay.Worker
         {
             heading = new Vector3(heading.x, heading.y, -heading.z),
@@ -215,7 +224,7 @@ internal sealed class LiveColonyView : IDisposable
             {
                 AntAction.Dig or AntAction.Open => "cut",
                 AntAction.Care or AntAction.Donate => "feed",
-                AntAction.Collect => "load",
+                AntAction.Collect => ant.AttendedId > 0 ? "feed" : "load",
                 AntAction.CarrySoil or AntAction.Return => "haul",
                 AntAction.Harden => "harden",
                 AntAction.Lay or AntAction.Rest => "rest",
@@ -227,7 +236,9 @@ internal sealed class LiveColonyView : IDisposable
         Vector3 position = root.position + Convert(ant.Position);
         // In the fine tunnels positions describe the body axis. On the surface they
         // describe the feet. Brace against the indicated face with the jaw tips.
-        if (ant.Contact.HasValue && ant.Id != 1)
+        if (ant.SupportNormal.HasValue)
+            position += normal * (.075f * ant.Size);
+        else if (ant.Contact.HasValue && ant.Id != 1)
             position = root.position + Convert(ant.Contact.Value) - heading * (0.173f * ant.Size);
         else if (!vertical && !ant.Expanding && !ant.Contact.HasValue)
         {
@@ -252,17 +263,18 @@ internal sealed class LiveColonyView : IDisposable
 
         if (Button(16, 60, 75, "Königin")) FocusQueen();
         if (Button(95, 60, 83, "Kammer")) FocusChamber();
-        if (Button(182, 60, 86, "Oberfläche")) Focus(System.Numerics.Vector3.Zero, 1.37f);
+        if (Button(182, 60, 86, "Oberfläche")) FocusPlants();
         if (Button(272, 60, 117, WeatherLabel(colony.Climate)))
             colony.Climate = (Climate)(((int)colony.Climate + 1) % 3);
         if (Button(393, 60, 95, colony.Cool ? "Kühl" : "Temperiert")) colony.Cool = !colony.Cool;
 
+        if (Button(369, 155, 119, "Blattläuse")) FocusAphids();
         string nest = colony.Sealed ? "Verschlossen" : colony.Opened ? "Geöffnet" : "Gründung";
         string queen = colony.QueenAlive ? ActivityLabel(colony.Queen().Action) : "Verendet";
         GUI.Label(new Rect(16, 87, 472, 19), $"{nest} · Königin {queen} · Reserven {colony.Reserves:0.00} · Wasser {colony.Hydration:P0}");
         GUI.Label(new Rect(16, 107, 472, 19), $"Brut {colony.BroodCount} · Arbeiterinnen {colony.WorkerCount} · Futterübergaben {colony.Donations}");
         GUI.Label(new Rect(16, 131, 295, 23), $"Brutpflege durch Königin {colony.QueenFeeds} · Arbeiterinnen {colony.WorkerFeeds}");
-        GUI.Label(new Rect(16, 155, 470, 21), $"Nestausbau {colony.ExpansionCuts} Portionen · Erdhaufen {colony.SoilPile}");
+        GUI.Label(new Rect(16, 155, 350, 21), $"Nestausbau {colony.ExpansionCuts} Portionen · Erdhaufen {colony.SoilPile}");
         if (Button(320, 130, 168, "Arbeiterinnen entfernen"))
         {
             colony.RemoveWorkers();

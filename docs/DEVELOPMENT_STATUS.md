@@ -4,6 +4,27 @@
 
 ### Laufende Kolonie
 
+- **Oberfläche** zeigt die Ackerbohnen, **Blattläuse** die mittlere
+  Pflanze in Nahaufnahme. Im Linux-Player mit Seed 42 erscheinen die
+  ersten Arbeiterinnen ab Tick 5167. Nach der Nestöffnung auf 1×
+  wechseln und das Trinken am Hinterleib beobachten.
+  [Maßstab und Quellen](BIOLOGY.md#ackerbohne-und-schwarze-bohnenlaus-in-unity)
+- `BroadBean` wächst und erzeugt extrafloralen Nektar. Jede
+  `BlackBeanAphid` entwickelt sich und scheidet ihren eigenen Honigtau aus.
+  `SurfaceAnatomy` und `Bean.shader` stellen sie in beiden Modi dar.
+  Die Kameraaufnahmen **beans.png** und **aphids.png** liegen nach
+  `--capture-colony` im gewählten Zielverzeichnis.
+- .NET und Linux-Player mit `--verify-colony` bestanden. Für 17/42/73
+  gab es bis Tick 8500 jeweils 35/27/29 Honigtauaufnahmen mit verbleibender
+  Ladung. Die Tests prüfen unter anderem eine lausfreie Kontrollpflanze,
+  einzelne Entnahmen, Nachwachsen, erneute Sekretion und Dürre.
+  Bei Seed 42 gelangten 3,023 Zuckereinheiten zur Königin, bei
+  Trockenheit 0. Beide Bildserien liefen einschließlich Wetter- und
+  Zoomprüfung. Übersichten und Nahaufnahme beim Trinken visuell geprüft.
+  Die Läuse bleiben ortsfest. Kletterwege und Fußkontakt sind angenähert,
+  mehrere Tiere können sich beim Vorbeilaufen überschneiden. Als Nächstes
+  die Darstellung auf dem iPhone und das Verhalten bei hohem Andrang prüfen.
+
 - Königin und Arbeiterinnen verwenden in Unity eigene Körperprofile nach
   [Lasius niger](BIOLOGY.md#körperform-von-lasius-niger-in-unity).
   **Neustart → Königin** zeigt die Gründerin im Profil. In der
@@ -32,7 +53,7 @@
   Ladungsgrößen, Sperre, Abbruch, Wiederaufnahme und die Materialbilanz.
   Beim Verschluss und bei Tick 18000 vergleichen sie alle Luftproben mit
   der Summe aus abgelegter und getragener Erde. Für die Seeds 17/42/73
-  liegen nach 18000 Ticks 53/42/67 Ladungen auf dem Haufen. Bei vier
+  liegen nach 18000 Ticks 82/73/97 Ladungen auf dem Haufen. Bei vier
   Nachbarinnen wurden in den ersten und letzten 60 von 180 kontrollierten
   Versuchen 35/7, 37/7 und 38/11 Ladungen abgelegt. Ohne Nachbarinnen
   begann kein Ausbau.
@@ -40,7 +61,7 @@
   über `--verify-colony`. Die Bildserie aus `--capture-colony` enthält
   Nahaufnahmen von Schacht und Kammer nach 60 Ausbauportionen
   (`shaft.png` und `passages.png`). Bei Seed 42 zeigt der Seitenschnitt
-  nach 31878 Ticks zwei verschieden lange seitliche Gänge. In der Kammer
+  nach 60 Ausbauportionen zwei verschieden lange seitliche Gänge. In der Kammer
   überlagern sich einzelne Tiere weiterhin. Der Schacht verläuft noch
   weitgehend senkrecht. Für das neue Raster fehlt eine mobile Messung.
 
@@ -49,7 +70,7 @@
   Die Startkamera zeigt den gesamten Schacht. Arbeiterinnen entscheiden
   über Eiweißbedarf in der Kammer. Der Isolationstest entfernt auch
   nachschlüpfende Tiere. Im C#-Test erreichten die Seeds 17, 42 und 73
-  die erste Übergabe zwischen Tick 5415 und 5475.
+  die erste Übergabe zwischen Tick 5530 und 5586.
   [Maßstab und Annahmen](BIOLOGY.md)
 
 - Der Unity-Linux-Player startet mit einer Königin und einem

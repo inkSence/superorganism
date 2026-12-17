@@ -93,14 +93,55 @@ Spielabstraktionen.
 [Insekten als Nahrung bei L. niger](https://pmc.ncbi.nlm.nih.gov/articles/PMC2773997/#s3) ·
 [Nahrungstyp und Brutbedarf bei L. niger](https://academic.oup.com/beheco/article-abstract/13/6/776/196385)
 
-Der Unity-Oberflächenversuch führt Bodenfeuchte, Pflanzengröße und
-Blattlausbesatz je Standort. Die Pflanzen liefern bei ausreichender Größe
-und Feuchte Nektar. Blattlausbesatz auf vitalen Pflanzen liefert Honigtau.
-Abgelagerte Insektenreste sind eine separate, mit der Zeit abnehmende Quelle.
-Die Tagesraten, der Feuchtebereich, die periodischen Insektenreste und die
-Abbildung sichtbarer Läuse aus einer relativen Besatzgröße sind
-Spielapproximationen. Die Versorgung der aufgezeichneten Arbeiterinnen
-bleibt vom Wetterversuch getrennt.
+### Ackerbohne und Schwarze Bohnenlaus in Unity
+
+**Empirischer Bezug.** Die Kombination aus *Vicia faba*, *Aphis fabae*
+und *Lasius niger* ist in einem
+[Versuch zur Betreuung der Läuse](https://doi.org/10.1007/s00442-013-2659-y)
+belegt. Die Versuchspflanzen maßen 13,5 ± 1,8 cm. Das ist eine Referenz
+für Jungpflanzen. [Collingwood](https://zenodo.org/records/6283850) gibt
+3,5–5 mm für Arbeiterinnen und 8–9 mm für Königinnen an. Ungeflügelte
+adulte [Schwarze Bohnenläuse](https://ahdb.org.uk/knowledge-library/management-of-the-black-bean-aphid-in-field-beans-and-sugar-beet)
+messen 1,5–3 mm. Bei 4 mm pro Arbeiterin entspricht die mittlere
+Versuchspflanze etwa 34 Körperlängen, eine 2 mm lange Laus einer halben.
+
+**Form und Nahrungsquellen.** Die [RHS](https://www.rhs.org.uk/plants/105463/vicia-faba/details)
+und das [USDA-Pflanzenporträt](https://www.midwestcovercrops.org/wp-content/uploads/2020/07/NRCS_2020_Fava-Bean-Vicia-faba-Plant-Guide.pdf)
+dienen als Vorlagen für den kantigen Stängel, paarige Fiederblättchen
+und das dunkle extraflorale Nektarium am Nebenblatt. Die Läuse haben
+einen gewölbten, dunkeloliven Körper, sechs Beine, kurze Fühler,
+helle Wachsflecken und zwei dunkle Hinterleibsröhren
+([INRAE](https://eng-encyclopedie-pucerons.hub.inrae.fr/species/aphids/aphis/a.-fabae)).
+[Honigtau tritt am After aus](https://eng-encyclopedie-pucerons.hub.inrae.fr/aphids-and-their-environment/aphids-and-diptera-cleptotrophobiosis).
+Der Tropfen sitzt deshalb hinten zwischen den Röhren. Die Modelle
+sind eigene prozedurale Geometrie.
+
+**Im Modell.** Ein Millimeter entspricht 0,075 Welteinheiten.
+`BroadBean` wächst an der Spitze je nach Bodenfeuchte und Befall
+bis zu einer Stängelhöhe von 122, 135 oder 148 mm. Die linke Pflanze
+beginnt ohne Läuse und bleibt als Vergleich frei von Honigtau.
+Jede `BlackBeanAphid` hat eine auf der Pflanze eindeutige Identität,
+einen Sitzplatz, ein Entwicklungsalter und eine endliche Honigtaumenge.
+Nymphen wachsen von 0,85 mm auf 1,9–2,38 mm. Erwachsene können
+Jungtiere hervorbringen. Bei anhaltender Trockenheit fallen erst
+Sekretion und dann die Läuse selbst aus. Der angezeigte Gesamtvorrat
+ist die Summe der einzelnen Tropfen. Nektar stammt aus der Pflanze.
+
+Arbeiterinnen untersuchen auf dem Weg nach oben ihre Stängelseite.
+Bei einem erreichbaren, freien Tropfen halten sie an und nehmen nach
+mehreren Kontaktticks höchstens ihre freie Sammelportion auf. Sie
+steigen auch nach einem erfolglosen Besuch wieder ab. Insektenreste
+bleiben eine eigene Eiweißquelle am Boden.
+
+**Spielannahmen.** Wachstums- und Sekretionsraten, Haltbarkeit, zehn
+mögliche Saugstellen, ein zugängliches Nektarium und die zwei
+Kletterseiten sind Vereinfachungen. Ein sichtbarer Tropfen fasst
+eine Spielportion zusammen. Das Betasten löst keine zusätzliche
+Sekretion aus. Schutz vor Feinden, Wirtswechsel und geflügelte Tiere
+sind offen. Das Wetterexperiment der Grabaufnahme beeinflusst die
+aufgezeichneten Ameisen weiterhin nicht.
+
+### Gründung und Maßstab in Unity
 
 Für die Unity-Gründung setzen wir 8,5 mm Körperlänge an. Die
 [Bestimmungskarte des BUND](https://streuobstwiesen-buendnis-niedersachsen.de/documents/10133/86113/BUND_Bestimmungskarten_Tiere_klein.pdf#page=68)
