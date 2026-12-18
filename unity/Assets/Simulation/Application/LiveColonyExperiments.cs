@@ -8,6 +8,8 @@ namespace Superorganism.Application
     {
         public static string Verify()
         {
+            CheckSharing();
+            CheckTrail();
             CheckSoil();
             CheckHost();
             CheckRoots();
@@ -90,17 +92,33 @@ namespace Superorganism.Application
                 }
                 Require(digging && hauling && masses.Count > 1 && colony.SoilPile > before, "Worker excavation and deposition");
                 CheckBalance(colony);
+                int resting = 0;
                 for (int tick = 18001; tick <= 36000; tick++)
                 {
                     colony.Step();
                     Require(colony.MaterialBalanced, "Late excavation soil mass");
+                    if (tick % 20 != 0) continue;
+                    for (int i = 0; i < colony.WorkerCount; i++)
+                    {
+                        var ant = colony.Worker(i);
+                        if (ant.Action == AntAction.Rest && Math.Abs(ant.Position.X - colony.Chamber.X) > .52f)
+                        {
+                            int x = LiveColonySession.SoilWidth / 2 + (int)Math.Round(ant.Position.X / LiveColonySession.SoilSpacing);
+                            int y = (int)(-ant.Position.Y / LiveColonySession.SoilSpacing);
+                            Require(colony.IsAir(x, y, FoundingNest.Slice), "Rest in an excavated cavity");
+                            resting++;
+                        }
+                    }
                 }
                 CheckBalance(colony);
+                Require(resting > 0 && colony.QueenAlive, "Occupied side passages and surviving queen");
+                Require(colony.WorkerExchanges > 0 && colony.SharedSugar > 0 && colony.TrailChoices > 0,
+                    "Local exchanges and recruitment");
                 int left = SideChamberDiameter(colony, -1), right = SideChamberDiameter(colony, 1);
                 Require(Math.Max(left, right) >= 27, "A distinct chamber beyond a narrow passage");
                 int early = VisitFront(seed, 4, out int late);
                 Require(early > late && VisitFront(seed, 0, out _) == 0, "Space and contact feedback");
-                summaries.Add($"{seed} honeydew pickups {honeydewVisits}, pile {colony.SoilPile}, side diameters {left}/{right} samples, cuts per 60 visits {early}/{late}, sealed {sealedAt}, hatch {hatchAt}, opened {openedAt}, fed {deliveryAt}");
+                summaries.Add($"{seed} shares {colony.WorkerExchanges}, cues {colony.TrailChoices}, resting samples {resting}, honeydew pickups {honeydewVisits}, pile {colony.SoilPile}, side diameters {left}/{right} samples, cuts per 60 visits {early}/{late}, sealed {sealedAt}, hatch {hatchAt}, opened {openedAt}, fed {deliveryAt}");
             }
 
             var warm = new LiveColonySession();
@@ -174,6 +192,46 @@ namespace Superorganism.Application
                         return false;
                 return true;
             }
+        }
+
+        private static void CheckSharing()
+        {
+            var donor = new ColonyAnt(2, System.Numerics.Vector3.UnitY * .33f, 1);
+            var recipient = new ColonyAnt(3, System.Numerics.Vector3.Zero, 1);
+            for (int i = 0; i < 100; i++) { donor.Metabolize(); recipient.Metabolize(); }
+            recipient.Act(AntAction.Explore);
+            donor.Receive(SurfaceFood.Nectar, .25);
+            Require(!donor.OfferTo(recipient), "A satiated worker declines");
+            for (int i = 0; i < 12; i++) recipient.PayForDigging(1);
+            Require(donor.OfferTo(recipient), "Hungry nestmate accepts");
+            donor.EndExchange();
+            Require(recipient.Partner == null && donor.Load == .25, "No debit on interruption");
+            for (int i = 0; i < 100; i++) donor.Metabolize();
+            recipient.Act(AntAction.Explore);
+            Require(donor.OfferTo(recipient), "Contact resumes");
+            double prior = recipient.Energy;
+            for (int i = 0; i < 8; i++)
+            {
+                Require(donor.Share() == 0, "Sustained contact required");
+                donor.Metabolize();
+            }
+            double dose = donor.Share();
+            Require(dose > 0 && Math.Abs(recipient.Energy - prior - .8 * dose) < 1e-10 &&
+                donor.Load + dose == .25 && donor.Share() == 0 && recipient.Partner == null,
+                "Sugar can be spent only once");
+        }
+
+        private static void CheckTrail()
+        {
+            var light = new ForagingTrail();
+            var busy = new ForagingTrail();
+            light.Mark(0, 100, .25, 0);
+            busy.Mark(0, 100, .25, 3);
+            Require(light.Sample(0, 100) > busy.Sample(0, 100) && light.Sample(.5f, 100) == 0,
+                "Crowding limits local trail reinforcement");
+            for (int i = 0; i < 50; i++) light.Mark(0, 100, .25, 0);
+            Require(light.Sample(0, 100) <= 1 && light.Sample(0, 100) > light.Sample(0, 200) &&
+                light.Sample(0, 700) == 0, "Trail saturation and decay");
         }
 
         private static void CheckRoots()

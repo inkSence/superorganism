@@ -15,6 +15,8 @@ namespace Superorganism.Domain
         private double hydration = 0.82;
         public ColonyAnt Queen { get; } = new(1, new Vector3(-0.88f, FoundingNest.Ground, 0), 1.65f);
         public FoundingNest Nest { get; } = new();
+        public ForagingTrail Trail { get; } = new();
+        public int TrailChoices { get; private set; }
         public SurfaceHabitat Habitat { get; } = new();
         public IReadOnlyList<Brood> Brood => brood;
         public IReadOnlyList<ColonyAnt> Workers => workers;
@@ -23,6 +25,8 @@ namespace Superorganism.Domain
         public int LostBrood { get; private set; }
         public int QueenFeeds { get; private set; }
         public int WorkerFeeds { get; private set; }
+        public int WorkerExchanges { get; private set; }
+        public double SharedSugar { get; private set; }
         public int Donations { get; private set; }
         public double DeliveredSugar { get; private set; }
         public double DeliveredProtein { get; private set; }
@@ -81,13 +85,14 @@ namespace Superorganism.Domain
             for (int i = workers.Count - 1; i >= 0; i--)
             {
                 var worker = workers[i];
-                worker.BeginStep();
                 worker.Metabolize();
+                worker.BeginStep();
                 if (worker.Energy <= 0)
                 {
                     if (carrier == worker.Id) { Nest.Deposit(); carrier = 0; }
                     worker.Expansion.Interrupt(Nest, worker.Position);
                     if (opener == worker.Id) opener = 0;
+                    worker.EndExchange();
                     workers.RemoveAt(i);
                     continue;
                 }
@@ -258,6 +263,13 @@ namespace Superorganism.Domain
                 }
                 return;
             }
+            if (worker.Partner != null)
+            {
+                double shared = worker.Share();
+                if (shared > 0) { SharedSugar += shared; WorkerExchanges++; }
+                return;
+            }
+            if (worker.VisitChamber.Busy) { worker.VisitChamber.Step(worker, Nest, workers); return; }
             if (worker.Expansion.Busy) { worker.Expansion.Step(worker, Nest, random); return; }
             if (worker.FoodPatch >= 0) { Collect(worker); return; }
             if (worker.Load > 0) { Deliver(worker); return; }
@@ -290,6 +302,12 @@ namespace Superorganism.Domain
                     worker.Expansion.Consider(worker, Nest, neighbours, random);
                     if (worker.Expansion.Busy) return;
                 }
+                if (!worker.SeekProtein && worker.CanRest && worker.Age % 5 == 0 &&
+                    random.NextDouble() < (worker.Age < 800 ? .58 : .25))
+                {
+                    worker.SeekRest(Nest, random);
+                    return;
+                }
             }
 
             Explore(worker);
@@ -297,16 +315,34 @@ namespace Superorganism.Domain
 
         private void Deliver(ColonyAnt worker)
         {
+            if (worker.CanOffer && worker.Position.Y < -.12f && worker.Position.Y > Nest.Nursery.Centre.Y + .25f)
+                foreach (var other in workers)
+                    if (worker.OfferTo(other)) return;
+
+            if (worker.Sugary && worker.Position.Y > 0 && worker.Position.Y <= FoundingNest.Ground + .001f)
+            {
+                int contacts = 0;
+                foreach (var other in workers)
+                    if (other != worker && Vector3.DistanceSquared(worker.Position, other.Position) < .07f)
+                        contacts++;
+                Trail.Mark(worker.Position.X, Tick, worker.Load, contacts);
+            }
+
             // Give at physical contact. The transfer needs a sustained encounter.
             Vector3 meeting = Queen.Position + new Vector3(worker.Id % 2 == 0 ? 0.12f : -0.12f, 0, 0.03f);
-            if (!QueenAlive || !Move(worker, meeting)) { worker.Act(AntAction.Return); return; }
+            if (!Move(worker, meeting)) { worker.Act(AntAction.Return); return; }
             worker.Act(AntAction.Donate);
             worker.Face(Queen.Position);
             if (worker.ActionTicks == 8 && Queen.Action == AntAction.Rest) Queen.Face(worker.Position);
             if (worker.ActionTicks < 8 || worker.ActionTicks % 8 != 0) return;
-            worker.Sip();
+            worker.Sip(.46);
             double capacity = worker.Food == SurfaceFood.Insect ? 1.85 - protein : (1.35 - energy) / 0.8;
-            if (capacity < Math.Min(worker.Load, 0.034)) return;
+            if (!QueenAlive || capacity < Math.Min(worker.Load, 0.034))
+            {
+                worker.Sip(.82);
+                if (worker.Load > 0) worker.SeekRest(Nest, random);
+                return;
+            }
             double accepted = worker.Give(capacity);
             if (accepted <= 0) return;
             if (worker.Food == SurfaceFood.Insect)
@@ -325,23 +361,40 @@ namespace Superorganism.Domain
         private void Explore(ColonyAnt worker)
         {
             worker.Act(AntAction.Explore);
-            if (worker.Position.Y < -0.002f) { Move(worker, Nest.Mouth); return; }
+            if (worker.Position.Y < -0.002f)
+            {
+                worker.LeavingNest = Move(worker, Nest.Mouth);
+                return;
+            }
             if (worker.Position.Y > 0.09f)
             {
                 Move(worker, new Vector3(worker.Position.X, FoundingNest.Ground, worker.Position.Z));
                 return;
             }
-            if (worker.MemoryPause > 0) worker.MemoryPause--;
-            bool revisiting = worker.Memory >= 0 && worker.MemoryPause == 0;
+            bool revisiting = worker.Memory >= 0 && !worker.Avoids(worker.Memory);
+            if (worker.LeavingNest)
+            {
+                worker.LeavingNest = false;
+                if (!revisiting)
+                {
+                    int direction = Trail.Direction(worker.Position.X, Tick, random);
+                    if (direction != 0)
+                    {
+                        worker.SearchX = worker.Position.X + direction * 2.5f;
+                        TrailChoices++;
+                    }
+                }
+            }
             float stimulus = worker.Energy < 0.48 ? 1f : 0.62f;
             for (int i = 0; i < Habitat.Count; i++)
             {
                 if (Vector3.DistanceSquared(worker.Position, SurfaceHabitat.Position(i)) > stimulus * stimulus * 0.32f)
                     continue;
+                if (worker.Avoids(i)) continue;
                 if (ChooseFood(worker, i)) return;
-                if (i == worker.Memory) worker.MemoryPause = 80;
+                worker.AvoidEmptyPatch(i);
             }
-            if (revisiting && worker.MemoryPause == 0)
+            if (revisiting && !worker.Avoids(worker.Memory))
             {
                 Move(worker, SurfaceHabitat.Position(worker.Memory) + Vector3.UnitY * FoundingNest.Ground);
                 return;

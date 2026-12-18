@@ -92,7 +92,7 @@ namespace Superorganism.Domain
 
             // Steer between the walls rather than shaving off every bend.
             var ahead = new Cell(here.X + side * 4, here.Layer);
-            int above = Clearance(nest, ahead, -1), below = Clearance(nest, ahead, 1);
+            int above = nest.Clearance(ahead, -1), below = nest.Clearance(ahead, 1);
             int width = above + below + 1;
             if (TurnsAside(width, ant.Id, random))
             {
@@ -135,7 +135,7 @@ namespace Superorganism.Domain
 
         private static int ChooseWall(FoundingNest nest, Cell here, Random random)
         {
-            int up = Clearance(nest, here, -1), down = Clearance(nest, here, 1);
+            int up = nest.Clearance(here, -1), down = nest.Clearance(here, 1);
             int direction = random.Next(2) == 0 ? 1 : -1;
             if (up + down >= 36 || (up > WallReach && down > WallReach)) return 0;
             if (up > WallReach) return 1;
@@ -143,17 +143,9 @@ namespace Superorganism.Domain
             return direction;
         }
 
-        // A negative clearance means the first sample ahead is already solid.
-        private static int Clearance(FoundingNest nest, Cell centre, int direction)
-        {
-            int free = 0;
-            while (free < 26 && nest.IsOpen(new Cell(centre.X, centre.Layer + direction * free))) free++;
-            return free - 1;
-        }
-
         private bool ProbeWall(ColonyAnt ant, FoundingNest nest, Random random, Cell here)
         {
-            if (Clearance(nest, here, wall) > 20) return false;
+            if (nest.Clearance(here, wall) > 20) return false;
             var next = new Cell(here.X + random.Next(-2, 3), here.Layer + wall * 5);
             if (SoilFace.Passage(nest, here, next, radius))
             {

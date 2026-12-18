@@ -6,6 +6,17 @@ internal sealed class ReplayAnt
 {
     public GameObject Root { get; }
     private readonly Transform head;
+    private readonly MeshRenderer trunk;
+    private readonly MaterialPropertyBlock crop = new();
+    private float fullness;
+    public void ShowCrop(float amount)
+    {
+        if (fullness == amount || queen) return;
+        fullness = amount;
+        crop.SetFloat("_Crop", amount);
+        trunk.SetPropertyBlock(crop);
+    }
+
     private readonly Transform[] legs = new Transform[18];
     private readonly Transform[] antennae = new Transform[4];
     private readonly Transform[] mandibles = new Transform[4];
@@ -32,7 +43,7 @@ internal sealed class ReplayAnt
         Root = new GameObject(queen ? "Dealate queen" : "Worker");
         var body = Root.transform;
         body.SetParent(parent, false);
-        Anatomy(body, queen ? Shape.Queen : Shape.Worker, shell);
+        trunk = Anatomy(body, queen ? Shape.Queen : Shape.Worker, shell).GetComponent<MeshRenderer>();
         head = Anatomy(body, queen ? Shape.QueenHead : Shape.WorkerHead, shell);
         head.localPosition = new Vector3(0, 0, queen ? 0.102f : 0.098f);
         if (queen) head.localScale = new Vector3(.84f, .86f, .86f);

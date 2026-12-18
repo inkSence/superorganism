@@ -3,12 +3,62 @@ using System.Numerics;
 
 namespace Superorganism.Domain
 {
-    internal enum AntAction { SearchSite, Dig, CarrySoil, Seal, Lay, Care, Rest, Harden, Open, Explore, Collect, Return, Donate }
+    internal enum AntAction { SearchSite, Dig, CarrySoil, Seal, Lay, Care, Rest, Harden, Open, Explore, Collect, Return, Donate, Share }
 
     internal sealed class ColonyAnt
     {
         public int Id { get; }
         public NestExpansion Expansion { get; } = new();
+        public ChamberVisit VisitChamber { get; } = new();
+        private int nextRest;
+        public bool CanRest => Energy > .42 && Age >= nextRest;
+        public void SeekRest(FoundingNest nest, Random random)
+        {
+            nextRest = Age + 600;
+            VisitChamber.Start(this, nest, random);
+        }
+
+        public ColonyAnt Partner { get; private set; }
+        private int exchangeEnds, lastExchange;
+        public bool Sugary => Load > 0 && Food != SurfaceFood.Insect;
+        public bool CanOffer => Sugary && Load > .065 && Energy > .30 && Age - lastExchange >= 90;
+
+        public bool OfferTo(ColonyAnt hungry)
+        {
+            if (!CanOffer || Partner != null || hungry.Partner != null || hungry.Energy >= .73 ||
+                !hungry.Active || hungry.Load > 0 || hungry.Action != AntAction.Explore ||
+                hungry.FoodPatch >= 0 || hungry.Expansion.Busy || hungry.VisitChamber.Busy) return false;
+            var gap = Position - hungry.Position;
+            float reach = .164f * (Size + hungry.Size);
+            if (gap.Y <= 0 || Math.Abs(gap.Length() - reach) > .046f) return false;
+            Partner = hungry;
+            hungry.Partner = this;
+            exchangeEnds = Age + 8;
+            lastExchange = Age;
+            Heading = -Vector3.Normalize(gap);
+            hungry.Heading = -Heading;
+            Act(AntAction.Share);
+            hungry.Act(AntAction.Share);
+            return true;
+        }
+
+        public double Share()
+        {
+            Act(AntAction.Share);
+            if (!Sugary || Partner == null || Age < exchangeEnds) return 0;
+            double dose = Give(Math.Min(Load * .46, (.85 - Partner.Energy) / .8));
+            Partner.Energy += dose * .8;
+            EndExchange();
+            return dose;
+        }
+
+        public void EndExchange()
+        {
+            if (Partner == null) return;
+            Partner.Partner = null;
+            Partner = null;
+        }
+
         public Vector3? Contact { get; private set; }
 
         public void FaceSoil(Vector3 target)
@@ -58,9 +108,9 @@ namespace Superorganism.Domain
             {
                 Memory = FoodPatch;
                 Receive(Food, amount);
-                Sip();
+                Sip(.46);
             }
-            else MemoryPause = 80;
+            else AvoidEmptyPatch(FoodPatch);
             if (SupportNormal.HasValue) Descending = true;
             else FoodPatch = -1;
         }
@@ -86,7 +136,15 @@ namespace Superorganism.Domain
         }
         public bool Active => Age >= 36;
         public int Memory { get; set; } = -1;
-        public int MemoryPause { get; set; }
+        private int emptyPatch = -1, avoidUntil;
+        public bool Avoids(int patch) => patch == emptyPatch && Age < avoidUntil;
+        public bool LeavingNest { get; set; }
+        public void AvoidEmptyPatch(int patch)
+        {
+            emptyPatch = patch;
+            avoidUntil = Age + 280;
+            SearchX = Position.X < 0 ? 2.8f : -2.2f;
+        }
         public float SearchX { get; set; }
         public bool SeekProtein { get; set; }
         public double NursingThreshold => 0.26 + (Id % 5) * 0.10;
@@ -119,7 +177,13 @@ namespace Superorganism.Domain
             return remaining <= distance;
         }
 
-        public void Metabolize() { Age++; Energy = Math.Max(0, Energy - 0.00017); }
+        public void Metabolize()
+        {
+            Age++;
+            double cost = Action == AntAction.Rest || Action == AntAction.Harden ? .000032 :
+                Moving ? .000112 : .000064;
+            Energy = Math.Max(0, Energy - cost);
+        }
         public void Receive(SurfaceFood kind, double amount) { Food = kind; Load = amount; }
         public double Give(double capacity)
         {
@@ -127,10 +191,10 @@ namespace Superorganism.Domain
             Load -= amount;
             return amount;
         }
-        public void Sip()
+        public void Sip(double target)
         {
             if (Food == SurfaceFood.Insect || Load <= 0) return;
-            double amount = Math.Min(Load, Math.Max(0, (0.72 - Energy) / 0.8));
+            double amount = Math.Min(Load, Math.Max(0, (target - Energy) / 0.8));
             Energy += amount * 0.8;
             Load -= amount;
         }

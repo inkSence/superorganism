@@ -11,6 +11,9 @@ internal sealed class LiveColonyView : IDisposable
     private readonly Camera camera;
     private readonly Material shell, joints, soilLoad, queenShell, youngShell, broodMaterial;
     private readonly Material[] foodMaterials;
+    private readonly Mesh[] broodShapes = { BroodAnatomy.Build(BroodStage.Egg),
+        BroodAnatomy.Build(BroodStage.Larva), BroodAnatomy.Build(BroodStage.Pupa) };
+    private bool showTrail;
     private readonly SurfaceEcologyView ecology;
     private readonly LiveNestMesh soil;
     private readonly LiveColonySession colony = new();
@@ -27,7 +30,7 @@ internal sealed class LiveColonyView : IDisposable
     private bool running, watchingRoots, watchingGalleries;
     private Vector3 trackedFrame;
     private float trackedZoom;
-    public const float PanelHeight = 188;
+    public const float PanelHeight = 214;
     public const float PanelWidth = 504;
 
     public LiveColonyView(Transform parent, Camera camera, Vector3 origin,
@@ -42,7 +45,7 @@ internal sealed class LiveColonyView : IDisposable
         root.position = origin;
         queenShell = Tint(shell, new Color(0.154f, 0.132f, 0.124f));
         youngShell = Tint(shell, new Color(0.65f, 0.43f, 0.25f));
-        broodMaterial = Tint(joints, new Color(0.84f, 0.75f, 0.60f));
+        broodMaterial = new Material(Resources.Load<Shader>("Brood"));
         foodMaterials = new[]
         {
             Tint(joints, new Color(0.94f, 0.57f, 0.13f)),
@@ -188,14 +191,16 @@ internal sealed class LiveColonyView : IDisposable
                 body = ReplayAnt.Part(root, "Brood " + young.Id, broodMaterial);
                 brood.Add(young.Id, body);
             }
-            float size = young.Stage switch
+            float length = SurfaceExperiment.Millimetre * (young.Stage switch
             {
-                BroodStage.Egg => 0.025f,
-                BroodStage.Larva => 0.035f + young.Progress * 0.016f,
-                _ => 0.067f
-            };
-            body.localPosition = Convert(young.Position) + Vector3.up * size * 0.51f;
-            body.localScale = new Vector3(size * 1.69f, size, size * 0.88f);
+                BroodStage.Egg => .56f,
+                BroodStage.Larva => .66f + 1.94f * young.Progress,
+                _ => 2.4f + .62f * Mathf.Clamp01((float)young.Nutrition / .5f)
+            });
+            body.GetComponent<MeshFilter>().sharedMesh = broodShapes[(int)young.Stage];
+            body.localPosition = Convert(young.Position);
+            body.localRotation = Quaternion.Euler(0, 29 * Mathf.Sin(young.Id * 13), 0);
+            body.localScale = Vector3.one * length;
         }
         expired.Clear();
         foreach (var item in brood)
@@ -275,7 +280,7 @@ internal sealed class LiveColonyView : IDisposable
             activity = ant.Contact.HasValue ? "cut" : ant.Moving ? ant.Soil || ant.Load > 0 ? "haul" : "walk" : ant.Action switch
             {
                 AntAction.Dig or AntAction.Open => "cut",
-                AntAction.Care or AntAction.Donate => "feed",
+                AntAction.Care or AntAction.Donate or AntAction.Share => "feed",
                 AntAction.Collect => ant.AttendedId > 0 ? "feed" : "load",
                 AntAction.CarrySoil or AntAction.Return => "haul",
                 AntAction.Harden => "harden",
@@ -292,20 +297,38 @@ internal sealed class LiveColonyView : IDisposable
             position += normal * (.075f * ant.Size);
         else if (ant.Contact.HasValue && ant.Id != 1)
             position = root.position + Convert(ant.Contact.Value) - heading * (0.173f * ant.Size);
-        else if (!vertical && !ant.Expanding && !ant.Contact.HasValue)
+        else if (!vertical && !ant.InPassage && !ant.Contact.HasValue)
         {
             // The walking plane is slightly above the irregular turf mesh.
             float clearance = ant.Position.Y >= 0 && ant.Position.Y <= LiveColonySession.SoilSpacing
                 ? Mathf.Max(0, ant.Position.Y - 0.003f) : 0;
             position += normal * (0.075f * ant.Size - clearance);
         }
+        bool liquid = ant.Food != SurfaceFood.Insect && ant.Load > 0;
+        model.ShowCrop(liquid ? Mathf.Clamp01((float)ant.Load / (.34f * ant.Size)) : 0);
+        bool showDrop = !liquid || ant.Action is AntAction.Return or AntAction.Collect or AntAction.Share or AntAction.Donate;
         Material cargo = ant.Soil ? soilLoad : foodMaterials[(int)ant.Food];
-        model.Present(pose, pose, 0, position, 0.075f * ant.Size, (float)ant.Load, cargo, 140f);
+        model.Present(pose, pose, 0, position, 0.075f * ant.Size, showDrop ? (float)ant.Load : 0, cargo, 140f);
     }
 
     public void DrawControls(Action returnToReplay)
     {
-        GUI.Box(new Rect(8, 8, 488, 180), $"Kolonie live · Tick {colony.Tick} · Saatwert {colony.Seed}");
+        if (showTrail && Event.current.type == EventType.Repaint)
+        {
+            Color prior = GUI.color;
+            float width = LiveColonySession.TrailSpacing * camera.pixelHeight / (2 * camera.orthographicSize);
+            for (int i = 0; i < LiveColonySession.TrailSamples; i++)
+            {
+                float amount = colony.TrailAt(i);
+                if (amount <= 0) continue;
+                float x = (i - LiveColonySession.TrailSamples / 2) * LiveColonySession.TrailSpacing;
+                Vector3 p = camera.WorldToScreenPoint(root.position + Vector3.right * x);
+                GUI.color = new Color(.35f, 1, .77f, .8f * Mathf.Sqrt(amount));
+                GUI.DrawTexture(new Rect(p.x - width * .5f, Screen.height - p.y, width, 2 + 5 * amount), Texture2D.whiteTexture);
+            }
+            GUI.color = prior;
+        }
+        GUI.Box(new Rect(8, 8, 488, 206), $"Kolonie live · Tick {colony.Tick} · Saatwert {colony.Seed}");
         if (Button(16, 33, 75, running ? "Pause" : "Start")) running = !running;
         if (Button(95, 33, 83, "Einzeltick")) { running = false; colony.Step(); Present(); }
         if (Button(182, 33, 58, speed + "×")) speed = speed >= 32 ? 1 : speed * (speed < 4 ? 4 : 2);
@@ -328,6 +351,8 @@ internal sealed class LiveColonyView : IDisposable
             GUI.Label(new Rect(20, Screen.height - 38, 315, 23),
                 $"Spross {plant.Height / cm:F1} cm   ·   Wurzeltiefe {plant.RootDepth / cm:F1} cm");
         }
+        GUI.Label(new Rect(16, 181, 290, 21), $"Austausch unter Arbeiterinnen {colony.WorkerExchanges}");
+        if (Button(320, 181, 168, showTrail ? "Duftspur ausblenden" : "Duftspur zeigen")) showTrail = !showTrail;
         if (Button(236, 155, 81, "Nestbau")) FocusGalleries();
         if (Button(321, 155, 83, "Wurzeln")) FocusRoots();
         if (Button(408, 155, 80, "Blattläuse")) FocusAphids();
@@ -370,6 +395,7 @@ internal sealed class LiveColonyView : IDisposable
         ecology.Dispose();
         soil.Release();
         UnityEngine.Object.Destroy(root.gameObject);
+        foreach (Mesh mesh in broodShapes) UnityEngine.Object.Destroy(mesh);
         foreach (Material material in foodMaterials) UnityEngine.Object.Destroy(material);
         UnityEngine.Object.Destroy(queenShell);
         UnityEngine.Object.Destroy(youngShell);

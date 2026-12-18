@@ -93,6 +93,33 @@ Spielabstraktionen.
 [Insekten als Nahrung bei L. niger](https://pmc.ncbi.nlm.nih.gov/articles/PMC2773997/#s3) ·
 [Nahrungstyp und Brutbedarf bei L. niger](https://academic.oup.com/beheco/article-abstract/13/6/776/196385)
 
+### Nahrungsverteilung und Ruhe in Unity
+
+Bei *Lasius niger* verteilen heimkehrende Sammlerinnen flüssige Nahrung
+auch an andere Arbeiterinnen. Die Kontakte sind im Nest räumlich ungleich
+verteilt. [Versuch an zuvor ausgehungerten Kolonien](https://pmc.ncbi.nlm.nih.gov/articles/PMC6821819/).
+In Unity können sich zwei Arbeiterinnen im Schacht für acht Ticks
+gegenüberstehen. Die Empfängerin verwertet die übergebene Teilmenge
+direkt. Eine Weitergabe über mehrere Empfängerinnen fehlt noch.
+Eine gesättigte Königin veranlasst die Trägerin, mit Restladung einen
+Ruheplatz zu suchen. Sie folgt begehbaren Gängen, berücksichtigt dort
+ruhende Tiere und findet über eigene Wegpunkte zurück. Ruhe verbraucht
+weniger Energie als Bewegung. Die Richtung dieses Unterschieds stützt
+sich auf [Messungen an Camponotus](https://pubmed.ncbi.nlm.nih.gov/15695763/).
+Verbrauch, Austauschdauer, Ruhezeiten und Schwellen sind Modellannahmen.
+
+[Weggedächtnis](https://pubmed.ncbi.nlm.nih.gov/22972897/) und
+[weniger Markierungen bei viel Gegenverkehr](https://pubmed.ncbi.nlm.nih.gov/23365196/)
+sind bei *L. niger* untersucht. Die Simulation fasst den Oberflächenweg
+zu einem schmalen Streifen zusammen. Heimkehrende Zuckerträgerinnen
+verstärken lokal eine vergängliche Spur. Am Ausgang kann der Unterschied
+zwischen beiden Seiten die Richtung beeinflussen. Erinnerung hat Vorrang,
+ein erfolgloser Besuch hemmt die sofortige Rückkehr. Die grüne Anzeige
+ist eine Messansicht. Die Wölbung des Hinterleibs und der sichtbare
+Zuckertropfen auf dem Rückweg veranschaulichen dieselbe Ladung.
+Die [Kokons](https://commons.wikimedia.org/wiki/File:Coccons_of_Black_Garden_Ant_Lasius_Niger_9925.jpg)
+dienen als Formreferenz. Brutgrößen und Farben sind angenähert.
+
 ### Ackerbohne und Schwarze Bohnenlaus in Unity
 
 **Empirischer Bezug.** Die Kombination aus *Vicia faba*, *Aphis fabae*

@@ -2,6 +2,7 @@ Shader "Superorganism/Cuticle"
 {
     Properties
     {
+        _Crop("Crop fullness", Range(0,1)) = 0
         _BaseColor("Cuticle", Color) = (0.17,0.15,0.14,1)
     }
     SubShader
@@ -17,6 +18,7 @@ Shader "Superorganism/Cuticle"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             CBUFFER_START(UnityPerMaterial)
                 half4 _BaseColor;
+                half _Crop;
             CBUFFER_END
 
             struct Varyings
@@ -30,6 +32,10 @@ Shader "Superorganism/Cuticle"
             Varyings Vert(float3 position : POSITION, float3 normal : NORMAL, half4 plate : COLOR)
             {
                 Varyings o;
+                float filled = _Crop * smoothstep(.102, .175, -position.z);
+                position.xy *= 1 + .15 * filled;
+                position.z -= .023 * filled;
+                plate.g += .24 * filled * smoothstep(.05,.35,plate.g);
                 o.position = TransformObjectToHClip(position);
                 o.local = position;
                 o.normal = TransformObjectToWorldNormal(normal);

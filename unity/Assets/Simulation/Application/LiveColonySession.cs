@@ -29,6 +29,12 @@ namespace Superorganism.Application
             }
         }
         public int BroodCount => world.Brood.Count;
+        public int WorkerExchanges => world.WorkerExchanges;
+        public double SharedSugar => world.SharedSugar;
+        public int TrailChoices => world.TrailChoices;
+        public const int TrailSamples = ForagingTrail.Count;
+        public const float TrailSpacing = ForagingTrail.Interval;
+        public float TrailAt(int i) => world.Trail.Sample(ForagingTrail.Centre(i), Tick);
         public int Donations => world.Donations;
         public int QueenFeeds => world.QueenFeeds;
         public int WorkerFeeds => world.WorkerFeeds;
@@ -86,7 +92,7 @@ namespace Superorganism.Application
         }
 
         private AntView ReadAnt(ColonyAnt ant) => new(ant.Id, ant.Position, ant.Heading, ant.Size,
-            ant.Travel, ant.Action, ant.ActionTicks, ant.Load, ant.Food, world.SoilLoad(ant), ant.Active, ant.Moving, ant.Contact, ant.Expansion.Busy, ant.SupportNormal, ant.AttendedId);
+            ant.Travel, ant.Action, ant.ActionTicks, ant.Load, ant.Food, world.SoilLoad(ant), ant.Active, ant.Moving, ant.Contact, ant.Expansion.Busy || ant.VisitChamber.Busy, ant.SupportNormal, ant.AttendedId);
 
         internal readonly struct AntView
         {
@@ -96,15 +102,15 @@ namespace Superorganism.Application
             public readonly AntAction Action;
             public readonly double Load;
             public readonly SurfaceFood Food;
-            public readonly bool Hardened, Moving, Expanding;
+            public readonly bool Hardened, Moving, InPassage;
             public readonly Vector3? Contact, SupportNormal;
             public readonly int AttendedId;
             public readonly int Mass;
             public bool Soil => Mass > 0;
             public AntView(int id, Vector3 position, Vector3 heading, float size, float travel, AntAction action,
-                int actionTicks, double load, SurfaceFood food, int soil, bool hardened, bool moving, Vector3? contact, bool expanding, Vector3? normal, int attended) =>
-                (Id, Position, Heading, Size, Travel, Action, ActionTicks, Load, Food, Mass, Hardened, Moving, Contact, Expanding, SupportNormal, AttendedId) =
-                (id, position, heading, size, travel, action, actionTicks, load, food, soil, hardened, moving, contact, expanding, normal, attended);
+                int actionTicks, double load, SurfaceFood food, int soil, bool hardened, bool moving, Vector3? contact, bool inPassage, Vector3? normal, int attended) =>
+                (Id, Position, Heading, Size, Travel, Action, ActionTicks, Load, Food, Mass, Hardened, Moving, Contact, InPassage, SupportNormal, AttendedId) =
+                (id, position, heading, size, travel, action, actionTicks, load, food, soil, hardened, moving, contact, inPassage, normal, attended);
         }
 
         internal readonly struct BroodView

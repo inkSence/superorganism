@@ -55,6 +55,14 @@ namespace Superorganism.Domain
         public bool IsOpen(Cell p) => (uint)p.X < Width && (uint)p.Layer < Layers &&
             (uint)p.Z < Depth && air[p.X, p.Layer, p.Z];
 
+        // A negative clearance means the first sample ahead is already solid.
+        public int Clearance(Cell centre, int direction)
+        {
+            int free = 0;
+            while (free < 26 && IsOpen(new Cell(centre.X, centre.Layer + direction * free))) free++;
+            return free - 1;
+        }
+
         public void ChooseSite(int x)
         {
             Entrance = x;
