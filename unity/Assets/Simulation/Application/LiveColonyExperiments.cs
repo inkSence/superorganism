@@ -41,6 +41,7 @@ namespace Superorganism.Application
         public static string Verify()
         {
             CheckDevelopment();
+            CheckLitter();
             CheckSharing();
             CheckTrail();
             CheckSoil();
@@ -134,10 +135,11 @@ namespace Superorganism.Application
                         {
                             bool reaching = false;
                             for (int patch = 0; patch < colony.Surface.PatchCount; patch++)
+                            for (int site = 0; site < SurfaceExperiment.FallSites; site++)
                             {
-                                var delta = SurfaceExperiment.PatchPosition(patch) + SurfaceExperiment.InsectOffset - worker.Position;
+                                var delta = SurfaceExperiment.PatchPosition(patch) + SurfaceExperiment.FlyOffset(site) - worker.Position;
                                 if (delta.Length() > .26f) continue;
-                                reaching = delta.Length() > .12f &&
+                                reaching |= colony.Surface.TissueFraction(patch, site) > 0 && delta.Length() > .12f &&
                                     System.Numerics.Vector3.Dot(worker.Heading, delta) > .99f * delta.Length();
                             }
                             Require(reaching, "Insect at the mandibles, clear of the body");
@@ -622,6 +624,25 @@ namespace Superorganism.Application
             for (int i = 0; i < 1200; i++) hot.Step();
             Require(hot.HeatDeaths == losses, "Additional mortality ends when heat is switched off");
             summaries.Add($"{seed} hot hatch {first}, heat losses {losses}");
+        }
+
+        private static void CheckLitter()
+        {
+            var patch = new SurfacePatch(0, .45, .5, 0);
+            patch.AdvanceDay(0, true);
+            var first = patch.Fly(0);
+            for (int i = 1; i <= 7; i++) patch.AdvanceDay(0, i == 7);
+            var second = patch.Fly(1);
+            Require(Math.Abs(first.Tissue - FallenFly.Initial * Math.Pow(.78, 7)) < 1e-8 &&
+                second.Tissue == FallenFly.Initial && first.Available, "No growth from nearby carrion");
+            double before = patch.Insect;
+            double load = second.Take(.31);
+            Require(load == .31 && Math.Abs(patch.Insect + load - before) < 1e-8 &&
+                first.Take(double.NaN) == 0, "One source debited by the carried amount");
+            Require(second.Take(2) == FallenFly.Initial - load && second.Take(1) == 0 && second.Present,
+                "No double collection");
+            for (int i = 0; i < 7; i++) patch.AdvanceDay(0, false);
+            Require(patch.Insect == 0 && !first.Present && second.Present, "Old litter cleared separately");
         }
 
         private static bool CheckInterruptedTransport(int seed)

@@ -1,15 +1,53 @@
 using System;
+using System.Numerics;
 
 namespace Superorganism.Domain
 {
     internal enum SurfaceFood { Nectar, Honeydew, Insect }
 
+    // Two weeks of litter at one arrival a week. Decay removes edible
+    // tissue independently of the size of the adult's hardened cuticle.
+    internal sealed class FallenFly
+    {
+        public const float Length = 2.4f * WorldScale.Millimetre;
+        public const double Initial = 1.25;
+        public double Tissue { get; private set; }
+        private int age = 14;
+        public bool Present => age < 14;
+        public bool Available => Tissue > .11;
+        public static Vector3 Offset(int site) => site == 0
+            ? new(.32f, FoundingNest.Ground, -.12f) : new(.55f, FoundingNest.Ground, -.18f);
+
+        public void Fall()
+        {
+            Tissue = Initial;
+            age = 0;
+        }
+
+        public void Weather()
+        {
+            if (!Present) return;
+            Tissue = ++age >= 14 ? 0 : Tissue * .78;
+        }
+
+        public double Take(double capacity)
+        {
+            if (!(capacity > 0) || double.IsInfinity(capacity)) return 0;
+            double taken = Math.Min(Tissue, capacity);
+            Tissue -= taken;
+            return taken;
+        }
+    }
+
     internal sealed class SurfacePatch
     {
         public double Moisture { get; private set; }
         public BroadBean Plant { get; }
-        public double Insect { get; private set; }
-        public float InsectLength => 2.4f * WorldScale.Millimetre * (float)Math.Pow(Insect / 1.25, 1.0 / 3);
+        public const int FallSites = 2;
+        private readonly FallenFly[] litter = { new(), new() };
+        private int next;
+        public FallenFly Fly(int site) => litter[site];
+        public double Insect => litter[0].Tissue + litter[1].Tissue;
 
         public SurfacePatch(int id, double moisture, double vigour, int founders)
         {
@@ -21,15 +59,11 @@ namespace Superorganism.Domain
         {
             Moisture = Math.Clamp(Moisture + Math.Clamp(rain, 0, 1) * .62 - .11 - Plant.Vigour * Plant.Roots.Uptake(1) * .045, 0, 1);
             Plant.AdvanceDay(Math.Max(0, 1 - Math.Abs(Moisture - .64) / .64));
-            Insect = Math.Min(3, Insect * .78 + (insectFallsHere ? 1.25 : 0));
-        }
-
-        public double TakeInsect(double capacity)
-        {
-            if (!(capacity > 0) || double.IsInfinity(capacity)) return 0;
-            double taken = Math.Min(Insect, capacity);
-            Insect -= taken;
-            return taken;
+            foreach (var fly in litter) fly.Weather();
+            if (!insectFallsHere) return;
+            if (litter[next].Present) return;
+            litter[next].Fall();
+            next = (next + 1) % FallSites;
         }
     }
 }

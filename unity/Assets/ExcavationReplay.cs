@@ -293,6 +293,8 @@ public sealed class ExcavationReplay : MonoBehaviour
         {
             live.FocusFood(false);
             yield return SaveCapture(directory, "fly");
+            live.CaptureAfterBite();
+            yield return SaveCapture(directory, "fly-remains");
         }
         if (live.AdvanceTo(18000, c => LiveColonyView.Feeding(c, true)))
         {

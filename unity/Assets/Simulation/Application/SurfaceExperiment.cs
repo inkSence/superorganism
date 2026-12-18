@@ -17,7 +17,12 @@ namespace Superorganism.Application
         public const float StemRadius = BroadBean.Radius, Millimetre = WorldScale.Millimetre;
         public static Vector3 PatchPosition(int index) => SurfaceHabitat.Position(index);
         public static Vector3 Nectary => BroadBean.Nectary;
-        public static Vector3 InsectOffset => SurfaceHabitat.InsectOffset;
+        public const int FallSites = SurfacePatch.FallSites;
+        public const float FlyLength = FallenFly.Length;
+        public static Vector3 FlyOffset(int site) => FallenFly.Offset(site);
+        public bool HasRemains(int patch, int site) => habitat.Patch(patch).Fly(site).Present;
+        public float TissueFraction(int patch, int site) =>
+            (float)(habitat.Patch(patch).Fly(site).Tissue / FallenFly.Initial);
         public static Vector3 ColonyCentre => Vector3.UnitY * (BroadBean.ColonyBase + .49f);
         public void AdvanceDay(Weather weather) => habitat.AdvanceDay(weather == Weather.Rain ? .57 : 0);
         public PatchView Observe(int index) => new(habitat.Patch(index));
@@ -64,7 +69,7 @@ namespace Superorganism.Application
         {
             public readonly double Moisture, Vigour, Nectar, Honeydew, Insect;
             public readonly int Aphids, RootBranches;
-            public readonly float Height, RootDepth, InsectLength;
+            public readonly float Height, RootDepth;
             public PatchView(SurfacePatch patch)
             {
                 Moisture = patch.Moisture;
@@ -77,7 +82,6 @@ namespace Superorganism.Application
                 Nectar = plant.Nectar;
                 Honeydew = plant.Honeydew;
                 Insect = patch.Insect;
-                InsectLength = patch.InsectLength;
             }
         }
     }

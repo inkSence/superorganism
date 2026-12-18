@@ -315,12 +315,20 @@ und Saatwert je 128 Bestandsaufnahmen der Pflanzen nach Tick 5400 bis
 ohne Fang 19,95. Das misst die Belegung der begrenzten Plätze im Spiel.
 Eine natürliche Wachstumsrate lässt sich daraus nicht ableiten.
 
-**Darstellung.** Als Referenz für Insektenreste dient eine kleine
+**Fallinsekten.** In einem [Laborversuch mit *Lasius niger*](https://elifesciences.org/articles/45450)
+erhielten die Ausgangskolonien wöchentlich *Drosophila*. Die Häufigkeit
+natürlicher Funde ist daraus nicht ableitbar. Als Referenz dient eine kleine
 [Essigfliege](https://australian.museum/learn/animals/insects/vinegar-fly/)
-mit roten Augen, gebändertem Hinterleib und Flügeln. Die anfängliche
-Länge von 2,4 mm und ein einziger Fressplatz sind Modellannahmen.
-Die Länge schrumpft mit der Kubikwurzel des Vorrats. Eine erbeutete
-Bohnenlaus behält dagegen ihr Modell und ihre individuelle Körperlänge.
+mit roten Augen, gebändertem Hinterleib und Flügeln.
+
+Im Modell erreicht jede Pflanze alle sieben Oberflächentage ein
+Fallinsekt. Zwei getrennte Plätze halten je eine Hülle für 14 Tage.
+Jeweils eine Arbeiterin kann am selben Rest fressen. Sie vergleicht
+die verfügbaren Mengen, bleibt bei ihrem Fund und entnimmt höchstens
+ihre Traglast. Je Tag verbleiben 78 % des noch nutzbaren Gewebes.
+Die Hülle behält ihre Länge von 2,4 mm. Der Hinterleib fällt in sieben
+sichtbaren Stufen ein. Abstände, Verfall, Aufräumfrist und Verformung
+sind Modellannahmen. Einheiten des Eiweißbudgets sind keine Milligramm.
 
 ### Wurzelsystem der Ackerbohne in Unity
 

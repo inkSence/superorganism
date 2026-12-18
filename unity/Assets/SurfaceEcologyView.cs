@@ -7,7 +7,7 @@ internal sealed class SurfaceEcologyView : IDisposable
 {
     private readonly Transform root;
     private readonly Material anatomy, nectar, honeydew;
-    private readonly Mesh flyMesh;
+    private readonly Mesh[] flyMeshes = new Mesh[7];
     public Mesh AphidMesh { get; }
     public Material Anatomy => anatomy;
     private readonly RootSection roots;
@@ -26,7 +26,8 @@ internal sealed class SurfaceEcologyView : IDisposable
         root.position = surface;
         anatomy = new Material(Resources.Load<Shader>("Bean"));
         AphidMesh = new SurfaceAnatomy().Aphid();
-        flyMesh = new SurfaceAnatomy().Fly();
+        for (int i = 0; i < flyMeshes.Length; i++)
+            flyMeshes[i] = new SurfaceAnatomy().Fly(i / (flyMeshes.Length - 1f));
         nectar = Tint(template, new Color(0.95f, 0.59f, 0.16f));
         honeydew = Tint(template, new Color(0.55f, 0.73f, 0.71f));
         honeydew.SetFloat("_Smoothness", .95f);
@@ -105,7 +106,7 @@ internal sealed class SurfaceEcologyView : IDisposable
         roots.Dispose();
         foreach (var plant in plants) plant.Release();
         UnityEngine.Object.Destroy(AphidMesh);
-        UnityEngine.Object.Destroy(flyMesh);
+        foreach (var fly in flyMeshes) UnityEngine.Object.Destroy(fly);
         if (root) UnityEngine.Object.Destroy(root.gameObject);
         foreach (Material material in new[] { anatomy, nectar, honeydew })
             UnityEngine.Object.Destroy(material);
@@ -114,7 +115,9 @@ internal sealed class SurfaceEcologyView : IDisposable
     private sealed class PlantView
     {
         private readonly int index;
-        private readonly Transform origin, nectar, insect;
+        private readonly Transform origin, nectar;
+        private readonly MeshFilter[] flies = new MeshFilter[SurfaceExperiment.FallSites];
+        private readonly Mesh[] flyMeshes;
         private readonly MeshFilter bean;
         private readonly Transform[] aphids = new Transform[SurfaceExperiment.Sites];
         private readonly Transform[] drops = new Transform[SurfaceExperiment.Sites];
@@ -137,11 +140,14 @@ internal sealed class SurfaceEcologyView : IDisposable
                 aphids[i] = body.transform;
                 drops[i] = Part(origin, "Honeydew", view.honeydew, Vector3.zero, Vector3.zero);
             }
-            var fly = MeshPart("Insect remains", view.anatomy);
-            fly.sharedMesh = view.flyMesh;
-            insect = fly.transform;
-            insect.localPosition = Convert(SurfaceExperiment.InsectOffset);
-            insect.localRotation = Quaternion.Euler(0, -26, 0);
+            flyMeshes = view.flyMeshes;
+            for (int site = 0; site < flies.Length; site++)
+            {
+                var fly = flies[site] = MeshPart("Insect remains", view.anatomy);
+                fly.transform.localPosition = Convert(SurfaceExperiment.FlyOffset(site));
+                fly.transform.localRotation = Quaternion.Euler(0, site == 0 ? 154 : 142, 0);
+                fly.transform.localScale = Vector3.one * SurfaceExperiment.FlyLength;
+            }
         }
 
         private MeshFilter MeshPart(string name, Material material)
@@ -183,8 +189,13 @@ internal sealed class SurfaceEcologyView : IDisposable
                 UpdatePortion(drops[i], aphid.Honeydew, Vector3.one * .057f);
             }
             UpdatePortion(nectar, patch.Nectar, Vector3.one * .067f);
-            insect.gameObject.SetActive(patch.Insect > .001);
-            insect.localScale = Vector3.one * patch.InsectLength;
+            for (int site = 0; site < flies.Length; site++)
+            {
+                var fly = flies[site];
+                fly.gameObject.SetActive(surface.HasRemains(index, site));
+                int stage = Mathf.RoundToInt(surface.TissueFraction(index, site) * (flyMeshes.Length - 1));
+                if (fly.sharedMesh != flyMeshes[stage]) fly.sharedMesh = flyMeshes[stage];
+            }
         }
 
         private static void UpdatePortion(Transform item, double amount, Vector3 fullSize)

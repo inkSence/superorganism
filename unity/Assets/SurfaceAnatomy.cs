@@ -71,18 +71,22 @@ internal sealed class SurfaceAnatomy
     }
 
     // A fallen vinegar fly. The thorax rests on the soil, legs folded upwards.
-    internal Mesh Fly()
+    internal Mesh Fly(float tissue)
     {
         Color ochre = new(.52f, .29f, .105f), band = new(.18f, .089f, .041f);
         Color vein = new(.35f, .285f, .17f), wing = new(.60f, .55f, .43f, .14f);
         Oval(new(-.36f,.162f,0), new(.14f,.145f,.172f), ochre);
         Oval(new(-.11f,.175f,0), new(.18f,.175f,.169f), new Color(.36f,.19f,.069f));
+        // The soft abdomen collapses between the harder segment plates.
+        float fullness = Mathf.Sqrt(tissue);
         for (int i = 0; i < 5; i++)
         {
             float radius = .14f - .005f * i * i;
-            Vector3 point = new(.10f + i*.082f, .145f - .004f*i*i, 0);
-            Oval(point, new(.092f,radius,radius*.94f), ochre);
-            Oval(point + Vector3.right*.028f, new(.048f,radius*1.03f,radius), band);
+            float rise = radius * Mathf.Lerp(.25f, 1, fullness);
+            float width = radius * Mathf.Lerp(.65f, 1, fullness);
+            Vector3 point = new(.10f + i*.082f, rise + .005f + .001f*i*i, 0);
+            Oval(point, new(.092f,rise,width*.94f), Color.Lerp(band, ochre, .18f + .82f*fullness));
+            Oval(point + Vector3.right*.028f, new(.048f,rise*1.03f,width), band);
         }
         for (int s = -1; s <= 1; s += 2)
         {

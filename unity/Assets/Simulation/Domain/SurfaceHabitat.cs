@@ -15,7 +15,6 @@ namespace Superorganism.Domain
         public int Count => patches.Length;
         public SurfacePatch Patch(int index) => patches[index];
         public static Vector3 Position(int index) => new(index == 0 ? -2.15f : index == 1 ? 0.65f : 2.85f, 0, index * 0.04f);
-        public static readonly Vector3 InsectOffset = new(.32f, FoundingNest.Ground, -.12f);
 
         public void AdvanceDay(double rain)
         {

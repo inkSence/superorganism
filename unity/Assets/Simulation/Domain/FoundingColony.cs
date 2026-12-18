@@ -480,13 +480,21 @@ namespace Superorganism.Domain
             if (worker.Energy > .39 && source.Insect > .11 &&
                 (worker.SeekProtein || (worker.Id + Tick / 95) % 5 == 0))
             {
-                bool occupied = false;
-                foreach (var other in workers)
-                    if (other.Food == SurfaceFood.Insect && other.FoodPatch == patch && !other.Descending)
-                        occupied = true;
-                if (!occupied)
+                int best = -1;
+                for (int site = 0; site < SurfacePatch.FallSites; site++)
                 {
-                    worker.Visit(patch, SurfaceFood.Insect, 0);
+                    var fly = source.Fly(site);
+                    if (!fly.Available || best >= 0 && fly.Tissue <= source.Fly(best).Tissue) continue;
+                    bool occupied = false;
+                    foreach (var other in workers)
+                        if (other.Food == SurfaceFood.Insect && other.FoodPatch == patch &&
+                            other.FoodSite == site && !other.Descending)
+                            occupied = true;
+                    if (!occupied) best = site;
+                }
+                if (best >= 0)
+                {
+                    worker.Visit(patch, SurfaceFood.Insect, best);
                     return true;
                 }
             }
@@ -502,8 +510,6 @@ namespace Superorganism.Domain
             var patch = Habitat.Patch(index);
             var root = SurfaceHabitat.Position(index);
             double capacity = worker.Capacity;
-            var normal = BroadBean.Flank(worker.StemSide);
-            var foot = root + normal * BroadBean.Radius + Vector3.UnitY * FoundingNest.Ground;
             if (worker.Descending)
             {
                 worker.Act(AntAction.Return);
@@ -513,17 +519,19 @@ namespace Superorganism.Domain
             }
             if (worker.Food == SurfaceFood.Insect)
             {
-                var remains = root + SurfaceHabitat.InsectOffset;
+                var remains = root + FallenFly.Offset(worker.FoodSite);
                 // Stay on the near side of the stem and work at the edge with the mandibles.
-                var stance = remains - new Vector3(.8f, 0, .6f) * (.145f * worker.Size + .35f * patch.InsectLength);
+                var stance = remains - new Vector3(.8f, 0, .6f) * (.145f * worker.Size + .35f * FallenFly.Length);
                 if (!Move(worker, stance)) worker.Act(AntAction.Explore);
                 else
                 {
                     worker.Face(remains);
-                    if (worker.Attend(0)) worker.LeaveSource(patch.TakeInsect(capacity));
+                    if (worker.Attend(0)) worker.LeaveSource(patch.Fly(worker.FoodSite).Take(capacity));
                 }
                 return;
             }
+            var normal = BroadBean.Flank(worker.FoodSite);
+            var foot = root + normal * BroadBean.Radius + Vector3.UnitY * FoundingNest.Ground;
             if (!worker.SupportNormal.HasValue)
             {
                 worker.Act(AntAction.Explore);
@@ -534,7 +542,7 @@ namespace Superorganism.Domain
             // Inspect the near face only. Never debit a patch-wide sugar pool.
             float reach = .164f * worker.Size;
             float mouth = worker.Position.Y + reach;
-            for (int site = worker.StemSide; site < BroadBean.Sites; site += 2)
+            for (int site = worker.FoodSite; site < BroadBean.Sites; site += 2)
             {
                 var aphid = patch.Plant.Resident(site);
                 if (aphid == null || aphid.Honeydew < .035 || aphid.Drop.Y < mouth - .03f ||
@@ -563,7 +571,7 @@ namespace Superorganism.Domain
 
             // Extrafloral nectar is on the left stipule. Descend an empty shoot too.
             if (!AtSource(worker, foot, BroadBean.Nectary.Y - reach, 0)) return;
-            worker.LeaveSource(worker.StemSide == 0 ? patch.Plant.DrinkNectar(capacity) : 0);
+            worker.LeaveSource(worker.FoodSite == 0 ? patch.Plant.DrinkNectar(capacity) : 0);
         }
 
         private bool AtSource(ColonyAnt worker, Vector3 foot, float height, int aphidId)

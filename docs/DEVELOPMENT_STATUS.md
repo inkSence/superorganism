@@ -2,6 +2,22 @@
 
 ## Versuch · Unity 6 und URP
 
+### Einzelne Fallinsekten · zwölfter Prüfdurchgang
+
+- Die zwölf Konzepte und ihre Wechselwirkungen erneut an Kolonieläufen
+  und 28 Bildern geprüft. Vorher ließ jeder Neuzugang eine alte Fliege
+  wachsen. Nun haben beide eigene Fressplätze, Vorräte und Hüllen.
+- .NET und Linux bestanden die Kolonieprüfung und den Langtest mit
+  306 gestützten Kokons in zwölf Kolonien bis Tick 60000. Bei Seed
+  17/42/73 bis Tick 36000 kamen 31,20/18,97/20,76 Eiweißeinheiten an.
+  50/25/24 Arbeiterinnen schlüpften. Bei zwei von drei unterbrochenen
+  Transporten wurde der Kokon geborgen.
+- `build/unity/reference/litter/fly.png` und `fly-remains.png` zeigen
+  denselben Fund sechs Ticks auseinander. Die getragene Portion ist
+  noch rund. Im Seitenbild überdecken sich Tiere teilweise.
+- Offen bleiben die Größenrelation von Beute und Nährwert, die
+  Häufigkeit des Eintrags und die Messung am iPhone.
+
 ### Bergung im Gang · elfter Prüfdurchgang
 
 - **Brut folgen → Stopp beim Transport → Trägerin entfernen** lässt

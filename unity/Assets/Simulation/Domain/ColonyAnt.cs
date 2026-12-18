@@ -98,16 +98,16 @@ namespace Superorganism.Domain
         public AntAction Action { get; private set; }
         public int ActionTicks { get; private set; }
         public int FoodPatch { get; private set; } = -1;
-        public int StemSide { get; private set; }
+        public int FoodSite { get; private set; }
         public bool Descending { get; private set; }
         public int AttendedId { get; private set; }
         public Vector3? SupportNormal { get; private set; }
 
-        public void Visit(int patch, SurfaceFood kind, int side)
+        public void Visit(int patch, SurfaceFood kind, int site)
         {
             FoodPatch = patch;
             Food = kind;
-            StemSide = side;
+            FoodSite = site;
         }
 
         public void Cling(Vector3 normal) => SupportNormal = normal;

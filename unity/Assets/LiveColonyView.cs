@@ -166,7 +166,7 @@ internal sealed class LiveColonyView : IDisposable
         {
             var ant = colony.Worker(i);
             if (!AtFood(ant, prey)) continue;
-            Focus(ant.Position + ant.Heading * .08f, .38f);
+            Focus(ant.Position + ant.Heading * .08f, prey ? .38f : .31f);
             return;
         }
     }
@@ -175,6 +175,13 @@ internal sealed class LiveColonyView : IDisposable
     {
         Reset(42);
         colony.AphidPredation = true;
+    }
+
+    public void CaptureAfterBite()
+    {
+        // Keep the frame fixed as the forager breaks contact and turns.
+        for (int i = 0; i < 6; i++) colony.Step();
+        Present();
     }
 
     private void FocusExchange()
