@@ -58,8 +58,8 @@ namespace Superorganism.Application
         public int SoilRevision => world.Nest.Revision;
         public int SitesProbed => world.SitesProbed;
         public bool SiteChosen => world.Nest.HasSite;
-        public Vector3 FoundingFocus => world.Nest.HasWork ? world.Nest.DigTarget :
-            world.Nest.HasSite ? world.Nest.Chamber : world.Queen.Position;
+        public Vector3 FoundingFocus => world.Nest.HasSite
+            ? new Vector3(world.Nest.X, -world.Nest.ExcavatedDepth, 0) : world.Queen.Position;
         public int RootGrips => world.Nest.RootGrips;
         public double SoilWater(float x, float depth) => world.Nest.Soil.Water(new Vector3(x, -depth, 0));
         public int DroppedCount => world.Nest.Dropped.Count;

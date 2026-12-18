@@ -15,6 +15,11 @@ Nutzung. Die Kolonie braucht dazu keine Instanz, die einen Bauplan verteilt.
 | `NestExpansion` | Individuelle Suchrichtung, Weg, Ladung und Erholung | Nachbarschaft, Energie, Körpergröße und lokale Engstellen beeinflussen die Arbeit. |
 | `ChamberVisit` | Erkundete Richtung und Rückweg | Ruheplätze und Kokonablage nutzen tatsächlich entstandene Hohlräume. |
 
+Eine begonnene Grabung schließt überlappende Auflagen für den
+Kokontransport aus. Umgekehrt prüft das Nest beim Reservieren einer
+Grabfront, ob die geplanten Griffe ruhende Brut unterhöhlen würden.
+So begrenzt die tatsächliche Nutzung den weiteren Ausbau.
+
 Der Verlauf des Gründungsschachts und die erste Kammer sind geometrisch
 vorgegeben. Jede Öffnung erfordert Materialabtrag. Nach der Nestöffnung
 entstehen die Seitengänge durch individuelle Arbeit in der mittleren

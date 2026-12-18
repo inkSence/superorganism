@@ -142,7 +142,10 @@ liegt. Zur Orientierung dient die Geometrie des offenen Rückwegs.
 Für die Ablage tastet die Trägerin einen kurzen Abschnitt neben ihrem
 Weg ab. Die Puppe braucht Platz über die ganze individuelle Länge und
 eine Auflage unter beiden Hälften. Die Toleranz von einer Bodenprobe
-und die angenommene Höhe sind geometrische Näherungen.
+und die angenommene Höhe sind geometrische Näherungen. Aktive Grabfronten
+und belegte Auflagen schließen sich gegenseitig aus. Beim Rücktransport
+merkt sich die Trägerin die ursprüngliche Stelle. Diese Kollisionsregeln
+sind Modellannahmen.
 Die Trägerin prüft auch den lokalen Bodenfeuchteindex. Die Lufttemperatur
 ist im ganzen Nest gleich.
 

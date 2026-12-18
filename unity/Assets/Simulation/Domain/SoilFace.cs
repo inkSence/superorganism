@@ -94,5 +94,16 @@ namespace Superorganism.Domain
         }
 
         public Cell Take() => front.Dequeue();
+
+        // Reserve only the support immediately under the brood. The same
+        // test works whether the digger or the nurse arrived first.
+        public bool Undercuts(Cell floor, int halfLength)
+        {
+            foreach (var sample in front)
+                if (sample.Z == floor.Z && Math.Abs(sample.X - floor.X) <= halfLength &&
+                    sample.Layer > floor.Layer && sample.Layer <= floor.Layer + 2)
+                    return true;
+            return false;
+        }
     }
 }

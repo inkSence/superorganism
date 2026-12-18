@@ -10,7 +10,13 @@ namespace Superorganism.Domain
         public const float Spacing = 0.0125f, SliceDepth = 0.25f, Ground = 0.012f;
         public const int ChamberCentre = 220;
         public NestSoil Soil { get; }
-        public FoundingNest(SurfaceHabitat habitat) => Soil = new NestSoil(habitat);
+        private readonly IReadOnlyList<Brood> brood;
+        public FoundingNest(SurfaceHabitat habitat, IReadOnlyList<Brood> brood)
+        {
+            Soil = new NestSoil(habitat);
+            this.brood = brood;
+        }
+        public float ExcavatedDepth { get; private set; }
         public bool HasSite => excavation != null;
         public int RootGrips { get; private set; }
         private const int Neck = ChamberCentre - 26;
@@ -24,6 +30,7 @@ namespace Superorganism.Domain
         {
             if (IsOpen(p)) throw new InvalidOperationException("Soil already removed");
             air[p.X, p.Layer, p.Z] = true;
+            ExcavatedDepth = Math.Max(ExcavatedDepth, (p.Layer + 1) * Spacing);
             first[p.Layer, p.Z] = Math.Min(FirstAir(p.Layer, p.Z), p.X);
             last[p.Layer, p.Z] = Math.Max(last[p.Layer, p.Z], p.X);
             extracted++;
@@ -99,13 +106,19 @@ namespace Superorganism.Domain
             }
             shelf = new Cell(here.X, here.Layer + floor);
             if (floor < 0 || roof < 0 || floor + roof < height) return false;
+            foreach (var work in workplaces.Values)
+                if (work.Soil.Undercuts(shelf, half)) return false;
             // Uneven ground is fine, but a single high point near one end
             // would leave the cocoon balanced over a void.
+            // Clearance is capped by the antenna range. Reaching that
+            // range says nothing about whether a solid floor exists there.
+            bool Supported(int x) => !IsOpen(new Cell(x, here.Layer + floor + 1)) ||
+                !IsOpen(new Cell(x, here.Layer + floor + 2));
             bool supportedLeft = false, supportedRight = false;
             for (int dx = 1; dx <= half * 2 / 3; dx++)
             {
-                supportedLeft |= Clearance(new Cell(here.X - dx, here.Layer), 1) <= floor + 1;
-                supportedRight |= Clearance(new Cell(here.X + dx, here.Layer), 1) <= floor + 1;
+                supportedLeft |= Supported(here.X - dx);
+                supportedRight |= Supported(here.X + dx);
                 if (supportedLeft && supportedRight) return true;
             }
             return false;
@@ -234,8 +247,17 @@ namespace Superorganism.Domain
             foreach (var active in workplaces.Values)
                 if (Math.Abs(active.Target.X - face.X) <= 28 && Math.Abs(active.Target.Layer - face.Layer) <= 28)
                     return false;
-            section = new SoilFace(Soil);
-            if (SoilFace.Passage(this, here, face, radius, section)) return false;
+            var proposal = new SoilFace(Soil);
+            if (SoilFace.Passage(this, here, face, radius, proposal)) return false;
+            foreach (var young in brood)
+            {
+                if (young.CarrierId != 0) continue;
+                var p = young.Position;
+                var floor = new Cell(Width / 2 + (int)Math.Round(p.X / Spacing),
+                    (int)Math.Floor(-p.Y / Spacing), Slice + (int)Math.Round(p.Z / SliceDepth));
+                if (proposal.Undercuts(floor, (int)Math.Ceiling(young.Length / (2 * Spacing)))) return false;
+            }
+            section = proposal;
             workplaces.Add(here, (face, section));
             return true;
         }

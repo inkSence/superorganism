@@ -2,6 +2,17 @@
 
 ## Versuch · Unity 6 und URP
 
+### Brut und Grabfronten · sechster Prüfdurchgang
+
+- Belegte Auflagen und laufende Grabungen schützen sich gegenseitig.
+  Die Kamera folgt der größten erreichten Tiefe. Der Rückweg führt
+  wieder zum Aufnahmeort des Kokons.
+- .NET, zwölf Saatwerte bis Tick 60000 mit Wechselwetter. Vorher
+  verloren 6 von 269 seitlich abgelegten Kokons mindestens eine Stütze.
+  Mit der Änderung blieben 277 von 277 gestützt. Die Läufe entwickelten
+  sich unterschiedlich. `--verify-niches` prüft die Auflage in jedem Tick.
+  Der Standardversuch bestand mit 355/474/535 Griffen im Wurzelbereich.
+
 ### Standort und Nestboden · fünfter Prüfdurchgang
 
 - [Nestbau](NEST_CONSTRUCTION.md) verbindet Standortsuche, lokalen

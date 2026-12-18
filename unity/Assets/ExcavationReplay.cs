@@ -109,11 +109,14 @@ public sealed class ExcavationReplay : MonoBehaviour
         load.SetFloat("_Smoothness", 0.02f);
 #if UNITY_STANDALONE_LINUX
         string[] args = Environment.GetCommandLineArgs();
-        if (Array.IndexOf(args, "--verify-colony") >= 0)
+        bool niches = Array.IndexOf(args, "--verify-niches") >= 0;
+        if (niches || Array.IndexOf(args, "--verify-colony") >= 0)
         {
             try
             {
-                Debug.Log("Verified live colony: " + Superorganism.Application.LiveColonyExperiments.Verify());
+                Debug.Log("Verified live colony: " + (niches
+                    ? Superorganism.Application.LiveColonyExperiments.VerifyNiches()
+                    : Superorganism.Application.LiveColonyExperiments.Verify()));
                 Application.Quit();
             }
             catch (Exception problem)

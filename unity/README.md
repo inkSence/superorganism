@@ -14,7 +14,7 @@ Königin. Die Kamera passt sich dem Fortschritt an,
 bis du selbst zoomst oder die Ansicht verschiebst. Zum Vergleich mit
 **Kammer** bei Saatwert 42 und Wechselwetter auf 32× beschleunigen.
 Um Tick 18000 sind die Gänge gut erkennbar. Zwischen Tick 24000 und
-36000 lassen sich zwei Seitenkammern beobachten. Mit **Pause** und
+36000 erweitert sich der Bau stellenweise zu Seitenkammern. Mit **Pause** und
 **Einzeltick** kannst du die Griffbewegungen bei einer Grabung verfolgen.
 `--capture-colony` speichert den späteren Überblick als `galleries.png`.
 [Grabverhalten und Messung](../docs/BIOLOGY.md#nestausbau-nach-der-gründung-in-unity)
@@ -96,6 +96,7 @@ reproduzieren.
 
 ```bash
 ./build/unity/linux/Superorganism.x86_64 -batchmode -nographics -logFile - --verify-colony
+./build/unity/linux/Superorganism.x86_64 -batchmode -nographics -logFile - --verify-niches
 ./build/unity/linux/Superorganism.x86_64 --capture-colony "$PWD/build/unity/reference/live"
 ```
 

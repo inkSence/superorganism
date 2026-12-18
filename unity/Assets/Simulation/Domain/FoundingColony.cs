@@ -55,7 +55,7 @@ namespace Superorganism.Domain
             random = new Random(seed);
             heatExposure = new Random(seed ^ 0x513AB);
             Habitat.AdvanceDay(0.35);
-            Nest = new FoundingNest(Habitat);
+            Nest = new FoundingNest(Habitat, brood);
         }
 
         public void Step(ThermalRegime temperature, double rain, bool newDay)

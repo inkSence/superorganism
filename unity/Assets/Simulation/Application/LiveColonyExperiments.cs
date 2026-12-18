@@ -6,6 +6,38 @@ namespace Superorganism.Application
 {
     internal static class LiveColonyExperiments
     {
+        // The interaction between older galleries and new clutches is rare
+        // in a founding run. Keep this longer regression separately runnable.
+        public static string VerifyNiches()
+        {
+            int total = 0;
+            foreach (int seed in new[] { 17, 42, 73, 43, 49, 40, 41, 44, 45, 46, 47, 48 })
+            {
+                var colony = new LiveColonySession();
+                colony.Reset(seed);
+                var placed = new HashSet<int>();
+                while (colony.Tick < 60000)
+                {
+                    colony.Step();
+                    Require(colony.MaterialBalanced, "Excavated soil accounted for");
+                    for (int i = 0; i < colony.BroodCount; i++)
+                    {
+                        var young = colony.Young(i);
+                        if (young.CarrierId != 0 || Math.Abs(young.Position.X - colony.Chamber.X) <= .47f) continue;
+                        placed.Add(young.Id);
+                        try { CheckCocoonShelf(colony, young); }
+                        catch (InvalidOperationException failure)
+                        {
+                            throw new InvalidOperationException($"Seed {seed}, tick {colony.Tick}, brood {young.Id}", failure);
+                        }
+                    }
+                }
+                Require(placed.Count > 0 && colony.QueenAlive, "Occupied niches in a growing nest");
+                total += placed.Count;
+            }
+            return $"{total} supported cocoons in 12 colonies through tick 60000";
+        }
+
         public static string Verify()
         {
             CheckDevelopment();
@@ -170,7 +202,8 @@ namespace Superorganism.Application
                         }
                         else if (Math.Abs(young.Position.X - colony.Chamber.X) > .47f && carried.Contains(young.Id))
                         {
-                            if (placed.Add(young.Id)) CheckCocoonShelf(colony, young);
+                            placed.Add(young.Id);
+                            CheckCocoonShelf(colony, young);
                         }
                     }
                     if (tick % 20 != 0) continue;
@@ -566,7 +599,7 @@ namespace Superorganism.Application
         // Repeated visits at fixed crowding isolate the effect of newly opened space.
         private static FoundingNest OpenNest()
         {
-            var nest = new FoundingNest(new SurfaceHabitat());
+            var nest = new FoundingNest(new SurfaceHabitat(), Array.Empty<Brood>());
             nest.ChooseSite(FoundingNest.Width / 2);
             var grips = new HashSet<int>();
             while (nest.HasWork)

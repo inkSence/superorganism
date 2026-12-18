@@ -12,12 +12,15 @@ namespace Superorganism.Domain
         private int direction, remaining, until;
         private bool returning;
         private Brood cocoon;
+        private Vector3 pickupPoint;
         private int knownSide, lifting;
         public bool KnowsNiche => knownSide != 0;
 
         public bool Relocate(ColonyAnt ant, FoundingNest nest, Brood young)
         {
-            if (!KnowsNiche || Busy || !young.PickUp(ant)) return false;
+            if (!KnowsNiche || Busy) return false;
+            pickupPoint = young.Position;
+            if (!young.PickUp(ant)) return false;
             cocoon = young;
             direction = knownSide;
             knownSide = 0;
@@ -60,12 +63,15 @@ namespace Superorganism.Domain
             if (returning)
             {
                 ant.Act(cocoon == null ? AntAction.Explore : AntAction.CarryBrood);
-                if (ant.Move(here.Centre, .038f))
+                // On an unsuccessful relocation, finish at the original
+                // clutch position instead of releasing at the nursery waypoint.
+                var target = path.Count == 1 && cocoon != null ? pickupPoint : here.Centre;
+                if (ant.Move(target, .038f))
                 {
                     path.Pop();
                     if (!Busy && cocoon != null)
                     {
-                        cocoon.SetDown(ant, nest.Chamber, null);
+                        cocoon.SetDown(ant, pickupPoint, null);
                         cocoon = null;
                     }
                 }
