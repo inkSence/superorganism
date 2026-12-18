@@ -17,7 +17,7 @@ und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 | Bruttransport und Ruhe | Auf Ruhegängen entdeckte Nischen können später Kokons aufnehmen. Die Trägerin prüft den Platz erneut. Das Jungtier schlüpft dort und nutzt den offenen Rückweg. | Zugänglichkeit, Belegung, Bodenauflage und lokale Bodenfeuchte beeinflussen die Wahl. Luftfeuchte, Umsetzen von Larven und gemeinsames Sortieren fehlen. |
 | Erdreich und Nest | Die Königin und die Arbeiterinnen entfernen einzelne Portionen. Standplatz, Durchlass und bereits freigelegter Raum begrenzen die Grabung. Schacht, Kammern, Ladungen und Haufen zeigen dieselbe Materialbilanz. | Der Ausbau nach der Gründung nutzt die mittlere Ebene des schmalen 3D-Rasters. Die Kammermessung erfasst einen Schnitt. Eine Flächenmessung ersetzt keine Volumentomographie. |
 | Navigation und Rekrutierung | Frühere Erfahrungen und lokale Duftstärken am Ausgang beeinflussen die Suche. Gegenverkehr dämpft die Markierung. Die Spur lässt sich einblenden. | Die Spur liegt auf einem Oberflächenstreifen. Die Wege im Nest verwenden vereinfachte Wegpunkte. |
-| Versorgung | Arbeiterinnen nehmen Zucker auf und geben Teilmengen im Schacht oder an die Königin ab. Die Traglast wird sichtbar. | Der Tropfen an den Mandibeln veranschaulicht auch intern transportierten Zucker. Eiweiß wird nach der Rückgabe gemeinsam bilanziert. Eine geschlossene Stoffbilanz der gesamten Kolonie fehlt. |
+| Versorgung | Der Kropf dehnt den Hinterleib. Der Mundtropfen zeigt Aufnahme oder Übergabe. Beim Austausch lassen sich die Füllstände beider Tiere verfolgen. | Nur leere Sammlerinnen können im Schacht empfangen. Eiweiß wird nach der Rückgabe gemeinsam bilanziert. Eine geschlossene Stoffbilanz der gesamten Kolonie fehlt. |
 | Tierische Nahrung | Eine Essigfliege am Boden wird mit der Entnahme kleiner. Erbeutete Blattläuse bleiben beim Abstieg sichtbar. | Regelmäßig eintreffende Insektenreste sind ein externer Eintrag. Gelegentliche Jagd auf Läuse ist eine abschaltbare Hypothese und anfangs aus. |
 | Ackerbohne und Wurzeln | Feuchte, Wurzelaufnahme und Befall beeinflussen die Pflanze. Verzweigte Wurzeln, Nebenblätter und extrafloraler Nektar sind sichtbar. | Die Wurzeln reichen über das bearbeitbare Erdvolumen hinaus. Nur der Bereich um die Pfahlwurzel erschwert das Graben. Wurzeln bleiben intakt. |
 | Schwarze Bohnenlaus | Jede Laus wächst an einem Sitzplatz, kann Nachwuchs erzeugen und liefert einen endlichen Tropfen. Die linke Pflanze dient als Vergleich ohne Befall. | Zehn Sitzplätze je Pflanze, feste Kletterseiten und keine Ausbreitung auf neue Wirte begrenzen die Aussage über Populationswachstum. |
@@ -32,8 +32,9 @@ und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
   Das regelmäßige Auftreten von Insekten bleibt eine äußere Vorgabe.
 - **Suche → Rekrutierung → Austausch.** Erfolgreiche Wege beeinflussen
   die Wahl am Ausgang. Unterwegs kann eine Rückkehrerin schluckweise
-  Zucker an eine hungrige Arbeiterin abgeben. Jede Teilmenge reduziert
-  die mögliche Lieferung an die Königin. Die Modellspur deckt den Aufstieg
+  Zucker an eine hungrige Arbeiterin abgeben. Der Rest nach Eigenbedarf
+  kann zur Königin oder über weitere Mundkontakte zu anderen Arbeiterinnen
+  gelangen. Die Modellspur deckt den Aufstieg
   an Pflanzen noch nicht ab.
 - **Standort → Arbeit → Platz → Nutzung.** Die gleiche Bodensäule
   beeinflusst die Gründung, den Wasserhaushalt der Königin und geeignete

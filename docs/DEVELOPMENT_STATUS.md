@@ -2,6 +2,21 @@
 
 ## Versuch · Unity 6 und URP
 
+### Sozialmagen und Weitergabe · zehnter Prüfdurchgang
+
+- Empfangene Flüssigkeit bleibt bis zum Eigenverbrauch oder der nächsten
+  Weitergabe im individuellen Sozialmagen. **Stopp beim Teilen** zeigt
+  Quelle, Energie und Füllstand beider Beteiligten.
+- .NET und Linux bestanden die Kolonieprüfung. Bei 17/42/73 bis Tick 36000
+  gab es 97/89/100 Kontakte mit Übergabe und 2/2/1 Weitergaben ohne
+  erneutes Sammeln. Mit 90 Ticks Pause für beide Seiten waren es 0/0/0
+  Weitergaben. Vier Ticks Erholung für die Empfängerin sind eine Annahme.
+- Linux-Langtest über zwölf Kolonien bis Tick 60000 mit 329 gestützten
+  Kokons vor der letzten Textverschiebung. 25 Aufnahmen unter
+  `build/unity/reference/social-crop/`. Beschriftung der Kontaktaufnahme
+  nach dem neuen Build visuell geprüft. iPhone und Handbetrieb offen.
+- Als Nächstes die Ablage von Brut bei unterbrochenem Transport prüfen.
+
 ### Larvenversorgung und Schlupf · neunter Prüfdurchgang
 
 - Die individuelle Futtermenge wirkt über die Verpuppung hinaus auf

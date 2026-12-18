@@ -16,6 +16,7 @@ internal sealed class LiveColonyView : IDisposable
         BroodAnatomy.Build(BroodStage.Larva), BroodAnatomy.Build(BroodStage.Pupa) };
     private bool showTrail;
     private bool pauseOnSharing;
+    private int observedDonor, observedRecipient, observedAt;
     private readonly SurfaceEcologyView ecology;
     private readonly LiveNestMesh soil;
     private readonly LiveColonySession colony = new();
@@ -172,7 +173,10 @@ internal sealed class LiveColonyView : IDisposable
         {
             var ant = colony.Worker(i);
             if (ant.Id != colony.LastDonorId) continue;
-            Focus(ant.Position + ant.Heading * (.164f * ant.Size), .43f);
+            Focus(ant.Position + ant.Heading * (.164f * ant.Size) - System.Numerics.Vector3.UnitY * .08f, .39f);
+            observedDonor = ant.Id;
+            observedRecipient = ant.RecipientId;
+            observedAt = colony.Tick;
             break;
         }
     }
@@ -253,6 +257,7 @@ internal sealed class LiveColonyView : IDisposable
 
     private void Focus(System.Numerics.Vector3 point, float zoom)
     {
+        observedDonor = observedRecipient = 0;
         watchingRoots = watchingGalleries = watchingBrood = false;
         Vector3 position = root.position + Convert(point);
         camera.transform.position = new Vector3(position.x, position.y + 0.08f, root.position.z - 35);
@@ -263,6 +268,7 @@ internal sealed class LiveColonyView : IDisposable
 
     public void Present()
     {
+        if (running) observedDonor = observedRecipient = 0;
         // Preserve manual pans and wheel/pinch zoom while the scene grows.
         if (camera.transform.position == trackedFrame && camera.orthographicSize == trackedZoom)
         {
@@ -418,10 +424,12 @@ internal sealed class LiveColonyView : IDisposable
             position += normal * (0.075f * ant.Size - clearance);
         }
         bool liquid = ant.Food != SurfaceFood.Insect && ant.Load > 0;
-        model.ShowCrop(liquid ? Mathf.Clamp01((float)ant.Load / (.34f * ant.Size)) : 0);
-        bool showDrop = !liquid || ant.Action is AntAction.Return or AntAction.Collect or AntAction.Share or AntAction.Donate;
+        model.ShowCrop(ant.CropFraction);
+        // A single meniscus at mouth contact. In transit the crop holds the liquid.
+        float external = !liquid ? (float)ant.Load : ant.Action == AntAction.Collect ||
+            ant.Action == AntAction.Donate || ant.RecipientId != 0 ? Mathf.Min(.028f, (float)ant.Load) : 0;
         Material cargo = ant.Soil ? soilLoad : ant.PreyLength > 0 ? ecology.Anatomy : foodMaterials[(int)ant.Food];
-        model.Present(pose, pose, 0, position, 0.075f * ant.Size, showDrop ? (float)ant.Load : 0, cargo, 140f,
+        model.Present(pose, pose, 0, position, 0.075f * ant.Size, external, cargo, 140f,
             ant.PreyLength > 0 ? ecology.AphidMesh : null, ant.PreyLength);
     }
 
@@ -464,6 +472,26 @@ internal sealed class LiveColonyView : IDisposable
         if (Button(393, 60, 95, temperature))
             colony.Temperature = (ThermalRegime)(((int)colony.Temperature + 1) % 3);
 
+        if (observedRecipient != 0 && colony.Tick - observedAt < 5)
+        {
+            for (int i = 0; i < colony.WorkerCount; i++)
+            {
+                var ant = colony.Worker(i);
+                bool donor = ant.Id == observedDonor;
+                if (!donor && ant.Id != observedRecipient) continue;
+                float y = Screen.height - (donor ? 110 : 59);
+                string role = donor ? "Geberin" : "Empfängerin";
+                string source = ant.Food == SurfaceFood.Honeydew ? "Honigtau" : "Nektar";
+                GUI.Box(new Rect(8, y, 335, 49), GUIContent.none);
+                GUI.Label(new Rect(20, y, 220, 21), $"{role} #{ant.Id}   ·   Energie {ant.Energy:P0}");
+                GUI.Label(new Rect(20, y + 20, 200, 21), $"Sozialmagen {ant.CropFraction:P1}");
+                Color prior = GUI.color;
+                GUI.color = ant.Food == SurfaceFood.Honeydew ? new Color(.64f,.95f,.95f) : new Color(1,.74f,.35f);
+                GUI.DrawTexture(new Rect(195, y + 27, 135 * ant.CropFraction, 6), Texture2D.whiteTexture);
+                GUI.Label(new Rect(244, y, 88, 21), source);
+                GUI.color = prior;
+            }
+        }
         if (watchingBrood && observedBrood.Id != 0)
         {
             var young = observedBrood;

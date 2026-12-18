@@ -492,7 +492,7 @@ namespace Superorganism.Domain
             int index = worker.FoodPatch;
             var patch = Habitat.Patch(index);
             var root = SurfaceHabitat.Position(index);
-            double capacity = worker.Size * .34;
+            double capacity = worker.Capacity;
             var normal = BroadBean.Flank(worker.StemSide);
             var foot = root + normal * BroadBean.Radius + Vector3.UnitY * FoundingNest.Ground;
             if (worker.Descending)

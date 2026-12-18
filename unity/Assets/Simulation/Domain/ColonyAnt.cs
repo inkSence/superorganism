@@ -19,15 +19,19 @@ namespace Superorganism.Domain
         }
 
         public ColonyAnt Partner { get; private set; }
-        private int lastExchange, lastSip;
+        private int lastExchange, lastSip, nextOffer = 90;
         private double sipVolume;
         private const int ContactTicks = 4, Sips = 4;
+        private const double Satisfied = .73;
+        public double Capacity => .34 * Size;
+        public double CropFraction => Sugary ? Load / Capacity : 0;
+        public bool Donating => Partner != null && sipVolume > 0;
         public bool Sugary => Load > 0 && Food != SurfaceFood.Insect;
-        public bool CanOffer => Sugary && Load > .065 && Energy > .30 && Age - lastExchange >= 90;
+        public bool CanOffer => Sugary && Load > .065 && Energy > .30 && Age >= nextOffer;
 
         public bool OfferTo(ColonyAnt hungry)
         {
-            if (!CanOffer || Partner != null || hungry.Partner != null || hungry.Energy >= .73 ||
+            if (!CanOffer || Partner != null || hungry.Partner != null || hungry.Energy >= Satisfied ||
                 !hungry.Active || hungry.Load > 0 || hungry.Action != AntAction.Explore ||
                 hungry.FoodPatch >= 0 || hungry.Expansion.Busy || hungry.VisitChamber.Busy) return false;
             var gap = Position - hungry.Position;
@@ -35,6 +39,7 @@ namespace Superorganism.Domain
             if (gap.Y <= 0 || Math.Abs(gap.Length() - reach) > .046f) return false;
             Partner = hungry;
             hungry.Partner = this;
+            nextOffer = Age + 90;
             lastExchange = Age;
             lastSip = Age;
             sipVolume = Load * .46 / Sips;
@@ -51,12 +56,12 @@ namespace Superorganism.Domain
             if (Partner == null) return 0;
             Act(AntAction.Share);
             // Only the donor advances flow. Never debit twice for the same tick.
-            if (!Sugary || Age <= lastExchange + ContactTicks || lastSip == Age) return 0;
-            double dose = Give(Math.Min(sipVolume, (.85 - Partner.Energy) / .8));
+            if (!Donating || Age <= lastExchange + ContactTicks || lastSip == Age) return 0;
+            double dose = Give(Math.Min(sipVolume, Partner.Capacity - Partner.Load));
             started = dose > 0 && lastSip == lastExchange;
             lastSip = Age;
-            Partner.Energy += dose * .8;
-            if (Age >= lastExchange + ContactTicks + Sips || Partner.Energy >= .85 || Load <= 0)
+            Partner.Receive(Food, dose);
+            if (Age >= lastExchange + ContactTicks + Sips || Partner.Load >= Partner.Capacity || Load <= 0)
                 EndExchange();
             return dose;
         }
@@ -64,6 +69,11 @@ namespace Superorganism.Domain
         public void EndExchange()
         {
             if (Partner == null) return;
+            // Both partners may break contact. Only the receiver draws on the new ration.
+            var receiver = Donating ? Partner : this;
+            receiver.Sip(Satisfied);
+            receiver.nextOffer = Math.Max(receiver.nextOffer, receiver.Age + ContactTicks);
+            sipVolume = Partner.sipVolume = 0;
             Partner.Partner = null;
             Partner = null;
         }
@@ -218,7 +228,13 @@ namespace Superorganism.Domain
                 Moving ? .000112 : .000064;
             Energy = Math.Max(0, Energy - cost);
         }
-        public void Receive(SurfaceFood kind, double amount) { Food = kind; Load = amount; }
+        public void Receive(SurfaceFood kind, double amount)
+        {
+            if (!(amount >= 0 && amount <= Capacity - Load) || (Load > 0 && Food != kind))
+                throw new ArgumentOutOfRangeException(nameof(amount));
+            Food = kind;
+            Load += amount;
+        }
         public double Give(double capacity)
         {
             double amount = Math.Min(Load, Math.Max(0, capacity));

@@ -52,6 +52,7 @@ namespace Superorganism.Application
             CheckPigmentation();
             var summaries = new List<string>();
             int sideEmergences = 0;
+            int relayCount = 0;
             foreach (int seed in new[] { 17, 42, 73 })
             {
                 var colony = new LiveColonySession();
@@ -60,9 +61,41 @@ namespace Superorganism.Application
                 hunting.Reset(seed);
                 int seenPrey = 0, flyVisits = 0;
                 int controlCount = 0, trialCount = 0, samples = 0;
+                var received = new HashSet<int>();
+                int exchanges = 0, relays = 0;
                 void StepTrial(int tick)
                 {
+                    if (colony.WorkerExchanges != exchanges)
+                    {
+                        exchanges = colony.WorkerExchanges;
+                        for (int j = 0; j < colony.WorkerCount; j++)
+                        {
+                            var ant = colony.Worker(j);
+                            if (ant.Id != colony.LastDonorId) continue;
+                            Require(ant.RecipientId != 0 && ant.CropFraction > 0, "Contact at first sip");
+                            if (received.Contains(ant.Id)) relays++;
+                            received.Add(ant.RecipientId);
+                        }
+                    }
+                    if (received.Count > 0)
+                        for (int j = 0; j < colony.WorkerCount; j++)
+                        {
+                            var ant = colony.Worker(j);
+                            if (ant.CropFraction == 0) received.Remove(ant.Id);
+                        }
+                    int beforeHunt = hunting.Captures;
                     hunting.Step();
+                    if (beforeHunt < hunting.Captures)
+                    {
+                        for (int i = 0; i < hunting.WorkerCount; i++)
+                        {
+                            var ant = hunting.Worker(i);
+                            if (ant.PreyLength <= 0 || ant.Action != AntAction.Collect) continue;
+                            Require(ant.Load > 0 && ant.Load <= .34 * ant.Size && ant.Food == SurfaceFood.Insect &&
+                                ant.ActionTicks >= 8 && ant.SupportNormal.HasValue, "Prey remains with the visiting ant");
+                            seenPrey++;
+                        }
+                    }
                     if (tick <= 5400 || (tick + 1) % LiveColonySession.TicksPerSurfaceDay != 0) return;
                     samples++;
                     for (int i = 0; i < colony.Surface.PatchCount; i++)
@@ -82,19 +115,7 @@ namespace Superorganism.Application
                 {
                     colony.Step();
                     repeated.Step();
-                    int beforeHunt = hunting.Captures;
                     StepTrial(tick);
-                    if (beforeHunt < hunting.Captures)
-                    {
-                        for (int i = 0; i < hunting.WorkerCount; i++)
-                        {
-                            var ant = hunting.Worker(i);
-                            if (ant.PreyLength <= 0 || ant.Action != AntAction.Collect) continue;
-                            Require(ant.Load > 0 && ant.Load <= .34 * ant.Size && ant.Food == SurfaceFood.Insect &&
-                                ant.ActionTicks >= 8 && ant.SupportNormal.HasValue, "Prey remains with the visiting ant");
-                            seenPrey++;
-                        }
-                    }
                     Require(colony.MaterialBalanced, "Soil mass");
                     Require(colony.Energy <= 1.351, "Sugar capacity");
                     Require(colony.Queen().Position == repeated.Queen().Position &&
@@ -146,8 +167,6 @@ namespace Superorganism.Application
                 }
 
                 Require(colony.HeatDeaths == 0, "No heat losses in the control");
-                Require(flyVisits > 0 && hunting.Captures > 0 && hunting.Captures == seenPrey &&
-                    colony.Captures == 0, "Optional aphid predation and scavenging");
                 Require(honeydewVisits > 0, "Foragers collect individual drops");
                 Require(sealedAt > 0 && hatchAt > sealedAt && openedAt >= hatchAt + 35 &&
                     deliveryAt > openedAt, "Founding milestones in order");
@@ -233,13 +252,18 @@ namespace Superorganism.Application
                 Require(Math.Max(left, right) >= 27, "A distinct chamber beyond a narrow passage");
                 int early = VisitFront(seed, 4, out int late);
                 Require(early > late && VisitFront(seed, 0, out _) == 0, "Space and contact feedback");
+                Require(flyVisits > 0 && hunting.Captures > 0 && hunting.Captures == seenPrey &&
+                    colony.Captures == 0, $"Optional predation {seed} fly {flyVisits}, captures {hunting.Captures}, seen {seenPrey}");
                 Require(hunting.QueenAlive && hunting.DeliveredProtein > 0 && colony.DeliveredProtein > 0 &&
                     trialCount > 0 && trialCount < controlCount, "Paired aphid occupancy and protein returns");
                 Require(colony.RootGrips > 0, "Workers reached a rooted zone");
+                relayCount += relays;
+                summaries.Add($"{seed} onward transfers {relays}");
                 summaries.Add($"{seed} rooted grips {colony.RootGrips}, prey trial {seenPrey}/{hunting.Captures}, aphids {trialCount}/{controlCount} in {samples} samples, carried {carried.Count}, shares {colony.WorkerExchanges}, cues {colony.TrailChoices}, resting samples {resting}, honeydew pickups {honeydewVisits}, pile {colony.SoilPile}, side diameters {left}/{right} samples, cuts per 60 visits {early}/{late}, sealed {sealedAt}, hatch {hatchAt}, opened {openedAt}, fed {deliveryAt}");
             }
 
             Require(sideEmergences > 0, "Cocoons carried to excavated chambers and emerged there");
+            Require(relayCount > 0, "Workers redistribute sugar without refilling at a plant");
             summaries.Add($"Side emergences {sideEmergences}");
             var warm = new LiveColonySession();
             var cool = new LiveColonySession { Temperature = ThermalRegime.Cool };
@@ -385,12 +409,23 @@ namespace Superorganism.Application
                 transferred += sip;
                 Require(donor.Share(out _) == 0 && recipient.Share(out _) == 0,
                     "Only one debit per step, even when both partners act");
-                Require(Math.Abs(recipient.Energy - prior - .8 * transferred) < 1e-10 &&
+                Require(Math.Abs((recipient.Energy - prior) / .8 + recipient.Load - transferred) < 1e-10 &&
                     Math.Abs(donor.Load + transferred - .25) < 1e-10, "Each sip balances");
+                if (i < 8) Require(recipient.Energy == prior, "Store before assimilation");
             }
             Require(starts == 1 && Math.Abs(transferred - .25 * .46) < 1e-10 &&
                 donor.Partner == null && recipient.Partner == null, "One exchange, four sips");
-            for (int i = 0; i < 100; i++) donor.Metabolize();
+            Require(recipient.Sugary && recipient.Food == SurfaceFood.Nectar && !recipient.CanOffer,
+                "The receiver retains the source and pauses before redistribution");
+            var third = new ColonyAnt(4, -System.Numerics.Vector3.UnitY * .33f, 1, .5);
+            for (int i = 0; i < 100; i++) { donor.Metabolize(); recipient.Metabolize(); third.Metabolize(); }
+            third.Act(AntAction.Explore);
+            Require(recipient.OfferTo(third), "Recipient can become a donor");
+            double stored = recipient.Load, hungry = third.Energy;
+            for (int i = 0; i < 8; i++) { recipient.Metabolize(); recipient.Share(out _); }
+            Require(third.Energy > hungry && Math.Abs((third.Energy - hungry) / .8 + recipient.Load - stored) < 1e-10,
+                "Onward transfer spends only the retained crop");
+            recipient.Give(recipient.Load);
             recipient.PayForDigging(4);
             recipient.Act(AntAction.Explore);
             Require(donor.OfferTo(recipient), "New exchange after recovery");
@@ -400,6 +435,11 @@ namespace Superorganism.Application
             donor.Metabolize();
             Require(donor.Load < remaining && donor.Load > remaining * .54 &&
                 donor.Share(out _) == 0 && donor.Partner == null, "Interruption preserves partial flow");
+            var small = new ColonyAnt(5, System.Numerics.Vector3.Zero, .8f);
+            small.Receive(SurfaceFood.Honeydew, small.Capacity);
+            try { small.Receive(SurfaceFood.Honeydew, .001); }
+            catch (ArgumentOutOfRangeException) { Require(small.CropFraction == 1, "Full crop preserved"); return; }
+            throw new InvalidOperationException("Crop overflow accepted");
         }
 
         private static void CheckTrail()

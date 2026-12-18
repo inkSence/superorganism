@@ -28,8 +28,11 @@ aktuelle Rekrutierungsspur auf der Erdoberfläche ein.
 
 **Stopp beim Teilen** pausiert beim ersten Schluck des nächsten
 Zuckeraustauschs zwischen zwei Arbeiterinnen und zeigt den Kontakt
-in Nahaufnahme. Mit **Einzeltick** lassen sich die restlichen Schlucke
-beobachten. **Start** setzt den Lauf fort. Für den nächsten Halt den
+in Nahaufnahme. Links unten stehen beide Sozialmägen und die jeweilige
+Energie. Mit **Einzeltick** lassen sich die restlichen Schlucke
+beobachten. Beim Rückweg zeigt der gedehnte Hinterleib die Füllung.
+Der kleine farbige Tropfen ist beim Trinken und Teilen sichtbar.
+**Start** setzt den Lauf fort. Für den nächsten Halt den
 Schalter erneut aktivieren. Die Zahl in Klammern zählt die bisherigen
 Kontakte mit tatsächlichem Transfer. Die Abgabe an die Königin zählt
 separat unter **Übergaben**.

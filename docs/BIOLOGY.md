@@ -130,12 +130,22 @@ ist bei [*Camponotus sanctus* direkt gemessen](https://pmc.ncbi.nlm.nih.gov/arti
 Wir übertragen das Prinzip des schrittweisen Flusses auf die Wegameise.
 In Unity folgen auf vier Ticks Kontakt im Schacht bis zu vier Schlucke.
 Zusammen betragen sie höchstens 46 % der ursprünglichen Zuckerladung.
-Die Empfängerin verwertet jeden Schluck direkt bis zum Energiewert 0,85.
-Bei Unterbrechung verbleibt der Rest bei der Geberin. Das Spiel zählt
-den Kontakt einmal beim ersten Schluck. Die Mengen, die Zeiteinteilung
-und die direkte Verwertung sind Annahmen. Die Empfängerin besitzt hier
-keinen weiterverteilbaren Vorrat aus diesem Kontakt. Die Versorgung der
-Königin wird weiterhin als eigene Übergabe abgerechnet.
+Jeder Schluck wechselt zwischen den beiden Sozialmägen. Ein voller
+Kropf fasst 0,34 Einheiten mal individueller Größenskala. Die Empfängerin
+deckt bei Kontaktende oder Abbruch den eigenen Bedarf bis zum Energiewert
+0,73. Pro verbrauchter Zuckereinheit gewinnt sie 0,8 Energieeinheiten.
+Übriger Zucker behält seine Herkunft und kann auf dem Weg zur Königin
+erneut weitergereicht werden. Bereits bezahlte Eigenversorgung steht
+für die nächste Übergabe nicht mehr zur Verfügung.
+
+Im Versuch mit *L. niger* gaben auch Tiere im Nest ohne eigenen
+Sammelgang Nahrung weiter. [Kropffüllung und lokale Regulation](https://elifesciences.org/articles/31730)
+motivieren den Kapazitätsbezug über Artgrenzen hinweg. Die Umrechnung,
+der Schwellenwert und die Pausen sind Spielannahmen. Die Geberin wartet
+90 Ticks ab Kontaktbeginn. Die Empfängerin kann nach vier weiteren
+Ticks selbst anbieten, sofern ihre frühere Geberpause abgelaufen ist.
+Empfangen können bisher nur hungrige, unbeladene Arbeiterinnen auf
+dem Weg hinaus. Die Abgabe an die Königin zählt separat.
 Eine gesättigte Königin veranlasst die Trägerin, mit Restladung einen
 Ruheplatz zu suchen. Sie folgt begehbaren Gängen, berücksichtigt dort
 ruhende Tiere und findet über eigene Wegpunkte zurück. Ruhe verbraucht
