@@ -360,15 +360,32 @@ namespace Superorganism.Application
             recipient.Act(AntAction.Explore);
             Require(donor.OfferTo(recipient), "Contact resumes");
             double prior = recipient.Energy;
-            for (int i = 0; i < 8; i++)
+            double transferred = 0;
+            int starts = 0;
+            for (int i = 1; i <= 8; i++)
             {
-                Require(donor.Share() == 0, "Sustained contact required");
                 donor.Metabolize();
+                double sip = donor.Share(out bool started);
+                if (started) starts++;
+                Require(i <= 4 ? sip == 0 : sip > 0, "Contact precedes flow");
+                transferred += sip;
+                Require(donor.Share(out _) == 0 && recipient.Share(out _) == 0,
+                    "Only one debit per step, even when both partners act");
+                Require(Math.Abs(recipient.Energy - prior - .8 * transferred) < 1e-10 &&
+                    Math.Abs(donor.Load + transferred - .25) < 1e-10, "Each sip balances");
             }
-            double dose = donor.Share();
-            Require(dose > 0 && Math.Abs(recipient.Energy - prior - .8 * dose) < 1e-10 &&
-                donor.Load + dose == .25 && donor.Share() == 0 && recipient.Partner == null,
-                "Sugar can be spent only once");
+            Require(starts == 1 && Math.Abs(transferred - .25 * .46) < 1e-10 &&
+                donor.Partner == null && recipient.Partner == null, "One exchange, four sips");
+            for (int i = 0; i < 100; i++) donor.Metabolize();
+            recipient.PayForDigging(4);
+            recipient.Act(AntAction.Explore);
+            Require(donor.OfferTo(recipient), "New exchange after recovery");
+            double remaining = donor.Load;
+            for (int i = 0; i < 5; i++) { donor.Metabolize(); donor.Share(out _); }
+            recipient.EndExchange();
+            donor.Metabolize();
+            Require(donor.Load < remaining && donor.Load > remaining * .54 &&
+                donor.Share(out _) == 0 && donor.Partner == null, "Interruption preserves partial flow");
         }
 
         private static void CheckTrail()

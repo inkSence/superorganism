@@ -98,9 +98,17 @@ Spielabstraktionen.
 Bei *Lasius niger* verteilen heimkehrende Sammlerinnen flüssige Nahrung
 auch an andere Arbeiterinnen. Die Kontakte sind im Nest räumlich ungleich
 verteilt. [Versuch an zuvor ausgehungerten Kolonien](https://pmc.ncbi.nlm.nih.gov/articles/PMC6821819/).
-In Unity können sich zwei Arbeiterinnen im Schacht für acht Ticks
-gegenüberstehen. Die Empfängerin verwertet die übergebene Teilmenge
-direkt. Eine Weitergabe über mehrere Empfängerinnen fehlt noch.
+Die gegenläufige Änderung der Kropffüllung während eines Kontakts
+ist bei [*Camponotus sanctus* direkt gemessen](https://pmc.ncbi.nlm.nih.gov/articles/PMC4519732/).
+Wir übertragen das Prinzip des schrittweisen Flusses auf die Wegameise.
+In Unity folgen auf vier Ticks Kontakt im Schacht bis zu vier Schlucke.
+Zusammen betragen sie höchstens 46 % der ursprünglichen Zuckerladung.
+Die Empfängerin verwertet jeden Schluck direkt bis zum Energiewert 0,85.
+Bei Unterbrechung verbleibt der Rest bei der Geberin. Das Spiel zählt
+den Kontakt einmal beim ersten Schluck. Die Mengen, die Zeiteinteilung
+und die direkte Verwertung sind Annahmen. Die Empfängerin besitzt hier
+keinen weiterverteilbaren Vorrat aus diesem Kontakt. Die Versorgung der
+Königin wird weiterhin als eigene Übergabe abgerechnet.
 Eine gesättigte Königin veranlasst die Trägerin, mit Restladung einen
 Ruheplatz zu suchen. Sie folgt begehbaren Gängen, berücksichtigt dort
 ruhende Tiere und findet über eigene Wegpunkte zurück. Ruhe verbraucht

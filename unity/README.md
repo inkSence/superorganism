@@ -23,6 +23,14 @@ Um Tick 18000 sind die Gänge gut erkennbar. Zwischen Tick 24000 und
 und folgt später der abgelegten Brut. **Duftspur zeigen** blendet die
 aktuelle Rekrutierungsspur auf der Erdoberfläche ein.
 
+**Stopp beim Teilen** pausiert beim ersten Schluck des nächsten
+Zuckeraustauschs zwischen zwei Arbeiterinnen und zeigt den Kontakt
+in Nahaufnahme. Mit **Einzeltick** lassen sich die restlichen Schlucke
+beobachten. **Start** setzt den Lauf fort. Für den nächsten Halt den
+Schalter erneut aktivieren. Die Zahl in Klammern zählt die bisherigen
+Kontakte mit tatsächlichem Transfer. Die Abgabe an die Königin zählt
+separat unter **Übergaben**.
+
 **Oberfläche** zeigt die drei jungen Ackerbohnen. **Blattläuse** vergrößert
 die Kolonie am mittleren Stängel. Die Läuse sind schon beim Start
 sichtbar. Lass bei Seed 42 zunächst die Arbeiterinnen schlüpfen.

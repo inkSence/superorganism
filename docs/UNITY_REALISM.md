@@ -31,8 +31,10 @@ und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
   Quelle mindern. Zucker und Protein haben verschiedene Empfänger.
   Das regelmäßige Auftreten von Insekten bleibt eine äußere Vorgabe.
 - **Suche → Rekrutierung → Austausch.** Erfolgreiche Wege beeinflussen
-  die Wahl am Ausgang. Die Ablage im Nest hängt vom Kontakt zwischen
-  Individuen ab. Die Modellspur deckt den Aufstieg an Pflanzen noch nicht ab.
+  die Wahl am Ausgang. Unterwegs kann eine Rückkehrerin schluckweise
+  Zucker an eine hungrige Arbeiterin abgeben. Jede Teilmenge reduziert
+  die mögliche Lieferung an die Königin. Die Modellspur deckt den Aufstieg
+  an Pflanzen noch nicht ab.
 - **Standort → Arbeit → Platz → Nutzung.** Die gleiche Bodensäule
   beeinflusst die Gründung, den Wasserhaushalt der Königin und geeignete
   Nischen. Körperbreite begrenzt die Durchquerung, Griffleistung den

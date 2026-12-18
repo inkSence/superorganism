@@ -2,6 +2,25 @@
 
 ## Versuch · Unity 6 und URP
 
+### Futteraustausch · achter Prüfdurchgang
+
+- **Stopp beim Teilen** zeigt den ersten Schluck eines Kontakts zwischen
+  Arbeiterinnen. Je Kontakt gibt es bis zu vier Teilmengen. Der Test
+  prüft Bilanz, Abbruch, Doppelausführung und die Anzahl der Übergaben.
+- .NET und Linux-Player bestanden `--verify-colony`. Für die Saatwerte
+  17/42/73 waren es 32/33/26 Kontakte mit Transfer bis Tick 36000.
+  Erste Schlucke in .NET bei Tick 15199/10259/8858. Im Linux-Langtest
+  `--verify-niches` blieben 277 Kokons in zwölf Kolonien bis zum
+  Schlupf oder Testende bei Tick 60000 gestützt.
+- 24 Bilder in `build/unity/reference/nest-social/`. Sichtkontrolle
+  von Übergabe an die Königin, Pigmentierung und Stopp beim Teilen
+  (Saatwert 42, Tick 10259). Die Aufnahme nutzt dieselbe Schrittprüfung
+  wie die Schaltfläche. Keine manuelle Eingabeprüfung oder iPhone-Messung.
+- Nächster Versuch gemäß [Realitätsprüfung](UNITY_REALISM.md) ist die
+  Reaktion der Brutträgerinnen auf veränderte Feuchte nach der Ablage.
+  Für den Stoffwechsel bleiben der Energieübergang beim Schlupf und
+  die Weitergabe von aufgenommenem Zucker durch die Empfängerin offen.
+
 ### Schlupf und Pigmentierung · siebter Prüfdurchgang
 
 - Die Kutikula dunkelt nach dem Schlupf weiter nach. Der Linux-Player
@@ -39,7 +58,7 @@
   und Kokon gesichtet.
 - Anschlussprüfung über dieselben zwölf Läufe ergab bei sechs von
   269 seitlich abgelegten Kokons Verlust der Bodenauflage während
-  weiterer Grabung. Nächster Schritt ist der Schutz belegter Nischen.
+  weiterer Grabung. Der sechste Durchgang behebt diesen Fehler.
 
 ### Temperatur und Gesamtprüfung · vierter Prüfdurchgang
 

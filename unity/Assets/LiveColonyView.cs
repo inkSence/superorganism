@@ -15,6 +15,7 @@ internal sealed class LiveColonyView : IDisposable
     private readonly Mesh[] broodShapes = { BroodAnatomy.Build(BroodStage.Egg),
         BroodAnatomy.Build(BroodStage.Larva), BroodAnatomy.Build(BroodStage.Pupa) };
     private bool showTrail;
+    private bool pauseOnSharing;
     private readonly SurfaceEcologyView ecology;
     private readonly LiveNestMesh soil;
     private readonly LiveColonySession colony = new();
@@ -70,7 +71,7 @@ internal sealed class LiveColonyView : IDisposable
         if (budget == 0) return;
         for (int i = 0; i < budget; i++)
         {
-            colony.Step();
+            if (StepToExchange()) break;
             ticks--;
             // Keep each grip visible at inspection speeds even on a slow frame.
             if (speed <= 4 && revision != colony.SoilRevision)
@@ -82,9 +83,21 @@ internal sealed class LiveColonyView : IDisposable
         Present();
     }
 
+    private bool StepToExchange()
+    {
+        int exchanges = colony.WorkerExchanges;
+        colony.Step();
+        if (!pauseOnSharing || exchanges == colony.WorkerExchanges) return false;
+        pauseOnSharing = running = false;
+        ticks = 0;
+        FocusExchange();
+        return true;
+    }
+
     public void Reset(int seed)
     {
         colony.Reset(seed);
+        pauseOnSharing = false;
         running = false;
         ticks = 0;
         waterDay = revision = presentedPile = -1;
@@ -152,13 +165,13 @@ internal sealed class LiveColonyView : IDisposable
         colony.AphidPredation = true;
     }
 
-    public void FocusExchange()
+    private void FocusExchange()
     {
         for (int i = 0; i < colony.WorkerCount; i++)
         {
             var ant = colony.Worker(i);
-            if (ant.Action != AntAction.Share) continue;
-            Focus(ant.Position + ant.Heading * (.164f * ant.Size), .56f);
+            if (ant.Id != colony.LastDonorId) continue;
+            Focus(ant.Position + ant.Heading * (.164f * ant.Size), .43f);
             break;
         }
     }
@@ -431,7 +444,7 @@ internal sealed class LiveColonyView : IDisposable
         }
         GUI.Box(new Rect(8, 8, 488, PanelHeight - 8), $"Kolonie live · Tick {colony.Tick} · Saatwert {colony.Seed}");
         if (Button(16, 33, 75, running ? "Pause" : "Start")) running = !running;
-        if (Button(95, 33, 83, "Einzeltick")) { running = false; colony.Step(); Present(); }
+        if (Button(95, 33, 83, "Einzeltick")) { running = false; StepToExchange(); Present(); }
         if (Button(182, 33, 58, speed + "×")) speed = speed >= 32 ? 1 : speed * (speed < 4 ? 4 : 2);
         if (Button(244, 33, 72, "Neustart")) Reset(colony.Seed);
         if (Button(320, 33, 68, "Seed +1")) Reset(colony.Seed + 1);
@@ -468,7 +481,8 @@ internal sealed class LiveColonyView : IDisposable
             GUI.Label(new Rect(20, Screen.height - 38, 315, 23),
                 $"Spross {plant.Height / cm:F1} cm   ·   Wurzeltiefe {plant.RootDepth / cm:F1} cm");
         }
-        GUI.Label(new Rect(16, 181, 188, 21), $"Futter geteilt {colony.WorkerExchanges} Mal");
+        if (Button(16, 181, 182, pauseOnSharing ? "Stopp beim Teilen · an" :
+            $"Stopp beim Teilen ({colony.WorkerExchanges})")) pauseOnSharing = !pauseOnSharing;
         if (Button(204, 181, 110, "Brut folgen")) FocusBrood();
         if (Button(320, 181, 168, showTrail ? "Duftspur ausblenden" : "Duftspur zeigen")) showTrail = !showTrail;
         int residents = 0;
@@ -525,6 +539,16 @@ internal sealed class LiveColonyView : IDisposable
         UnityEngine.Object.Destroy(queenShell);
         for (int i = 0; i < workerShells.Length - 1; i++) UnityEngine.Object.Destroy(workerShells[i]);
         UnityEngine.Object.Destroy(broodMaterial);
+    }
+
+    public bool CaptureNextExchange(int limit)
+    {
+        pauseOnSharing = true;
+        while (colony.Tick < limit && !StepToExchange()) { }
+        bool stopped = !pauseOnSharing;
+        pauseOnSharing = false;
+        Present();
+        return stopped;
     }
 
     public bool AdvanceTo(int tick, System.Func<LiveColonySession, bool> condition)

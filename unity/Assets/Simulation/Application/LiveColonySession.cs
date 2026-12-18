@@ -31,6 +31,7 @@ namespace Superorganism.Application
         }
         public int BroodCount => world.Brood.Count;
         public int WorkerExchanges => world.WorkerExchanges;
+        public int LastDonorId => world.LastDonorId;
         public double SharedSugar => world.SharedSugar;
         public int TrailChoices => world.TrailChoices;
         public const int TrailSamples = ForagingTrail.Count;

@@ -33,6 +33,7 @@ namespace Superorganism.Domain
         public int QueenFeeds { get; private set; }
         public int WorkerFeeds { get; private set; }
         public int WorkerExchanges { get; private set; }
+        public int LastDonorId { get; private set; }
         public double SharedSugar { get; private set; }
         public int Donations { get; private set; }
         public double DeliveredSugar { get; private set; }
@@ -306,8 +307,12 @@ namespace Superorganism.Domain
             }
             if (worker.Partner != null)
             {
-                double shared = worker.Share();
-                if (shared > 0) { SharedSugar += shared; WorkerExchanges++; }
+                SharedSugar += worker.Share(out bool started);
+                if (started)
+                {
+                    LastDonorId = worker.Id;
+                    WorkerExchanges++;
+                }
                 return;
             }
             if (worker.VisitChamber.Busy) { worker.VisitChamber.Step(worker, Nest, workers, brood); return; }

@@ -248,9 +248,8 @@ public sealed class ExcavationReplay : MonoBehaviour
         }
         live.FocusAphids();
         yield return SaveCapture(directory, "aphids");
-        if (live.AdvanceTo(18000, c => c.WorkerExchanges > 0))
+        if (live.CaptureNextExchange(18000))
         {
-            live.FocusExchange();
             yield return SaveCapture(directory, "exchange");
         }
         if (!live.AdvanceTo(42000, colony => colony.ExpansionCuts >= 60))

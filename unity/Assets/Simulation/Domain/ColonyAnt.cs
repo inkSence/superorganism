@@ -19,7 +19,9 @@ namespace Superorganism.Domain
         }
 
         public ColonyAnt Partner { get; private set; }
-        private int exchangeEnds, lastExchange;
+        private int lastExchange, lastSip;
+        private double sipVolume;
+        private const int ContactTicks = 4, Sips = 4;
         public bool Sugary => Load > 0 && Food != SurfaceFood.Insect;
         public bool CanOffer => Sugary && Load > .065 && Energy > .30 && Age - lastExchange >= 90;
 
@@ -33,8 +35,9 @@ namespace Superorganism.Domain
             if (gap.Y <= 0 || Math.Abs(gap.Length() - reach) > .046f) return false;
             Partner = hungry;
             hungry.Partner = this;
-            exchangeEnds = Age + 8;
             lastExchange = Age;
+            lastSip = Age;
+            sipVolume = Load * .46 / Sips;
             Heading = -Vector3.Normalize(gap);
             hungry.Heading = -Heading;
             Act(AntAction.Share);
@@ -42,13 +45,19 @@ namespace Superorganism.Domain
             return true;
         }
 
-        public double Share()
+        public double Share(out bool started)
         {
+            started = false;
+            if (Partner == null) return 0;
             Act(AntAction.Share);
-            if (!Sugary || Partner == null || Age < exchangeEnds) return 0;
-            double dose = Give(Math.Min(Load * .46, (.85 - Partner.Energy) / .8));
+            // Only the donor advances flow. Never debit twice for the same tick.
+            if (!Sugary || Age <= lastExchange + ContactTicks || lastSip == Age) return 0;
+            double dose = Give(Math.Min(sipVolume, (.85 - Partner.Energy) / .8));
+            started = dose > 0 && lastSip == lastExchange;
+            lastSip = Age;
             Partner.Energy += dose * .8;
-            EndExchange();
+            if (Age >= lastExchange + ContactTicks + Sips || Partner.Energy >= .85 || Load <= 0)
+                EndExchange();
             return dose;
         }
 
