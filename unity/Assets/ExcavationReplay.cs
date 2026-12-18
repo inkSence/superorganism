@@ -216,8 +216,11 @@ public sealed class ExcavationReplay : MonoBehaviour
         }
         yield return SaveCapture(directory, "sealed");
         live.AdvanceTo(5100, c => c.Tick >= 5050);
-        live.FocusQueen();
+        live.FocusBrood();
         yield return SaveCapture(directory, "brood");
+        live.AdvanceTo(5350, c => c.Tick >= 5250);
+        live.FocusBrood();
+        yield return SaveCapture(directory, "cocoon");
         foreach (var stage in new[] { (0f, "callow"), (.5f, "tanning") })
         {
             if (!live.AdvanceTo(8200, c => c.WorkerCount > 0 && c.Worker(0).Pigmentation >= stage.Item1))

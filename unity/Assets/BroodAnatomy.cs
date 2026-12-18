@@ -20,17 +20,21 @@ internal static class BroodAnatomy
             if (stage == BroodStage.Larva)
             {
                 float grooves = Mathf.Pow(.5f + .5f * Mathf.Cos(20 * Mathf.PI * t), 2);
-                radius = .25f * round * (1.2f - .54f * t) * (1 - .09f * grooves);
+                radius = .222f * round * (1.2f - .54f * t) * (1 - .067f * grooves);
                 axis = .22f + .8f * (t - .39f) * (t - .39f);
-                pigment = Color.Lerp(new Color(.82f, .72f, .49f), new Color(.37f, .18f, .052f),
-                    Mathf.SmoothStep(0, 1, (t - .81f) * 9)) * (1 - grooves * .09f);
+                float head = Mathf.SmoothStep(0, 1, (t - .86f) * 11);
+                pigment = Color.Lerp(new Color(.76f, .67f, .52f), new Color(.32f, .157f, .058f), head);
+                float gut = Mathf.Exp(-Mathf.Pow((t - .41f) * 4.7f, 2));
+                pigment *= 1 - .2f * gut - grooves * .052f;
+                pigment.a = .8f;
             }
             if (stage == BroodStage.Pupa)
             {
                 radius = .205f * Mathf.Pow(round, .61f) * (1.05f - .11f * t);
                 axis = .205f;
                 pigment = Color.Lerp(new Color(.11f, .045f, .012f), new Color(.69f, .50f, .284f),
-                    Mathf.SmoothStep(0, 1, t * 24));
+                    Mathf.SmoothStep(0, 1, (t - .034f) * 23));
+                pigment *= .9f + .1f * round;
                 pigment.a = .15f;
             }
             for (int s = 0; s < sides; s++)

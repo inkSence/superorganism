@@ -30,6 +30,7 @@ internal sealed class LiveColonyView : IDisposable
     private int speed = 4;
     private float ticks;
     private bool running, watchingRoots, watchingGalleries, watchingBrood;
+    private LiveColonySession.BroodView observedBrood;
     private int waterDay;
     private Vector3 trackedFrame;
     private float trackedZoom;
@@ -190,20 +191,19 @@ internal sealed class LiveColonyView : IDisposable
 
     public void FocusBrood(bool restingOnly = false)
     {
-        var target = colony.Chamber;
+        observedBrood = default;
+        int priority = 0;
         for (int i = 0; i < colony.BroodCount; i++)
         {
             var young = colony.Young(i);
-            if (young.Stage != BroodStage.Pupa) continue;
-            if (young.CarrierId != 0)
-            {
-                if (restingOnly) continue;
-                target = young.Position;
-                break;
-            }
-            if (Mathf.Abs(young.Position.X - colony.Chamber.X) > .47f) target = young.Position;
+            if (restingOnly && young.CarrierId != 0) continue;
+            int rank = young.CarrierId != 0 ? 5 : Mathf.Abs(young.Position.X - colony.Chamber.X) > .47f
+                ? 4 : 1 + (int)young.Stage;
+            if (rank <= priority) continue;
+            observedBrood = young;
+            priority = rank;
         }
-        Focus(target, .39f);
+        Focus(priority == 0 ? colony.Chamber : observedBrood.Position, .35f);
         watchingBrood = true;
         trackedFrame = camera.transform.position;
         trackedZoom = camera.orthographicSize;
@@ -464,6 +464,23 @@ internal sealed class LiveColonyView : IDisposable
         if (Button(393, 60, 95, temperature))
             colony.Temperature = (ThermalRegime)(((int)colony.Temperature + 1) % 3);
 
+        if (watchingBrood && observedBrood.Id != 0)
+        {
+            var young = observedBrood;
+            string stage = young.Stage switch
+            {
+                BroodStage.Egg => "Ei", BroodStage.Larva => "Larve", _ => "Kokon"
+            };
+            string status = young.Stage switch
+            {
+                BroodStage.Egg => "Noch keine Fütterung",
+                BroodStage.Larva => $"Versorgung {young.Provisioning:P0}",
+                _ => $"Energie beim Schlupf {young.Provisioning:P0}"
+            };
+            float mm = young.Length / SurfaceExperiment.Millimetre;
+            GUI.Box(new Rect(8, Screen.height - 59, 420, 50), $"{stage} #{young.Id}   ·   {mm:F2} mm");
+            GUI.Label(new Rect(20, Screen.height - 38, 405, 23), $"Fortschritt im Stadium {young.Progress:P0}   ·   {status}");
+        }
         if (watchingGalleries)
         {
             float x = colony.SiteChosen ? colony.Chamber.X : colony.Queen().Position.X;

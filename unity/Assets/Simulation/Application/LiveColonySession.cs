@@ -102,7 +102,8 @@ namespace Superorganism.Application
         public BroodView Young(int index)
         {
             var young = world.Brood[index];
-            return new BroodView(young.Id, young.Position, young.Stage, young.Length, young.CarrierId);
+            return new BroodView(young.Id, young.Position, young.Stage, young.Length, young.CarrierId,
+                young.Progress, young.EmergenceEnergy);
         }
 
         private AntView ReadAnt(ColonyAnt ant) => new(ant.Id, ant.Position, ant.Heading, ant.Size,
@@ -132,9 +133,12 @@ namespace Superorganism.Application
             public readonly int Id, CarrierId;
             public readonly Vector3 Position;
             public readonly BroodStage Stage;
-            public readonly float Length;
-            public BroodView(int id, Vector3 position, BroodStage stage, float length, int carrierId) =>
-                (Id, Position, Stage, Length, CarrierId) = (id, position, stage, length, carrierId);
+            public readonly float Length, Progress;
+            public readonly double Provisioning;
+            public BroodView(int id, Vector3 position, BroodStage stage, float length, int carrierId,
+                float progress, double provisioning) =>
+                (Id, Position, Stage, Length, CarrierId, Progress, Provisioning) =
+                (id, position, stage, length, carrierId, progress, provisioning);
         }
     }
 }

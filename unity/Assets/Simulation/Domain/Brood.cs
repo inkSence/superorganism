@@ -35,9 +35,10 @@ namespace Superorganism.Domain
 
         public ColonyAnt Emerge()
         {
-            if (Stage != BroodStage.Emerged || carrier != null)
+            if (Stage != BroodStage.Emerged || carrier != null || emerged)
                 throw new InvalidOperationException("Not ready to emerge");
-            var adult = new ColonyAnt(Id, position, AdultSize);
+            var adult = new ColonyAnt(Id, position, AdultSize, EmergenceEnergy);
+            emerged = true;
             if (passage != null) adult.VisitChamber.FollowCorridor(passage);
             return adult;
         }
@@ -45,13 +46,19 @@ namespace Superorganism.Domain
         public float Progress { get; private set; }
         public double Nutrition { get; private set; }
         private int uncared;
+        private bool emerged;
+        // Three full nurse meals set the reference for a well provisioned callow.
+        // Nutrition indexes mixed food, not a mass of pure protein or a sugar crop.
+        private const double ReferenceMeals = .45;
+        private float RelativeSize => AdultSize / (.58f + .83f * (float)ReferenceMeals);
+        public double EmergenceEnergy => Math.Min(1, Nutrition / ReferenceMeals);
         public bool Lost => uncared >= 440;
         public bool NeedsCare => Stage == BroodStage.Larva && Nutrition < 0.34;
         public float Length => WorldScale.Millimetre * (Stage switch
         {
             BroodStage.Egg => .56f,
-            BroodStage.Larva => .66f + 1.94f * Progress,
-            _ => 2.4f + .62f * Math.Min(1, (float)Nutrition / .5f)
+            BroodStage.Larva => .66f + (2.92f * RelativeSize - .66f) * Progress,
+            _ => 3.04f * RelativeSize
         });
         public float AdultSize => 0.58f + (float)Math.Min(0.44, Nutrition * 0.83);
 

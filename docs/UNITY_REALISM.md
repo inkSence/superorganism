@@ -13,7 +13,7 @@ und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 | Gründung | Eine begattete Königin gräbt, transportiert Erde, verschließt den Zugang und zehrt von Fett und Flugmuskulatur. | Sie vergleicht drei besuchte Stellen. Die Suchstrecke, Tiefe und Form der ersten Kammer sind vorgegeben. |
 | Königin und Arbeitsteilung | Pflege in der Nähe senkt die eigene Fütterungsfrequenz der Königin. Beim Entfernen der Arbeiterinnen fällt die Unterstützung wieder ab. | Eine abklingende Größe ersetzt unbekannte soziale Signale. Die Begrenzung auf zwölf gleichzeitige Bruttiere ist eine Spielregel. |
 | Körper und Bewegung | Gestalt, Körpergröße und Bewegungen unterscheiden Königin und Arbeiterinnen. Junge Tiere werden noch vor dem Ende der Pigmentierung beweglich. Die Tiere wenden sich Futter und Partnerinnen zu. | Im engen Schacht können Körper und Beine einander durchdringen. Die Gliedmaßen haben keine einzeln simulierten Kontaktkräfte. |
-| Brut | Ei, wachsende Larve und Kokon sind getrennt erkennbar. Die individuelle Ernährung verändert die spätere Größe. | Die Mahlzeiten und die Größenskala sind angenähert. Der Schlupf startet noch mit einem festen Energievorrat. |
+| Brut | Futter beeinflusst Entwicklung, Länge der Larve und des Kokons, Körpergröße und Energievorrat beim Schlupf. | Die Größenordnung stützt sich auf späte Arbeiterinnenbrut. Energieanteil und Länge der Kokonhülle sind angenähert. |
 | Bruttransport und Ruhe | Auf Ruhegängen entdeckte Nischen können später Kokons aufnehmen. Die Trägerin prüft den Platz erneut. Das Jungtier schlüpft dort und nutzt den offenen Rückweg. | Zugänglichkeit, Belegung, Bodenauflage und lokale Bodenfeuchte beeinflussen die Wahl. Luftfeuchte, Umsetzen von Larven und gemeinsames Sortieren fehlen. |
 | Erdreich und Nest | Die Königin und die Arbeiterinnen entfernen einzelne Portionen. Standplatz, Durchlass und bereits freigelegter Raum begrenzen die Grabung. Schacht, Kammern, Ladungen und Haufen zeigen dieselbe Materialbilanz. | Der Ausbau nach der Gründung nutzt die mittlere Ebene des schmalen 3D-Rasters. Die Kammermessung erfasst einen Schnitt. Eine Flächenmessung ersetzt keine Volumentomographie. |
 | Navigation und Rekrutierung | Frühere Erfahrungen und lokale Duftstärken am Ausgang beeinflussen die Suche. Gegenverkehr dämpft die Markierung. Die Spur lässt sich einblenden. | Die Spur liegt auf einem Oberflächenstreifen. Die Wege im Nest verwenden vereinfachte Wegpunkte. |
@@ -42,8 +42,8 @@ und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 - **Versorgung → Entwicklung → Aufgabenwechsel.** Gefütterte Larven
   wachsen, Temperatur beeinflusst die Entwicklungsdauer und nach dem
   Schlupf folgen Aushärtung, eigene Aktivität und mögliche Entlastung
-  der Königin. Die Energiekosten der Aufzucht und die Startenergie der
-  Arbeiterin sind noch nicht durch eine gemeinsame Bilanz verbunden.
+  der Königin. Aus der verbuchten Ration ergibt sich die Startenergie
+  der Arbeiterin. Eine physikalische Energiebilanz fehlt.
 
 ## Überprüfung wiederholen
 

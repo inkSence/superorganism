@@ -32,12 +32,16 @@ Shader "Superorganism/Brood"
                 half3 l = GetMainLight().direction;
                 half3 v = normalize(-GetViewForwardDir());
                 float3 p = i.local;
-                float weave = sin(380*p.x + 98*p.y + sin(51*p.z)*5) + cos(303*p.x - 217*p.y);
-                half silk = (1 - i.color.a) * saturate(1 - 52*length(fwidth(p)));
+                float2 thread = float2(216*p.x + 81*p.y + 4*sin(23*p.z + 11*p.y),
+                                       173*p.x - 127*p.y + 3*cos(18*p.z - 23*p.y));
+                float2 fibre = sin(thread) * saturate(1 - fwidth(thread) / 3.14);
+                half silk = saturate(1 - 2*i.color.a);
                 half rim = 1 - saturate(dot(n,v));
                 half glint = pow(saturate(dot(n,normalize(l+v))), 28);
                 half3 base = i.color.rgb * (.62 + .38 * saturate(dot(n,l)) + .19 * n.y);
-                return half4(base * (1 + .051*weave*silk) + .11 * rim*rim + .36 * glint * i.color.a, 1);
+                half shade = smoothstep(.01, .16, p.y);
+                return half4(base * (1 + .082*(fibre.x + fibre.y)*silk) * (.76 + .24*shade)
+                    + .08 * rim*rim + .17 * glint * i.color.a, 1);
             }
             ENDHLSL
         }

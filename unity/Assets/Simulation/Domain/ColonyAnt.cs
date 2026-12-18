@@ -148,7 +148,7 @@ namespace Superorganism.Domain
         }
         public SurfaceFood Food { get; set; }
         public double Load { get; private set; }
-        public double Energy { get; private set; } = 1;
+        public double Energy { get; private set; }
         public int Age { get; private set; }
         public bool Moving { get; private set; }
         public void BeginStep() { Moving = false; Contact = null; }
@@ -176,8 +176,10 @@ namespace Superorganism.Domain
         public bool SeekProtein { get; set; }
         public double NursingThreshold => 0.26 + (Id % 5) * 0.10;
 
-        public ColonyAnt(int id, Vector3 position, float size)
+        public ColonyAnt(int id, Vector3 position, float size, double energy = 1)
         {
+            if (!(energy > 0 && energy <= 1)) throw new ArgumentOutOfRangeException(nameof(energy));
+            Energy = energy;
             (Id, Position, Size) = (id, position, size);
             SearchX = position.X;
         }

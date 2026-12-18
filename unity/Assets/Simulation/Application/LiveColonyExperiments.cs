@@ -331,7 +331,14 @@ namespace Superorganism.Application
             Require(!young.PickUp(carrier), "No larval relocation");
             young.Feed(.36);
             wellFed.Feed(.45);
-            for (int i = 0; i < 330; i++) { young.Develop(ThermalRegime.Temperate); wellFed.Develop(ThermalRegime.Temperate); }
+            for (int i = 0; i < 330; i++)
+            {
+                young.Develop(ThermalRegime.Temperate);
+                wellFed.Develop(ThermalRegime.Temperate);
+                if (i == 200) Require(young.Length < wellFed.Length, "Feeding affects larval growth");
+            }
+            Require(young.Length < wellFed.Length && Math.Abs(wellFed.Length / WorldScale.Millimetre - 3.04f) < .001f,
+                "Pupal size reflects larval provisioning");
             Require(young.AdultSize < wellFed.AdultSize && young.PickUp(carrier) && !young.PickUp(rival),
                 "Nutrition changes size and only one worker carries a cocoon");
             carrier.Move(System.Numerics.Vector3.UnitX, .04f);
@@ -341,6 +348,13 @@ namespace Superorganism.Application
             young.SetDown(carrier, carrier.Position, null);
             young.Develop(ThermalRegime.Temperate);
             var adult = young.Emerge();
+            for (int i = 0; i < 300; i++) wellFed.Develop(ThermalRegime.Temperate);
+            var larger = wellFed.Emerge();
+            Require(Math.Abs(adult.Energy - .8) < 1e-8 && larger.Energy == 1 && adult.Load == 0 &&
+                adult.Size < larger.Size, "Callows inherit condition and have empty crops");
+            bool duplicate = false;
+            try { young.Emerge(); } catch (InvalidOperationException) { duplicate = true; }
+            Require(duplicate, "Only one adult can emerge from a cocoon");
             Require(adult.Id == young.Id && adult.Position == carrier.Position, "Identity and location survive transport");
         }
 

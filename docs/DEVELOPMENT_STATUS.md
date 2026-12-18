@@ -2,6 +2,23 @@
 
 ## Versuch · Unity 6 und URP
 
+### Larvenversorgung und Schlupf · neunter Prüfdurchgang
+
+- Die individuelle Futtermenge wirkt über die Verpuppung hinaus auf
+  Körpergröße und Energievorrat. **Brut folgen** zeigt die Länge und
+  je nach Stadium die Versorgung oder die erwartete Startenergie.
+- .NET und Linux bestanden die Kolonieprüfung und den Langtest über
+  zwölf Kolonien bis Tick 60000. Alle 264 beobachteten Kokons behielten
+  ihre Auflage. 25 Bilder unter `build/unity/reference/brood-condition/`.
+  Larven, Kokons und Ablage im Seitengang wurden visuell geprüft.
+- .NET-Vergleich bis Tick 36000 für 17/42/73. Pro Saatwert schlüpften
+  drei Arbeiterinnen vor der ersten Versorgung der Königin mit je 80 %
+  Startenergie. Die späteren 20/25/46 Tiere starteten im Mittel mit
+  88,2/88,7/90,7 %. Zuvor starteten alle mit 100 %. Die Streuung der
+  Koloniegrößen erlaubt keine Aussage über einen Überlebensvorteil.
+- Nächste Prüfung am Übergang von Flüssignahrung zu Sozialmagen und
+  Eigenversorgung. Manuelle Bedienung und iPhone bleiben ungeprüft.
+
 ### Futteraustausch · achter Prüfdurchgang
 
 - **Stopp beim Teilen** zeigt den ersten Schluck eines Kontakts zwischen

@@ -20,7 +20,10 @@ Um Tick 18000 sind die Gänge gut erkennbar. Zwischen Tick 24000 und
 [Grabverhalten und Messung](../docs/BIOLOGY.md#nestausbau-nach-der-gründung-in-unity)
 
 **Brut folgen** zeigt das Gelege, bevorzugt laufende Kokontransporte
-und folgt später der abgelegten Brut. **Duftspur zeigen** blendet die
+und folgt später der abgelegten Brut. Unten links stehen Kennung,
+Länge und Fortschritt im aktuellen Stadium. Bei Larven siehst du die
+Versorgung, bei Kokons die daraus folgende Energie beim Schlupf.
+**Duftspur zeigen** blendet die
 aktuelle Rekrutierungsspur auf der Erdoberfläche ein.
 
 **Stopp beim Teilen** pausiert beim ersten Schluck des nächsten

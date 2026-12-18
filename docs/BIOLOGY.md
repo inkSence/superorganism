@@ -5,6 +5,33 @@ Individuelle Wahrnehmung, Gedächtnis und physiologischer Zustand begrenzen
 seine Entscheidungen. Die Kolonie entwickelt sich aus den Handlungen ihrer
 Individuen und deren Wechselwirkungen mit der Umgebung.
 
+## Larvenwachstum und Reserven beim Schlupf in Unity
+
+[Jemielity und Keller, Tabelle 1](https://doi.org/10.1046/j.1365-294X.2003.01838.x)
+maßen bei *Lasius niger* Larven und Vorpuppen. Die Arbeiterinnenbrut
+der vierten Probe war im Mittel 3,04 ± 0,31 mm lang. Das ist eine
+Größenordnung für späte Brut aus Freilandkolonien. Die Außenmaße eines
+Seidenkokons und die erste Gründungsbrut wurden damit nicht bestimmt.
+[Kramer et al.](https://doi.org/10.1016/j.exger.2016.09.008) fanden
+in frühen und späteren Kolonien überlappende Kopfbreiten von im Mittel
+1,08 und 1,15 mm. Deshalb bleibt die individuelle Größenvariation
+erhalten. Die Größenverhältnisse sind keine Messung der Körperlänge.
+
+Im Modell entsprechen drei volle Fütterungen durch Arbeiterinnen
+0,45 Nahrungseinheiten. Bezogen auf diese Versorgung erreicht die
+Larve vor der Verpuppung etwa 2,92 mm, der Kokon 3,04 mm. Beide
+Längen skalieren mit der späteren Körpergröße. Drei kleinere Mahlzeiten
+der Königin ergeben 0,36 Einheiten, rund 2,80 mm Kokonlänge und 80 %
+Startenergie. Die Aufnahme weiterer Nahrung endet bei der Verpuppung.
+Der gefüllte Anteil der persönlichen Energiereserve beim Schlupf
+entspricht dem Verhältnis zur Referenzration, höchstens 100 %.
+Der Sozialmagen ist leer. Ein Kokon kann nur einmal schlüpfen.
+
+Die Übernahme von Reserven ist durch den [Insektenfettkörper](https://pmc.ncbi.nlm.nih.gov/articles/PMC3075550/)
+motiviert. Verhältnis, Rationen und Energieanteile sind Modellannahmen.
+Der Futterwert beschreibt die gesamte Larvenversorgung. Eine Bilanz in
+Gramm Fett, Protein und Kohlenhydraten erfordert weitere Messungen.
+
 ## Claustrale Gründung
 
 Die Königin gräbt die Kammer aus, verschließt den Eingang und versorgt
