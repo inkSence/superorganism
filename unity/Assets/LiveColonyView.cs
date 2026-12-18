@@ -269,12 +269,7 @@ internal sealed class LiveColonyView : IDisposable
                 body = ReplayAnt.Part(root, "Brood " + young.Id, broodMaterial);
                 brood.Add(young.Id, body);
             }
-            float length = SurfaceExperiment.Millimetre * (young.Stage switch
-            {
-                BroodStage.Egg => .56f,
-                BroodStage.Larva => .66f + 1.94f * young.Progress,
-                _ => 2.4f + .62f * Mathf.Clamp01((float)young.Nutrition / .5f)
-            });
+            float length = young.Length;
             body.GetComponent<MeshFilter>().sharedMesh = broodShapes[(int)young.Stage];
             if (young.CarrierId != 0)
                 ants[young.CarrierId].HoldCocoon(body, length);

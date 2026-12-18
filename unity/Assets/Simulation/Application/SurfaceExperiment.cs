@@ -14,7 +14,7 @@ namespace Superorganism.Application
         public int Day => habitat.Day;
         public int PatchCount => habitat.Count;
         public const int Sites = BroadBean.Sites;
-        public const float StemRadius = BroadBean.Radius, Millimetre = BroadBean.Millimetre;
+        public const float StemRadius = BroadBean.Radius, Millimetre = WorldScale.Millimetre;
         public static Vector3 PatchPosition(int index) => SurfaceHabitat.Position(index);
         public static Vector3 Nectary => BroadBean.Nectary;
         public static Vector3 InsectOffset => SurfaceHabitat.InsectOffset;

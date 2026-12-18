@@ -63,6 +63,50 @@ namespace Superorganism.Domain
             return free - 1;
         }
 
+        // A cocoon needs a contiguous shelf across its whole length. A single
+        // open centre sample can hide a projecting wall at either end.
+        public bool FindShelf(Cell here, float length, out Cell shelf)
+        {
+            // The walk samples every fourth column. Feel for support between
+            // waypoints and up to half a body length on either side.
+            for (int dx = 0; dx <= 8; dx++)
+            {
+                if (FitsAt(new Cell(here.X + dx, here.Layer), length, out shelf) ||
+                    (dx > 0 && FitsAt(new Cell(here.X - dx, here.Layer), length, out shelf)))
+                    return true;
+            }
+            shelf = default;
+            return false;
+        }
+
+        private bool FitsAt(Cell here, float length, out Cell shelf)
+        {
+            int half = (int)Math.Ceiling(length / (2 * Spacing));
+            int height = (int)Math.Ceiling(.44f * length / Spacing);
+            int floor = Clearance(here, 1);
+            int roof = Clearance(here, -1);
+            for (int dx = 1; dx <= half; dx++)
+            {
+                var left = new Cell(here.X - dx, here.Layer);
+                var right = new Cell(here.X + dx, here.Layer);
+                floor = Math.Min(floor, Math.Min(Clearance(left, 1), Clearance(right, 1)));
+                roof = Math.Min(roof, Math.Min(Clearance(left, -1), Clearance(right, -1)));
+                if (floor < 0 || roof < 0) break;
+            }
+            shelf = new Cell(here.X, here.Layer + floor);
+            if (floor < 0 || roof < 0 || floor + roof < height) return false;
+            // Uneven ground is fine, but a single high point near one end
+            // would leave the cocoon balanced over a void.
+            bool supportedLeft = false, supportedRight = false;
+            for (int dx = 1; dx <= half * 2 / 3; dx++)
+            {
+                supportedLeft |= Clearance(new Cell(here.X - dx, here.Layer), 1) <= floor + 1;
+                supportedRight |= Clearance(new Cell(here.X + dx, here.Layer), 1) <= floor + 1;
+                if (supportedLeft && supportedRight) return true;
+            }
+            return false;
+        }
+
         public void ChooseSite(int x)
         {
             Entrance = x;
@@ -113,6 +157,14 @@ namespace Superorganism.Domain
             if (loose == 0) return;
             pile.Add(loose);
             deposited += loose;
+            loose = 0;
+        }
+
+        public void DropFoundingLoad(Vector3 position)
+        {
+            if (loose == 0) return;
+            fallen += loose;
+            dropped.Add((position, loose));
             loose = 0;
         }
 

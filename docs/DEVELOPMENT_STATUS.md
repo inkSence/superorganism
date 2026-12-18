@@ -2,6 +2,20 @@
 
 ## Versuch · Unity 6 und URP
 
+### Bodenauflage und Materialverlust · dritter Prüfdurchgang
+
+- Die Länge der Brut folgt im Kern demselben Maßstab wie Pflanzen und
+  Insekten. Eine belegbare Nische braucht Boden unter beiden Hälften
+  des Kokons. Nach Entfernen der Öffnerin bleibt ihre Erde an Ort und
+  Stelle, auch mitten im Abtrag. Die Tests zählen die offenen Bodenproben
+  unabhängig von den Transportzählern.
+- .NET erfolgreich. Bei 17/42/73 bis Tick 36000 wurden 5/3/4 Kokons
+  getragen. Davon schlüpften 0/2/1 abseits der Gründungskammer. Nicht
+  jeder Gang eignet sich als Ablage. Im Fangversuch 57/59/77 Fänge und
+  Bestandsummen 2453/2473/2428 gegenüber jeweils 2553. Bei 17, 40–49 und
+  73 ohne Fang bis Tick 60000 überlebten alle Königinnen, die Kolonien
+  hatten 74–152 Arbeiterinnen. Nächste Prüfung im Linux-Player.
+
 ### Ernährung und Blattläuse · zweiter Prüfdurchgang
 
 - Fliegen liegen am Boden, die Arbeiterinnen wenden sich ihnen beim

@@ -1,12 +1,11 @@
 using System;
 using System.Numerics;
+using static Superorganism.Domain.WorldScale;
 
 namespace Superorganism.Domain
 {
     internal sealed class BroadBean
     {
-        // Same physical scale as the founding queen and soil section.
-        public const float Millimetre = .075f;
         public const float Radius = 2 * Millimetre;
         public const float ColonyBase = 36 * Millimetre;
         public const int Sites = 10;

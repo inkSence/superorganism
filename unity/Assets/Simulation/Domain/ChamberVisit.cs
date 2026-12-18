@@ -80,6 +80,8 @@ namespace Superorganism.Domain
                 int radius = (int)Math.Ceiling(ant.Size * .058f / Spacing);
                 if (cocoon != null) radius = Math.Max(5, radius);
                 bool niche = path.Count > 10 && above + below >= 22 && !Occupied(here, ant, neighbours, brood);
+                Cell shelf = default;
+                if (niche && cocoon != null) niche = nest.FindShelf(here, cocoon.Length, out shelf);
                 if (niche) knownSide = direction;
                 if (--remaining > 0 && !niche)
                 {
@@ -97,7 +99,6 @@ namespace Superorganism.Domain
                 {
                     if (niche)
                     {
-                        var shelf = new Cell(here.X, here.Layer + below - 1);
                         cocoon.SetDown(ant, shelf.Centre, path.ToArray());
                         cocoon = null;
                     }

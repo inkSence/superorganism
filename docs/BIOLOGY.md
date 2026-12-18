@@ -139,6 +139,10 @@ sie eine nahe, noch junge Puppe aufnehmen. Sie prüft den Gang erneut,
 kehrt bei Platzmangel mit dem Kokon zurück und gibt ihn bei Ausfall
 am letzten Ort frei. Die junge Arbeiterin schlüpft dort, wo der Kokon
 liegt. Zur Orientierung dient die Geometrie des offenen Rückwegs.
+Für die Ablage tastet die Trägerin einen kurzen Abschnitt neben ihrem
+Weg ab. Die Puppe braucht Platz über die ganze individuelle Länge und
+eine Auflage unter beiden Hälften. Die Toleranz von einer Bodenprobe
+und die angenommene Höhe sind geometrische Näherungen.
 Das Modell prüft die Belegung vor Ort, kennt aber weder Temperatur-
 noch Feuchteunterschiede zwischen einzelnen Kammern.
 
@@ -212,7 +216,7 @@ Anzahl, Schwellen und Nährwerte sind Versuchsparameter.
 
 Der Parallelversuch in `--verify-colony` vergleicht bei gleichem Wetter
 und Saatwert je 128 Bestandsaufnahmen der Pflanzen nach Tick 5400 bis
-36000. Mit Fang lagen im Mittel 19,05 bis 19,32 Läuse auf den Pflanzen,
+36000. Mit Fang lagen im Mittel 18,97 bis 19,32 Läuse auf den Pflanzen,
 ohne Fang 19,95. Das misst die Belegung der begrenzten Plätze im Spiel.
 Eine natürliche Wachstumsrate lässt sich daraus nicht ableiten.
 
@@ -358,6 +362,8 @@ Am Ende einer Suche reserviert die Arbeiterin Standplatz und Erdfläche,
 richtet sich aus und sammelt mehrere kleine Abträge zu einer Ladung.
 Sie kehrt über die besuchten Zellen und den Schacht zur Ablage zurück.
 Die Portion bleibt beim Verlust der Trägerin an ihrer Position.
+Das gilt auch für teilweise gelöste Erde beim Öffnen des Pfropfs.
+Eine weitere Arbeiterin kann am verbliebenen Verschluss weitergraben.
 Der Ausbau ist im 3D-Raster vorerst auf die mittlere Schnittebene
 beschränkt. Eiablage und Larvenfütterung bleiben in der Gründungskammer.
 Arbeiterinnen ruhen auch in Seitengängen und können Kokons in dort

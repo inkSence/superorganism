@@ -91,11 +91,7 @@ namespace Superorganism.Domain
                 worker.BeginStep();
                 if (worker.Energy <= 0)
                 {
-                    if (carrier == worker.Id) { Nest.Deposit(); carrier = 0; }
-                    worker.Expansion.Interrupt(Nest, worker.Position);
-                    if (opener == worker.Id) opener = 0;
-                    worker.EndExchange();
-                    worker.VisitChamber.Interrupt(worker);
+                    Interrupt(worker);
                     workers.RemoveAt(i);
                     continue;
                 }
@@ -105,19 +101,20 @@ namespace Superorganism.Domain
 
         public void RemoveWorkers()
         {
-            if (carrier != 0 && carrier != Queen.Id)
-            {
-                Nest.Deposit();
-                carrier = 0;
-            }
-            foreach (var worker in workers)
-            {
-                worker.Expansion.Interrupt(Nest, worker.Position);
-                worker.VisitChamber.Interrupt(worker);
-                worker.EndExchange();
-            }
-            opener = 0;
+            foreach (var worker in workers) Interrupt(worker);
             workers.Clear();
+        }
+
+        private void Interrupt(ColonyAnt worker)
+        {
+            if (carrier == worker.Id || opener == worker.Id)
+            {
+                Nest.DropFoundingLoad(worker.Position);
+                carrier = opener = 0;
+            }
+            worker.Expansion.Interrupt(Nest, worker.Position);
+            worker.VisitChamber.Interrupt(worker);
+            worker.EndExchange();
         }
 
         private void MetabolizeQueen()
@@ -132,7 +129,11 @@ namespace Superorganism.Domain
             double moisture = chamberClosed ? 0.54 + Habitat.Patch(1).Moisture * 0.18 : 0.49;
             hydration = Math.Max(0, Math.Min(1, hydration + (moisture - 0.53) * 0.0018 - 0.00006));
             QueenAlive = energy > 0 && hydration > 0;
-            if (!QueenAlive && carrier == Queen.Id) { Nest.Deposit(); carrier = 0; }
+            if (!QueenAlive && !chamberClosed)
+            {
+                Nest.DropFoundingLoad(Queen.Position);
+                carrier = 0;
+            }
         }
 
         private void FoundNest()

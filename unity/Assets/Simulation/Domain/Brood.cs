@@ -47,6 +47,12 @@ namespace Superorganism.Domain
         private int uncared;
         public bool Lost => uncared >= 440;
         public bool NeedsCare => Stage == BroodStage.Larva && Nutrition < 0.34;
+        public float Length => WorldScale.Millimetre * (Stage switch
+        {
+            BroodStage.Egg => .56f,
+            BroodStage.Larva => .66f + 1.94f * Progress,
+            _ => 2.4f + .62f * Math.Min(1, (float)Nutrition / .5f)
+        });
         public float AdultSize => 0.58f + (float)Math.Min(0.44, Nutrition * 0.83);
 
         public Brood(int id, Vector3 position) => (Id, this.position) = (id, position);

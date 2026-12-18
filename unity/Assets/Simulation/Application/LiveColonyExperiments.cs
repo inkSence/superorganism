@@ -12,6 +12,8 @@ namespace Superorganism.Application
             CheckSharing();
             CheckTrail();
             CheckSoil();
+            CheckOpeningInterruption(false);
+            CheckOpeningInterruption(true);
             CheckHost();
             CheckRoots();
             var summaries = new List<string>();
@@ -164,7 +166,9 @@ namespace Superorganism.Application
                             carried.Add(young.Id);
                         }
                         else if (Math.Abs(young.Position.X - colony.Chamber.X) > .47f && carried.Contains(young.Id))
-                            placed.Add(young.Id);
+                        {
+                            if (placed.Add(young.Id)) CheckCocoonShelf(colony, young);
+                        }
                     }
                     if (tick % 20 != 0) continue;
                     for (int i = 0; i < colony.WorkerCount; i++)
@@ -356,7 +360,7 @@ namespace Superorganism.Application
                 repeat.AdvanceDay(weather);
                 dry.AdvanceDay(Weather.Dry);
             }
-            Require(initial.RootDepth > 70 * BroadBean.Millimetre &&
+            Require(initial.RootDepth > 70 * WorldScale.Millimetre &&
                 wet.Observe(1).RootDepth > dry.Observe(1).RootDepth &&
                 wet.RootSample(1, 0, 30).point == prior, "Growth from the root tip depends on water");
             for (int i = 0; i < wet.PatchCount; i++)
@@ -403,8 +407,8 @@ namespace Superorganism.Application
             float initial = nymph.Length;
             for (int day = 0; day < 14; day++) surface.AdvanceDay(day % 2 == 0 ? .57 : 0);
             Require(host.Resident(3) == nymph && nymph.Adult && nymph.Length > initial &&
-                nymph.Length >= 1.5f * BroadBean.Millimetre && nymph.Length <= 3 * BroadBean.Millimetre &&
-                host.Height > 100 * BroadBean.Millimetre && aphid.Honeydew > 0 && clean.Honeydew == 0,
+                nymph.Length >= 1.5f * WorldScale.Millimetre && nymph.Length <= 3 * WorldScale.Millimetre &&
+                host.Height > 100 * WorldScale.Millimetre && aphid.Honeydew > 0 && clean.Honeydew == 0,
                 "Host growth, nymph maturation and renewed secretion");
             int count = host.AphidCount;
             total = host.Honeydew;
@@ -432,6 +436,49 @@ namespace Superorganism.Application
             for (int i = 0; i < colony.WorkerCount; i++) mass += colony.Worker(i).Mass;
             for (int i = 0; i < colony.SoilPile + colony.DroppedCount; i++) mass += colony.SoilMass(i);
             Require(removed == mass, "Void volume equals all carried and deposited soil");
+        }
+
+        private static void CheckCocoonShelf(LiveColonySession colony, LiveColonySession.BroodView young)
+        {
+            const float step = LiveColonySession.SoilSpacing;
+            int x = LiveColonySession.SoilWidth / 2 + (int)Math.Round(young.Position.X / step);
+            int y = (int)Math.Floor(-young.Position.Y / step);
+            int half = (int)Math.Ceiling(young.Length / (2 * step));
+            for (int dx = -half; dx <= half; dx++)
+            for (int dy = 0; dy * step <= .41f * young.Length; dy++)
+                Require(colony.IsAir(x + dx, y - dy, FoundingNest.Slice), "Cocoon fits along its full length");
+            for (int sign = -1; sign <= 1; sign += 2)
+            {
+                bool supported = false;
+                for (int dx = 1; dx <= half * 2 / 3; dx++)
+                    supported |= !colony.IsAir(x + dx * sign, y + 1, FoundingNest.Slice) ||
+                        !colony.IsAir(x + dx * sign, y + 2, FoundingNest.Slice);
+                Require(supported, "Ground supports both halves of a deposited cocoon");
+            }
+        }
+
+        private static void CheckOpeningInterruption(bool cleared)
+        {
+            var colony = new LiveColonySession();
+            for (int i = 0; i < 6500; i++)
+            {
+                colony.Step();
+                if (colony.WorkerCount == 0 || colony.Opened != cleared) continue;
+                var opener = colony.Worker(0);
+                if (!opener.Soil) continue;
+                int pile = colony.SoilPile;
+                colony.RemoveWorkers();
+                colony.RemoveWorkers();
+                Require(colony.SoilPile == pile && colony.DroppedCount == 1 &&
+                    colony.DroppedPosition(0) == opener.Position && colony.SoilMass(pile) == opener.Mass,
+                    "Interrupted plug material remains at the work site");
+                CheckBalance(colony);
+                for (int j = 0; j < 1400 && !colony.Opened; j++) colony.Step();
+                Require(colony.Opened && colony.MaterialBalanced, "Another worker can finish opening");
+                CheckBalance(colony);
+                return;
+            }
+            Require(false, "Missing plug load");
         }
 
         private static void CheckSoil()
