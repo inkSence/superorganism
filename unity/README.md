@@ -23,6 +23,11 @@ Um Tick 18000 sind die Gänge gut erkennbar. Zwischen Tick 24000 und
 und folgt später der abgelegten Brut. Unten links stehen Kennung,
 Länge und Fortschritt im aktuellen Stadium. Bei Larven siehst du die
 Versorgung, bei Kokons die daraus folgende Energie beim Schlupf.
+Mit **Stopp beim Transport** hält der nächste Kokontransport im
+Seitengang an. **Trägerin entfernen** lässt die übrige Kolonie intakt.
+Beobachte mit **Einzeltick** oder bei 1×, ob eine andere Arbeiterin
+den Kokon findet. Die Kennung bleibt beim Wechsel der Trägerin gleich.
+
 **Duftspur zeigen** blendet die
 aktuelle Rekrutierungsspur auf der Erdoberfläche ein.
 

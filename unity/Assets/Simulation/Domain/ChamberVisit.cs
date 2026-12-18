@@ -39,10 +39,11 @@ namespace Superorganism.Domain
             returning = Busy;
         }
 
-        public void Interrupt(ColonyAnt ant)
+        public void Interrupt(ColonyAnt ant, FoundingNest nest)
         {
             if (cocoon == null) return;
-            cocoon.SetDown(ant, ant.Position, path.ToArray());
+            if (path.Count == 1) cocoon.SetDown(ant, pickupPoint, null);
+            else cocoon.Drop(ant, nest, path.ToArray());
             cocoon = null;
         }
         public bool Busy => path.Count > 0;
@@ -66,7 +67,7 @@ namespace Superorganism.Domain
                 // On an unsuccessful relocation, finish at the original
                 // clutch position instead of releasing at the nursery waypoint.
                 var target = path.Count == 1 && cocoon != null ? pickupPoint : here.Centre;
-                if (ant.Move(target, .038f))
+                if (ant.Move(target, cocoon == null ? .038f : .026f))
                 {
                     path.Pop();
                     if (!Busy && cocoon != null)
@@ -82,6 +83,20 @@ namespace Superorganism.Domain
             {
                 ant.Act(cocoon == null ? AntAction.Explore : AntAction.CarryBrood);
                 if (!ant.Move(here.Centre, cocoon == null ? .034f : .026f)) return;
+                // A visitor can take displaced brood back along her own route.
+                if (cocoon == null && path.Count > 1)
+                {
+                    foreach (var young in brood)
+                    {
+                        if (!young.Retrieve(ant, nest)) continue;
+                        cocoon = young;
+                        pickupPoint = nest.Landing(nest.Nursery.Centre, young.Length, out _);
+                        lifting = 5;
+                        returning = true;
+                        ant.Act(AntAction.CarryBrood);
+                        return;
+                    }
+                }
                 int above = nest.Clearance(here, -1), below = nest.Clearance(here, 1);
                 int radius = (int)Math.Ceiling(ant.Size * .058f / Spacing);
                 if (cocoon != null) radius = Math.Max(5, radius);

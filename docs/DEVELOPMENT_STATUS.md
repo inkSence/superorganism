@@ -2,6 +2,22 @@
 
 ## Versuch · Unity 6 und URP
 
+### Bergung im Gang · elfter Prüfdurchgang
+
+- **Brut folgen → Stopp beim Transport → Trägerin entfernen** lässt
+  einen Kokon auf den Gangboden sinken. Vorbeikommende Arbeiterinnen
+  können ihn aufnehmen und entlang ihrer eigenen Route zurückbringen.
+- .NET und Linux bestanden die Kolonieprüfung. Bei Seed 17 wurde Kokon
+  65 von Arbeiterin 22 geborgen. Bei 42 und 73 schlüpfte die Arbeiterin
+  am Fundort. Eine garantierte Bergung gibt es nicht.
+- Geometrieprobe über 8.299 mögliche Ablagen im Gang ohne Wanddurchtritt,
+  davon 7.234 quer. Linux-Langtest mit 351 gestützten Kokons über zwölf
+  Kolonien bis Tick 60000. 27 Aufnahmen in
+  `build/unity/reference/cocoon-return/`, darunter dieselbe Kennung vor
+  und nach dem Aufnehmen. Keine Prüfung am iPhone. Im Gedränge können
+  Körper und Beine einander durchdringen.
+- Als Nächstes einzelne Futterreste und die sichtbare Entnahme prüfen.
+
 ### Sozialmagen und Weitergabe · zehnter Prüfdurchgang
 
 - Empfangene Flüssigkeit bleibt bis zum Eigenverbrauch oder der nächsten

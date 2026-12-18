@@ -15,7 +15,8 @@ internal sealed class LiveColonyView : IDisposable
     private readonly Mesh[] broodShapes = { BroodAnatomy.Build(BroodStage.Egg),
         BroodAnatomy.Build(BroodStage.Larva), BroodAnatomy.Build(BroodStage.Pupa) };
     private bool showTrail;
-    private bool pauseOnSharing;
+    private bool pauseOnSharing, pauseOnHaul;
+    private int interruptedBrood;
     private int observedDonor, observedRecipient, observedAt;
     private readonly SurfaceEcologyView ecology;
     private readonly LiveNestMesh soil;
@@ -35,7 +36,7 @@ internal sealed class LiveColonyView : IDisposable
     private int waterDay;
     private Vector3 trackedFrame;
     private float trackedZoom;
-    public const float PanelHeight = 240;
+    public float PanelHeight => watchingBrood ? 266 : 240;
     public const float PanelWidth = 504;
 
     public LiveColonyView(Transform parent, Camera camera, Vector3 origin,
@@ -73,7 +74,7 @@ internal sealed class LiveColonyView : IDisposable
         if (budget == 0) return;
         for (int i = 0; i < budget; i++)
         {
-            if (StepToExchange()) break;
+            if (StepToEvent()) break;
             ticks--;
             // Keep each grip visible at inspection speeds even on a slow frame.
             if (speed <= 4 && revision != colony.SoilRevision)
@@ -85,10 +86,18 @@ internal sealed class LiveColonyView : IDisposable
         Present();
     }
 
-    private bool StepToExchange()
+    private bool StepToEvent()
     {
         int exchanges = colony.WorkerExchanges;
         colony.Step();
+        if (pauseOnHaul && HasSidePupa(colony, true))
+        {
+            pauseOnHaul = running = false;
+            ticks = 0;
+            interruptedBrood = 0;
+            FocusBrood();
+            return true;
+        }
         if (!pauseOnSharing || exchanges == colony.WorkerExchanges) return false;
         pauseOnSharing = running = false;
         ticks = 0;
@@ -99,7 +108,8 @@ internal sealed class LiveColonyView : IDisposable
     public void Reset(int seed)
     {
         colony.Reset(seed);
-        pauseOnSharing = false;
+        pauseOnHaul = pauseOnSharing = false;
+        interruptedBrood = 0;
         running = false;
         ticks = 0;
         waterDay = revision = presentedPile = -1;
@@ -201,7 +211,9 @@ internal sealed class LiveColonyView : IDisposable
         {
             var young = colony.Young(i);
             if (restingOnly && young.CarrierId != 0) continue;
-            int rank = young.CarrierId != 0 ? 5 : Mathf.Abs(young.Position.X - colony.Chamber.X) > .47f
+            int rank = young.Id == interruptedBrood ? 7 :
+                young.CarrierId != 0 ? Mathf.Abs(young.Position.X - colony.Chamber.X) > .47f ? 6 : 5 :
+                Mathf.Abs(young.Position.X - colony.Chamber.X) > .47f
                 ? 4 : 1 + (int)young.Stage;
             if (rank <= priority) continue;
             observedBrood = young;
@@ -314,8 +326,8 @@ internal sealed class LiveColonyView : IDisposable
                 ants[young.CarrierId].HoldCocoon(body, length);
             else
             {
-                body.localPosition = Convert(young.Position);
-                body.localRotation = Quaternion.Euler(0, 29 * Mathf.Sin(young.Id * 13), 0);
+                body.localPosition = Convert(young.Position) - Vector3.up * (.5f * LiveColonySession.SoilSpacing);
+                body.localRotation = Quaternion.Euler(0, young.Crosswise ? 90 : 29 * Mathf.Sin(young.Id * 13), 0);
             }
             body.localScale = Vector3.one * length;
         }
@@ -452,7 +464,7 @@ internal sealed class LiveColonyView : IDisposable
         }
         GUI.Box(new Rect(8, 8, 488, PanelHeight - 8), $"Kolonie live · Tick {colony.Tick} · Saatwert {colony.Seed}");
         if (Button(16, 33, 75, running ? "Pause" : "Start")) running = !running;
-        if (Button(95, 33, 83, "Einzeltick")) { running = false; StepToExchange(); Present(); }
+        if (Button(95, 33, 83, "Einzeltick")) { running = false; StepToEvent(); Present(); }
         if (Button(182, 33, 58, speed + "×")) speed = speed >= 32 ? 1 : speed * (speed < 4 ? 4 : 2);
         if (Button(244, 33, 72, "Neustart")) Reset(colony.Seed);
         if (Button(320, 33, 68, "Seed +1")) Reset(colony.Seed + 1);
@@ -492,6 +504,13 @@ internal sealed class LiveColonyView : IDisposable
                 GUI.color = prior;
             }
         }
+        if (watchingBrood)
+        {
+            if (Button(16, 233, 196, pauseOnHaul ? "Transportstopp · an" : "Stopp beim Transport"))
+                pauseOnHaul = !pauseOnHaul;
+            if (observedBrood.CarrierId != 0 && Button(320, 233, 168, "Trägerin entfernen"))
+                InterruptTransport();
+        }
         if (watchingBrood && observedBrood.Id != 0)
         {
             var young = observedBrood;
@@ -506,7 +525,9 @@ internal sealed class LiveColonyView : IDisposable
                 _ => $"Energie beim Schlupf {young.Provisioning:P0}"
             };
             float mm = young.Length / SurfaceExperiment.Millimetre;
-            GUI.Box(new Rect(8, Screen.height - 59, 420, 50), $"{stage} #{young.Id}   ·   {mm:F2} mm");
+            string location = young.Displaced ? " · im Gang zurückgeblieben" :
+                young.CarrierId != 0 ? $" · bei Arbeiterin #{young.CarrierId}" : "";
+            GUI.Box(new Rect(8, Screen.height - 59, 420, 50), $"{stage} #{young.Id}   ·   {mm:F2} mm{location}");
             GUI.Label(new Rect(20, Screen.height - 38, 405, 23), $"Fortschritt im Stadium {young.Progress:P0}   ·   {status}");
         }
         if (watchingGalleries)
@@ -589,11 +610,48 @@ internal sealed class LiveColonyView : IDisposable
     public bool CaptureNextExchange(int limit)
     {
         pauseOnSharing = true;
-        while (colony.Tick < limit && !StepToExchange()) { }
+        while (colony.Tick < limit && !StepToEvent()) { }
         bool stopped = !pauseOnSharing;
         pauseOnSharing = false;
         Present();
         return stopped;
+    }
+
+    public void InterruptTransport()
+    {
+        running = false;
+        interruptedBrood = observedBrood.Id;
+        colony.RemoveCarrier(interruptedBrood);
+        Present();
+    }
+
+    public bool CaptureRecovery(int limit)
+    {
+        Reset(17);
+        pauseOnHaul = true;
+        while (colony.Tick < limit && !StepToEvent()) { }
+        Present();
+        if (pauseOnHaul) return false;
+        InterruptTransport();
+        return observedBrood.Displaced;
+    }
+
+    public bool CaptureRetrieval()
+    {
+        int carried = 0;
+        for (int step = 0; step < 300; step++)
+        {
+            colony.Step();
+            for (int i = 0; i < colony.BroodCount; i++)
+            {
+                var young = colony.Young(i);
+                if (young.Id != interruptedBrood || young.CarrierId == 0) continue;
+                if (++carried < 9) break;
+                Present();
+                return observedBrood.Id == interruptedBrood && observedBrood.CarrierId == young.CarrierId;
+            }
+        }
+        return false;
     }
 
     public bool AdvanceTo(int tick, System.Func<LiveColonySession, bool> condition)

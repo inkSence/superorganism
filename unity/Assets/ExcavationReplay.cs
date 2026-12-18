@@ -280,6 +280,14 @@ public sealed class ExcavationReplay : MonoBehaviour
             live.FocusBrood(true);
             yield return SaveCapture(directory, "brood-niche");
         }
+        if (live.CaptureRecovery(36000))
+        {
+            yield return SaveCapture(directory, "displaced");
+            if (live.CaptureRetrieval())
+            {
+                yield return SaveCapture(directory, "retrieval");
+            }
+        }
         live.BeginPredationTrial();
         if (live.AdvanceTo(8500, c => LiveColonyView.Feeding(c, false)))
         {
@@ -532,7 +540,7 @@ public sealed class ExcavationReplay : MonoBehaviour
         }
         Vector2 point = pointer.position.ReadValue();
         float panelWidth = live != null ? LiveColonyView.PanelWidth : 542;
-        float panelHeight = live != null ? LiveColonyView.PanelHeight : showSurface ? 169 : 74;
+        float panelHeight = live != null ? live.PanelHeight : showSurface ? 169 : 74;
         if (drag == null && point.x < panelWidth && point.y > Screen.height - panelHeight) return;
         if (drag is Vector2 previous)
         {

@@ -90,6 +90,31 @@ namespace Superorganism.Domain
             return false;
         }
 
+        private static Cell GalleryCell(Vector3 p) => new(Width / 2 + (int)Math.Round(p.X / Spacing),
+            (int)Math.Floor(-p.Y / Spacing));
+
+        public bool WithinReach(Vector3 origin, Vector3 contact) =>
+            Vector3.DistanceSquared(origin, contact) <= .0225f &&
+            SoilFace.Passage(this, GalleryCell(origin), GalleryCell(contact), 0);
+
+        public Vector3 Landing(Vector3 position, float length, out bool crosswise)
+        {
+            var here = GalleryCell(position);
+            // A dropped cocoon can turn into the depth of a narrow gallery.
+            // Sweep its circular cross-section down until the first contact.
+            crosswise = !FitsAt(here, length, out var shelf);
+            if (!crosswise) return shelf.Centre;
+            int radius = (int)Math.Ceiling(.205f * length / Spacing);
+            int layer = here.Layer;
+            while (true)
+            {
+                var below = new Cell(here.X, layer + 1);
+                if (!SoilFace.Passage(this, below, below, radius)) break;
+                layer++;
+            }
+            return new Cell(here.X, layer + radius).Centre;
+        }
+
         private bool FitsAt(Cell here, float length, out Cell shelf)
         {
             int half = (int)Math.Ceiling(length / (2 * Spacing));

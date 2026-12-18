@@ -202,6 +202,23 @@ sind Modellannahmen.
 Die Trägerin prüft auch den lokalen Bodenfeuchteindex. Die Lufttemperatur
 ist im ganzen Nest gleich.
 
+**Unterbrochener Transport.** [Lenoir](https://www.dictionnaire-amoureux-des-fourmis.fr/Publications/1981-Lenoir-Sociobiol.pdf)
+untersuchte das Eintragen außerhalb des Nests angebotener Brut. Die
+Übertragung auf einen unterwegs verlorenen Kokon im Nest ist unsere
+Hypothese. Bei Ausfall im Gang sinkt der Kokon auf eine Auflage. Fehlt
+Platz in Längsrichtung, rechnen wir mit einer Drehung in die Tiefe des
+Gangs. Der runde Querschnitt hat einen Radius von 20,5 % der Länge wie
+im sichtbaren Hüllenmodell. Das ist eine vereinfachte Kontaktrechnung
+ohne Dynamik der Seide. In der Gründungskammer bleibt beim Abbruch die
+Auflage am Gelege maßgeblich.
+
+Eine auf dem Hinweg vorbeikommende Arbeiterin kann den Kokon bei freiem
+Zugang aus höchstens 2 mm aufnehmen, sofern sie keine Nahrung trägt und
+mindestens 32 % Energie hat. Sie folgt ihrem eigenen Rückweg. Bleibt
+der Kontakt aus, kann das Tier im Gang schlüpfen. Die Reichweite,
+Energiegrenze und sofortige Drehung sind Spielparameter. Wir modellieren
+keinen Fernruf und keine aus den Versuchen abgeleitete Rettungsquote.
+
 ### Temperaturversuch in Unity
 
 [Urban abiotic stressors drive changes in the foraging activity and

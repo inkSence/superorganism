@@ -93,6 +93,7 @@ namespace Superorganism.Application
         }
 
         public void RemoveWorkers() => world.RemoveWorkers();
+        public void RemoveCarrier(int broodId) => world.RemoveCarrier(broodId);
         public int FirstAir(int row, int z) => world.Nest.FirstAir(row, z);
         public int LastAir(int row, int z) => world.Nest.LastAir(row, z);
         public bool IsAir(int x, int layer, int z) => world.Nest.IsOpen(new FoundingNest.Cell(x, layer, z));
@@ -103,7 +104,7 @@ namespace Superorganism.Application
         {
             var young = world.Brood[index];
             return new BroodView(young.Id, young.Position, young.Stage, young.Length, young.CarrierId,
-                young.Progress, young.EmergenceEnergy);
+                young.Progress, young.EmergenceEnergy, young.Displaced, young.Crosswise);
         }
 
         private AntView ReadAnt(ColonyAnt ant) => new(ant.Id, ant.Position, ant.Heading, ant.Size,
@@ -139,10 +140,11 @@ namespace Superorganism.Application
             public readonly BroodStage Stage;
             public readonly float Length, Progress;
             public readonly double Provisioning;
+            public readonly bool Displaced, Crosswise;
             public BroodView(int id, Vector3 position, BroodStage stage, float length, int carrierId,
-                float progress, double provisioning) =>
-                (Id, Position, Stage, Length, CarrierId, Progress, Provisioning) =
-                (id, position, stage, length, carrierId, progress, provisioning);
+                float progress, double provisioning, bool displaced, bool crosswise) =>
+                (Id, Position, Stage, Length, CarrierId, Progress, Provisioning, Displaced, Crosswise) =
+                (id, position, stage, length, carrierId, progress, provisioning, displaced, crosswise);
         }
     }
 }

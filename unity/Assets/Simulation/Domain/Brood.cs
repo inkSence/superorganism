@@ -12,6 +12,8 @@ namespace Superorganism.Domain
         private ColonyAnt carrier;
         private FoundingNest.Cell[] passage;
         public int CarrierId => carrier?.Id ?? 0;
+        public bool Displaced { get; private set; }
+        public bool Crosswise { get; private set; }
         public Vector3 Position => carrier?.Position ?? position;
         public bool CanRelocate => Stage == BroodStage.Pupa && Progress < .42f &&
             carrier == null && passage == null;
@@ -21,8 +23,30 @@ namespace Superorganism.Domain
             if (!CanRelocate || !ant.Active || ant.Load > 0 || ant.Expansion.Busy ||
                 ant.Partner != null || ant.VisitChamber.Busy ||
                 Vector3.DistanceSquared(ant.Position, position) > .052f) return false;
+            return Attach(ant);
+        }
+
+        public bool Retrieve(ColonyAnt ant, FoundingNest nest)
+        {
+            if (!Displaced || !ant.Active || ant.Load > 0 || ant.Partner != null ||
+                ant.Expansion.Busy || !ant.VisitChamber.Busy || ant.Energy < .32 ||
+                !nest.WithinReach(ant.Position, position)) return false;
+            return Attach(ant);
+        }
+
+        private bool Attach(ColonyAnt ant)
+        {
             carrier = ant;
+            Crosswise = Displaced = false;
             return true;
+        }
+
+        public void Drop(ColonyAnt ant, FoundingNest nest, FoundingNest.Cell[] corridor)
+        {
+            Vector3 floor = nest.Landing(ant.Position, Length, out bool crosswise);
+            SetDown(ant, floor, corridor);
+            Crosswise = crosswise;
+            Displaced = true;
         }
 
         public void SetDown(ColonyAnt ant, Vector3 floor, FoundingNest.Cell[] corridor)

@@ -119,6 +119,15 @@ namespace Superorganism.Domain
             workers.Clear();
         }
 
+        public void RemoveCarrier(int broodId)
+        {
+            var young = brood.Find(item => item.Id == broodId);
+            if (young == null || young.CarrierId == 0) return;
+            var worker = workers.Find(item => item.Id == young.CarrierId);
+            Interrupt(worker);
+            workers.Remove(worker);
+        }
+
         private void Interrupt(ColonyAnt worker)
         {
             if (carrier == worker.Id || opener == worker.Id)
@@ -127,7 +136,7 @@ namespace Superorganism.Domain
                 carrier = opener = 0;
             }
             worker.Expansion.Interrupt(Nest, worker.Position);
-            worker.VisitChamber.Interrupt(worker);
+            worker.VisitChamber.Interrupt(worker, Nest);
             worker.EndExchange();
         }
 

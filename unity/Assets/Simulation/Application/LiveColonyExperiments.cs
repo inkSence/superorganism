@@ -51,6 +51,11 @@ namespace Superorganism.Application
             CheckNestSoil();
             CheckPigmentation();
             var summaries = new List<string>();
+            int retrieved = 0;
+            foreach (int seed in new[] { 17, 42, 73 })
+                if (CheckInterruptedTransport(seed)) retrieved++;
+            Require(retrieved > 0, "A nearby visitor can return displaced brood");
+            summaries.Add($"Returned cocoons {retrieved}/3");
             int sideEmergences = 0;
             int relayCount = 0;
             foreach (int seed in new[] { 17, 42, 73 })
@@ -619,11 +624,74 @@ namespace Superorganism.Application
             summaries.Add($"{seed} hot hatch {first}, heat losses {losses}");
         }
 
+        private static bool CheckInterruptedTransport(int seed)
+        {
+            var colony = new LiveColonySession();
+            colony.Reset(seed);
+            while (colony.Tick < 60000)
+            {
+                colony.Step();
+                for (int i = 0; i < colony.BroodCount; i++)
+                {
+                    var young = colony.Young(i);
+                    if (young.CarrierId == 0 || Math.Abs(young.Position.X - colony.Chamber.X) <= .47f) continue;
+                    int count = colony.WorkerCount;
+                    colony.RemoveCarrier(young.Id);
+                    colony.RemoveCarrier(young.Id);
+                    var fallen = colony.Young(i);
+                    Require(colony.WorkerCount == count - 1 && fallen.Displaced && fallen.CarrierId == 0 &&
+                        fallen.Position.Y < young.Position.Y && fallen.Id == young.Id &&
+                        fallen.Progress == young.Progress, "A single carrier loss leaves the same cocoon on the ground");
+                    bool taken = false, returned = false;
+                    for (int elapsed = 0; elapsed < 400; elapsed++)
+                    {
+                        Require(colony.MaterialBalanced, "Carrier removal preserves soil balance");
+                        for (int index = 0; index < colony.BroodCount; index++)
+                        {
+                            var current = colony.Young(index);
+                            if (current.Id != young.Id) continue;
+                            if (current.Displaced) CheckCocoonShelf(colony, current);
+                            else if (current.CarrierId != 0)
+                            {
+                                Require(current.CarrierId != young.CarrierId, "A new visitor takes over");
+                                taken = true;
+                            }
+                            else if (taken && Math.Abs(current.Position.X - colony.Chamber.X) < .25f) returned = true;
+                        }
+                        for (int index = 0; index < colony.WorkerCount; index++)
+                            if (colony.Worker(index).Id == young.Id)
+                            {
+                                Require(!taken || returned, "Retrieval ends back in the nursery");
+                                return returned;
+                            }
+                        colony.Step();
+                    }
+                    throw new InvalidOperationException("Lost interrupted brood");
+                }
+            }
+            throw new InvalidOperationException("Expected a transport in the gallery");
+        }
+
         private static void CheckCocoonShelf(LiveColonySession colony, LiveColonySession.BroodView young)
         {
             const float step = LiveColonySession.SoilSpacing;
             int x = LiveColonySession.SoilWidth / 2 + (int)Math.Round(young.Position.X / step);
             int y = (int)Math.Floor(-young.Position.Y / step);
+            if (young.Crosswise)
+            {
+                int radius = (int)Math.Ceiling(.205f * young.Length / step);
+                bool touching = false;
+                for (int dx = -radius; dx <= radius; dx++)
+                for (int dy = -radius; dy <= radius; dy++)
+                {
+                    if (dx * dx + dy * dy > radius * radius) continue;
+                    int row = y - radius + dy;
+                    Require(colony.IsAir(x + dx, row, FoundingNest.Slice), "Dropped cocoon fits across gallery");
+                    touching |= !colony.IsAir(x + dx, row + 1, FoundingNest.Slice);
+                }
+                Require(touching && young.Length <= FoundingNest.SliceDepth, "Transverse cocoon rests on soil");
+                return;
+            }
             int half = (int)Math.Ceiling(young.Length / (2 * step));
             for (int dx = -half; dx <= half; dx++)
             for (int dy = 0; dy * step <= .41f * young.Length; dy++)
