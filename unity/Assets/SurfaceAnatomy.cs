@@ -70,13 +70,21 @@ internal sealed class SurfaceAnatomy
         }
     }
 
-    // A fallen vinegar fly. The thorax rests on the soil, legs folded upwards.
+    // Supine housefly, long axis from the head towards the feeding point.
     internal Mesh Fly(float tissue)
     {
-        Color ochre = new(.52f, .29f, .105f), band = new(.18f, .089f, .041f);
-        Color vein = new(.35f, .285f, .17f), wing = new(.60f, .55f, .43f, .14f);
-        Oval(new(-.36f,.162f,0), new(.14f,.145f,.172f), ochre);
-        Oval(new(-.11f,.175f,0), new(.18f,.175f,.169f), new Color(.36f,.19f,.069f));
+        Color silver = new(.40f,.39f,.35f), band = new(.094f,.083f,.074f);
+        Color vein = new(.22f,.207f,.17f), wing = new(.58f,.584f,.534f,.14f);
+        Oval(new(-.36f,.162f,0), new(.14f,.145f,.172f), silver);
+        Oval(new(-.11f,.175f,0), new(.18f,.175f,.169f), silver);
+        for (int stripe = -3; stripe <= 3; stripe += 2)
+        {
+            float z = stripe * .043f;
+            Vector3 Dorsum(float x) => new(-.11f + x, .175f * (1 - Mathf.Sqrt(
+                1 - x*x/(.18f*.18f) - z*z/(.169f*.169f))), z);
+            for (int n = -3; n < 3; n++)
+                Rod(Dorsum(n*.036f), Dorsum((n+1)*.036f), .012f,.012f,band);
+        }
         // The soft abdomen collapses between the harder segment plates.
         float fullness = Mathf.Sqrt(tissue);
         for (int i = 0; i < 5; i++)
@@ -85,12 +93,14 @@ internal sealed class SurfaceAnatomy
             float rise = radius * Mathf.Lerp(.25f, 1, fullness);
             float width = radius * Mathf.Lerp(.65f, 1, fullness);
             Vector3 point = new(.10f + i*.082f, rise + .005f + .001f*i*i, 0);
-            Oval(point, new(.092f,rise,width*.94f), Color.Lerp(band, ochre, .18f + .82f*fullness));
+            Color side = Color.Lerp(new(.58f,.377f,.14f), silver, i*.25f);
+            Oval(point, new(.092f,rise,width*.94f), Color.Lerp(band, side, .18f + .82f*fullness));
             Oval(point + Vector3.right*.028f, new(.048f,rise*1.03f,width), band);
         }
         for (int s = -1; s <= 1; s += 2)
         {
             Oval(new(-.38f,.154f,s*.122f), new(.11f,.115f,.069f), new Color(.54f,.037f,.014f));
+            Oval(new(-.412f,.205f,s*.181f), new(.024f,.014f,.007f), new Color(.84f,.456f,.204f),8);
             Vector3 hinge = new(-.07f,.066f,s*.13f);
             Vector3 tip = new(.54f,.033f,s*.38f);
             var mid = (hinge + tip)*.5f;
@@ -100,7 +110,10 @@ internal sealed class SurfaceAnatomy
             for (int i = start; i < vertices.Count; i++)
                 vertices[i] = mid + Quaternion.Euler(0,-s*22,0) * (vertices[i]-mid);
             Rod(hinge,tip,.008f,.003f,vein);
-            Rod(hinge,mid + Vector3.forward*(s*.095f),.006f,.003f,vein);
+            var fork = mid + Vector3.forward*(s*.095f);
+            Rod(hinge,fork,.006f,.003f,vein);
+            Rod(fork,tip,.004f,.002f,vein);
+            Rod(fork,mid,.003f,.002f,vein);
             for (int k = 0; k < 3; k++)
             {
                 Vector3 hip = new(-.2f+.098f*k,.26f,s*.084f);
@@ -111,7 +124,7 @@ internal sealed class SurfaceAnatomy
                 Rod(foot,foot + new Vector3(-.06f,-.044f,0),.008f,.003f,band);
             }
         }
-        return Finish("Vinegar fly");
+        return Finish("Housefly");
     }
 
     internal Mesh Aphid()

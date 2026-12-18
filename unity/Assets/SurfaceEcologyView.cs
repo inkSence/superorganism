@@ -144,8 +144,10 @@ internal sealed class SurfaceEcologyView : IDisposable
             for (int site = 0; site < flies.Length; site++)
             {
                 var fly = flies[site] = MeshPart("Insect remains", view.anatomy);
-                fly.transform.localPosition = Convert(SurfaceExperiment.FlyOffset(site));
-                fly.transform.localRotation = Quaternion.Euler(0, site == 0 ? 154 : 142, 0);
+                var location = Convert(SurfaceExperiment.FlyOffset(site));
+                location.y = .001f;
+                fly.transform.localPosition = location;
+                fly.transform.localRotation = Quaternion.FromToRotation(Vector3.right, -Convert(SurfaceExperiment.FlyAxis(site)));
                 fly.transform.localScale = Vector3.one * SurfaceExperiment.FlyLength;
             }
         }

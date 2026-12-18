@@ -2,6 +2,22 @@
 
 ## Versuch · Unity 6 und URP
 
+### Größenverhältnis am Fressplatz · dreizehnter Prüfdurchgang
+
+- Erneute Prüfung der zwölf Konzepte und 28 Ansichten. Eine 6 mm
+  lange Stubenfliege ersetzt die 2,4 mm lange Essigfliege. Das
+  Größenverhältnis zur Bohnenlaus passt besser zum Ertrag. Die
+  Arbeiterin wendet sich zum Hinterleib und trägt ein unregelmäßiges
+  Stück weg. Siehe `build/unity/reference/housefly/fly.png` und
+  `fly-remains.png`. Beim Wenden überlappen sich die Silhouetten.
+- .NET und Linux bestanden die Kolonieprüfung. Bei Seed 17/42/73
+  bis Tick 36000 kamen 32,66/20,24/29,14 Eiweißeinheiten an.
+  46/27/45 Arbeiterinnen schlüpften. Änderungen der Weglänge
+  beeinflussen auch spätere Begegnungen und Ausbauten. Linux prüfte
+  zusätzlich 288 gestützte Kokons in zwölf Kolonien bis Tick 60000.
+- Offen bleiben der tatsächliche verwertbare Anteil je Insekt,
+  die Menge an Honigtau je Laus und die Messung am iPhone.
+
 ### Einzelne Fallinsekten · zwölfter Prüfdurchgang
 
 - Die zwölf Konzepte und ihre Wechselwirkungen erneut an Kolonieläufen

@@ -317,16 +317,29 @@ Eine natürliche Wachstumsrate lässt sich daraus nicht ableiten.
 
 **Fallinsekten.** In einem [Laborversuch mit *Lasius niger*](https://elifesciences.org/articles/45450)
 erhielten die Ausgangskolonien wöchentlich *Drosophila*. Die Häufigkeit
-natürlicher Funde ist daraus nicht ableitbar. Als Referenz dient eine kleine
-[Essigfliege](https://australian.museum/learn/animals/insects/vinegar-fly/)
-mit roten Augen, gebändertem Hinterleib und Flügeln.
+natürlicher Funde ist daraus nicht ableitbar. Die bisherige Essigfliege
+lieferte fast siebenmal so viel wie eine große Bohnenlaus. Dazu passen
+die gemessenen Körpermassen schlecht. In einzelnen Laborversuchen
+wogen [Essigfliegen](https://pmc.ncbi.nlm.nih.gov/articles/PMC2931542/)
+im Mittel 0,77 bzw. 1,03 mg und [adulte Bohnenläuse](https://pmc.ncbi.nlm.nih.gov/articles/PMC12386711/)
+je nach Wirtspflanzenstadium im Mittel 1,31 bis 1,40 mg.
+
+Für den mehrfach besuchten Fund dient daher eine
+[Stubenfliege](https://www.uoguelph.ca/nadsfly/FFP/house.htm) als Vorbild.
+Sie ist grau mit vier dunklen Thoraxstreifen und gelblichen Flanken.
+Eine [Vergleichsmessung an Laborfliegen](https://repository.lib.ncsu.edu/server/api/core/bitstreams/b73f47a3-e0c0-4123-8bd2-155abec34572/content#page=31)
+ergab 15,8 mg Frischmasse für *Musca domestica*. Zur Plausibilitätsprüfung
+ergibt 0,18 × 15,8 / 1,36 × 0,60 rund 1,25 Einheiten. 0,18 ist der
+Spielwert einer großen Laus. Der relative nutzbare Anteil von 60 % ist
+eine Schätzung für schwer zugängliches Gewebe. Die Studien messen
+weder diesen Anteil noch den Eiweißertrag für Ameisen.
 
 Im Modell erreicht jede Pflanze alle sieben Oberflächentage ein
 Fallinsekt. Zwei getrennte Plätze halten je eine Hülle für 14 Tage.
 Jeweils eine Arbeiterin kann am selben Rest fressen. Sie vergleicht
 die verfügbaren Mengen, bleibt bei ihrem Fund und entnimmt höchstens
 ihre Traglast. Je Tag verbleiben 78 % des noch nutzbaren Gewebes.
-Die Hülle behält ihre Länge von 2,4 mm. Der Hinterleib fällt in sieben
+Die Hülle behält ihre Länge von 6 mm. Der Hinterleib fällt in sieben
 sichtbaren Stufen ein. Abstände, Verfall, Aufräumfrist und Verformung
 sind Modellannahmen. Einheiten des Eiweißbudgets sind keine Milligramm.
 

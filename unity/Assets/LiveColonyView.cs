@@ -166,7 +166,7 @@ internal sealed class LiveColonyView : IDisposable
         {
             var ant = colony.Worker(i);
             if (!AtFood(ant, prey)) continue;
-            Focus(ant.Position + ant.Heading * .08f, prey ? .38f : .31f);
+            Focus(ant.Position + ant.Heading * (prey ? .08f : .185f), .38f);
             return;
         }
     }
@@ -449,7 +449,8 @@ internal sealed class LiveColonyView : IDisposable
             ant.Action == AntAction.Donate || ant.RecipientId != 0 ? Mathf.Min(.028f, (float)ant.Load) : 0;
         Material cargo = ant.Soil ? soilLoad : ant.PreyLength > 0 ? ecology.Anatomy : foodMaterials[(int)ant.Food];
         model.Present(pose, pose, 0, position, 0.075f * ant.Size, external, cargo, 140f,
-            ant.PreyLength > 0 ? ecology.AphidMesh : null, ant.PreyLength);
+            ant.PreyLength > 0 ? ecology.AphidMesh : null, ant.PreyLength,
+            fragment: ant.Food == SurfaceFood.Insect && !ant.Soil && ant.PreyLength == 0 && ant.Load > 0);
     }
 
     public void DrawControls(Action returnToReplay)

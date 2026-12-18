@@ -9,14 +9,18 @@ namespace Superorganism.Domain
     // tissue independently of the size of the adult's hardened cuticle.
     internal sealed class FallenFly
     {
-        public const float Length = 2.4f * WorldScale.Millimetre;
+        public const float Length = 6f * WorldScale.Millimetre;
+        // Fresh mass is only a scale check. Much of a fly is not accessible
+        // to an individual scavenger. The extractable fraction is a model fit.
         public const double Initial = 1.25;
         public double Tissue { get; private set; }
         private int age = 14;
         public bool Present => age < 14;
         public bool Available => Tissue > .11;
-        public static Vector3 Offset(int site) => site == 0
-            ? new(.32f, FoundingNest.Ground, -.12f) : new(.55f, FoundingNest.Ground, -.18f);
+        public static Vector3 Axis(int site) => new(site == 0 ? .8f : -.8f, 0, .6f);
+        public static Vector3 Offset(int site) =>
+            new(site == 0 ? .56f : -.56f, FoundingNest.Ground, -.19f);
+        public static Vector3 FeedingPoint(int site) => Offset(site) - Axis(site) * (.40f * Length);
 
         public void Fall()
         {

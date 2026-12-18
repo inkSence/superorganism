@@ -519,9 +519,9 @@ namespace Superorganism.Domain
             }
             if (worker.Food == SurfaceFood.Insect)
             {
-                var remains = root + FallenFly.Offset(worker.FoodSite);
+                var remains = root + FallenFly.FeedingPoint(worker.FoodSite);
                 // Stay on the near side of the stem and work at the edge with the mandibles.
-                var stance = remains - new Vector3(.8f, 0, .6f) * (.145f * worker.Size + .35f * FallenFly.Length);
+                var stance = remains - FallenFly.Axis(worker.FoodSite) * (.16f * worker.Size);
                 if (!Move(worker, stance)) worker.Act(AntAction.Explore);
                 else
                 {

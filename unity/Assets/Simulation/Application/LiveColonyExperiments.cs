@@ -137,9 +137,9 @@ namespace Superorganism.Application
                             for (int patch = 0; patch < colony.Surface.PatchCount; patch++)
                             for (int site = 0; site < SurfaceExperiment.FallSites; site++)
                             {
-                                var delta = SurfaceExperiment.PatchPosition(patch) + SurfaceExperiment.FlyOffset(site) - worker.Position;
-                                if (delta.Length() > .26f) continue;
-                                reaching |= colony.Surface.TissueFraction(patch, site) > 0 && delta.Length() > .12f &&
+                                var delta = SurfaceExperiment.PatchPosition(patch) + SurfaceExperiment.FlyFeedingPoint(site) - worker.Position;
+                                reaching |= colony.Surface.TissueFraction(patch, site) > 0 &&
+                                    Math.Abs(delta.Length() - .16f * worker.Size) < .004f &&
                                     System.Numerics.Vector3.Dot(worker.Heading, delta) > .99f * delta.Length();
                             }
                             Require(reaching, "Insect at the mandibles, clear of the body");
@@ -628,6 +628,11 @@ namespace Superorganism.Application
 
         private static void CheckLitter()
         {
+            var adult = new BlackBeanAphid(4, 0, 9);
+            Require(FallenFly.Length > 2 * adult.Length && FallenFly.Initial > 6 * adult.Protein &&
+                FallenFly.Initial < 8 * adult.Protein, "Carrion size and yield relative to a whole aphid");
+            Require((FallenFly.Offset(0) - FallenFly.Offset(1)).Length() > FallenFly.Length,
+                "Separate bodies for overlapping generations of litter");
             var patch = new SurfacePatch(0, .45, .5, 0);
             patch.AdvanceDay(0, true);
             var first = patch.Fly(0);

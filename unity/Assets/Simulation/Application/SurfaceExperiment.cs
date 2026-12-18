@@ -20,6 +20,8 @@ namespace Superorganism.Application
         public const int FallSites = SurfacePatch.FallSites;
         public const float FlyLength = FallenFly.Length;
         public static Vector3 FlyOffset(int site) => FallenFly.Offset(site);
+        public static Vector3 FlyAxis(int site) => FallenFly.Axis(site);
+        public static Vector3 FlyFeedingPoint(int site) => FallenFly.FeedingPoint(site);
         public bool HasRemains(int patch, int site) => habitat.Patch(patch).Fly(site).Present;
         public float TissueFraction(int patch, int site) =>
             (float)(habitat.Patch(patch).Fly(site).Tissue / FallenFly.Initial);
