@@ -120,6 +120,28 @@ Zuckertropfen auf dem Rückweg veranschaulichen dieselbe Ladung.
 Die [Kokons](https://commons.wikimedia.org/wiki/File:Coccons_of_Black_Garden_Ant_Lasius_Niger_9925.jpg)
 dienen als Formreferenz. Brutgrößen und Farben sind angenähert.
 
+### Entwicklung und Kokontransport in Unity
+
+Die [claustrale Gründung bei Lasius niger](https://academic.oup.com/biolinnean/article/142/4/397/7342048)
+begrenzt die Versorgung der ersten Generation. Die Körpergrößen
+[unterschiedlicher Jahrgänge](https://www.rug.nl/research/gelifes/tres/_pdf/kramer_etal_expgerontol_2016.pdf)
+überlappen. Im Modell hängt der Größenfaktor einer Arbeiterin von der
+Summe ihrer Larvenmahlzeiten ab. Die Königin reicht jeweils höchstens
+0,12, eine Arbeiterin bis zu 0,15 aus dem vorhandenen Baustoffvorrat.
+Die Werte und die lineare Umrechnung sind Spielparameter. Spätere
+Arbeiterinnen können ebenso klein bleiben wie die ersten.
+
+[Retrieval-Versuche an L. niger](https://www.dictionnaire-amoureux-des-fourmis.fr/Publications/1981-Lenoir-Sociobiol.pdf)
+belegen die Aufnahme und den Transport von Kokons. Unsere Ortswahl
+ist eine Hypothese. Eine Arbeiterin merkt sich bei einem Ruhegang die
+Richtung einer freien Nische. Ohne dringenden Fütterungsbedarf kann
+sie eine nahe, noch junge Puppe aufnehmen. Sie prüft den Gang erneut,
+kehrt bei Platzmangel mit dem Kokon zurück und gibt ihn bei Ausfall
+am letzten Ort frei. Die junge Arbeiterin schlüpft dort, wo der Kokon
+liegt. Zur Orientierung dient die Geometrie des offenen Rückwegs.
+Das Modell prüft die Belegung vor Ort, kennt aber weder Temperatur-
+noch Feuchteunterschiede zwischen einzelnen Kammern.
+
 ### Ackerbohne und Schwarze Bohnenlaus in Unity
 
 **Empirischer Bezug.** Die Kombination aus *Vicia faba*, *Aphis fabae*
@@ -237,7 +259,7 @@ Die Entwicklungsdauer ist stark komprimiert. Physiologische Schwellen,
 Nestfeuchte, Nährstoffumwandlung und Bodengeometrie sind Spielparameter.
 Die Gründungskammer entsteht aus einzelnen Erdportionen nach einem kleinen
 räumlichen Grabmuster. Arbeiterinnen öffnen den Pfropf und nutzen lokale
-Wegpunkte. Die chemische Rekrutierung bleibt im Unity-Versuch offen.
+Wegpunkte. Die Duftspur beeinflusst die erste Richtung an der Oberfläche.
 
 ### Körperform von Lasius niger in Unity
 

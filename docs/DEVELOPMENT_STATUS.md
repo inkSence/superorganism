@@ -2,30 +2,25 @@
 
 ## Versuch · Unity 6 und URP
 
-### Zwischenstand vor dem Neustart · Realitätsprüfung
+### Brut und Raumnutzung · erster Prüfdurchgang
 
-- Die Unity-Livekolonie nutzt jetzt den [Nahrungsaustausch und die Duftspur](BIOLOGY.md#nahrungsverteilung-und-ruhe-in-unity).
-  Die Arbeiterinnen ruhen auch in Seitengängen. Eigene Formen für Eier,
-  Larven und Kokons, gefüllter Hinterleib und die zuschaltbare Anzeige
-  **Duftspur zeigen** sind im Quellcode integriert.
-- .NET-Simulationstests bestanden. Die C#-Laufzeitquellen kompilierten
-  separat gegen die lokalen Unity-Assemblies ohne Warnungen. Shader und
-  Darstellung benötigen noch die Prüfung in Unity.
-- Im .NET-Vergleich unter Wechselwetter bis Tick 60000 überlebten bei
-  den Saatwerten 17, 40–49 und 73 vor der Änderung 2 von 12 Königinnen,
-  danach 12 von 12. Mehrere Parameter änderten sich gemeinsam. Dieser
-  Modellvergleich ist keine natürliche Überlebensrate. Bei 42 gab es bis
-  Tick 36000 43 Futterkontakte mit Transfer zwischen Arbeiterinnen und
-  20 Richtungsentscheidungen anhand der Spur. Die älteren Zahlen unten
-  beschreiben die jeweiligen früheren Stände.
-- **Fortsetzung nach dem Neustart** – zuerst den Unity-Linux-Player bauen,
-  `--verify-colony` und `--capture-colony` ausführen, Brut und Sozialmagen
-  in Nahaufnahme sowie die Spur am Boden prüfen. Der bisherige Player
-  enthält noch den vorigen Stand. Anschließend die Realitätsprüfung
-  fortsetzen. Noch offen sind unter anderem die Überlagerungen an der
-  Königin, die Nutzung der Seitenkammern für Brut, die unterschiedlichen
-  Zeitmaßstäbe für Brut und Pflanzen und die Überprüfung der übrigen
-  Umweltmodelle. Vorhandene lokale Esc- und Unity-Änderungen erhalten.
+- Der Linux-Player ist neu gebaut. **Brut folgen** zeigt das Gelege,
+  bevorzugt getragene Kokons und danach belegte Seitenkammern. Zoomen
+  und Verschieben lösen die Verfolgung. **Duftspur zeigen** und
+  **Nestbau** bleiben verfügbar.
+- .NET und Linux-Player mit `--verify-colony` bestanden. Für 17/42/73
+  bis Tick 36000 wurden 12/5/6 verschiedene getragene Kokons beobachtet.
+  Neun Tiere schlüpften nach beobachtetem Transport außerhalb der
+  Gründungskammer. Erste drei Arbeiterinnen je Lauf mit Größenfaktor
+  0,879, die letzten 25 im .NET-Vergleich im Mittel 0,933/0,923/0,927.
+  Das sind interne Modellwerte. Die älteren Messreihen weiter unten
+  beziehen sich auf frühere Versionen.
+- Mit `--capture-colony` unter Linux Gründung, Brut, Übergabe, Austausch
+  unter Arbeiterinnen, Seitenkammern und Spur überprüft. Bei Saatwert 42
+  zeigen `brood-haul.png` und `brood-niche.png` den Transport und eine
+  Ablage. Das Gelege liegt nun an offenen Bodenproben. Bei hoher Dichte
+  überlagern sich weiter Tiere und Kokons an der unebenen Bodenlinie.
+  Als Nächstes Futteraufnahme und ökologische Wechselwirkungen prüfen.
 
 ### Laufende Kolonie
 

@@ -11,6 +11,37 @@ namespace Superorganism.Domain
         private readonly Stack<Cell> path = new();
         private int direction, remaining, until;
         private bool returning;
+        private Brood cocoon;
+        private int knownSide, lifting;
+        public bool KnowsNiche => knownSide != 0;
+
+        public bool Relocate(ColonyAnt ant, FoundingNest nest, Brood young)
+        {
+            if (!KnowsNiche || Busy || !young.PickUp(ant)) return false;
+            cocoon = young;
+            direction = knownSide;
+            knownSide = 0;
+            remaining = 44;
+            path.Push(nest.Nursery);
+            lifting = 5;
+            ant.Act(AntAction.CarryBrood);
+            return true;
+        }
+
+        // The corridor describes the open gallery at the emergence site.
+        // No behavioural memory or food locations pass to the new worker.
+        public void FollowCorridor(Cell[] corridor)
+        {
+            for (int i = corridor.Length - 1; i >= 0; i--) path.Push(corridor[i]);
+            returning = Busy;
+        }
+
+        public void Interrupt(ColonyAnt ant)
+        {
+            if (cocoon == null) return;
+            cocoon.SetDown(ant, ant.Position, path.ToArray());
+            cocoon = null;
+        }
         public bool Busy => path.Count > 0;
         public bool Resting => Busy && remaining == 0 && !returning;
 
@@ -22,23 +53,34 @@ namespace Superorganism.Domain
             path.Push(nest.Nursery);
         }
 
-        public void Step(ColonyAnt ant, FoundingNest nest, IReadOnlyList<ColonyAnt> neighbours)
+        public void Step(ColonyAnt ant, FoundingNest nest, IReadOnlyList<ColonyAnt> neighbours, IReadOnlyList<Brood> brood)
         {
+            if (cocoon != null && lifting-- > 0) { ant.Act(AntAction.CarryBrood); return; }
             var here = path.Peek();
             if (returning)
             {
-                ant.Act(AntAction.Explore);
-                if (ant.Move(here.Centre, .038f)) path.Pop();
+                ant.Act(cocoon == null ? AntAction.Explore : AntAction.CarryBrood);
+                if (ant.Move(here.Centre, .038f))
+                {
+                    path.Pop();
+                    if (!Busy && cocoon != null)
+                    {
+                        cocoon.SetDown(ant, nest.Chamber, null);
+                        cocoon = null;
+                    }
+                }
                 if (!Busy) returning = false;
                 return;
             }
             if (remaining > 0)
             {
-                ant.Act(AntAction.Explore);
-                if (!ant.Move(here.Centre, .034f)) return;
+                ant.Act(cocoon == null ? AntAction.Explore : AntAction.CarryBrood);
+                if (!ant.Move(here.Centre, cocoon == null ? .034f : .026f)) return;
                 int above = nest.Clearance(here, -1), below = nest.Clearance(here, 1);
                 int radius = (int)Math.Ceiling(ant.Size * .058f / Spacing);
-                bool niche = path.Count > 10 && above + below >= 22 && !Occupied(here, ant, neighbours);
+                if (cocoon != null) radius = Math.Max(5, radius);
+                bool niche = path.Count > 10 && above + below >= 22 && !Occupied(here, ant, neighbours, brood);
+                if (niche) knownSide = direction;
                 if (--remaining > 0 && !niche)
                 {
                     var ahead = new Cell(here.X + 4 * direction, here.Layer);
@@ -51,7 +93,19 @@ namespace Superorganism.Domain
                     }
                 }
                 remaining = 0;
-                if (Occupied(here, ant, neighbours)) { returning = true; return; }
+                if (cocoon != null)
+                {
+                    if (niche)
+                    {
+                        var shelf = new Cell(here.X, here.Layer + below - 1);
+                        cocoon.SetDown(ant, shelf.Centre, path.ToArray());
+                        cocoon = null;
+                    }
+                    // If the niche has filled up, take the same cocoon back.
+                    returning = true;
+                    return;
+                }
+                if (Occupied(here, ant, neighbours, brood)) { returning = true; return; }
                 var floor = new Cell(here.X, here.Layer + Math.Max(0, below - radius));
                 if (!floor.Equals(here) && SoilFace.Passage(nest, here, floor, radius))
                     path.Push(floor);
@@ -64,8 +118,10 @@ namespace Superorganism.Domain
             returning = ant.Age >= until || ant.Energy < .32;
         }
 
-        private static bool Occupied(Cell here, ColonyAnt self, IReadOnlyList<ColonyAnt> neighbours)
+        private static bool Occupied(Cell here, ColonyAnt self, IReadOnlyList<ColonyAnt> neighbours, IReadOnlyList<Brood> brood)
         {
+            foreach (var young in brood)
+                if (young.CarrierId == 0 && Vector3.DistanceSquared(young.Position, here.Centre) < .064f) return true;
             foreach (var other in neighbours)
                 if (other != self && other.VisitChamber.Resting &&
                     Vector3.DistanceSquared(other.Position, here.Centre) < .092f) return true;

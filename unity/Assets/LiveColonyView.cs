@@ -27,7 +27,7 @@ internal sealed class LiveColonyView : IDisposable
     private int revision = -1;
     private int speed = 4;
     private float ticks;
-    private bool running, watchingRoots, watchingGalleries;
+    private bool running, watchingRoots, watchingGalleries, watchingBrood;
     private Vector3 trackedFrame;
     private float trackedZoom;
     public const float PanelHeight = 214;
@@ -111,7 +111,55 @@ internal sealed class LiveColonyView : IDisposable
     public void FocusAphids() => Focus(SurfaceExperiment.PatchPosition(1) + SurfaceExperiment.ColonyCentre - System.Numerics.Vector3.UnitY*.22f, 1.03f);
 
     public void FocusQueen() => Focus(colony.Queen().Position, 0.48f);
+    public void FocusTrail()
+    {
+        showTrail = true;
+        Focus(System.Numerics.Vector3.Zero, 1.94f);
+    }
+
+    public void FocusExchange()
+    {
+        for (int i = 0; i < colony.WorkerCount; i++)
+        {
+            var ant = colony.Worker(i);
+            if (ant.Action != AntAction.Share) continue;
+            Focus(ant.Position + ant.Heading * (.164f * ant.Size), .56f);
+            break;
+        }
+    }
     public void FocusChamber() => Focus(colony.Chamber, 0.72f);
+
+    public static bool HasSidePupa(LiveColonySession session, bool carried)
+    {
+        for (int i = 0; i < session.BroodCount; i++)
+        {
+            var young = session.Young(i);
+            if (young.Stage == BroodStage.Pupa && (young.CarrierId != 0) == carried &&
+                Mathf.Abs(young.Position.X - session.Chamber.X) > .47f) return true;
+        }
+        return false;
+    }
+
+    public void FocusBrood(bool restingOnly = false)
+    {
+        var target = colony.Chamber;
+        for (int i = 0; i < colony.BroodCount; i++)
+        {
+            var young = colony.Young(i);
+            if (young.Stage != BroodStage.Pupa) continue;
+            if (young.CarrierId != 0)
+            {
+                if (restingOnly) continue;
+                target = young.Position;
+                break;
+            }
+            if (Mathf.Abs(young.Position.X - colony.Chamber.X) > .47f) target = young.Position;
+        }
+        Focus(target, .39f);
+        watchingBrood = true;
+        trackedFrame = camera.transform.position;
+        trackedZoom = camera.orthographicSize;
+    }
 
     public void FocusGalleries()
     {
@@ -148,7 +196,7 @@ internal sealed class LiveColonyView : IDisposable
 
     private void Focus(System.Numerics.Vector3 point, float zoom)
     {
-        watchingRoots = watchingGalleries = false;
+        watchingRoots = watchingGalleries = watchingBrood = false;
         Vector3 position = root.position + Convert(point);
         camera.transform.position = new Vector3(position.x, position.y + 0.08f, root.position.z - 35);
         camera.orthographicSize = zoom;
@@ -162,9 +210,10 @@ internal sealed class LiveColonyView : IDisposable
         if (camera.transform.position == trackedFrame && camera.orthographicSize == trackedZoom)
         {
             if (watchingRoots) FocusRoots();
+            if (watchingBrood) FocusBrood();
             if (watchingGalleries && revision != colony.SoilRevision) FocusGalleries();
         }
-        else watchingRoots = watchingGalleries = false;
+        else watchingRoots = watchingGalleries = watchingBrood = false;
         ecology.Observe(colony.Surface);
         if (revision != colony.SoilRevision)
         {
@@ -198,8 +247,13 @@ internal sealed class LiveColonyView : IDisposable
                 _ => 2.4f + .62f * Mathf.Clamp01((float)young.Nutrition / .5f)
             });
             body.GetComponent<MeshFilter>().sharedMesh = broodShapes[(int)young.Stage];
-            body.localPosition = Convert(young.Position);
-            body.localRotation = Quaternion.Euler(0, 29 * Mathf.Sin(young.Id * 13), 0);
+            if (young.CarrierId != 0)
+                ants[young.CarrierId].HoldCocoon(body, length);
+            else
+            {
+                body.localPosition = Convert(young.Position);
+                body.localRotation = Quaternion.Euler(0, 29 * Mathf.Sin(young.Id * 13), 0);
+            }
             body.localScale = Vector3.one * length;
         }
         expired.Clear();
@@ -277,12 +331,13 @@ internal sealed class LiveColonyView : IDisposable
             up = new Vector3(normal.x, normal.y, -normal.z),
             size = ant.Size,
             travel = ant.Travel,
-            activity = ant.Contact.HasValue ? "cut" : ant.Moving ? ant.Soil || ant.Load > 0 ? "haul" : "walk" : ant.Action switch
+            activity = ant.Contact.HasValue ? "cut" : ant.Moving ? ant.Soil || ant.Load > 0 || ant.Action == AntAction.CarryBrood ? "haul" : "walk" : ant.Action switch
             {
                 AntAction.Dig or AntAction.Open => "cut",
                 AntAction.Care or AntAction.Donate or AntAction.Share => "feed",
                 AntAction.Collect => ant.AttendedId > 0 ? "feed" : "load",
                 AntAction.CarrySoil or AntAction.Return => "haul",
+                AntAction.CarryBrood => "load",
                 AntAction.Harden => "harden",
                 AntAction.Lay or AntAction.Rest => "rest",
                 _ => "walk"
@@ -347,11 +402,12 @@ internal sealed class LiveColonyView : IDisposable
         {
             var plant = colony.Surface.Observe(1);
             const float cm = 10 * SurfaceExperiment.Millimetre;
-            GUI.Box(new Rect(8, Screen.height - 59, 336, 50), $"Mittlere Ackerbohne · Tag {colony.Surface.Day}");
+            GUI.Box(new Rect(8, Screen.height - 59, 336, 50), $"Mittlere Ackerbohne · Wachstumszyklus {colony.Surface.Day}");
             GUI.Label(new Rect(20, Screen.height - 38, 315, 23),
                 $"Spross {plant.Height / cm:F1} cm   ·   Wurzeltiefe {plant.RootDepth / cm:F1} cm");
         }
-        GUI.Label(new Rect(16, 181, 290, 21), $"Austausch unter Arbeiterinnen {colony.WorkerExchanges}");
+        GUI.Label(new Rect(16, 181, 188, 21), $"Futter geteilt {colony.WorkerExchanges} Mal");
+        if (Button(204, 181, 110, "Brut folgen")) FocusBrood();
         if (Button(320, 181, 168, showTrail ? "Duftspur ausblenden" : "Duftspur zeigen")) showTrail = !showTrail;
         if (Button(236, 155, 81, "Nestbau")) FocusGalleries();
         if (Button(321, 155, 83, "Wurzeln")) FocusRoots();

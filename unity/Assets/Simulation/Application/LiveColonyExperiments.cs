@@ -8,12 +8,14 @@ namespace Superorganism.Application
     {
         public static string Verify()
         {
+            CheckDevelopment();
             CheckSharing();
             CheckTrail();
             CheckSoil();
             CheckHost();
             CheckRoots();
             var summaries = new List<string>();
+            int sideEmergences = 0;
             foreach (int seed in new[] { 17, 42, 73 })
             {
                 var colony = new LiveColonySession();
@@ -93,14 +95,40 @@ namespace Superorganism.Application
                 Require(digging && hauling && masses.Count > 1 && colony.SoilPile > before, "Worker excavation and deposition");
                 CheckBalance(colony);
                 int resting = 0;
+                var carried = new HashSet<int>();
+                var placed = new HashSet<int>();
                 for (int tick = 18001; tick <= 36000; tick++)
                 {
                     colony.Step();
                     Require(colony.MaterialBalanced, "Late excavation soil mass");
+                    for (int i = 0; i < colony.BroodCount; i++)
+                    {
+                        var young = colony.Young(i);
+                        if (young.CarrierId != 0)
+                        {
+                            bool matched = false;
+                            for (int j = 0; j < colony.WorkerCount; j++)
+                            {
+                                var ant = colony.Worker(j);
+                                if (ant.Id != young.CarrierId) continue;
+                                matched = ant.Position == young.Position && ant.Action == AntAction.CarryBrood &&
+                                    !ant.Soil && ant.Load == 0;
+                            }
+                            Require(matched && young.Stage == BroodStage.Pupa, "Exclusive cocoon carrier");
+                            carried.Add(young.Id);
+                        }
+                        else if (Math.Abs(young.Position.X - colony.Chamber.X) > .47f && carried.Contains(young.Id))
+                            placed.Add(young.Id);
+                    }
                     if (tick % 20 != 0) continue;
                     for (int i = 0; i < colony.WorkerCount; i++)
                     {
                         var ant = colony.Worker(i);
+                        if (!ant.Hardened && placed.Remove(ant.Id))
+                        {
+                            Require(Math.Abs(ant.Position.X - colony.Chamber.X) > .47f, "Emergence at deposition site");
+                            sideEmergences++;
+                        }
                         if (ant.Action == AntAction.Rest && Math.Abs(ant.Position.X - colony.Chamber.X) > .52f)
                         {
                             int x = LiveColonySession.SoilWidth / 2 + (int)Math.Round(ant.Position.X / LiveColonySession.SoilSpacing);
@@ -118,9 +146,11 @@ namespace Superorganism.Application
                 Require(Math.Max(left, right) >= 27, "A distinct chamber beyond a narrow passage");
                 int early = VisitFront(seed, 4, out int late);
                 Require(early > late && VisitFront(seed, 0, out _) == 0, "Space and contact feedback");
-                summaries.Add($"{seed} shares {colony.WorkerExchanges}, cues {colony.TrailChoices}, resting samples {resting}, honeydew pickups {honeydewVisits}, pile {colony.SoilPile}, side diameters {left}/{right} samples, cuts per 60 visits {early}/{late}, sealed {sealedAt}, hatch {hatchAt}, opened {openedAt}, fed {deliveryAt}");
+                summaries.Add($"{seed} carried {carried.Count}, shares {colony.WorkerExchanges}, cues {colony.TrailChoices}, resting samples {resting}, honeydew pickups {honeydewVisits}, pile {colony.SoilPile}, side diameters {left}/{right} samples, cuts per 60 visits {early}/{late}, sealed {sealedAt}, hatch {hatchAt}, opened {openedAt}, fed {deliveryAt}");
             }
 
+            Require(sideEmergences > 0, "Cocoons carried to excavated chambers and emerged there");
+            summaries.Add($"Side emergences {sideEmergences}");
             var warm = new LiveColonySession();
             var cool = new LiveColonySession { Cool = true };
             var dry = new LiveColonySession { Climate = Climate.Dry };
@@ -192,6 +222,36 @@ namespace Superorganism.Application
                         return false;
                 return true;
             }
+        }
+
+        private static void CheckDevelopment()
+        {
+            var position = System.Numerics.Vector3.Zero;
+            var young = new Brood(1, position);
+            var wellFed = new Brood(2, position);
+            var carrier = new ColonyAnt(3, position, 1);
+            var rival = new ColonyAnt(4, position, 1);
+            for (int i = 0; i < 160; i++)
+            {
+                young.Develop(1);
+                wellFed.Develop(1);
+                carrier.Metabolize();
+                rival.Metabolize();
+            }
+            Require(!young.PickUp(carrier), "No larval relocation");
+            young.Feed(.36);
+            wellFed.Feed(.45);
+            for (int i = 0; i < 330; i++) { young.Develop(1); wellFed.Develop(1); }
+            Require(young.AdultSize < wellFed.AdultSize && young.PickUp(carrier) && !young.PickUp(rival),
+                "Nutrition changes size and only one worker carries a cocoon");
+            carrier.Move(System.Numerics.Vector3.UnitX, .04f);
+            for (int i = 0; i < 300; i++) young.Develop(1);
+            Require(young.Position == carrier.Position && young.Stage == BroodStage.Pupa && young.Progress == 1,
+                "No emergence in transit");
+            young.SetDown(carrier, carrier.Position, null);
+            young.Develop(1);
+            var adult = young.Emerge();
+            Require(adult.Id == young.Id && adult.Position == carrier.Position, "Identity and location survive transport");
         }
 
         private static void CheckSharing()

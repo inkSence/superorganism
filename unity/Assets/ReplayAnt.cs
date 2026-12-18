@@ -6,6 +6,14 @@ internal sealed class ReplayAnt
 {
     public GameObject Root { get; }
     private readonly Transform head;
+    private static readonly Vector3 JawGrip = new(0, -.023f, .082f);
+
+    public void HoldCocoon(Transform cocoon, float length)
+    {
+        cocoon.rotation = head.rotation * Quaternion.Euler(0, 29, 0);
+        cocoon.position = head.TransformPoint(JawGrip) - cocoon.up * (.205f * length);
+    }
+
     private readonly MeshRenderer trunk;
     private readonly MaterialPropertyBlock crop = new();
     private float fullness;
@@ -146,7 +154,7 @@ internal sealed class ReplayAnt
         if (cargoShape.sharedMesh != shape) cargoShape.sharedMesh = shape;
         if (foodMaterial)
             cargo.GetComponent<MeshRenderer>().sharedMaterial = foodMaterial;
-        cargo.localPosition = new Vector3(0, -0.023f, 0.082f);
+        cargo.localPosition = JawGrip;
         float lump = state.soil_load > 0 ? 0.063f * Mathf.Pow(state.soil_load / soilUnit, 1f / 3)
             : 0.064f * Mathf.Pow(foodLoad, 1f / 3);
         cargo.localScale = new Vector3(1.05f, 0.78f, 1.15f) * lump;

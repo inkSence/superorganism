@@ -8,7 +8,39 @@ namespace Superorganism.Domain
     internal sealed class Brood
     {
         public int Id { get; }
-        public Vector3 Position { get; }
+        private Vector3 position;
+        private ColonyAnt carrier;
+        private FoundingNest.Cell[] passage;
+        public int CarrierId => carrier?.Id ?? 0;
+        public Vector3 Position => carrier?.Position ?? position;
+        public bool CanRelocate => Stage == BroodStage.Pupa && Progress < .42f &&
+            carrier == null && passage == null;
+
+        public bool PickUp(ColonyAnt ant)
+        {
+            if (!CanRelocate || !ant.Active || ant.Load > 0 || ant.Expansion.Busy ||
+                ant.Partner != null || ant.VisitChamber.Busy ||
+                Vector3.DistanceSquared(ant.Position, position) > .052f) return false;
+            carrier = ant;
+            return true;
+        }
+
+        public void SetDown(ColonyAnt ant, Vector3 floor, FoundingNest.Cell[] corridor)
+        {
+            if (carrier != ant) throw new InvalidOperationException("Wrong brood carrier");
+            position = floor;
+            passage = corridor;
+            carrier = null;
+        }
+
+        public ColonyAnt Emerge()
+        {
+            if (Stage != BroodStage.Emerged || carrier != null)
+                throw new InvalidOperationException("Not ready to emerge");
+            var adult = new ColonyAnt(Id, position, AdultSize);
+            if (passage != null) adult.VisitChamber.FollowCorridor(passage);
+            return adult;
+        }
         public BroodStage Stage { get; private set; }
         public float Progress { get; private set; }
         public double Nutrition { get; private set; }
@@ -17,11 +49,11 @@ namespace Superorganism.Domain
         public bool NeedsCare => Stage == BroodStage.Larva && Nutrition < 0.34;
         public float AdultSize => 0.58f + (float)Math.Min(0.44, Nutrition * 0.83);
 
-        public Brood(int id, Vector3 position) => (Id, Position) = (id, position);
+        public Brood(int id, Vector3 position) => (Id, this.position) = (id, position);
 
         public void Feed(double amount)
         {
-            if (Stage != BroodStage.Larva) return;
+            if (Stage != BroodStage.Larva || !(amount > 0) || double.IsInfinity(amount)) return;
             Nutrition += amount;
             uncared = Math.Max(0, uncared - 45);
         }
@@ -40,8 +72,9 @@ namespace Superorganism.Domain
                 case BroodStage.Pupa: growth = rate / 235; break;
                 default: return;
             }
-            Progress += growth;
-            if (Progress < 1) return;
+            Progress = Math.Min(1, Progress + growth);
+            // A worker must release the cocoon before the callow can emerge.
+            if (Progress < 1 || carrier != null) return;
             Stage++;
             Progress = 0;
         }

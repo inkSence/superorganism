@@ -207,12 +207,17 @@ public sealed class ExcavationReplay : MonoBehaviour
             yield break;
         }
         yield return SaveCapture(directory, "sealed");
+        live.AdvanceTo(5100, c => c.Tick >= 5050);
+        live.FocusQueen();
+        yield return SaveCapture(directory, "brood");
         if (!live.AdvanceTo(8500, colony => colony.Donations > 0))
         {
             Application.Quit(1);
             yield break;
         }
         yield return SaveCapture(directory, "first-delivery");
+        live.FocusQueen();
+        yield return SaveCapture(directory, "donation");
         if (!live.AdvanceTo(12000, c => c.AttendingMiddlePlant))
         {
             Application.Quit(1);
@@ -220,6 +225,11 @@ public sealed class ExcavationReplay : MonoBehaviour
         }
         live.FocusAphids();
         yield return SaveCapture(directory, "aphids");
+        if (live.AdvanceTo(18000, c => c.WorkerExchanges > 0))
+        {
+            live.FocusExchange();
+            yield return SaveCapture(directory, "exchange");
+        }
         if (!live.AdvanceTo(42000, colony => colony.ExpansionCuts >= 60))
         {
             Application.Quit(1);
@@ -230,9 +240,21 @@ public sealed class ExcavationReplay : MonoBehaviour
         yield return SaveCapture(directory, "grown");
         live.FocusChamber();
         yield return SaveCapture(directory, "passages");
+        if (live.AdvanceTo(36000, c => LiveColonyView.HasSidePupa(c, true)))
+        {
+            live.FocusBrood();
+            yield return SaveCapture(directory, "brood-haul");
+        }
         live.AdvanceTo(36000, c => c.Tick >= 36000);
         live.FocusGalleries();
         yield return SaveCapture(directory, "galleries");
+        live.FocusTrail();
+        yield return SaveCapture(directory, "trail");
+        if (live.AdvanceTo(60000, c => LiveColonyView.HasSidePupa(c, false)))
+        {
+            live.FocusBrood(true);
+            yield return SaveCapture(directory, "brood-niche");
+        }
         Debug.Log("Live colony captured from founding through worker excavation.");
         Application.Quit();
     }

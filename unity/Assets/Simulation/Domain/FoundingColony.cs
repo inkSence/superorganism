@@ -71,7 +71,7 @@ namespace Superorganism.Domain
                 young.Develop(temperatureGrowth);
                 if (young.Stage == BroodStage.Emerged)
                 {
-                    workers.Add(new ColonyAnt(young.Id, young.Position, young.AdultSize));
+                    workers.Add(young.Emerge());
                     brood.RemoveAt(i);
                     Hatched++;
                 }
@@ -93,6 +93,7 @@ namespace Superorganism.Domain
                     worker.Expansion.Interrupt(Nest, worker.Position);
                     if (opener == worker.Id) opener = 0;
                     worker.EndExchange();
+                    worker.VisitChamber.Interrupt(worker);
                     workers.RemoveAt(i);
                     continue;
                 }
@@ -107,7 +108,12 @@ namespace Superorganism.Domain
                 Nest.Deposit();
                 carrier = 0;
             }
-            foreach (var worker in workers) worker.Expansion.Interrupt(Nest, worker.Position);
+            foreach (var worker in workers)
+            {
+                worker.Expansion.Interrupt(Nest, worker.Position);
+                worker.VisitChamber.Interrupt(worker);
+                worker.EndExchange();
+            }
             opener = 0;
             workers.Clear();
         }
@@ -178,7 +184,7 @@ namespace Superorganism.Domain
                 carrier = 0;
                 return;
             }
-            if (!Move(Queen, Nest.Chamber)) return;
+            if (!Move(Queen, Nest.Chamber + new Vector3(-.073f, .036f, .06f))) return;
             chamberClosed = true;
             Queen.Face(Queen.Position + Vector3.UnitX);
             carrier = 0;
@@ -200,7 +206,8 @@ namespace Superorganism.Domain
                 Queen.Face(needy.Position);
                 if (Queen.ActionTicks >= 12 && Tick >= nextQueenFeeding)
                 {
-                    double dose = Math.Min(protein, 0.16);
+                    // Smaller meals from mobilised reserves. Workers can add larger portions.
+                    double dose = Math.Min(protein, .12);
                     protein -= dose;
                     energy -= 0.013;
                     needy.Feed(dose);
@@ -214,15 +221,36 @@ namespace Superorganism.Domain
             {
                 Queen.Act(AntAction.Lay);
                 if (Queen.ActionTicks < 10) return;
-                float x = Nest.X + (float)(random.NextDouble() - 0.5) * 0.43f;
-                float z = (float)(random.NextDouble() - 0.5) * 0.43f;
-                brood.Add(new Brood(nextId++, new Vector3(x, Nest.Chamber.Y, z)));
+                brood.Add(new Brood(nextId++, BroodSite()));
                 protein -= 0.13;
                 energy -= 0.046;
                 nextEgg = Tick + 126;
                 return;
             }
             Queen.Act(AntAction.Rest);
+        }
+
+        private Vector3 BroodSite()
+        {
+            // Set eggs on an exposed floor sample near the queen. Prefer a gap in the clutch.
+            Vector3 best = Nest.Chamber;
+            float bestGap = -1;
+            for (int attempt = 0; attempt < 8; attempt++)
+            {
+                int x = Nest.Entrance + random.Next(-16, 17);
+                int z = random.Next(3) == 0 ? FoundingNest.Slice : FoundingNest.Slice - 1;
+                var cell = new FoundingNest.Cell(x, FoundingNest.ChamberCentre, z);
+                int floor = cell.Layer;
+                while (Nest.IsOpen(new FoundingNest.Cell(x, floor + 1, z))) floor++;
+                var site = new FoundingNest.Cell(x, floor, z).Centre;
+                float gap = .21f;
+                foreach (var other in brood)
+                    gap = Math.Min(gap, Math.Abs(other.Position.X - site.X) + .13f * Math.Abs(other.Position.Z - site.Z));
+                if (gap <= bestGap) continue;
+                best = site;
+                bestGap = gap;
+            }
+            return best;
         }
 
         private Brood HungryBrood(Vector3 origin)
@@ -269,7 +297,7 @@ namespace Superorganism.Domain
                 if (shared > 0) { SharedSugar += shared; WorkerExchanges++; }
                 return;
             }
-            if (worker.VisitChamber.Busy) { worker.VisitChamber.Step(worker, Nest, workers); return; }
+            if (worker.VisitChamber.Busy) { worker.VisitChamber.Step(worker, Nest, workers, brood); return; }
             if (worker.Expansion.Busy) { worker.Expansion.Step(worker, Nest, random); return; }
             if (worker.FoodPatch >= 0) { Collect(worker); return; }
             if (worker.Load > 0) { Deliver(worker); return; }
@@ -292,6 +320,10 @@ namespace Superorganism.Domain
                     }
                     return;
                 }
+
+                if (young == null && worker.VisitChamber.KnowsNiche && worker.Energy > .46)
+                    foreach (var cocoon in brood)
+                        if (worker.VisitChamber.Relocate(worker, Nest, cocoon)) return;
 
                 if (!worker.SeekProtein && worker.Age % 3 == 0)
                 {
@@ -329,11 +361,21 @@ namespace Superorganism.Domain
             }
 
             // Give at physical contact. The transfer needs a sustained encounter.
-            Vector3 meeting = Queen.Position + new Vector3(worker.Id % 2 == 0 ? 0.12f : -0.12f, 0, 0.03f);
+            float reach = .164f * (Queen.Size + worker.Size);
+            Vector3 meeting = Queen.Position + new Vector3(.84f * reach, .05f, -.543f * reach);
+            if (Vector3.DistanceSquared(worker.Position, Queen.Position) < .32f)
+            {
+                foreach (var other in workers)
+                    if (other != worker && other.Action == AntAction.Donate)
+                    {
+                        worker.Act(AntAction.Return);
+                        return;
+                    }
+            }
             if (!Move(worker, meeting)) { worker.Act(AntAction.Return); return; }
             worker.Act(AntAction.Donate);
             worker.Face(Queen.Position);
-            if (worker.ActionTicks == 8 && Queen.Action == AntAction.Rest) Queen.Face(worker.Position);
+            if (Queen.Action == AntAction.Rest) Queen.Face(worker.Position);
             if (worker.ActionTicks < 8 || worker.ActionTicks % 8 != 0) return;
             worker.Sip(.46);
             double capacity = worker.Food == SurfaceFood.Insect ? 1.85 - protein : (1.35 - energy) / 0.8;
