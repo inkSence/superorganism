@@ -151,6 +151,8 @@ namespace Superorganism.Domain
             if (delta.LengthSquared() > 0.0001f) Heading = Vector3.Normalize(delta);
         }
         public bool Active => Age >= 36;
+        // A foundress is already pigmented. Workers continue tanning after becoming mobile.
+        public float Pigmentation => Id == 1 ? 1f : Math.Min(1f, Age / 720f);
         public int Memory { get; set; } = -1;
         private int emptyPatch = -1, avoidUntil;
         public bool Avoids(int patch) => patch == emptyPatch && Age < avoidUntil;

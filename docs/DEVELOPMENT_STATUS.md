@@ -2,6 +2,17 @@
 
 ## Versuch · Unity 6 und URP
 
+### Schlupf und Pigmentierung · siebter Prüfdurchgang
+
+- Die Kutikula dunkelt nach dem Schlupf weiter nach. Der Linux-Player
+  zeigt die erste Arbeiterin in drei Altersstufen. Gemeinsame Materialien
+  lassen die Augen, die Ladung und die Wölbung des Kropfs unabhängig.
+- .NET und Linux bestanden den Standardversuch. Im Linux-Langtest
+  blieben 277 von 277 Kokons gestützt. Sichtkontrolle von Standortsuche,
+  Schlupf, Rückweg und ausgefärbter Arbeiterin. Die Aufnahmereihenfolge
+  wurde danach korrigiert, damit die erste Abgabe vor der letzten
+  Farbaufnahme liegt.
+
 ### Brut und Grabfronten · sechster Prüfdurchgang
 
 - Belegte Auflagen und laufende Grabungen schützen sich gegenseitig.

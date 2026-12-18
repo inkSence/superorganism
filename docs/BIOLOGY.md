@@ -131,6 +131,14 @@ Summe ihrer Larvenmahlzeiten ab. Die Königin reicht jeweils höchstens
 Die Werte und die lineare Umrechnung sind Spielparameter. Spätere
 Arbeiterinnen können ebenso klein bleiben wie die ersten.
 
+[Okrutniak et al. (2023)](https://doi.org/10.1111/ens.12549)
+beschreiben für *Lasius niger* eine über mehrere Tage nachdunkelnde
+Kutikula. Die Pigmentierung wächst im Modell unabhängig von der
+Bewegungsfreigabe nach 36 Ticks. Als Annäherung verwenden wir 720 Ticks
+(drei Tage im Takt der Pflanzen) und 17 Farbstufen von Honiggelb bis
+Dunkelbraun. Das ist keine Messreihe zu Härte oder Farbwerten. Die
+begattete Königin startet bereits ausgefärbt.
+
 [Retrieval-Versuche an L. niger](https://www.dictionnaire-amoureux-des-fourmis.fr/Publications/1981-Lenoir-Sociobiol.pdf)
 belegen die Aufnahme und den Transport von Kokons. Unsere Ortswahl
 ist eine Hypothese. Eine Arbeiterin merkt sich bei einem Ruhegang die

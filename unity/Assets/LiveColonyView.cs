@@ -9,7 +9,8 @@ internal sealed class LiveColonyView : IDisposable
 {
     private readonly Transform root;
     private readonly Camera camera;
-    private readonly Material shell, joints, soilLoad, queenShell, youngShell, broodMaterial;
+    private readonly Material joints, soilLoad, queenShell, broodMaterial;
+    private readonly Material[] workerShells = new Material[17];
     private readonly Material[] foodMaterials;
     private readonly Mesh[] broodShapes = { BroodAnatomy.Build(BroodStage.Egg),
         BroodAnatomy.Build(BroodStage.Larva), BroodAnatomy.Build(BroodStage.Pupa) };
@@ -38,14 +39,17 @@ internal sealed class LiveColonyView : IDisposable
         Material shell, Material joints, Material load, Material soilMaterial, Material sectionMaterial)
     {
         this.camera = camera;
-        this.shell = shell;
         this.joints = joints;
         soilLoad = load;
         root = new GameObject("Live colony").transform;
         root.SetParent(parent, false);
         root.position = origin;
         queenShell = Tint(shell, new Color(0.154f, 0.132f, 0.124f));
-        youngShell = Tint(shell, new Color(0.65f, 0.43f, 0.25f));
+        int mature = workerShells.Length - 1;
+        workerShells[mature] = shell;
+        for (int i = 0; i < mature; i++)
+            workerShells[i] = Tint(shell, Color.Lerp(new Color(.79f, .59f, .35f),
+                shell.GetColor("_BaseColor"), Mathf.SmoothStep(0, 1, i / (float)mature)));
         broodMaterial = new Material(Resources.Load<Shader>("Brood"));
         foodMaterials = new[]
         {
@@ -111,6 +115,7 @@ internal sealed class LiveColonyView : IDisposable
 
     public void FocusAphids() => Focus(SurfaceExperiment.PatchPosition(1) + SurfaceExperiment.ColonyCentre - System.Numerics.Vector3.UnitY*.22f, 1.03f);
 
+    public void FocusFirstWorker() => Focus(colony.Worker(0).Position, .32f);
     public void FocusQueen() => Focus(colony.Queen().Position, 0.48f);
     public void FocusTrail()
     {
@@ -349,13 +354,14 @@ internal sealed class LiveColonyView : IDisposable
     private void DrawAnt(LiveColonySession.AntView ant)
     {
         visible.Add(ant.Id);
+        Material body = ant.Id == 1 ? queenShell :
+            workerShells[Mathf.RoundToInt(ant.Pigmentation * (workerShells.Length - 1))];
         if (!ants.TryGetValue(ant.Id, out var model))
         {
-            Material body = ant.Id == 1 ? queenShell : ant.Hardened ? shell : youngShell;
             model = new ReplayAnt(root, body, soilLoad, ant.Id == 1);
             ants.Add(ant.Id, model);
         }
-        model.SetHardened(ant.Hardened, youngShell, shell);
+        model.SetCuticle(body);
         Vector3 heading = Convert(ant.Heading);
         bool vertical = Mathf.Abs(heading.y) > 0.83f;
         Vector3 normal = vertical ? Vector3.back : Vector3.up;
@@ -517,7 +523,7 @@ internal sealed class LiveColonyView : IDisposable
         foreach (Mesh mesh in broodShapes) UnityEngine.Object.Destroy(mesh);
         foreach (Material material in foodMaterials) UnityEngine.Object.Destroy(material);
         UnityEngine.Object.Destroy(queenShell);
-        UnityEngine.Object.Destroy(youngShell);
+        for (int i = 0; i < workerShells.Length - 1; i++) UnityEngine.Object.Destroy(workerShells[i]);
         UnityEngine.Object.Destroy(broodMaterial);
     }
 

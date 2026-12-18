@@ -49,6 +49,7 @@ namespace Superorganism.Application
             CheckHost();
             CheckRoots();
             CheckNestSoil();
+            CheckPigmentation();
             var summaries = new List<string>();
             int sideEmergences = 0;
             foreach (int seed in new[] { 17, 42, 73 })
@@ -381,6 +382,23 @@ namespace Superorganism.Application
             for (int i = 0; i < 50; i++) light.Mark(0, 100, .25, 0);
             Require(light.Sample(0, 100) <= 1 && light.Sample(0, 100) > light.Sample(0, 200) &&
                 light.Sample(0, 700) == 0, "Trail saturation and decay");
+        }
+
+        private static void CheckPigmentation()
+        {
+            var worker = new ColonyAnt(2, System.Numerics.Vector3.Zero, 1);
+            Require(new LiveColonySession().Queen().Pigmentation == 1 && worker.Pigmentation == 0,
+                "Foundress and newly emerged worker have different cuticle maturity");
+            for (int age = 1; age <= LiveColonySession.TicksPerSurfaceDay * 4; age++)
+            {
+                float before = worker.Pigmentation;
+                worker.Metabolize();
+                Require(worker.Pigmentation >= before && worker.Pigmentation - before < .01f &&
+                    worker.Pigmentation <= 1, "Cuticle darkens gradually and stays pigmented");
+                if (age == 36) Require(worker.Active && worker.Pigmentation > 0 && worker.Pigmentation < 1,
+                    "Movement starts before pigmentation is complete");
+            }
+            Require(worker.Pigmentation == 1 && worker.Size == 1, "Tanning finishes without adult growth");
         }
 
         private static void CheckNestSoil()

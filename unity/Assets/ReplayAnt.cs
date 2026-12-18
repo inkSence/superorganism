@@ -31,7 +31,7 @@ internal sealed class ReplayAnt
     private readonly Transform cargo;
     private readonly MeshFilter cargoShape;
     private readonly Mesh droplet;
-    private bool promoted;
+    private Material cuticle;
     private const float StrideLength = 0.235f;
     private const float StanceFraction = 0.62f;
     private const float FootHeight = -0.075f;
@@ -48,6 +48,7 @@ internal sealed class ReplayAnt
     public ReplayAnt(Transform parent, Material shell, Material load, bool queen = false)
     {
         this.queen = queen;
+        cuticle = shell;
         Root = new GameObject(queen ? "Dealate queen" : "Worker");
         var body = Root.transform;
         body.SetParent(parent, false);
@@ -201,12 +202,12 @@ internal sealed class ReplayAnt
         return clodMesh;
     }
 
-    public void SetHardened(bool hardened, Material young, Material mature)
+    public void SetCuticle(Material material)
     {
-        if (!hardened || promoted) return;
+        if (material == cuticle) return;
         foreach (MeshRenderer renderer in Root.GetComponentsInChildren<MeshRenderer>())
-            if (renderer.sharedMaterial == young) renderer.sharedMaterial = mature;
-        promoted = true;
+            if (renderer.sharedMaterial == cuticle) renderer.sharedMaterial = material;
+        cuticle = material;
     }
 
     internal static Transform Part(Transform parent, string name, Material material)

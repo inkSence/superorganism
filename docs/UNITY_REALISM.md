@@ -12,7 +12,7 @@ und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 |---|---|---|
 | Gründung | Eine begattete Königin gräbt, transportiert Erde, verschließt den Zugang und zehrt von Fett und Flugmuskulatur. | Sie vergleicht drei besuchte Stellen. Die Suchstrecke, Tiefe und Form der ersten Kammer sind vorgegeben. |
 | Königin und Arbeitsteilung | Pflege in der Nähe senkt die eigene Fütterungsfrequenz der Königin. Beim Entfernen der Arbeiterinnen fällt die Unterstützung wieder ab. | Eine abklingende Größe ersetzt unbekannte soziale Signale. Die Begrenzung auf zwölf gleichzeitige Bruttiere ist eine Spielregel. |
-| Körper und Bewegung | Gestalt, Körpergröße und Bewegungen unterscheiden Königin und Arbeiterinnen. Jüngere Tiere härten vor Beginn der Arbeit aus. Die Tiere wenden sich Futter und Partnerinnen zu. | Im engen Schacht können Körper und Beine einander durchdringen. Die Gliedmaßen haben keine einzeln simulierten Kontaktkräfte. |
+| Körper und Bewegung | Gestalt, Körpergröße und Bewegungen unterscheiden Königin und Arbeiterinnen. Junge Tiere werden noch vor dem Ende der Pigmentierung beweglich. Die Tiere wenden sich Futter und Partnerinnen zu. | Im engen Schacht können Körper und Beine einander durchdringen. Die Gliedmaßen haben keine einzeln simulierten Kontaktkräfte. |
 | Brut | Ei, wachsende Larve und Kokon sind getrennt erkennbar. Die individuelle Ernährung verändert die spätere Größe. | Die Mahlzeiten und die Größenskala sind angenähert. Der Schlupf startet noch mit einem festen Energievorrat. |
 | Bruttransport und Ruhe | Auf Ruhegängen entdeckte Nischen können später Kokons aufnehmen. Die Trägerin prüft den Platz erneut. Das Jungtier schlüpft dort und nutzt den offenen Rückweg. | Zugänglichkeit, Belegung, Bodenauflage und lokale Bodenfeuchte beeinflussen die Wahl. Luftfeuchte, Umsetzen von Larven und gemeinsames Sortieren fehlen. |
 | Erdreich und Nest | Die Königin und die Arbeiterinnen entfernen einzelne Portionen. Standplatz, Durchlass und bereits freigelegter Raum begrenzen die Grabung. Schacht, Kammern, Ladungen und Haufen zeigen dieselbe Materialbilanz. | Der Ausbau nach der Gründung nutzt die mittlere Ebene des schmalen 3D-Rasters. Die Kammermessung erfasst einen Schnitt. Eine Flächenmessung ersetzt keine Volumentomographie. |
@@ -56,6 +56,8 @@ und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
    und die Verluste vergleichen. Bei **Läuse als Beute** den Bestand über
    viele Wachstumszyklen und die Zahl der Fänge getrennt betrachten.
 4. `--verify-colony` prüft die fachlichen Zusammenhänge.
+   `--verify-niches` verfolgt auch nach der Ablage, ob beide Kokonhälften
+   bei weiterem Ausbau gestützt bleiben.
    `--capture-colony` erzeugt Aufnahmen für die Sichtkontrolle. Diese
    prüfen keine Pixel automatisch. Ergebnisse und ältere Vergleichsläufe
    stehen im [Entwicklungsstand](DEVELOPMENT_STATUS.md).
@@ -64,8 +66,9 @@ und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
 Die wichtigste offene Verbindung zwischen den Modellen ist die lokale
 Nestumgebung. Die Königin orientiert sich beim Graben noch an einer
-vorgegebenen Gründungstiefe. Die Wurzeln beeinflussen zwar den Wasserhaushalt
-der Pflanze, aber keine Grabstelle. Für einen isolierten Versuch bieten sich
+vorgegebenen Gründungstiefe. Die Pfahlwurzel erhöht den Grabaufwand.
+Ob die Arbeiterinnen auf wechselnde Feuchte auch nach der Ablage reagieren
+sollten, bleibt offen. Für einen isolierten Versuch bieten sich
 zwei gleich gut erreichbare Kammern mit unterschiedlichen Feuchteverläufen
 an. Erst die räumliche Verteilung messen, dann die Feuchte tauschen und
 beobachten, welche Kokons erneut bewegt werden. Die Vorzugsbereiche von

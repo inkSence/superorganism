@@ -197,6 +197,11 @@ public sealed class ExcavationReplay : MonoBehaviour
         yield return SaveCapture(directory, "roots");
         live.FocusQueen();
         yield return SaveCapture(directory, "queen-profile");
+        if (live.AdvanceTo(150, c => c.SitesProbed == 1))
+        {
+            live.FocusGalleries();
+            yield return SaveCapture(directory, "site-search");
+        }
         if (!live.AdvanceTo(3000, c => c.Queen().Position.Y < -1f && c.Queen().Soil && !c.Queen().Moving))
         {
             Application.Quit(1);
@@ -213,6 +218,16 @@ public sealed class ExcavationReplay : MonoBehaviour
         live.AdvanceTo(5100, c => c.Tick >= 5050);
         live.FocusQueen();
         yield return SaveCapture(directory, "brood");
+        foreach (var stage in new[] { (0f, "callow"), (.5f, "tanning") })
+        {
+            if (!live.AdvanceTo(8200, c => c.WorkerCount > 0 && c.Worker(0).Pigmentation >= stage.Item1))
+            {
+                Application.Quit(1);
+                yield break;
+            }
+            live.FocusFirstWorker();
+            yield return SaveCapture(directory, stage.Item2);
+        }
         if (!live.AdvanceTo(8500, colony => colony.Donations > 0))
         {
             Application.Quit(1);
@@ -221,6 +236,11 @@ public sealed class ExcavationReplay : MonoBehaviour
         yield return SaveCapture(directory, "first-delivery");
         live.FocusQueen();
         yield return SaveCapture(directory, "donation");
+        if (live.AdvanceTo(8500, c => c.WorkerCount > 0 && c.Worker(0).Pigmentation >= 1))
+        {
+            live.FocusFirstWorker();
+            yield return SaveCapture(directory, "mature");
+        }
         if (!live.AdvanceTo(12000, c => c.AttendingMiddlePlant))
         {
             Application.Quit(1);
