@@ -188,7 +188,7 @@ internal sealed class SurfaceEcologyView : IDisposable
                     * Quaternion.AngleAxis(aphid.Tilt * Mathf.Rad2Deg, Vector3.right);
                 aphids[i].localScale = Vector3.one * aphid.Length;
                 drops[i].localPosition = Convert(aphid.Drop);
-                UpdatePortion(drops[i], aphid.Honeydew, Vector3.one * .057f);
+                UpdatePortion(drops[i], aphid.Honeydew, Vector3.one * .090f);
             }
             UpdatePortion(nectar, patch.Nectar, Vector3.one * .067f);
             for (int site = 0; site < flies.Length; site++)

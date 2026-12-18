@@ -8,6 +8,7 @@ namespace Superorganism.Domain
     {
         public const float Radius = 2 * Millimetre;
         public const float ColonyBase = 36 * Millimetre;
+        public const float ColonyTop = ColonyBase + 1.15f;
         public const int Sites = 10;
         public static Vector3 Flank(int side) => new(side == 0 ? -.8f : .8f, 0, -.6f);
         public static Vector3 Nectary => Flank(0) * (Radius + .04f) + Vector3.UnitY * (56 * Millimetre);

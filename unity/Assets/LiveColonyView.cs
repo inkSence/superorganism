@@ -15,7 +15,8 @@ internal sealed class LiveColonyView : IDisposable
     private readonly Mesh[] broodShapes = { BroodAnatomy.Build(BroodStage.Egg),
         BroodAnatomy.Build(BroodStage.Larva), BroodAnatomy.Build(BroodStage.Pupa) };
     private bool showTrail;
-    private bool pauseOnSharing, pauseOnHaul;
+    private bool pauseOnSharing, pauseOnHaul, pauseOnHoneydew, watchingAphids;
+    private int observedForager, observedAphid;
     private int interruptedBrood;
     private int observedDonor, observedRecipient, observedAt;
     private readonly SurfaceEcologyView ecology;
@@ -36,7 +37,7 @@ internal sealed class LiveColonyView : IDisposable
     private int waterDay;
     private Vector3 trackedFrame;
     private float trackedZoom;
-    public float PanelHeight => watchingBrood ? 266 : 240;
+    public float PanelHeight => watchingBrood || watchingAphids ? 266 : 240;
     public const float PanelWidth = 504;
 
     public LiveColonyView(Transform parent, Camera camera, Vector3 origin,
@@ -98,6 +99,21 @@ internal sealed class LiveColonyView : IDisposable
             FocusBrood();
             return true;
         }
+        if (pauseOnHoneydew)
+        {
+            for (int i = 0; i < colony.WorkerCount; i++)
+            {
+                var ant = colony.Worker(i);
+                if (ant.AttendedId <= 0 || ant.CropFraction <= 0 || ant.ActionTicks != 4) continue;
+                pauseOnHoneydew = running = false;
+                ticks = 0;
+                Focus(ant.Position + System.Numerics.Vector3.UnitY * .04f, .38f);
+                observedForager = ant.Id;
+                observedAphid = ant.AttendedId;
+                observedAt = colony.Tick;
+                return true;
+            }
+        }
         if (!pauseOnSharing || exchanges == colony.WorkerExchanges) return false;
         pauseOnSharing = running = false;
         ticks = 0;
@@ -108,7 +124,7 @@ internal sealed class LiveColonyView : IDisposable
     public void Reset(int seed)
     {
         colony.Reset(seed);
-        pauseOnHaul = pauseOnSharing = false;
+        pauseOnHaul = pauseOnSharing = pauseOnHoneydew = false;
         interruptedBrood = 0;
         running = false;
         ticks = 0;
@@ -138,7 +154,13 @@ internal sealed class LiveColonyView : IDisposable
         trackedZoom = camera.orthographicSize;
     }
 
-    public void FocusAphids() => Focus(SurfaceExperiment.PatchPosition(1) + SurfaceExperiment.ColonyCentre - System.Numerics.Vector3.UnitY*.22f, 1.03f);
+    public void FocusAphids()
+    {
+        Focus(SurfaceExperiment.PatchPosition(1) + SurfaceExperiment.ColonyCentre - System.Numerics.Vector3.UnitY*.22f, 1.03f);
+        watchingAphids = true;
+        trackedFrame = camera.transform.position;
+        trackedZoom = camera.orthographicSize;
+    }
 
     public void FocusFirstWorker() => Focus(colony.Worker(0).Position, .32f);
     public void FocusQueen() => Focus(colony.Queen().Position, 0.48f);
@@ -276,8 +298,8 @@ internal sealed class LiveColonyView : IDisposable
 
     private void Focus(System.Numerics.Vector3 point, float zoom)
     {
-        observedDonor = observedRecipient = 0;
-        watchingRoots = watchingGalleries = watchingBrood = false;
+        observedDonor = observedRecipient = observedForager = 0;
+        watchingRoots = watchingGalleries = watchingBrood = watchingAphids = false;
         Vector3 position = root.position + Convert(point);
         camera.transform.position = new Vector3(position.x, position.y + 0.08f, root.position.z - 35);
         camera.orthographicSize = zoom;
@@ -287,7 +309,7 @@ internal sealed class LiveColonyView : IDisposable
 
     public void Present()
     {
-        if (running) observedDonor = observedRecipient = 0;
+        if (running) observedDonor = observedRecipient = observedForager = 0;
         // Preserve manual pans and wheel/pinch zoom while the scene grows.
         if (camera.transform.position == trackedFrame && camera.orthographicSize == trackedZoom)
         {
@@ -295,7 +317,7 @@ internal sealed class LiveColonyView : IDisposable
             if (watchingBrood) FocusBrood();
             if (watchingGalleries && (revision != colony.SoilRevision || (!colony.Opened && !colony.Sealed))) FocusGalleries();
         }
-        else watchingRoots = watchingGalleries = watchingBrood = false;
+        else watchingRoots = watchingGalleries = watchingBrood = watchingAphids = false;
         ecology.Observe(colony.Surface);
         if (waterDay != colony.Surface.Day)
         {
@@ -445,7 +467,7 @@ internal sealed class LiveColonyView : IDisposable
         bool liquid = ant.Food != SurfaceFood.Insect && ant.Load > 0;
         model.ShowCrop(ant.CropFraction);
         // A single meniscus at mouth contact. In transit the crop holds the liquid.
-        float external = !liquid ? (float)ant.Load : ant.Action == AntAction.Collect ||
+        float external = !liquid ? (float)ant.Load : (ant.Action == AntAction.Collect && ant.AttendedId == 0) ||
             ant.Action == AntAction.Donate || ant.RecipientId != 0 ? Mathf.Min(.028f, (float)ant.Load) : 0;
         Material cargo = ant.Soil ? soilLoad : ant.PreyLength > 0 ? ecology.Anatomy : foodMaterials[(int)ant.Food];
         model.Present(pose, pose, 0, position, 0.075f * ant.Size, external, cargo, 140f,
@@ -492,16 +514,18 @@ internal sealed class LiveColonyView : IDisposable
         if (Button(393, 60, 95, temperature))
             colony.Temperature = (ThermalRegime)(((int)colony.Temperature + 1) % 3);
 
-        if (observedRecipient != 0 && colony.Tick - observedAt < 5)
+        if ((observedRecipient != 0 || observedForager != 0) && colony.Tick - observedAt < 5)
         {
             for (int i = 0; i < colony.WorkerCount; i++)
             {
                 var ant = colony.Worker(i);
                 bool donor = ant.Id == observedDonor;
-                if (!donor && ant.Id != observedRecipient) continue;
+                bool collecting = ant.Id == observedForager;
+                if (!collecting && !donor && ant.Id != observedRecipient) continue;
                 float y = Screen.height - (donor ? 110 : 59);
-                string role = donor ? "Geberin" : "Empfängerin";
-                string source = ant.Food == SurfaceFood.Honeydew ? "Honigtau" : "Nektar";
+                string role = collecting ? "Sammlerin" : donor ? "Geberin" : "Empfängerin";
+                string source = collecting ? $"Laus #{observedAphid}" :
+                    ant.Food == SurfaceFood.Honeydew ? "Honigtau" : "Nektar";
                 GUI.Box(new Rect(8, y, 335, 49), GUIContent.none);
                 GUI.Label(new Rect(20, y, 220, 21), $"{role} #{ant.Id}   ·   Energie {ant.Energy:P0}");
                 GUI.Label(new Rect(20, y + 20, 200, 21), $"Sozialmagen {ant.CropFraction:P1}");
@@ -512,6 +536,8 @@ internal sealed class LiveColonyView : IDisposable
                 GUI.color = prior;
             }
         }
+        if (watchingAphids && Button(16, 233, 196, pauseOnHoneydew ? "Honigtaustopp · an" : "Stopp bei nächster Laus"))
+            pauseOnHoneydew = !pauseOnHoneydew;
         if (watchingBrood)
         {
             if (Button(16, 233, 196, pauseOnHaul ? "Transportstopp · an" : "Stopp beim Transport"))
@@ -615,6 +641,16 @@ internal sealed class LiveColonyView : IDisposable
         UnityEngine.Object.Destroy(broodMaterial);
     }
 
+    public bool CaptureNextHoneydew(int limit)
+    {
+        pauseOnHoneydew = true;
+        while (colony.Tick < limit && !StepToEvent()) { }
+        bool stopped = !pauseOnHoneydew;
+        pauseOnHoneydew = false;
+        Present();
+        return stopped;
+    }
+
     public bool CaptureNextExchange(int limit)
     {
         pauseOnSharing = true;
@@ -635,7 +671,7 @@ internal sealed class LiveColonyView : IDisposable
 
     public bool CaptureRecovery(int limit)
     {
-        Reset(17);
+        Reset(73);
         pauseOnHaul = true;
         while (colony.Tick < limit && !StepToEvent()) { }
         Present();

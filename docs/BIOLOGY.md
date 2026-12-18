@@ -275,16 +275,32 @@ Jungtiere hervorbringen. Bei anhaltender Trockenheit fallen erst
 Sekretion und dann die Läuse selbst aus. Der angezeigte Gesamtvorrat
 ist die Summe der einzelnen Tropfen. Nektar stammt aus der Pflanze.
 
+[Fischer et al. (2005), Abb. 1](https://www.eje.cz/pdfs/eje/2005/02/06.pdf)
+ermittelten bei *Aphis fabae fabae* an der Ackerbohne rund 55 µg
+Honigtau je Tier und Stunde. Auf Rainfarn war die Rate mehr als
+doppelt so hoch. Das beschreibt die abgegebene Flüssigkeit über die
+Zeit. Eine Einzelportion oder ihre verwertbare Zuckermasse bleibt
+damit offen. In einem [Versuch mit zwei Zuckertropfen](https://comptes-rendus.academie-sciences.fr/biologies/articles/10.1016/j.crvi.2008.10.005/)
+konnten *Lasius niger* an einer weiteren Quelle nachtrinken und
+auch vor vollständiger Füllung umkehren. Die angebotenen 0,7 µl
+pro Tropfen stammen aus dem Fütterungsversuch.
+
 Arbeiterinnen untersuchen auf dem Weg nach oben ihre Stängelseite.
-Bei einem erreichbaren, freien Tropfen halten sie an und nehmen nach
-mehreren Kontaktticks höchstens ihre freie Sammelportion auf. Sie
-steigen auch nach einem erfolglosen Besuch wieder ab. Insektenreste
-bleiben eine eigene Eiweißquelle am Boden.
+Nach acht Kontaktticks trinken sie höchstens die freie Kropfmenge.
+Der Rest verbleibt bei der Laus. Mit Teilfüllung können sie weiter
+oben eine andere Laus aufsuchen. Bei Erschöpfung, individueller
+Sättigung oder am Ende der besiedelten Zone kehren sie um. Nur
+ohne Honigtau kommt der Nektar des Nebenblatts noch infrage.
+Insektenreste bleiben eine eigene Eiweißquelle am Boden.
 
 **Spielannahmen.** Wachstums- und Sekretionsraten, Haltbarkeit, zehn
 mögliche Saugstellen, ein zugängliches Nektarium und die zwei
 Kletterseiten sind Vereinfachungen. Ein sichtbarer Tropfen fasst
-eine Spielportion zusammen. Das Betasten löst keine zusätzliche
+mehrere Ausscheidungen zusammen. Sein Vorrat ist bei guter Versorgung
+auf 0,16 × (Länge in mm / 2,38)² begrenzt. Das sind bei der größten
+Laus rund 47 % eines Kropfs mit 0,34 Spieleinheiten. Die Rückkehrschwelle
+von 62–82 % und die Skalierung mit der Körpergröße sind Annahmen,
+für die eine Kalibrierung pro Besuch fehlt. Das Betasten löst keine zusätzliche
 Sekretion aus. Schutz vor Feinden, Wirtswechsel und geflügelte Tiere
 sind offen. Das Wetterexperiment der Grabaufnahme beeinflusst die
 aufgezeichneten Ameisen weiterhin nicht.

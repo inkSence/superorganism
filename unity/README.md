@@ -47,6 +47,11 @@ die Kolonie am mittleren Stängel. Die Läuse sind schon beim Start
 sichtbar. Lass bei Seed 42 zunächst die Arbeiterinnen schlüpfen.
 Ab etwa Tick 5400 lohnt sich der Wechsel auf 1×. Die Arbeiterinnen
 klettern zu den Läusen und trinken die hellen Tropfen am Hinterleib.
+**Blattläuse → Stopp bei nächster Laus** hält bei einer Sammlerin an,
+die auf derselben Tour schon getrunken hat. Unten links siehst du die
+Nummern der beiden Tiere und die Kropffüllung. Drücke viermal
+**Einzeltick**, um die nächste Aufnahme zu verfolgen. Die Aufnahme
+`honeydew.png` zeigt den Moment vor dem Nachtrinken.
 Der orangefarbene Tropfen weiter oben am Nebenblatt ist Nektar.
 [Maßstab und Biologie](../docs/BIOLOGY.md#ackerbohne-und-schwarze-bohnenlaus-in-unity)
 

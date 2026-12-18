@@ -99,6 +99,7 @@ namespace Superorganism.Domain
         public int ActionTicks { get; private set; }
         public int FoodPatch { get; private set; } = -1;
         public int FoodSite { get; private set; }
+        public int NextAphidSite { get; private set; }
         public bool Descending { get; private set; }
         public int AttendedId { get; private set; }
         public Vector3? SupportNormal { get; private set; }
@@ -107,7 +108,7 @@ namespace Superorganism.Domain
         {
             FoodPatch = patch;
             Food = kind;
-            FoodSite = site;
+            FoodSite = NextAphidSite = site;
         }
 
         public void Cling(Vector3 normal) => SupportNormal = normal;
@@ -134,6 +135,29 @@ namespace Superorganism.Domain
             PreyLength = aphid.Length;
             LeaveSource(aphid.Protein);
             return true;
+        }
+
+        public void Milk(BlackBeanAphid aphid)
+        {
+            if (Descending || !SupportNormal.HasValue || AttendedId != aphid.Id ||
+                Action != AntAction.Collect || ActionTicks < 8 || aphid.Site < NextAphidSite ||
+                aphid.Site % 2 != FoodSite || (Load > 0 && Food != SurfaceFood.Honeydew)) return;
+            double dose = aphid.Drink(Capacity - Load);
+            if (dose <= 0) return;
+            Receive(SurfaceFood.Honeydew, dose);
+            Memory = FoodPatch;
+            AttendedId = 0;
+            NextAphidSite = aphid.Site + 2;
+            // Keep climbing this flank for another drop unless satisfied or tired.
+            if (CropFraction >= .62 + .04 * (Id % 6) || Energy < .46 || NextAphidSite >= BroadBean.Sites)
+                FinishHoneydewVisit();
+        }
+
+        public void FinishHoneydewVisit()
+        {
+            if (!Sugary || Food != SurfaceFood.Honeydew || !SupportNormal.HasValue || Descending) return;
+            Sip(.46);
+            Descending = true;
         }
 
         public void LeaveSource(double amount)

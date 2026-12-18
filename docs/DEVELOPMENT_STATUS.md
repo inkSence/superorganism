@@ -2,6 +2,24 @@
 
 ## Versuch · Unity 6 und URP
 
+### Nachtrinken am Stängel · vierzehnter Prüfdurchgang
+
+- Erneute Prüfung der zwölf Konzepte und 29 Ansichten. Die Portion
+  jeder Laus hängt von Größe und Pflanzensaft ab. Sammlerinnen
+  können mehrere Tropfen am selben Stängel aufnehmen. **Blattläuse
+  → Stopp bei nächster Laus** hält mitten im Kontakt an. Siehe
+  `build/unity/reference/honeydew/honeydew.png` bei Tick 6521.
+- .NET und Linux bestanden die Kolonieprüfung. Von 55/47/52
+  Honigtauaufnahmen bis Tick 8500 bei Seed 17/42/73 waren 34/34/31
+  weitere Portionen derselben Tour. Tests decken Kontaktzeit,
+  Kropfgrenze und Überschuss ab. Linux prüfte außerdem 452 gestützte
+  Kokons in zwölf Kolonien bis Tick 60000. Die Aufnahme der
+  Kokonbergung verwendet nun den erfolgreichen Lauf mit Seed 73.
+- Rückwirkung auf den Ausbau und die Versorgung beobachten. In der
+  .NET-Stichprobe schlüpften bis Tick 36000 nun 72/86/87 Tiere.
+  Die Portionsgrößen sind Spielwerte. Eine quantitative Prüfung der
+  Zufuhr gegenüber dem Energiebedarf bleibt offen.
+
 ### Größenverhältnis am Fressplatz · dreizehnter Prüfdurchgang
 
 - Erneute Prüfung der zwölf Konzepte und 28 Ansichten. Eine 6 mm

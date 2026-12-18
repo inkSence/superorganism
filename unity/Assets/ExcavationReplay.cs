@@ -251,6 +251,8 @@ public sealed class ExcavationReplay : MonoBehaviour
         }
         live.FocusAphids();
         yield return SaveCapture(directory, "aphids");
+        if (live.CaptureNextHoneydew(14000))
+            yield return SaveCapture(directory, "honeydew");
         if (live.CaptureNextExchange(18000))
         {
             yield return SaveCapture(directory, "exchange");

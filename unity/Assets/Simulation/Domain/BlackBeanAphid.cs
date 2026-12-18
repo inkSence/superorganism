@@ -35,7 +35,11 @@ namespace Superorganism.Domain
             dryDays = sap < .06 ? dryDays + 1 : 0;
             if (sap > .12) Age++;
             // An uncollected droplet is lost or retracted. New secretion depends on sap.
-            Honeydew = Math.Min(.34, Honeydew * .25 + sap * (Adult ? .54 : .23));
+            // A visit pools several small emissions. Size and plant condition
+            // limit the portion even if nobody collected yesterday.
+            double relativeLength = Length / (2.38 * WorldScale.Millimetre);
+            double portion = .16 * relativeLength * relativeLength;
+            Honeydew = Math.Min(portion, Honeydew * .25 + sap * 2 * portion);
             if (Honeydew < .005) Honeydew = 0;
             return dryDays < 3 + Id % 3 && Age < 30 + Id % 7;
         }

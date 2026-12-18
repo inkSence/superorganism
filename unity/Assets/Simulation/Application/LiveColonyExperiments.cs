@@ -114,7 +114,8 @@ namespace Superorganism.Application
                 repeated.Reset(seed);
                 int sealedAt = 0, hatchAt = 0, openedAt = 0, deliveryAt = 0;
                 var contacts = new HashSet<int>();
-                int honeydewVisits = 0;
+                int honeydewVisits = 0, additionalDrops = 0;
+                var partFilled = new HashSet<int>();
                 double foundingReserve = colony.Reserves;
                 Require(colony.WorkerCount == 0 && colony.BroodCount == 0, "Start with queen alone");
                 for (int tick = 1; tick <= 8500; tick++)
@@ -150,11 +151,15 @@ namespace Superorganism.Application
                             Require(worker.SupportNormal.HasValue && worker.Action == AntAction.Collect,
                                 "Aphid contact on the stem");
                             contacts.Add(worker.Id);
+                            if (worker.Load > 0) partFilled.Add(worker.Id);
+                            else partFilled.Remove(worker.Id);
                         }
-                        if (worker.Action != AntAction.Collect || worker.Food != SurfaceFood.Honeydew || worker.Load <= 0)
+                        if (worker.Action != AntAction.Collect || worker.AttendedId > 0 ||
+                            worker.Food != SurfaceFood.Honeydew || worker.Load <= 0)
                             continue;
                         Require(worker.ActionTicks >= 8 && contacts.Remove(worker.Id) && worker.Position.Y > 2,
                             "Honeydew only after a sustained visit");
+                        if (partFilled.Remove(worker.Id)) additionalDrops++;
                         honeydewVisits++;
                     }
                     if (colony.Sealed && sealedAt == 0)
@@ -174,7 +179,8 @@ namespace Superorganism.Application
                 }
 
                 Require(colony.HeatDeaths == 0, "No heat losses in the control");
-                Require(honeydewVisits > 0, "Foragers collect individual drops");
+                Require(honeydewVisits > 0 && additionalDrops > 0, "Foragers collect successive individual drops");
+                summaries.Add($"{seed} additional drops {additionalDrops} of {honeydewVisits}");
                 Require(sealedAt > 0 && hatchAt > sealedAt && openedAt >= hatchAt + 35 &&
                     deliveryAt > openedAt, "Founding milestones in order");
                 Require(colony.Reserves < foundingReserve && colony.QueenAlive &&
@@ -558,6 +564,28 @@ namespace Superorganism.Application
 
         private static void CheckHost()
         {
+            var first = new BlackBeanAphid(4, 0, 9);
+            var second = new BlackBeanAphid(9, 2, 9);
+            var juvenile = new BlackBeanAphid(19, 0, 0);
+            foreach (var resident in new[] { first, second, juvenile }) resident.FeedForDay(.9);
+            var visitor = new ColonyAnt(4, System.Numerics.Vector3.Zero, .92f);
+            double supplied = first.Honeydew + second.Honeydew;
+            Require(juvenile.Honeydew < first.Honeydew && first.Honeydew < visitor.Capacity &&
+                supplied > visitor.Capacity, "Individual portions reflect size and can exceed capacity in aggregate");
+            visitor.Visit(1, SurfaceFood.Nectar, 0);
+            visitor.Cling(BroadBean.Flank(0));
+            for (int i = 0; i < 8; i++) visitor.Attend(first.Id);
+            visitor.Milk(first);
+            Require(visitor.Load == 0, "No honeydew before sustained contact");
+            visitor.Attend(first.Id);
+            visitor.Milk(first);
+            Require(!visitor.Descending && visitor.Load > 0 && first.Honeydew == 0 &&
+                visitor.AttendedId == 0 && visitor.NextAphidSite == second.Site, "Continue along the same flank");
+            for (int i = 0; i < 9; i++) visitor.Attend(second.Id);
+            visitor.Milk(second);
+            visitor.Milk(second);
+            Require(visitor.Descending && visitor.CropFraction == 1 && second.Honeydew > 0 &&
+                Math.Abs(second.Honeydew + visitor.Load - supplied) < 1e-10, "Excess remains with the aphid");
             var surface = new SurfaceHabitat();
             var host = surface.Patch(1).Plant;
             var clean = surface.Patch(0).Plant;

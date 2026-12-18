@@ -542,7 +542,7 @@ namespace Superorganism.Domain
             // Inspect the near face only. Never debit a patch-wide sugar pool.
             float reach = .164f * worker.Size;
             float mouth = worker.Position.Y + reach;
-            for (int site = worker.FoodSite; site < BroadBean.Sites; site += 2)
+            for (int site = worker.NextAphidSite; site < BroadBean.Sites; site += 2)
             {
                 var aphid = patch.Plant.Resident(site);
                 if (aphid == null || aphid.Honeydew < .035 || aphid.Drop.Y < mouth - .03f ||
@@ -563,12 +563,17 @@ namespace Superorganism.Domain
                         Captures++;
                         return;
                     }
-                    worker.Food = SurfaceFood.Honeydew;
-                    worker.LeaveSource(aphid.Drink(capacity));
+                    worker.Milk(aphid);
                 }
                 return;
             }
 
+            // Keep nectar and honeydew separate. Turn around above the last row.
+            if (worker.Sugary && mouth >= BroadBean.ColonyTop)
+            {
+                worker.FinishHoneydewVisit();
+                return;
+            }
             // Extrafloral nectar is on the left stipule. Descend an empty shoot too.
             if (!AtSource(worker, foot, BroadBean.Nectary.Y - reach, 0)) return;
             worker.LeaveSource(worker.FoodSite == 0 ? patch.Plant.DrinkNectar(capacity) : 0);
