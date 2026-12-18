@@ -11,6 +11,8 @@ namespace Superorganism.Domain
         public int Age { get; private set; }
         public bool Adult => Age >= 7;
         public float Length => BroadBean.Millimetre * (0.85f + (1.05f + Id % 5 * .12f) * Math.Min(Age / 7f, 1));
+        // Edible mass scales with body volume. Units match the colony's protein budget.
+        public double Protein => .18 * Math.Pow(Length / (2.38 * BroadBean.Millimetre), 3);
         public double Honeydew { get; private set; }
         public Vector3 Normal { get; }
         public float Tilt { get; }

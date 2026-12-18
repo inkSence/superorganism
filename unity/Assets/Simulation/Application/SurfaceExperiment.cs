@@ -64,7 +64,7 @@ namespace Superorganism.Application
         {
             public readonly double Moisture, Vigour, Nectar, Honeydew, Insect;
             public readonly int Aphids, RootBranches;
-            public readonly float Height, RootDepth;
+            public readonly float Height, RootDepth, InsectLength;
             public PatchView(SurfacePatch patch)
             {
                 Moisture = patch.Moisture;
@@ -77,6 +77,7 @@ namespace Superorganism.Application
                 Nectar = plant.Nectar;
                 Honeydew = plant.Honeydew;
                 Insect = patch.Insect;
+                InsectLength = patch.InsectLength;
             }
         }
     }

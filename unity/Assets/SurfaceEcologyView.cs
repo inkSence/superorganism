@@ -6,8 +6,10 @@ using Superorganism.Application;
 internal sealed class SurfaceEcologyView : IDisposable
 {
     private readonly Transform root;
-    private readonly Material anatomy, nectar, honeydew, insect;
-    private readonly Mesh aphidMesh;
+    private readonly Material anatomy, nectar, honeydew;
+    private readonly Mesh flyMesh;
+    public Mesh AphidMesh { get; }
+    public Material Anatomy => anatomy;
     private readonly RootSection roots;
     private readonly PlantView[] plants;
     private readonly Material soil, section;
@@ -23,12 +25,12 @@ internal sealed class SurfaceEcologyView : IDisposable
         root.SetParent(parent, false);
         root.position = surface;
         anatomy = new Material(Resources.Load<Shader>("Bean"));
-        aphidMesh = new SurfaceAnatomy().Aphid();
+        AphidMesh = new SurfaceAnatomy().Aphid();
+        flyMesh = new SurfaceAnatomy().Fly();
         nectar = Tint(template, new Color(0.95f, 0.59f, 0.16f));
         honeydew = Tint(template, new Color(0.55f, 0.73f, 0.71f));
         honeydew.SetFloat("_Smoothness", .95f);
         nectar.SetFloat("_Smoothness", .87f);
-        insect = Tint(template, new Color(0.20f, 0.12f, 0.085f));
         roots = new RootSection(experiment.PatchCount, surface, soil, section);
         plants = new PlantView[experiment.PatchCount];
         for (int i = 0; i < plants.Length; i++)
@@ -102,9 +104,10 @@ internal sealed class SurfaceEcologyView : IDisposable
     {
         roots.Dispose();
         foreach (var plant in plants) plant.Release();
-        UnityEngine.Object.Destroy(aphidMesh);
+        UnityEngine.Object.Destroy(AphidMesh);
+        UnityEngine.Object.Destroy(flyMesh);
         if (root) UnityEngine.Object.Destroy(root.gameObject);
-        foreach (Material material in new[] { anatomy, nectar, honeydew, insect })
+        foreach (Material material in new[] { anatomy, nectar, honeydew })
             UnityEngine.Object.Destroy(material);
     }
 
@@ -130,11 +133,15 @@ internal sealed class SurfaceEcologyView : IDisposable
             for (int i = 0; i < aphids.Length; i++)
             {
                 var body = MeshPart("Black bean aphid", view.anatomy);
-                body.sharedMesh = view.aphidMesh;
+                body.sharedMesh = view.AphidMesh;
                 aphids[i] = body.transform;
                 drops[i] = Part(origin, "Honeydew", view.honeydew, Vector3.zero, Vector3.zero);
             }
-            insect = Part(origin, "Insect remains", view.insect, Convert(SurfaceExperiment.InsectOffset), Vector3.zero, 19);
+            var fly = MeshPart("Insect remains", view.anatomy);
+            fly.sharedMesh = view.flyMesh;
+            insect = fly.transform;
+            insect.localPosition = Convert(SurfaceExperiment.InsectOffset);
+            insect.localRotation = Quaternion.Euler(0, -26, 0);
         }
 
         private MeshFilter MeshPart(string name, Material material)
@@ -176,7 +183,8 @@ internal sealed class SurfaceEcologyView : IDisposable
                 UpdatePortion(drops[i], aphid.Honeydew, Vector3.one * .057f);
             }
             UpdatePortion(nectar, patch.Nectar, Vector3.one * .067f);
-            UpdatePortion(insect, patch.Insect, new Vector3(.12f,.052f,.066f));
+            insect.gameObject.SetActive(patch.Insect > .001);
+            insect.localScale = Vector3.one * patch.InsectLength;
         }
 
         private static void UpdatePortion(Transform item, double amount, Vector3 fullSize)

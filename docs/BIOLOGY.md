@@ -190,6 +190,39 @@ Sekretion aus. Schutz vor Feinden, Wirtswechsel und geflügelte Tiere
 sind offen. Das Wetterexperiment der Grabaufnahme beeinflusst die
 aufgezeichneten Ameisen weiterhin nicht.
 
+### Proteinnahrung und das Experiment „Läuse als Beute“
+
+**Befund.** Bei *Lasius niger* mit Larven wuchsen Kolonien von *Aphis
+fabae* langsamer. [Ant Larval Demand Reduces Aphid Colony Growth
+Rates](https://nora.nerc.ac.uk/id/eprint/16835/1/N016835JA.pdf)
+diskutiert mehrere Erklärungen, darunter höheren Aufwand für Honigtau
+und direkte Prädation. Die Studie weist die Ursache nicht eindeutig nach.
+
+**Versuch.** In der Voreinstellung sammeln Arbeiterinnen Honigtau und
+nutzen Insektenreste am Boden. Im zuschaltbaren Versuch kann sich eine
+Arbeiterin einen Proteinengpass bei pflegebedürftigen Larven merken.
+Erst nach acht Kontaktticks an derselben Laus kommt ein Fang infrage.
+Nur ein erwachsenes Tier, ausreichend Energie, freie Tragkapazität und
+ein passendes Zeitfenster erlauben ihn. Individuenkennungen und Alter
+verteilen diese Fenster deterministisch auf fünf Gruppen. Das ist keine
+gemessene Fangwahrscheinlichkeit. Die Pflanze verliert genau dieses Tier
+mitsamt seinem Tropfen. Die Arbeiterin trägt es als Ganzes zum Nest.
+Das Protein der Beute skaliert mit der dritten Potenz der Körperlänge.
+Anzahl, Schwellen und Nährwerte sind Versuchsparameter.
+
+Der Parallelversuch in `--verify-colony` vergleicht bei gleichem Wetter
+und Saatwert je 128 Bestandsaufnahmen der Pflanzen nach Tick 5400 bis
+36000. Mit Fang lagen im Mittel 19,05 bis 19,32 Läuse auf den Pflanzen,
+ohne Fang 19,95. Das misst die Belegung der begrenzten Plätze im Spiel.
+Eine natürliche Wachstumsrate lässt sich daraus nicht ableiten.
+
+**Darstellung.** Als Referenz für Insektenreste dient eine kleine
+[Essigfliege](https://australian.museum/learn/animals/insects/vinegar-fly/)
+mit roten Augen, gebändertem Hinterleib und Flügeln. Die anfängliche
+Länge von 2,4 mm und ein einziger Fressplatz sind Modellannahmen.
+Die Länge schrumpft mit der Kubikwurzel des Vorrats. Eine erbeutete
+Bohnenlaus behält dagegen ihr Modell und ihre individuelle Körperlänge.
+
 ### Wurzelsystem der Ackerbohne in Unity
 
 **Beobachtung.** [Belachew et al. (2018), Abb. 2–3 und Tab. 5](https://pmc.ncbi.nlm.nih.gov/articles/PMC5826991/)
@@ -326,9 +359,9 @@ richtet sich aus und sammelt mehrere kleine Abträge zu einer Ladung.
 Sie kehrt über die besuchten Zellen und den Schacht zur Ablage zurück.
 Die Portion bleibt beim Verlust der Trägerin an ihrer Position.
 Der Ausbau ist im 3D-Raster vorerst auf die mittlere Schnittebene
-beschränkt. Brut und Versorgungsverkehr bleiben in der Gründungskammer.
-Die zusätzliche Fläche wirkt über die Suche nach erreichbaren Wänden,
-eine aktive Umsiedlung der Brut steht noch aus.
+beschränkt. Eiablage und Larvenfütterung bleiben in der Gründungskammer.
+Arbeiterinnen ruhen auch in Seitengängen und können Kokons in dort
+entdeckte Nischen tragen.
 
 **Messung im Schnitt.** Nur der Test sucht abseits der Gründungskammer
 nach einer Engstelle von mindestens 12 aufeinanderfolgenden Spalten

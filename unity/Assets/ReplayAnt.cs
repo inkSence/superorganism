@@ -73,7 +73,7 @@ internal sealed class ReplayAnt
     }
 
     public void Present(ExcavationReplay.Worker state, ExcavationReplay.Worker next,
-        float fraction, Vector3 position, float supportDistance, float foodLoad = 0, Material foodMaterial = null, float soilUnit = 1f)
+        float fraction, Vector3 position, float supportDistance, float foodLoad = 0, Material foodMaterial = null, float soilUnit = 1f, Mesh prey = null, float preyLength = 0)
     {
         var body = Root.transform;
         var rotation = Quaternion.Slerp(Orientation(state), Orientation(next), fraction);
@@ -150,10 +150,18 @@ internal sealed class ReplayAnt
         }
         cargo.gameObject.SetActive(state.soil_load > 0 || foodLoad > 0);
         if (!cargo.gameObject.activeSelf) return;
-        var shape = state.soil_load > 0 ? ClodMesh(droplet) : droplet;
+        var shape = state.soil_load > 0 ? ClodMesh(droplet) : prey ? prey : droplet;
         if (cargoShape.sharedMesh != shape) cargoShape.sharedMesh = shape;
         if (foodMaterial)
             cargo.GetComponent<MeshRenderer>().sharedMaterial = foodMaterial;
+        if (prey)
+        {
+            cargo.localRotation = Quaternion.Euler(0, 27, -90);
+            cargo.localScale = Vector3.one * (preyLength / size);
+            cargo.localPosition = JawGrip - cargo.localRotation * Vector3.right * (.32f * preyLength / size);
+            return;
+        }
+        cargo.localRotation = Quaternion.identity;
         cargo.localPosition = JawGrip;
         float lump = state.soil_load > 0 ? 0.063f * Mathf.Pow(state.soil_load / soilUnit, 1f / 3)
             : 0.064f * Mathf.Pow(foodLoad, 1f / 3);

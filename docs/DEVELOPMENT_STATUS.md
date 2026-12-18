@@ -2,6 +2,24 @@
 
 ## Versuch · Unity 6 und URP
 
+### Ernährung und Blattläuse · zweiter Prüfdurchgang
+
+- Fliegen liegen am Boden, die Arbeiterinnen wenden sich ihnen beim
+  Fressen zu. **Läuse als Beute** aktiviert einen Hypothesentest.
+  Standardmäßig bleibt der Fang aus. Die Anzeige trennt lebende und
+  erbeutete Läuse. Die Zeitangabe der Pflanze zählt Wachstumszyklen.
+- Linux-Player gebaut, `--verify-colony` und 20 Aufnahmen mit
+  `--capture-colony` erfolgreich. Geprüft wurden unter anderem Fliege,
+  Beutetransport, belegte Kammern und Kokons. Am Boden der Seitennische
+  verdeckt Erdreich einen Teil des Kokons. Das wird erneut geprüft.
+- Erweiterte .NET-Prüfung bei 17/42/73 bis Tick 36000 bestanden.
+  Fänge 62/55/60 gegenüber 0, Summen der 128 Bestandsproben
+  2439/2473/2461 gegenüber jeweils 2553. Ohne Fang 9/3/4 transportierte
+  Kokons und insgesamt acht beobachtete Schlupfvorgänge in Seitennischen.
+  Zusätzliche lokale .NET-Läufe bei 17, 40–49 und 73 ohne Fang bis Tick
+  60000 mit lebender Königin in allen zwölf Läufen. Das sind
+  Modellprüfungen, keine biologische Kalibrierung.
+
 ### Brut und Raumnutzung · erster Prüfdurchgang
 
 - Der Linux-Player ist neu gebaut. **Brut folgen** zeigt das Gelege,

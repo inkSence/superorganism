@@ -101,6 +101,22 @@ namespace Superorganism.Domain
             return ActionTicks >= 8;
         }
 
+        public float PreyLength { get; private set; }
+
+        public bool Capture(BroadBean host, BlackBeanAphid aphid)
+        {
+            // Experimental response to a remembered protein shortage. Most contacts
+            // still yield sugar, and immature aphids are left on the host.
+            if (!SeekProtein || !aphid.Adult || Energy <= .55 || !SupportNormal.HasValue ||
+                FoodPatch != host.Id || (Id + aphid.Id + Age / 120) % 5 != 0 ||
+                Action != AntAction.Collect || ActionTicks < 8 || Load > 0 || AttendedId != aphid.Id ||
+                aphid.Protein > Size * .34 || !host.RemoveAphid(aphid)) return false;
+            Food = SurfaceFood.Insect;
+            PreyLength = aphid.Length;
+            LeaveSource(aphid.Protein);
+            return true;
+        }
+
         public void LeaveSource(double amount)
         {
             AttendedId = 0;
@@ -189,6 +205,7 @@ namespace Superorganism.Domain
         {
             double amount = Math.Min(Load, Math.Max(0, capacity));
             Load -= amount;
+            if (Load == 0) PreyLength = 0;
             return amount;
         }
         public void Sip(double target)
@@ -197,6 +214,7 @@ namespace Superorganism.Domain
             double amount = Math.Min(Load, Math.Max(0, (target - Energy) / 0.8));
             Energy += amount * 0.8;
             Load -= amount;
+            if (Load == 0) PreyLength = 0;
         }
     }
 }

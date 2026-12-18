@@ -20,6 +20,21 @@ namespace Superorganism.Application
             {
                 var colony = new LiveColonySession();
                 colony.Reset(seed);
+                var hunting = new LiveColonySession { AphidPredation = true };
+                hunting.Reset(seed);
+                int seenPrey = 0, flyVisits = 0;
+                int controlCount = 0, trialCount = 0, samples = 0;
+                void StepTrial(int tick)
+                {
+                    hunting.Step();
+                    if (tick <= 5400 || (tick + 1) % LiveColonySession.TicksPerSurfaceDay != 0) return;
+                    samples++;
+                    for (int i = 0; i < colony.Surface.PatchCount; i++)
+                    {
+                        controlCount += colony.Surface.Observe(i).Aphids;
+                        trialCount += hunting.Surface.Observe(i).Aphids;
+                    }
+                }
                 var repeated = new LiveColonySession();
                 repeated.Reset(seed);
                 int sealedAt = 0, hatchAt = 0, openedAt = 0, deliveryAt = 0;
@@ -31,6 +46,19 @@ namespace Superorganism.Application
                 {
                     colony.Step();
                     repeated.Step();
+                    int beforeHunt = hunting.Captures;
+                    StepTrial(tick);
+                    if (beforeHunt < hunting.Captures)
+                    {
+                        for (int i = 0; i < hunting.WorkerCount; i++)
+                        {
+                            var ant = hunting.Worker(i);
+                            if (ant.PreyLength <= 0 || ant.Action != AntAction.Collect) continue;
+                            Require(ant.Load > 0 && ant.Load <= .34 * ant.Size && ant.Food == SurfaceFood.Insect &&
+                                ant.ActionTicks >= 8 && ant.SupportNormal.HasValue, "Prey remains with the visiting ant");
+                            seenPrey++;
+                        }
+                    }
                     Require(colony.MaterialBalanced, "Soil mass");
                     Require(colony.Energy <= 1.351, "Sugar capacity");
                     Require(colony.Queen().Position == repeated.Queen().Position &&
@@ -39,6 +67,20 @@ namespace Superorganism.Application
                     for (int i = 0; i < colony.WorkerCount; i++)
                     {
                         var worker = colony.Worker(i);
+                        if (worker.Food == SurfaceFood.Insect && worker.Action == AntAction.Collect &&
+                            worker.ActionTicks == 5)
+                        {
+                            bool reaching = false;
+                            for (int patch = 0; patch < colony.Surface.PatchCount; patch++)
+                            {
+                                var delta = SurfaceExperiment.PatchPosition(patch) + SurfaceExperiment.InsectOffset - worker.Position;
+                                if (delta.Length() > .26f) continue;
+                                reaching = delta.Length() > .12f &&
+                                    System.Numerics.Vector3.Dot(worker.Heading, delta) > .99f * delta.Length();
+                            }
+                            Require(reaching, "Insect at the mandibles, clear of the body");
+                            flyVisits++;
+                        }
                         if (worker.AttendedId > 0)
                         {
                             Require(worker.SupportNormal.HasValue && worker.Action == AntAction.Collect,
@@ -67,6 +109,8 @@ namespace Superorganism.Application
                         Require(colony.Queen().Position.Y < 0 && colony.Donations == 0, "Claustral phase");
                 }
 
+                Require(flyVisits > 0 && hunting.Captures > 0 && hunting.Captures == seenPrey &&
+                    colony.Captures == 0, "Optional aphid predation and scavenging");
                 Require(honeydewVisits > 0, "Foragers collect individual drops");
                 Require(sealedAt > 0 && hatchAt > sealedAt && openedAt >= hatchAt + 35 &&
                     deliveryAt > openedAt, "Founding milestones in order");
@@ -79,6 +123,7 @@ namespace Superorganism.Application
                 for (int tick = 8501; tick <= 18000; tick++)
                 {
                     colony.Step();
+                    StepTrial(tick);
                     Require(colony.MaterialBalanced, "Expansion soil mass");
                     for (int i = 0; i < colony.WorkerCount; i++)
                     {
@@ -100,6 +145,7 @@ namespace Superorganism.Application
                 for (int tick = 18001; tick <= 36000; tick++)
                 {
                     colony.Step();
+                    StepTrial(tick);
                     Require(colony.MaterialBalanced, "Late excavation soil mass");
                     for (int i = 0; i < colony.BroodCount; i++)
                     {
@@ -146,7 +192,9 @@ namespace Superorganism.Application
                 Require(Math.Max(left, right) >= 27, "A distinct chamber beyond a narrow passage");
                 int early = VisitFront(seed, 4, out int late);
                 Require(early > late && VisitFront(seed, 0, out _) == 0, "Space and contact feedback");
-                summaries.Add($"{seed} carried {carried.Count}, shares {colony.WorkerExchanges}, cues {colony.TrailChoices}, resting samples {resting}, honeydew pickups {honeydewVisits}, pile {colony.SoilPile}, side diameters {left}/{right} samples, cuts per 60 visits {early}/{late}, sealed {sealedAt}, hatch {hatchAt}, opened {openedAt}, fed {deliveryAt}");
+                Require(hunting.QueenAlive && hunting.DeliveredProtein > 0 && colony.DeliveredProtein > 0 &&
+                    trialCount > 0 && trialCount < controlCount, "Paired aphid occupancy and protein returns");
+                summaries.Add($"{seed} prey trial {seenPrey}/{hunting.Captures}, aphids {trialCount}/{controlCount} in {samples} samples, carried {carried.Count}, shares {colony.WorkerExchanges}, cues {colony.TrailChoices}, resting samples {resting}, honeydew pickups {honeydewVisits}, pile {colony.SoilPile}, side diameters {left}/{right} samples, cuts per 60 visits {early}/{late}, sealed {sealedAt}, hatch {hatchAt}, opened {openedAt}, fed {deliveryAt}");
             }
 
             Require(sideEmergences > 0, "Cocoons carried to excavated chambers and emerged there");
@@ -358,6 +406,12 @@ namespace Superorganism.Application
                 nymph.Length >= 1.5f * BroadBean.Millimetre && nymph.Length <= 3 * BroadBean.Millimetre &&
                 host.Height > 100 * BroadBean.Millimetre && aphid.Honeydew > 0 && clean.Honeydew == 0,
                 "Host growth, nymph maturation and renewed secretion");
+            int count = host.AphidCount;
+            total = host.Honeydew;
+            double drop = aphid.Honeydew;
+            Require(!clean.RemoveAphid(aphid) && host.RemoveAphid(aphid) && !host.RemoveAphid(aphid) &&
+                host.AphidCount == count - 1 && Math.Abs(host.Honeydew + drop - total) < 1e-10,
+                "The host loses exactly the captured individual and its drop");
             for (int day = 0; day < 18; day++) surface.AdvanceDay(0);
             Require(host.AphidCount == 0 && host.Honeydew == 0, "Drought removes the colony and its drops");
         }

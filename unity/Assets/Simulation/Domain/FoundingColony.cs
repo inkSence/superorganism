@@ -16,6 +16,8 @@ namespace Superorganism.Domain
         public ColonyAnt Queen { get; } = new(1, new Vector3(-0.88f, FoundingNest.Ground, 0), 1.65f);
         public FoundingNest Nest { get; } = new();
         public ForagingTrail Trail { get; } = new();
+        public bool AphidPredation { get; set; }
+        public int Captures { get; private set; }
         public int TrailChoices { get; private set; }
         public SurfaceHabitat Habitat { get; } = new();
         public IReadOnlyList<Brood> Brood => brood;
@@ -379,7 +381,7 @@ namespace Superorganism.Domain
             if (worker.ActionTicks < 8 || worker.ActionTicks % 8 != 0) return;
             worker.Sip(.46);
             double capacity = worker.Food == SurfaceFood.Insect ? 1.85 - protein : (1.35 - energy) / 0.8;
-            if (!QueenAlive || capacity < Math.Min(worker.Load, 0.034))
+            if (!QueenAlive || capacity < (worker.PreyLength > 0 ? worker.Load : Math.Min(worker.Load, 0.034)))
             {
                 worker.Sip(.82);
                 if (worker.Load > 0) worker.SeekRest(Nest, random);
@@ -452,8 +454,18 @@ namespace Superorganism.Domain
             // A worker at the foot cannot know the yield several centimetres above.
             if (worker.Energy > .39 && source.Insect > .11 &&
                 (worker.SeekProtein || (worker.Id + Tick / 95) % 5 == 0))
-                worker.Visit(patch, SurfaceFood.Insect, 0);
-            else if (source.Moisture > .025)
+            {
+                bool occupied = false;
+                foreach (var other in workers)
+                    if (other.Food == SurfaceFood.Insect && other.FoodPatch == patch && !other.Descending)
+                        occupied = true;
+                if (!occupied)
+                {
+                    worker.Visit(patch, SurfaceFood.Insect, 0);
+                    return true;
+                }
+            }
+            if (source.Moisture > .025)
                 worker.Visit(patch, SurfaceFood.Nectar, (worker.Id + Tick / 170) % 2);
             else return false;
             return true;
@@ -465,13 +477,6 @@ namespace Superorganism.Domain
             var patch = Habitat.Patch(index);
             var root = SurfaceHabitat.Position(index);
             double capacity = worker.Size * .34;
-            if (worker.Food == SurfaceFood.Insect)
-            {
-                if (!Move(worker, root + SurfaceHabitat.InsectOffset)) worker.Act(AntAction.Explore);
-                else if (worker.Attend(0)) worker.LeaveSource(patch.TakeInsect(capacity));
-                return;
-            }
-
             var normal = BroadBean.Flank(worker.StemSide);
             var foot = root + normal * BroadBean.Radius + Vector3.UnitY * FoundingNest.Ground;
             if (worker.Descending)
@@ -479,6 +484,19 @@ namespace Superorganism.Domain
                 worker.Act(AntAction.Return);
                 if (Move(worker, new Vector3(worker.Position.X, FoundingNest.Ground, worker.Position.Z)))
                     worker.Dismount();
+                return;
+            }
+            if (worker.Food == SurfaceFood.Insect)
+            {
+                var remains = root + SurfaceHabitat.InsectOffset;
+                // Stay on the near side of the stem and work at the edge with the mandibles.
+                var stance = remains - new Vector3(.8f, 0, .6f) * (.145f * worker.Size + .35f * patch.InsectLength);
+                if (!Move(worker, stance)) worker.Act(AntAction.Explore);
+                else
+                {
+                    worker.Face(remains);
+                    if (worker.Attend(0)) worker.LeaveSource(patch.TakeInsect(capacity));
+                }
                 return;
             }
             if (!worker.SupportNormal.HasValue)
@@ -507,6 +525,11 @@ namespace Superorganism.Domain
                 var perch = root + Vector3.Normalize(new Vector3(aphid.Drop.X, 0, aphid.Drop.Z)) * BroadBean.Radius;
                 if (AtSource(worker, perch, aphid.Drop.Y - reach, aphid.Id))
                 {
+                    if (AphidPredation && worker.Capture(patch.Plant, aphid))
+                    {
+                        Captures++;
+                        return;
+                    }
                     worker.Food = SurfaceFood.Honeydew;
                     worker.LeaveSource(aphid.Drink(capacity));
                 }

@@ -30,7 +30,7 @@ internal sealed class LiveColonyView : IDisposable
     private bool running, watchingRoots, watchingGalleries, watchingBrood;
     private Vector3 trackedFrame;
     private float trackedZoom;
-    public const float PanelHeight = 214;
+    public const float PanelHeight = 240;
     public const float PanelWidth = 504;
 
     public LiveColonyView(Transform parent, Camera camera, Vector3 origin,
@@ -115,6 +115,35 @@ internal sealed class LiveColonyView : IDisposable
     {
         showTrail = true;
         Focus(System.Numerics.Vector3.Zero, 1.94f);
+    }
+
+    public static bool Feeding(LiveColonySession session, bool prey)
+    {
+        for (int i = 0; i < session.WorkerCount; i++)
+            if (AtFood(session.Worker(i), prey)) return true;
+        return false;
+    }
+
+    private static bool AtFood(LiveColonySession.AntView ant, bool prey) => prey ?
+        ant.PreyLength > 0 && ant.SupportNormal.HasValue && ant.Action == AntAction.Return :
+        ant.Food == SurfaceFood.Insect && !ant.SupportNormal.HasValue &&
+        ant.Action == AntAction.Collect && ant.ActionTicks == 5;
+
+    public void FocusFood(bool prey)
+    {
+        for (int i = 0; i < colony.WorkerCount; i++)
+        {
+            var ant = colony.Worker(i);
+            if (!AtFood(ant, prey)) continue;
+            Focus(ant.Position + ant.Heading * .08f, .38f);
+            return;
+        }
+    }
+
+    public void BeginPredationTrial()
+    {
+        Reset(42);
+        colony.AphidPredation = true;
     }
 
     public void FocusExchange()
@@ -362,8 +391,9 @@ internal sealed class LiveColonyView : IDisposable
         bool liquid = ant.Food != SurfaceFood.Insect && ant.Load > 0;
         model.ShowCrop(liquid ? Mathf.Clamp01((float)ant.Load / (.34f * ant.Size)) : 0);
         bool showDrop = !liquid || ant.Action is AntAction.Return or AntAction.Collect or AntAction.Share or AntAction.Donate;
-        Material cargo = ant.Soil ? soilLoad : foodMaterials[(int)ant.Food];
-        model.Present(pose, pose, 0, position, 0.075f * ant.Size, showDrop ? (float)ant.Load : 0, cargo, 140f);
+        Material cargo = ant.Soil ? soilLoad : ant.PreyLength > 0 ? ecology.Anatomy : foodMaterials[(int)ant.Food];
+        model.Present(pose, pose, 0, position, 0.075f * ant.Size, showDrop ? (float)ant.Load : 0, cargo, 140f,
+            ant.PreyLength > 0 ? ecology.AphidMesh : null, ant.PreyLength);
     }
 
     public void DrawControls(Action returnToReplay)
@@ -383,7 +413,7 @@ internal sealed class LiveColonyView : IDisposable
             }
             GUI.color = prior;
         }
-        GUI.Box(new Rect(8, 8, 488, 206), $"Kolonie live · Tick {colony.Tick} · Saatwert {colony.Seed}");
+        GUI.Box(new Rect(8, 8, 488, PanelHeight - 8), $"Kolonie live · Tick {colony.Tick} · Saatwert {colony.Seed}");
         if (Button(16, 33, 75, running ? "Pause" : "Start")) running = !running;
         if (Button(95, 33, 83, "Einzeltick")) { running = false; colony.Step(); Present(); }
         if (Button(182, 33, 58, speed + "×")) speed = speed >= 32 ? 1 : speed * (speed < 4 ? 4 : 2);
@@ -409,6 +439,11 @@ internal sealed class LiveColonyView : IDisposable
         GUI.Label(new Rect(16, 181, 188, 21), $"Futter geteilt {colony.WorkerExchanges} Mal");
         if (Button(204, 181, 110, "Brut folgen")) FocusBrood();
         if (Button(320, 181, 168, showTrail ? "Duftspur ausblenden" : "Duftspur zeigen")) showTrail = !showTrail;
+        int residents = 0;
+        for (int i = 0; i < colony.Surface.PatchCount; i++) residents += colony.Surface.Observe(i).Aphids;
+        GUI.Label(new Rect(16, 207, 295, 21), $"Blattläuse {residents} · erbeutet seit Start {colony.Captures}");
+        if (Button(320, 207, 168, colony.AphidPredation ? "Läuse als Beute · an" : "Läuse als Beute · aus"))
+            colony.AphidPredation = !colony.AphidPredation;
         if (Button(236, 155, 81, "Nestbau")) FocusGalleries();
         if (Button(321, 155, 83, "Wurzeln")) FocusRoots();
         if (Button(408, 155, 80, "Blattläuse")) FocusAphids();

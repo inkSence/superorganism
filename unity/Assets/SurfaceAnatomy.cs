@@ -70,6 +70,46 @@ internal sealed class SurfaceAnatomy
         }
     }
 
+    // A fallen vinegar fly. The thorax rests on the soil, legs folded upwards.
+    internal Mesh Fly()
+    {
+        Color ochre = new(.52f, .29f, .105f), band = new(.18f, .089f, .041f);
+        Color vein = new(.35f, .285f, .17f), wing = new(.60f, .55f, .43f, .14f);
+        Oval(new(-.36f,.162f,0), new(.14f,.145f,.172f), ochre);
+        Oval(new(-.11f,.175f,0), new(.18f,.175f,.169f), new Color(.36f,.19f,.069f));
+        for (int i = 0; i < 5; i++)
+        {
+            float radius = .14f - .005f * i * i;
+            Vector3 point = new(.10f + i*.082f, .145f - .004f*i*i, 0);
+            Oval(point, new(.092f,radius,radius*.94f), ochre);
+            Oval(point + Vector3.right*.028f, new(.048f,radius*1.03f,radius), band);
+        }
+        for (int s = -1; s <= 1; s += 2)
+        {
+            Oval(new(-.38f,.154f,s*.122f), new(.11f,.115f,.069f), new Color(.54f,.037f,.014f));
+            Vector3 hinge = new(-.07f,.066f,s*.13f);
+            Vector3 tip = new(.54f,.033f,s*.38f);
+            var mid = (hinge + tip)*.5f;
+            // Tilt the long axis of the wing into the plane of the soil.
+            int start = vertices.Count;
+            Oval(mid, new(.35f,.009f,.115f), wing);
+            for (int i = start; i < vertices.Count; i++)
+                vertices[i] = mid + Quaternion.Euler(0,-s*22,0) * (vertices[i]-mid);
+            Rod(hinge,tip,.008f,.003f,vein);
+            Rod(hinge,mid + Vector3.forward*(s*.095f),.006f,.003f,vein);
+            for (int k = 0; k < 3; k++)
+            {
+                Vector3 hip = new(-.2f+.098f*k,.26f,s*.084f);
+                Vector3 knee = hip + new Vector3((k-1)*.109f,.131f,s*.085f);
+                var foot = knee + new Vector3(.048f,.061f,-s*.134f);
+                Rod(hip,knee,.017f,.012f,band);
+                Rod(knee,foot,.012f,.008f,band);
+                Rod(foot,foot + new Vector3(-.06f,-.044f,0),.008f,.003f,band);
+            }
+        }
+        return Finish("Vinegar fly");
+    }
+
     internal Mesh Aphid()
     {
         Color dark = new(.077f,.084f,.065f,.55f), olive = new(.109f,.131f,.078f,.84f);

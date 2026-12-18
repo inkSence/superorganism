@@ -9,6 +9,7 @@ namespace Superorganism.Domain
         public double Moisture { get; private set; }
         public BroadBean Plant { get; }
         public double Insect { get; private set; }
+        public float InsectLength => 2.4f * BroadBean.Millimetre * (float)Math.Pow(Insect / 1.25, 1.0 / 3);
 
         public SurfacePatch(int id, double moisture, double vigour, int founders)
         {

@@ -255,6 +255,17 @@ public sealed class ExcavationReplay : MonoBehaviour
             live.FocusBrood(true);
             yield return SaveCapture(directory, "brood-niche");
         }
+        live.BeginPredationTrial();
+        if (live.AdvanceTo(8500, c => LiveColonyView.Feeding(c, false)))
+        {
+            live.FocusFood(false);
+            yield return SaveCapture(directory, "fly");
+        }
+        if (live.AdvanceTo(18000, c => LiveColonyView.Feeding(c, true)))
+        {
+            live.FocusFood(true);
+            yield return SaveCapture(directory, "prey");
+        }
         Debug.Log("Live colony captured from founding through worker excavation.");
         Application.Quit();
     }

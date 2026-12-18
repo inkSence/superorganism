@@ -10,7 +10,7 @@ namespace Superorganism.Application
         public const int TicksPerSecond = 20;
         public const int SoilWidth = FoundingNest.Width, SoilLayers = FoundingNest.Layers, SoilDepth = FoundingNest.Depth;
         public const float SoilSpacing = FoundingNest.Spacing, SliceDepth = FoundingNest.SliceDepth;
-        private const int TicksPerSurfaceDay = 240;
+        internal const int TicksPerSurfaceDay = 240;
         private FoundingColony world;
         public int Seed { get; private set; } = 42;
         public Climate Climate { get; set; }
@@ -35,6 +35,12 @@ namespace Superorganism.Application
         public const int TrailSamples = ForagingTrail.Count;
         public const float TrailSpacing = ForagingTrail.Interval;
         public float TrailAt(int i) => world.Trail.Sample(ForagingTrail.Centre(i), Tick);
+        public bool AphidPredation
+        {
+            get => world.AphidPredation;
+            set => world.AphidPredation = value;
+        }
+        public int Captures => world.Captures;
         public int Donations => world.Donations;
         public int QueenFeeds => world.QueenFeeds;
         public int WorkerFeeds => world.WorkerFeeds;
@@ -63,7 +69,7 @@ namespace Superorganism.Application
         public void Reset(int seed)
         {
             Seed = seed;
-            world = new FoundingColony(seed);
+            world = new FoundingColony(seed) { AphidPredation = world?.AphidPredation ?? false };
             Surface = new SurfaceExperiment(world.Habitat);
         }
 
@@ -92,13 +98,13 @@ namespace Superorganism.Application
         }
 
         private AntView ReadAnt(ColonyAnt ant) => new(ant.Id, ant.Position, ant.Heading, ant.Size,
-            ant.Travel, ant.Action, ant.ActionTicks, ant.Load, ant.Food, world.SoilLoad(ant), ant.Active, ant.Moving, ant.Contact, ant.Expansion.Busy || ant.VisitChamber.Busy, ant.SupportNormal, ant.AttendedId);
+            ant.Travel, ant.Action, ant.ActionTicks, ant.Load, ant.Food, world.SoilLoad(ant), ant.Active, ant.Moving, ant.Contact, ant.Expansion.Busy || ant.VisitChamber.Busy, ant.SupportNormal, ant.AttendedId, ant.PreyLength);
 
         internal readonly struct AntView
         {
             public readonly int Id, ActionTicks;
             public readonly Vector3 Position, Heading;
-            public readonly float Size, Travel;
+            public readonly float Size, Travel, PreyLength;
             public readonly AntAction Action;
             public readonly double Load;
             public readonly SurfaceFood Food;
@@ -108,9 +114,9 @@ namespace Superorganism.Application
             public readonly int Mass;
             public bool Soil => Mass > 0;
             public AntView(int id, Vector3 position, Vector3 heading, float size, float travel, AntAction action,
-                int actionTicks, double load, SurfaceFood food, int soil, bool hardened, bool moving, Vector3? contact, bool inPassage, Vector3? normal, int attended) =>
-                (Id, Position, Heading, Size, Travel, Action, ActionTicks, Load, Food, Mass, Hardened, Moving, Contact, InPassage, SupportNormal, AttendedId) =
-                (id, position, heading, size, travel, action, actionTicks, load, food, soil, hardened, moving, contact, inPassage, normal, attended);
+                int actionTicks, double load, SurfaceFood food, int soil, bool hardened, bool moving, Vector3? contact, bool inPassage, Vector3? normal, int attended, float preyLength) =>
+                (Id, Position, Heading, Size, Travel, Action, ActionTicks, Load, Food, Mass, Hardened, Moving, Contact, InPassage, SupportNormal, AttendedId, PreyLength) =
+                (id, position, heading, size, travel, action, actionTicks, load, food, soil, hardened, moving, contact, inPassage, normal, attended, preyLength);
         }
 
         internal readonly struct BroodView

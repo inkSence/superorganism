@@ -46,6 +46,14 @@ namespace Superorganism.Domain
             AphidCount++;
         }
 
+        public bool RemoveAphid(BlackBeanAphid aphid)
+        {
+            if (aphid == null || residents[aphid.Site] != aphid) return false;
+            residents[aphid.Site] = null;
+            AphidCount--;
+            return true;
+        }
+
         public void AdvanceDay(double availableWater)
         {
             double hydration = Roots.Uptake(availableWater);
@@ -64,8 +72,7 @@ namespace Superorganism.Domain
                 if (aphid == null) continue;
                 if (!aphid.FeedForDay(sap))
                 {
-                    residents[i] = null;
-                    AphidCount--;
+                    RemoveAphid(aphid);
                 }
                 else if (aphid.Adult) reproducing = true;
             }
