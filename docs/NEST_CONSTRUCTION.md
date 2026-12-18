@@ -1,4 +1,31 @@
-# Nestbau durch Arbeiterinnen
+# Nestbau und Nutzung des Baus
+
+## Laufende Unity-Kolonie
+
+Nestbau ist ein eigenes fachliches Konzept. Er umfasst Standortwahl,
+Gründung, Verschluss, Wiederöffnung und wiederholten Ausbau bei laufender
+Nutzung. Die Kolonie braucht dazu keine Instanz, die einen Bauplan verteilt.
+
+| Zuständigkeit | Kennt und verändert | Beziehung zu anderen Konzepten |
+|---|---|---|
+| `FoundingSiteSearch` | Besuchte Stellen und bisher beste Bewertung | Die Königin kehrt nach dem Abtasten zum bevorzugten Ort zurück. |
+| `NestSoil` | Lokales Wasserprofil und Widerstand am Griffpunkt | Liest Standortfeuchte und Pfahlwurzelgeometrie der Ackerbohnen. |
+| `FoundingNest` | Freiraum, reservierte Arbeitsstellen, Pfropf, Aushub und Ablage | Das gleiche Raster bestimmt Begehbarkeit und sichtbare Öffnungen. |
+| `SoilFace` | Verbleibende Proben der Grabfront, Griffgröße und Widerstand | Eine Portion kann mehrere Griffe erfordern. |
+| `NestExpansion` | Individuelle Suchrichtung, Weg, Ladung und Erholung | Nachbarschaft, Energie, Körpergröße und lokale Engstellen beeinflussen die Arbeit. |
+| `ChamberVisit` | Erkundete Richtung und Rückweg | Ruheplätze und Kokonablage nutzen tatsächlich entstandene Hohlräume. |
+
+Der Verlauf des Gründungsschachts und die erste Kammer sind geometrisch
+vorgegeben. Jede Öffnung erfordert Materialabtrag. Nach der Nestöffnung
+entstehen die Seitengänge durch individuelle Arbeit in der mittleren
+Schnittebene. Die Simulation hat fünf Tiefenscheiben. Der Abstand quer
+zur Ansicht ist wesentlich gröber als innerhalb der Ansicht. Ein optisch
+überlagerter Wurzelzweig belegt daher keinen Kontakt.
+
+[Biologie und Annahmen](BIOLOGY.md#standort-und-boden-in-unity) ·
+[Zusammenspiel](UNITY_REALISM.md) · [Bedienung](../unity/README.md)
+
+# Nestbau durch Arbeiterinnen im Godot-Prototyp
 
 ## Ausgangspunkt
 

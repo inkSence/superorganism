@@ -143,8 +143,8 @@ Für die Ablage tastet die Trägerin einen kurzen Abschnitt neben ihrem
 Weg ab. Die Puppe braucht Platz über die ganze individuelle Länge und
 eine Auflage unter beiden Hälften. Die Toleranz von einer Bodenprobe
 und die angenommene Höhe sind geometrische Näherungen.
-Das Modell prüft die Belegung vor Ort, kennt aber weder Temperatur-
-noch Feuchteunterschiede zwischen einzelnen Kammern.
+Die Trägerin prüft auch den lokalen Bodenfeuchteindex. Die Lufttemperatur
+ist im ganzen Nest gleich.
 
 ### Temperaturversuch in Unity
 
@@ -278,9 +278,40 @@ Jungpflanzenstadium. Anfangstiefen von rund 10 cm und Endtiefen von
 Wachstum pro Spieltag sind Spielannahmen. Die Wurzeln reichen über
 den rund 5,3 cm tiefen grabbaren Bereich hinaus. `RootSection` projiziert
 die räumlichen Wurzelkörper bei Wachstum in das Bodenmaterial. Offene
-Gänge lassen den Blick auf die Ameisen frei. Die Projektion simuliert
-weder das Durchbeißen von Wurzeln noch ihren Widerstand beim Graben.
+Gänge lassen den Blick auf die Ameisen frei. Die Pfahlwurzel erhöht den
+lokalen Grabwiderstand. Ein Durchbeißen der Wurzel wird nicht simuliert.
 Wurzelknöllchen und Stickstofffixierung sind nicht modelliert.
+
+### Standort und Boden in Unity
+
+**Befund.** In den flachen Grabversuchen mit *Lasius niger* änderte
+das Substrat die Häufigkeit von Formübergängen im Nest
+([Toffin et al. 2010](https://pmc.ncbi.nlm.nih.gov/articles/PMC2982035/)).
+Das ergibt keine feste Schachtgeometrie oder optimale Feuchte für eine
+einzelne Königin. Bei *Atta vollenweideri* sank die kollektive Grabung
+in sehr nassem Ton trotz hoher individueller Leistung
+([Pielström und Roces 2014](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0095658)).
+Eine mechanische Verstärkung durch Wurzeln ist in
+[Bodenversuchen](https://www.sciencedirect.com/science/article/abs/pii/S0038080620303802)
+beschrieben. Wie viele zusätzliche Griffe eine Wegameise an einer
+Ackerbohnenwurzel benötigt, ist offen.
+
+**Modell.** Drei Oberflächenwerte stammen aus den Pflanzenstandorten.
+Zwischen ihnen wird linear interpoliert, außen gilt der nächste Wert.
+Bis 40 mm Tiefe steigt der Anteil des verzögerten Tiefenwerts linear an.
+Dieser nähert sich je Wachstumszyklus um 12 % einem gedämpften Ziel
+von 0,12 + 0,72 × Oberflächenindex. Das ist ein relativer Index ohne
+Wasserbilanz oder Aussage über Luftfeuchte. Der Live-Shader dunkelt
+feuchtes Erdreich mit demselben Profil ab.
+
+Die Königin besucht drei Stellen und bevorzugt einen Index nahe 0,56
+bei geringer Wurzelbindung. Individuelle Streuung kann die Wahl ändern.
+Nahe der räumlichen Pfahlwurzel und bei Extremwerten unter 0,17 oder
+über 0,94 steigt der effektive Grabaufwand. Die Nässegrenze ist eine
+Spielvereinfachung für ungünstiges Arbeiten. Auch die Auswahl von
+Kokonnischen im Bereich 0,18 bis 0,97 und der Einfluss des Bodens auf
+die Hydration nach dem Verschluss sind Hypothesen. Diese Parameter
+sind keine gemessenen Vorlieben von *Lasius niger*.
 
 ### Gründung und Maßstab in Unity
 

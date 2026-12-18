@@ -19,6 +19,11 @@ internal sealed class LiveNestMesh
         name = "Section openings", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear
     };
 
+    private readonly Texture2D water = new(96, 56, TextureFormat.R8, false, true)
+    {
+        name = "Soil moisture", wrapMode = TextureWrapMode.Clamp
+    };
+
     public LiveNestMesh(Transform parent, Material material)
     {
         var terrain = new GameObject("Live soil", typeof(MeshFilter), typeof(MeshRenderer));
@@ -28,8 +33,23 @@ internal sealed class LiveNestMesh
         renderer.sharedMaterial = material;
         var properties = new MaterialPropertyBlock();
         properties.SetTexture("_Openings", openings);
+        properties.SetTexture("_PoreWater", water);
         properties.SetVector("_SectionScale", new Vector4(1 / (Width * Step), 1 / (Rows * Step), Step, 1));
         renderer.SetPropertyBlock(properties);
+    }
+
+    public void UpdateWater(LiveColonySession session)
+    {
+        var pixels = water.GetPixelData<byte>(0);
+        int width = water.width, height = water.height;
+        for (int y = 0; y < height; y++)
+        for (int x = 0; x < width; x++)
+        {
+            float horizontal = ((x + .5f) / width - .5f) * Width * Step;
+            float depth = (y + .5f) / height * Rows * Step;
+            pixels[y * width + x] = (byte)(255 * session.SoilWater(horizontal, depth));
+        }
+        water.Apply(false);
     }
 
     public void Rebuild(LiveColonySession session)
@@ -161,6 +181,7 @@ internal sealed class LiveNestMesh
     public void Release()
     {
         Object.Destroy(openings);
+        Object.Destroy(water);
         Object.Destroy(mesh);
     }
 }

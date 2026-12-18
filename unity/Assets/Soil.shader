@@ -7,6 +7,7 @@ Shader "Superorganism/Soil"
         [NoScaleOffset] _Loam("Loam", 2D) = "white" {}
         [Normal][NoScaleOffset] _LoamNormal("Loam relief", 2D) = "bump" {}
         [PerRendererData] _Openings("Section openings", 2D) = "black" {}
+        [PerRendererData] _PoreWater("Soil moisture", 2D) = "black" {}
         [PerRendererData] _SectionScale("Section scale", Vector) = (0,0,0,0)
         [NoScaleOffset] _RootMap("Bean roots", 2D) = "black" {}
         _RootOrigin("Root section", Vector) = (0,0,0,0)
@@ -34,6 +35,8 @@ Shader "Superorganism/Soil"
             SAMPLER(sampler_RootMap);
             TEXTURE2D(_Openings);
             SAMPLER(sampler_Openings);
+            TEXTURE2D(_PoreWater);
+            SAMPLER(sampler_PoreWater);
             CBUFFER_START(UnityPerMaterial)
                 float4 _SectionScale;
                 float4 _RootOrigin;
@@ -125,6 +128,11 @@ Shader "Superorganism/Soil"
                 patches *= _Moisture.xyz;
                 half wet = max(patches.x, max(patches.y, patches.z)) * step(1, _WetCentres.w)
                     * (1 - smoothstep(0.04, 0.79, depth + 0.12 * warp.x));
+                if (_SectionScale.w > 0)
+                {
+                    float2 at = float2(.5,0) + float2(i.world.x,depth) * _SectionScale.xy;
+                    wet = .66 * SAMPLE_TEXTURE2D(_PoreWater, sampler_PoreWater, at).r;
+                }
                 earth *= lerp(half3(1,1,1), half3(0.57,0.65,0.74), wet);
                 float2 rootUV = (i.world.xy - _RootOrigin.xy) * float2(1,-1) * _RootOrigin.z + float2(.5,0);
                 half3 tissue = 0;

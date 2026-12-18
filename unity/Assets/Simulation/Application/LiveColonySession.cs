@@ -56,6 +56,12 @@ namespace Superorganism.Application
         public bool Sealed => world.Nest.Sealed;
         public bool MaterialBalanced => world.Nest.MaterialBalanced;
         public int SoilRevision => world.Nest.Revision;
+        public int SitesProbed => world.SitesProbed;
+        public bool SiteChosen => world.Nest.HasSite;
+        public Vector3 FoundingFocus => world.Nest.HasWork ? world.Nest.DigTarget :
+            world.Nest.HasSite ? world.Nest.Chamber : world.Queen.Position;
+        public int RootGrips => world.Nest.RootGrips;
+        public double SoilWater(float x, float depth) => world.Nest.Soil.Water(new Vector3(x, -depth, 0));
         public int DroppedCount => world.Nest.Dropped.Count;
         public Vector3 DroppedPosition(int index) => world.Nest.Dropped[index].Position;
         public int SoilMass(int index) => index < SoilPile ? world.Nest.PortionMass(index)

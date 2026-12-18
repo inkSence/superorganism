@@ -82,6 +82,7 @@ namespace Superorganism.Domain
                 bool niche = path.Count > 10 && above + below >= 22 && !Occupied(here, ant, neighbours, brood);
                 Cell shelf = default;
                 if (niche && cocoon != null) niche = nest.FindShelf(here, cocoon.Length, out shelf);
+                if (niche) niche = nest.Soil.SuitableForCocoon(cocoon == null ? here.Centre : shelf.Centre);
                 if (niche) knownSide = direction;
                 if (--remaining > 0 && !niche)
                 {

@@ -6,7 +6,11 @@ Tempo bis 32× steuern denselben festen Takt. **Königin**, **Kammer** und
 **Oberfläche** setzen den Kameraausschnitt. Ziehen und Mausrad bewegen
 die Kamera frei.
 
-**Nestbau** hält die Gründungskammer und den seitlichen Ausbau im Bild,
+**Nestbau** zeigt zuerst die Standortsuche, dann Schacht und Kammern.
+Unten stehen der Bodenfeuchteindex (0–1) am Eingang und in der Kammer
+sowie die Zahl der Arbeiterinnengriffe nahe Pfahlwurzeln. Vor der
+Gründung siehst du die Zahl der geprüften Stellen und die Tiefe der
+Königin. Die Kamera passt sich dem Fortschritt an,
 bis du selbst zoomst oder die Ansicht verschiebst. Zum Vergleich mit
 **Kammer** bei Saatwert 42 und Wechselwetter auf 32× beschleunigen.
 Um Tick 18000 sind die Gänge gut erkennbar. Zwischen Tick 24000 und

@@ -10,18 +10,38 @@ und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
 | Konzept | Verhalten und sichtbare Folge | Grenze der Aussage |
 |---|---|---|
-| Gründung | Eine begattete Königin gräbt, transportiert Erde, verschließt den Zugang und zehrt von Fett und Flugmuskulatur. | Die Standortsuche wählt zwischen drei Positionen. Tiefe und Form der ersten Kammer sind angenähert. Ein lokaler Standortvergleich fehlt. |
+| Gründung | Eine begattete Königin gräbt, transportiert Erde, verschließt den Zugang und zehrt von Fett und Flugmuskulatur. | Sie vergleicht drei besuchte Stellen. Die Suchstrecke, Tiefe und Form der ersten Kammer sind vorgegeben. |
 | Königin und Arbeitsteilung | Pflege in der Nähe senkt die eigene Fütterungsfrequenz der Königin. Beim Entfernen der Arbeiterinnen fällt die Unterstützung wieder ab. | Eine abklingende Größe ersetzt unbekannte soziale Signale. Die Begrenzung auf zwölf gleichzeitige Bruttiere ist eine Spielregel. |
 | Körper und Bewegung | Gestalt, Körpergröße und Bewegungen unterscheiden Königin und Arbeiterinnen. Jüngere Tiere härten vor Beginn der Arbeit aus. Die Tiere wenden sich Futter und Partnerinnen zu. | Im engen Schacht können Körper und Beine einander durchdringen. Die Gliedmaßen haben keine einzeln simulierten Kontaktkräfte. |
 | Brut | Ei, wachsende Larve und Kokon sind getrennt erkennbar. Die individuelle Ernährung verändert die spätere Größe. | Die Mahlzeiten und die Größenskala sind angenähert. Der Schlupf startet noch mit einem festen Energievorrat. |
-| Bruttransport und Ruhe | Auf Ruhegängen entdeckte Nischen können später Kokons aufnehmen. Die Trägerin prüft den Platz erneut. Das Jungtier schlüpft dort und nutzt den offenen Rückweg. | Die Wahl richtet sich nach Zugänglichkeit, Belegung und Bodenauflage. Mikroklima, Umsetzen von Larven und gemeinsames Sortieren fehlen. |
+| Bruttransport und Ruhe | Auf Ruhegängen entdeckte Nischen können später Kokons aufnehmen. Die Trägerin prüft den Platz erneut. Das Jungtier schlüpft dort und nutzt den offenen Rückweg. | Zugänglichkeit, Belegung, Bodenauflage und lokale Bodenfeuchte beeinflussen die Wahl. Luftfeuchte, Umsetzen von Larven und gemeinsames Sortieren fehlen. |
 | Erdreich und Nest | Die Königin und die Arbeiterinnen entfernen einzelne Portionen. Standplatz, Durchlass und bereits freigelegter Raum begrenzen die Grabung. Schacht, Kammern, Ladungen und Haufen zeigen dieselbe Materialbilanz. | Der Ausbau nach der Gründung nutzt die mittlere Ebene des schmalen 3D-Rasters. Die Kammermessung erfasst einen Schnitt. Eine Flächenmessung ersetzt keine Volumentomographie. |
 | Navigation und Rekrutierung | Frühere Erfahrungen und lokale Duftstärken am Ausgang beeinflussen die Suche. Gegenverkehr dämpft die Markierung. Die Spur lässt sich einblenden. | Die Spur liegt auf einem Oberflächenstreifen. Die Wege im Nest verwenden vereinfachte Wegpunkte. |
 | Versorgung | Arbeiterinnen nehmen Zucker auf und geben Teilmengen im Schacht oder an die Königin ab. Die Traglast wird sichtbar. | Der Tropfen an den Mandibeln veranschaulicht auch intern transportierten Zucker. Eiweiß wird nach der Rückgabe gemeinsam bilanziert. Eine geschlossene Stoffbilanz der gesamten Kolonie fehlt. |
 | Tierische Nahrung | Eine Essigfliege am Boden wird mit der Entnahme kleiner. Erbeutete Blattläuse bleiben beim Abstieg sichtbar. | Regelmäßig eintreffende Insektenreste sind ein externer Eintrag. Gelegentliche Jagd auf Läuse ist eine abschaltbare Hypothese und anfangs aus. |
-| Ackerbohne und Wurzeln | Feuchte, Wurzelaufnahme und Befall beeinflussen die Pflanze. Verzweigte Wurzeln, Nebenblätter und extrafloraler Nektar sind sichtbar. | Die Wurzeln reichen über das bearbeitbare Erdvolumen hinaus. Sie bilden bisher kein Hindernis für Mandibeln und Tunnel. |
+| Ackerbohne und Wurzeln | Feuchte, Wurzelaufnahme und Befall beeinflussen die Pflanze. Verzweigte Wurzeln, Nebenblätter und extrafloraler Nektar sind sichtbar. | Die Wurzeln reichen über das bearbeitbare Erdvolumen hinaus. Nur der Bereich um die Pfahlwurzel erschwert das Graben. Wurzeln bleiben intakt. |
 | Schwarze Bohnenlaus | Jede Laus wächst an einem Sitzplatz, kann Nachwuchs erzeugen und liefert einen endlichen Tropfen. Die linke Pflanze dient als Vergleich ohne Befall. | Zehn Sitzplätze je Pflanze, feste Kletterseiten und keine Ausbreitung auf neue Wirte begrenzen die Aussage über Populationswachstum. |
-| Wasser und Temperatur | Trockenheit verändert Pflanzen und Zuckernachschub. Kühle verzögert den Schlupf. Hitze beschleunigt ihn und bringt ein zusätzliches Risiko für Arbeiterinnen. | Die Nestfeuchte benutzt die mittlere Pflanze als Näherung. Die Temperatur ist räumlich einheitlich. Es gibt keine kalibrierte Umrechnung von Ticks in Lebenstage. |
+| Wasser und Temperatur | Trockenheit verändert Pflanzen und Zuckernachschub. Kühle verzögert den Schlupf. Hitze beschleunigt ihn und bringt ein zusätzliches Risiko für Arbeiterinnen. | Das Tiefenprofil reagiert verzögert auf drei Oberflächenwerte. Die eigene Bodenfarbe folgt diesem Index. Die Temperatur ist räumlich einheitlich. Es gibt keine kalibrierte Umrechnung von Ticks in Lebenstage. |
+
+## Beziehungen zwischen den Modellen
+
+- **Wetter → Wirt → Läuse → Sammlerinnen → Brut.** Trockenheit begrenzt
+  den Pflanzensaft, damit Wachstum und Zuckernachschub. Blattläuse konkurrieren
+  mit der Pflanze um Ressourcen und liefern Honigtau. Jagd kann diese
+  Quelle mindern. Zucker und Protein haben verschiedene Empfänger.
+  Das regelmäßige Auftreten von Insekten bleibt eine äußere Vorgabe.
+- **Suche → Rekrutierung → Austausch.** Erfolgreiche Wege beeinflussen
+  die Wahl am Ausgang. Die Ablage im Nest hängt vom Kontakt zwischen
+  Individuen ab. Die Modellspur deckt den Aufstieg an Pflanzen noch nicht ab.
+- **Standort → Arbeit → Platz → Nutzung.** Die gleiche Bodensäule
+  beeinflusst die Gründung, den Wasserhaushalt der Königin und geeignete
+  Nischen. Körperbreite begrenzt die Durchquerung, Griffleistung den
+  Abtrag. Die [Bauprozesse](NEST_CONSTRUCTION.md) verbinden diese Größen.
+- **Versorgung → Entwicklung → Aufgabenwechsel.** Gefütterte Larven
+  wachsen, Temperatur beeinflusst die Entwicklungsdauer und nach dem
+  Schlupf folgen Aushärtung, eigene Aktivität und mögliche Entlastung
+  der Königin. Die Energiekosten der Aufzucht und die Startenergie der
+  Arbeiterin sind noch nicht durch eine gemeinsame Bilanz verbunden.
 
 ## Überprüfung wiederholen
 

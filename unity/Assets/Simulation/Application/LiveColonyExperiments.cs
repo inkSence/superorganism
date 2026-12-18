@@ -16,6 +16,7 @@ namespace Superorganism.Application
             CheckOpeningInterruption(true);
             CheckHost();
             CheckRoots();
+            CheckNestSoil();
             var summaries = new List<string>();
             int sideEmergences = 0;
             foreach (int seed in new[] { 17, 42, 73 })
@@ -200,7 +201,8 @@ namespace Superorganism.Application
                 Require(early > late && VisitFront(seed, 0, out _) == 0, "Space and contact feedback");
                 Require(hunting.QueenAlive && hunting.DeliveredProtein > 0 && colony.DeliveredProtein > 0 &&
                     trialCount > 0 && trialCount < controlCount, "Paired aphid occupancy and protein returns");
-                summaries.Add($"{seed} prey trial {seenPrey}/{hunting.Captures}, aphids {trialCount}/{controlCount} in {samples} samples, carried {carried.Count}, shares {colony.WorkerExchanges}, cues {colony.TrailChoices}, resting samples {resting}, honeydew pickups {honeydewVisits}, pile {colony.SoilPile}, side diameters {left}/{right} samples, cuts per 60 visits {early}/{late}, sealed {sealedAt}, hatch {hatchAt}, opened {openedAt}, fed {deliveryAt}");
+                Require(colony.RootGrips > 0, "Workers reached a rooted zone");
+                summaries.Add($"{seed} rooted grips {colony.RootGrips}, prey trial {seenPrey}/{hunting.Captures}, aphids {trialCount}/{controlCount} in {samples} samples, carried {carried.Count}, shares {colony.WorkerExchanges}, cues {colony.TrailChoices}, resting samples {resting}, honeydew pickups {honeydewVisits}, pile {colony.SoilPile}, side diameters {left}/{right} samples, cuts per 60 visits {early}/{late}, sealed {sealedAt}, hatch {hatchAt}, opened {openedAt}, fed {deliveryAt}");
             }
 
             Require(sideEmergences > 0, "Cocoons carried to excavated chambers and emerged there");
@@ -346,6 +348,40 @@ namespace Superorganism.Application
             for (int i = 0; i < 50; i++) light.Mark(0, 100, .25, 0);
             Require(light.Sample(0, 100) <= 1 && light.Sample(0, 100) > light.Sample(0, 200) &&
                 light.Sample(0, 700) == 0, "Trail saturation and decay");
+        }
+
+        private static void CheckNestSoil()
+        {
+            var colony = new LiveColonySession();
+            var visited = new HashSet<float>();
+            for (int tick = 0; tick < 200 && !colony.SiteChosen; tick++)
+            {
+                colony.Step();
+                Require(colony.SoilRevision == 0, "No excavation while searching");
+                if (colony.SitesProbed > visited.Count) visited.Add(colony.Queen().Position.X);
+            }
+            Require(colony.SiteChosen && visited.Count == 3 && visited.Contains(colony.Chamber.X)
+                && colony.Chamber.X == colony.Queen().Position.X, "Return to a sampled site before digging");
+
+            var habitat = new SurfaceHabitat();
+            var soil = new NestSoil(habitat);
+            var tap = habitat.Patch(1).Plant.Roots.Branch(0);
+            var root = SurfaceHabitat.Position(1) + tap.Offset(36) * WorldScale.Millimetre;
+            var behind = root + System.Numerics.Vector3.UnitZ * FoundingNest.SliceDepth;
+            Require(soil.RootBinding(root) > .99 && soil.RootBinding(behind) == 0 &&
+                soil.ExtraResistance(root) > soil.ExtraResistance(behind), "Root resistance respects section depth");
+
+            void Weather(int days, double rain)
+            {
+                for (int day = 0; day < days; day++) { habitat.AdvanceDay(rain); soil.Infiltrate(); }
+            }
+            Weather(5, 0);
+            Require(soil.Water(root) > soil.Water(SurfaceHabitat.Position(1)) && soil.SuitableForCocoon(root),
+                "The deeper layer buffers a short drought");
+            Weather(35, 0);
+            Require(!soil.SuitableForCocoon(root) && soil.ExtraResistance(behind) > 0, "Prolonged drying reaches depth");
+            Weather(12, .37);
+            Require(soil.SuitableForCocoon(root) && soil.ExtraResistance(behind) == 0, "Recovery after rain");
         }
 
         private static void CheckRoots()
@@ -530,7 +566,7 @@ namespace Superorganism.Application
         // Repeated visits at fixed crowding isolate the effect of newly opened space.
         private static FoundingNest OpenNest()
         {
-            var nest = new FoundingNest();
+            var nest = new FoundingNest(new SurfaceHabitat());
             nest.ChooseSite(FoundingNest.Width / 2);
             var grips = new HashSet<int>();
             while (nest.HasWork)
@@ -561,7 +597,7 @@ namespace Superorganism.Application
                 var ant = new ColonyAnt(i + 2, nest.Chamber, 1);
                 for (int step = 0; step < 36; step++) ant.Metabolize();
                 ant.Expansion.Consider(ant, nest, contacts, random);
-                for (int step = 0; step < 400 && ant.Expansion.Busy; step++)
+                for (int step = 0; step < 1200 && ant.Expansion.Busy; step++)
                     ant.Expansion.Step(ant, nest, random);
                 Require(!ant.Expansion.Busy && nest.MaterialBalanced, "Excursion completed");
                 if (i == 59) early = nest.ExpansionCuts;

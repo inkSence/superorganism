@@ -13,11 +13,13 @@ namespace Superorganism.Domain
         private readonly List<Brood> brood = new();
         private readonly List<ColonyAnt> workers = new();
         private int nextId = 2, nextEgg, nextQueenFeeding, carrier, opener;
-        private bool siteChosen, chamberClosed;
+        private bool chamberClosed;
+        private readonly FoundingSiteSearch search = new();
+        public int SitesProbed => search.Samples;
         private double fat = 6.6, muscle = 2.25, energy = 0.62, protein = 0.62;
         private double hydration = 0.82;
         public ColonyAnt Queen { get; } = new(1, new Vector3(-0.88f, FoundingNest.Ground, 0), 1.65f);
-        public FoundingNest Nest { get; } = new();
+        public FoundingNest Nest { get; }
         public ForagingTrail Trail { get; } = new();
         public bool AphidPredation { get; set; }
         public int Captures { get; private set; }
@@ -53,12 +55,17 @@ namespace Superorganism.Domain
             random = new Random(seed);
             heatExposure = new Random(seed ^ 0x513AB);
             Habitat.AdvanceDay(0.35);
+            Nest = new FoundingNest(Habitat);
         }
 
         public void Step(ThermalRegime temperature, double rain, bool newDay)
         {
             Tick++;
-            if (newDay) Habitat.AdvanceDay(rain);
+            if (newDay)
+            {
+                Habitat.AdvanceDay(rain);
+                Nest.Soil.Infiltrate();
+            }
             if (QueenAlive)
             {
                 Queen.BeginStep();
@@ -132,7 +139,7 @@ namespace Superorganism.Domain
             double histolysis = Math.Min(muscle, chamberClosed ? 0.0015 : 0.00015);
             muscle -= histolysis;
             protein += histolysis * 0.8;
-            double moisture = chamberClosed ? 0.54 + Habitat.Patch(1).Moisture * 0.18 : 0.49;
+            double moisture = chamberClosed ? 0.54 + Nest.Soil.Water(Queen.Position) * 0.18 : 0.49;
             hydration = Math.Max(0, Math.Min(1, hydration + (moisture - 0.53) * 0.0018 - 0.00006));
             QueenAlive = energy > 0 && hydration > 0;
             if (!QueenAlive && !chamberClosed)
@@ -144,13 +151,10 @@ namespace Superorganism.Domain
 
         private void FoundNest()
         {
-            if (!siteChosen)
+            if (!Nest.HasSite)
             {
-                Queen.Act(AntAction.SearchSite);
-                if (!Queen.Move(new Vector3(-0.25f, FoundingNest.Ground, 0), 0.023f)) return;
-                int site = FoundingNest.Width / 2 + random.Next(-1, 2) * 20;
-                Nest.ChooseSite(site);
-                siteChosen = true;
+                search.Search(Queen, Nest, random);
+                return;
             }
 
             if (carrier == Queen.Id && Nest.HasWork)

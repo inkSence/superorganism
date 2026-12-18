@@ -2,6 +2,23 @@
 
 ## Versuch · Unity 6 und URP
 
+### Standort und Nestboden · fünfter Prüfdurchgang
+
+- [Nestbau](NEST_CONSTRUCTION.md) verbindet Standortsuche, lokalen
+  Grabaufwand, Wasserhaushalt, Wurzelgeometrie und Nischenwahl.
+  **Nestbau** zeigt den Bodenindex und zählt Griffe im Wurzelbereich.
+- .NET und Linux-Player bestanden `--verify-colony` mit Saatwerten
+  17/42/73. Bis Tick 36000 gab es 355/748/696 Griffe im Wurzelbereich.
+  Ein isolierter Ausflug darf im Test bis zu 1200 statt 400 Schritte
+  dauern, da wurzelgebundene Erde mehr Griffe erfordert.
+  Zwölf .NET-Läufe bis Tick 60000 mit Wechselwetter erreichten
+  80–126 lebende Arbeiterinnen. 20 Aufnahmen unter
+  `build/unity/reference/nest-check/`, Schacht, Wurzeln, Seitengänge
+  und Kokon gesichtet.
+- Anschlussprüfung über dieselben zwölf Läufe ergab bei sechs von
+  269 seitlich abgelegten Kokons Verlust der Bodenauflage während
+  weiterer Grabung. Nächster Schritt ist der Schutz belegter Nischen.
+
 ### Temperatur und Gesamtprüfung · vierter Prüfdurchgang
 
 - Die [Realitätsprüfung](UNITY_REALISM.md) erfasst zwölf Bereiche der

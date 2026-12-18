@@ -28,6 +28,7 @@ internal sealed class LiveColonyView : IDisposable
     private int speed = 4;
     private float ticks;
     private bool running, watchingRoots, watchingGalleries, watchingBrood;
+    private int waterDay;
     private Vector3 trackedFrame;
     private float trackedZoom;
     public const float PanelHeight = 240;
@@ -82,7 +83,7 @@ internal sealed class LiveColonyView : IDisposable
         colony.Reset(seed);
         running = false;
         ticks = 0;
-        revision = presentedPile = -1;
+        waterDay = revision = presentedPile = -1;
         foreach (var ant in ants.Values) UnityEngine.Object.Destroy(ant.Root);
         ants.Clear();
         foreach (var young in brood.Values) UnityEngine.Object.Destroy(young.gameObject);
@@ -194,7 +195,16 @@ internal sealed class LiveColonyView : IDisposable
     {
         const float spacing = LiveColonySession.SoilSpacing;
         const int slice = LiveColonySession.SoilDepth / 2;
-        float centre = colony.SoilRevision > 0 ? colony.Chamber.X : 0;
+        if (!colony.Opened && !colony.Sealed)
+        {
+            var face = colony.FoundingFocus;
+            Focus(new System.Numerics.Vector3(face.X, face.Y * .5f, 0), .54f - face.Y * .5f);
+            watchingGalleries = true;
+            trackedFrame = camera.transform.position;
+            trackedZoom = camera.orthographicSize;
+            return;
+        }
+        float centre = colony.Chamber.X;
         float left = centre - .55f, right = centre + .55f;
         float bottom = colony.Chamber.Y - .1f, top = colony.Chamber.Y + .56f;
         for (int row = 0; row < LiveColonySession.SoilLayers; row++)
@@ -240,10 +250,15 @@ internal sealed class LiveColonyView : IDisposable
         {
             if (watchingRoots) FocusRoots();
             if (watchingBrood) FocusBrood();
-            if (watchingGalleries && revision != colony.SoilRevision) FocusGalleries();
+            if (watchingGalleries && (revision != colony.SoilRevision || (!colony.Opened && !colony.Sealed))) FocusGalleries();
         }
         else watchingRoots = watchingGalleries = watchingBrood = false;
         ecology.Observe(colony.Surface);
+        if (waterDay != colony.Surface.Day)
+        {
+            waterDay = colony.Surface.Day;
+            soil.UpdateWater(colony);
+        }
         if (revision != colony.SoilRevision)
         {
             soil.Rebuild(colony);
@@ -430,6 +445,15 @@ internal sealed class LiveColonyView : IDisposable
         if (Button(393, 60, 95, temperature))
             colony.Temperature = (ThermalRegime)(((int)colony.Temperature + 1) % 3);
 
+        if (watchingGalleries)
+        {
+            float x = colony.SiteChosen ? colony.Chamber.X : colony.Queen().Position.X;
+            string below = colony.Opened || colony.Sealed
+                ? $"Kammer {colony.SoilWater(x, -colony.Chamber.Y):F2}   ·   Griffe im Wurzelbereich {colony.RootGrips}"
+                : $"Standorte geprüft {colony.SitesProbed}   ·   Tiefe {Mathf.Max(0, -colony.Queen().Position.Y) / SurfaceExperiment.Millimetre:F1} mm";
+            GUI.Box(new Rect(8, Screen.height - 59, 420, 50), "Bodenfeuchte · Modellindex 0–1");
+            GUI.Label(new Rect(20, Screen.height - 38, 405, 23), $"Oberfläche {colony.SoilWater(x, 0):F2}   ·   {below}");
+        }
         if (watchingRoots)
         {
             var plant = colony.Surface.Observe(1);

@@ -10,7 +10,9 @@ namespace Superorganism.Domain
         private readonly Queue<Cell> front = new();
         public bool Clear => front.Count == 0;
         public Cell Next => front.Peek();
-        public int Resistance => 1 + Texture(Next) % 3;
+        private readonly NestSoil soil;
+        public SoilFace(NestSoil soil) => this.soil = soil;
+        public int Resistance => 1 + Texture(Next) % 3 + soil.ExtraResistance(Next.Centre);
         private static int Texture(Cell p) =>
             ((p.X / 4 * 73 ^ p.Layer / 5 * 157 ^ p.Z * 31) & 0x7fffffff);
 
@@ -20,9 +22,9 @@ namespace Superorganism.Domain
             return 10 + (int)Math.Round(contour);
         }
 
-        public static SoilFace Founding(int x)
+        public static SoilFace Founding(int x, NestSoil soil)
         {
-            var face = new SoilFace();
+            var face = new SoilFace(soil);
             // The queen makes a slightly uneven shaft, then widens the chamber from inside.
             // Work in small neighbouring patches. The middle leads the shoulders.
             for (int band = 0; band < ChamberCentre + 9; band += 3)

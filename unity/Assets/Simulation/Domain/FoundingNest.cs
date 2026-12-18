@@ -9,6 +9,10 @@ namespace Superorganism.Domain
         public const int Width = 541, Layers = 320, Depth = 5, Slice = Depth / 2;
         public const float Spacing = 0.0125f, SliceDepth = 0.25f, Ground = 0.012f;
         public const int ChamberCentre = 220;
+        public NestSoil Soil { get; }
+        public FoundingNest(SurfaceHabitat habitat) => Soil = new NestSoil(habitat);
+        public bool HasSite => excavation != null;
+        public int RootGrips { get; private set; }
         private const int Neck = ChamberCentre - 26;
         private readonly bool[,,] air = new bool[Width, Layers, Depth];
         // Conservative bounds keep cross-section reads local, even after resealing.
@@ -30,7 +34,7 @@ namespace Superorganism.Domain
         private SoilFace excavation;
         private readonly Stack<Cell> plug = new();
         private int loose, capacity;
-        public int Entrance { get; private set; }
+        public int Entrance { get; private set; } = Width / 2;
         private int extracted, deposited, fallen;
         public int Pile => pile.Count;
         public int Revision { get; private set; }
@@ -110,7 +114,7 @@ namespace Superorganism.Domain
         public void ChooseSite(int x)
         {
             Entrance = x;
-            excavation = SoilFace.Founding(x);
+            excavation = SoilFace.Founding(x, Soil);
         }
 
         public Vector3 DigTarget => excavation.Next.Centre;
@@ -230,7 +234,7 @@ namespace Superorganism.Domain
             foreach (var active in workplaces.Values)
                 if (Math.Abs(active.Target.X - face.X) <= 28 && Math.Abs(active.Target.Layer - face.Layer) <= 28)
                     return false;
-            section = new SoilFace();
+            section = new SoilFace(Soil);
             if (SoilFace.Passage(this, here, face, radius, section)) return false;
             workplaces.Add(here, (face, section));
             return true;
@@ -242,6 +246,7 @@ namespace Superorganism.Domain
         {
             if (!workplaces.TryGetValue(here, out var current) || current.Soil != section ||
                 capacity <= 0 || section.Clear) throw new InvalidOperationException("No reserved soil face");
+            if (Soil.RootBinding(section.Next.Centre) > .25) RootGrips++;
             int amount = Scrape(section, section.Grip(capacity, size));
             inTransit += amount;
             return amount;
