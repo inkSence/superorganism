@@ -48,6 +48,12 @@ Vergleiche etwa Trockenheit mit feuchten Tagen oder beobachte nach
 **Arbeiterinnen entfernen**, wie die Königin bei ausreichender Energie
 und vorhandener Larvenbrut wieder selbst füttert.
 
+Mit **Temperiert** schaltest du auf **Kühl**, dann auf **Hitze** und
+zurück. Unter Hitze entwickelt sich die Brut schneller. Zusätzlich
+zeigt die Zeile der Arbeiterinnen die bisherigen Hitzeverluste an.
+Vergleiche bei gleichem Saatwert den ersten Schlupf und die Verluste
+bis Tick 18000. [Realitätsprüfung und Modellgrenzen](../docs/UNITY_REALISM.md)
+
 **Grabaufnahme** öffnet die frühere Referenzsequenz. **Zur Kolonie live**
 beginnt eine neue Gründung.
 

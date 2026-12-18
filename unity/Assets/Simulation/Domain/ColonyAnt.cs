@@ -193,6 +193,11 @@ namespace Superorganism.Domain
             return remaining <= distance;
         }
 
+        // Added adult hazard in the heat experiment only. Sampling a dedicated
+        // stream keeps unrelated behavioural draws independent of exposure.
+        public bool SuccumbsToHeat(ThermalRegime temperature, Random exposure) =>
+            temperature == ThermalRegime.Hot && exposure.NextDouble() < 1.0 / 48000;
+
         public void Metabolize()
         {
             Age++;

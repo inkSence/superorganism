@@ -146,6 +146,28 @@ und die angenommene Höhe sind geometrische Näherungen.
 Das Modell prüft die Belegung vor Ort, kennt aber weder Temperatur-
 noch Feuchteunterschiede zwischen einzelnen Kammern.
 
+### Temperaturversuch in Unity
+
+[Urban abiotic stressors drive changes in the foraging activity and
+colony growth of the black garden ant Lasius niger](https://pubmed.ncbi.nlm.nih.gov/38242447/)
+berichtet unter erhöhter Temperatur sowohl kürzere Entwicklungszeiten
+der Brut als auch höhere Sterblichkeit der Arbeiterinnen. Die Effekte
+unterschieden sich je nach Herkunft der Kolonie.
+
+Die Simulation trennt drei relative Bedingungen. In „Kühl“ beträgt der
+Entwicklungsfaktor 0,59, in „Temperiert“ 1 und in „Hitze“ 1,22. Die
+Ernährung bleibt eine eigene Bedingung für die Verpuppung. Nur während
+der Hitze besteht für jede lebende Arbeiterin pro Tick ein zusätzliches
+Risiko von 1/48000. Der Versuch verwendet einen separaten, vom Saatwert
+abhängigen Zufallsstrom. Beim Umschalten endet das Zusatzrisiko sofort.
+Aktive Transporte werden wie bei Energieverlust unterbrochen.
+
+Die Parameter zeigen den Zielkonflikt. Sie sind weder Celsiusstufen
+noch empirische Mortalitätsraten. Die Simulation überträgt keinen
+Effekt auf Königin oder Läuse und unterscheidet keine Stadt- und
+Landpopulationen. Entwicklung, Pflanzenwachstum und Verhalten sind
+unterschiedlich stark zeitlich komprimiert.
+
 ### Ackerbohne und Schwarze Bohnenlaus in Unity
 
 **Empirischer Bezug.** Die Kombination aus *Vicia faba*, *Aphis fabae*

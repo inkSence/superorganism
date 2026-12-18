@@ -64,8 +64,15 @@ namespace Superorganism.Domain
             uncared = Math.Max(0, uncared - 45);
         }
 
-        public void Develop(float rate)
+        public void Develop(ThermalRegime temperature)
         {
+            // Relative rates for the experiment, not calibrated temperatures.
+            float rate = temperature switch
+            {
+                ThermalRegime.Cool => .59f,
+                ThermalRegime.Hot => 1.22f,
+                _ => 1
+            };
             float growth;
             switch (Stage)
             {

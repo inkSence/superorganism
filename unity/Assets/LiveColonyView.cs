@@ -421,7 +421,14 @@ internal sealed class LiveColonyView : IDisposable
         if (Button(182, 60, 86, "Oberfläche")) FocusPlants();
         if (Button(272, 60, 117, WeatherLabel(colony.Climate)))
             colony.Climate = (Climate)(((int)colony.Climate + 1) % 3);
-        if (Button(393, 60, 95, colony.Cool ? "Kühl" : "Temperiert")) colony.Cool = !colony.Cool;
+        string temperature = colony.Temperature switch
+        {
+            ThermalRegime.Cool => "Kühl",
+            ThermalRegime.Hot => "Hitze",
+            _ => "Temperiert"
+        };
+        if (Button(393, 60, 95, temperature))
+            colony.Temperature = (ThermalRegime)(((int)colony.Temperature + 1) % 3);
 
         if (watchingRoots)
         {
@@ -445,7 +452,9 @@ internal sealed class LiveColonyView : IDisposable
         string nest = colony.Sealed ? "Verschlossen" : colony.Opened ? "Geöffnet" : "Gründung";
         string queen = colony.QueenAlive ? ActivityLabel(colony.Queen().Action) : "Verendet";
         GUI.Label(new Rect(16, 87, 472, 19), $"{nest} · Königin {queen} · Reserven {colony.Reserves:0.00} · Wasser {colony.Hydration:P0}");
-        GUI.Label(new Rect(16, 107, 472, 19), $"Brut {colony.BroodCount} · Arbeiterinnen {colony.WorkerCount} · Futterübergaben {colony.Donations}");
+        string losses = colony.HeatDeaths > 0 || colony.Temperature == ThermalRegime.Hot
+            ? $" · Hitzeverluste {colony.HeatDeaths}" : "";
+        GUI.Label(new Rect(16, 107, 472, 19), $"Brut {colony.BroodCount} · Arbeiterinnen {colony.WorkerCount} · Übergaben {colony.Donations}{losses}");
         GUI.Label(new Rect(16, 131, 295, 23), $"Brutpflege durch Königin {colony.QueenFeeds} · Arbeiterinnen {colony.WorkerFeeds}");
         GUI.Label(new Rect(16, 155, 220, 21), $"Ausbau {colony.ExpansionCuts} · Erdhaufen {colony.SoilPile}");
         if (Button(320, 130, 168, "Arbeiterinnen entfernen"))

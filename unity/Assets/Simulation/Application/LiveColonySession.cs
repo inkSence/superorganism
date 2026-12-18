@@ -14,7 +14,8 @@ namespace Superorganism.Application
         private FoundingColony world;
         public int Seed { get; private set; } = 42;
         public Climate Climate { get; set; }
-        public bool Cool { get; set; }
+        public ThermalRegime Temperature { get; set; }
+        public int HeatDeaths => world.HeatDeaths;
         public SurfaceExperiment Surface { get; private set; }
         public int Tick => world.Tick;
         public int Hatched => world.Hatched;
@@ -81,7 +82,7 @@ namespace Superorganism.Application
                 Climate.Moist => 0.37,
                 _ => Surface.Day % 3 == 0 ? 0 : 0.46
             };
-            world.Step(Cool ? 0.59f : 1, rain, (Tick + 1) % TicksPerSurfaceDay == 0);
+            world.Step(Temperature, rain, (Tick + 1) % TicksPerSurfaceDay == 0);
         }
 
         public void RemoveWorkers() => world.RemoveWorkers();

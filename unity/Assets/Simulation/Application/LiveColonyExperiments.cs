@@ -111,6 +111,7 @@ namespace Superorganism.Application
                         Require(colony.Queen().Position.Y < 0 && colony.Donations == 0, "Claustral phase");
                 }
 
+                Require(colony.HeatDeaths == 0, "No heat losses in the control");
                 Require(flyVisits > 0 && hunting.Captures > 0 && hunting.Captures == seenPrey &&
                     colony.Captures == 0, "Optional aphid predation and scavenging");
                 Require(honeydewVisits > 0, "Foragers collect individual drops");
@@ -119,6 +120,7 @@ namespace Superorganism.Application
                 Require(colony.Reserves < foundingReserve && colony.QueenAlive &&
                     colony.QueenFeeds > 0 && colony.WorkerFeeds > 0 && colony.DeliveredSugar > 0,
                     "Reserve depletion, shared brood care and food transfer");
+                CheckHeat(seed, hatchAt, summaries);
                 int before = colony.SoilPile;
                 bool digging = false, hauling = false;
                 var masses = new HashSet<int>();
@@ -204,7 +206,7 @@ namespace Superorganism.Application
             Require(sideEmergences > 0, "Cocoons carried to excavated chambers and emerged there");
             summaries.Add($"Side emergences {sideEmergences}");
             var warm = new LiveColonySession();
-            var cool = new LiveColonySession { Cool = true };
+            var cool = new LiveColonySession { Temperature = ThermalRegime.Cool };
             var dry = new LiveColonySession { Climate = Climate.Dry };
             for (int i = 0; i < 8500; i++)
             {
@@ -285,23 +287,23 @@ namespace Superorganism.Application
             var rival = new ColonyAnt(4, position, 1);
             for (int i = 0; i < 160; i++)
             {
-                young.Develop(1);
-                wellFed.Develop(1);
+                young.Develop(ThermalRegime.Temperate);
+                wellFed.Develop(ThermalRegime.Temperate);
                 carrier.Metabolize();
                 rival.Metabolize();
             }
             Require(!young.PickUp(carrier), "No larval relocation");
             young.Feed(.36);
             wellFed.Feed(.45);
-            for (int i = 0; i < 330; i++) { young.Develop(1); wellFed.Develop(1); }
+            for (int i = 0; i < 330; i++) { young.Develop(ThermalRegime.Temperate); wellFed.Develop(ThermalRegime.Temperate); }
             Require(young.AdultSize < wellFed.AdultSize && young.PickUp(carrier) && !young.PickUp(rival),
                 "Nutrition changes size and only one worker carries a cocoon");
             carrier.Move(System.Numerics.Vector3.UnitX, .04f);
-            for (int i = 0; i < 300; i++) young.Develop(1);
+            for (int i = 0; i < 300; i++) young.Develop(ThermalRegime.Temperate);
             Require(young.Position == carrier.Position && young.Stage == BroodStage.Pupa && young.Progress == 1,
                 "No emergence in transit");
             young.SetDown(carrier, carrier.Position, null);
-            young.Develop(1);
+            young.Develop(ThermalRegime.Temperate);
             var adult = young.Emerge();
             Require(adult.Id == young.Id && adult.Position == carrier.Position, "Identity and location survive transport");
         }
@@ -436,6 +438,27 @@ namespace Superorganism.Application
             for (int i = 0; i < colony.WorkerCount; i++) mass += colony.Worker(i).Mass;
             for (int i = 0; i < colony.SoilPile + colony.DroppedCount; i++) mass += colony.SoilMass(i);
             Require(removed == mass, "Void volume equals all carried and deposited soil");
+        }
+
+        private static void CheckHeat(int seed, int temperateHatch, List<string> summaries)
+        {
+            var hot = new LiveColonySession { Temperature = ThermalRegime.Hot };
+            hot.Reset(seed);
+            int first = 0;
+            while (hot.Tick < 18000)
+            {
+                hot.Step();
+                if (first == 0 && hot.Hatched > 0) first = hot.Tick;
+                Require(hot.MaterialBalanced, "Heat trial soil balance");
+            }
+            Require(first > 0 && first < temperateHatch && hot.HeatDeaths > 0 &&
+                hot.WorkerCount + hot.HeatDeaths <= hot.Hatched, "Heat accelerates development with adult risk");
+            CheckBalance(hot);
+            int losses = hot.HeatDeaths;
+            hot.Temperature = ThermalRegime.Temperate;
+            for (int i = 0; i < 1200; i++) hot.Step();
+            Require(hot.HeatDeaths == losses, "Additional mortality ends when heat is switched off");
+            summaries.Add($"{seed} hot hatch {first}, heat losses {losses}");
         }
 
         private static void CheckCocoonShelf(LiveColonySession colony, LiveColonySession.BroodView young)

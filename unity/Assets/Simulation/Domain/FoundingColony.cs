@@ -4,9 +4,12 @@ using System.Numerics;
 
 namespace Superorganism.Domain
 {
+    internal enum ThermalRegime { Temperate, Cool, Hot }
+
     internal sealed class FoundingColony
     {
-        private readonly Random random;
+        private readonly Random random, heatExposure;
+        public int HeatDeaths { get; private set; }
         private readonly List<Brood> brood = new();
         private readonly List<ColonyAnt> workers = new();
         private int nextId = 2, nextEgg, nextQueenFeeding, carrier, opener;
@@ -48,10 +51,11 @@ namespace Superorganism.Domain
         public FoundingColony(int seed)
         {
             random = new Random(seed);
+            heatExposure = new Random(seed ^ 0x513AB);
             Habitat.AdvanceDay(0.35);
         }
 
-        public void Step(float temperatureGrowth, double rain, bool newDay)
+        public void Step(ThermalRegime temperature, double rain, bool newDay)
         {
             Tick++;
             if (newDay) Habitat.AdvanceDay(rain);
@@ -70,7 +74,7 @@ namespace Superorganism.Domain
             for (int i = brood.Count - 1; i >= 0; i--)
             {
                 var young = brood[i];
-                young.Develop(temperatureGrowth);
+                young.Develop(temperature);
                 if (young.Stage == BroodStage.Emerged)
                 {
                     workers.Add(young.Emerge());
@@ -89,8 +93,10 @@ namespace Superorganism.Domain
                 var worker = workers[i];
                 worker.Metabolize();
                 worker.BeginStep();
-                if (worker.Energy <= 0)
+                bool heatLoss = worker.Energy > 0 && worker.SuccumbsToHeat(temperature, heatExposure);
+                if (worker.Energy <= 0 || heatLoss)
                 {
+                    if (heatLoss) HeatDeaths++;
                     Interrupt(worker);
                     workers.RemoveAt(i);
                     continue;

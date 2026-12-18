@@ -2,6 +2,29 @@
 
 ## Versuch · Unity 6 und URP
 
+### Temperatur und Gesamtprüfung · vierter Prüfdurchgang
+
+- Die [Realitätsprüfung](UNITY_REALISM.md) erfasst zwölf Bereiche der
+  laufenden Simulation, ihre sichtbaren Folgen und offenen Modellgrenzen.
+  **Temperiert** schaltet über **Kühl** zu **Hitze**. Das zusätzliche
+  Sterberisiko endet mit dem Umschalten. Entwicklung und Verluste sind
+  relative Modellwerte ohne Zuordnung zu konkreten Temperaturen.
+- .NET und neu gebauter Linux-Player (`--verify-colony`) bestanden.
+  Bei Saatwert 17/42/73 schlüpfte die erste Arbeiterin unter Hitze bei
+  Tick 5161/5111/5111 gegenüber 5288/5238/5238. Bis Tick 18000 gab es
+  3/4/3 Hitzeverluste. Die Materialbilanz blieb auch dabei erhalten.
+  Die zwölf langen .NET-Kontrollläufe des dritten Durchgangs lieferten
+  bis Tick 60000 bei Wiederholung identische Protokolle.
+- `--capture-colony` erzeugte 20 Aufnahmen unter
+  `build/unity/reference/final-check/`. Sichtkontrolle unter anderem
+  von Ablage, Transport, Fliege, Beute und Seitenkammern. Engstellen
+  verdecken teils die getragene Brut, im Schacht überlagern sich Tiere.
+  Temperaturwechsel über den Anwendungsfall getestet. Manuelle Bedienung
+  des Schalters und Leistung auf dem iPhone SE 2020 bleiben offen.
+- Als Nächstes lokale Feuchte in Seitennischen und den Einfluss der
+  Wurzeln auf das Graben untersuchen. Für eine Prüfung zwei gleich
+  zugängliche Nischen mit wechselnder Feuchte vergleichen.
+
 ### Bodenauflage und Materialverlust · dritter Prüfdurchgang
 
 - Die Länge der Brut folgt im Kern demselben Maßstab wie Pflanzen und
@@ -12,9 +35,9 @@
 - .NET erfolgreich. Bei 17/42/73 bis Tick 36000 wurden 5/3/4 Kokons
   getragen. Davon schlüpften 0/2/1 abseits der Gründungskammer. Nicht
   jeder Gang eignet sich als Ablage. Im Fangversuch 57/59/77 Fänge und
-  Bestandsummen 2453/2473/2428 gegenüber jeweils 2553. Bei 17, 40–49 und
+  Bestandssummen 2453/2473/2428 gegenüber jeweils 2553. Bei 17, 40–49 und
   73 ohne Fang bis Tick 60000 überlebten alle Königinnen, die Kolonien
-  hatten 74–152 Arbeiterinnen. Nächste Prüfung im Linux-Player.
+  hatten 74–152 Arbeiterinnen.
 
 ### Ernährung und Blattläuse · zweiter Prüfdurchgang
 
