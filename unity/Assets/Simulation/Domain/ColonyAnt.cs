@@ -128,6 +128,9 @@ namespace Superorganism.Domain
         // Avoid committing to another egg when the incoming liquid no
         // longer covers maintenance and stored tissue is depleted.
         private const double ShelteredCost = .00055;
+        private const double RestCost = .000032;
+        public bool NeedsRecovery(double availableFat) =>
+            availableFat <= 0 && Energy < ReturnEnergy && !Sugary;
         private const double EggCost = .046;
         public bool CanInvestInEgg(double availableFat, int interval) =>
             Energy >= .20 && Energy + availableFat >= .60 + EggCost + interval * ShelteredCost;
@@ -137,7 +140,10 @@ namespace Superorganism.Domain
         public double MetabolizeQueen(bool sheltered, double availableFat)
         {
             if (!(availableFat >= 0)) throw new ArgumentOutOfRangeException(nameof(availableFat));
-            SpendEnergy(sheltered ? ShelteredCost : .00105);
+            // Quiet, fasting queens still pay for maintenance. Approximate
+            // their resting demand by worker cost scaled by body volume.
+            bool conserving = sheltered && Action == AntAction.Rest && NeedsRecovery(availableFat);
+            SpendEnergy(conserving ? RestCost * Size * Size * Size : sheltered ? ShelteredCost : .00105);
             // Draw slowly on stored liquid before mobilising tissue.
             Sip(.90);
             double release = Math.Min(Math.Min(availableFat, .0028), Math.Max(0, .60 - Energy));
@@ -416,7 +422,7 @@ namespace Superorganism.Domain
             // Draw on the crop as the forager travels. Leave a contact ration intact.
             if (Sugary && Partner == null && (Descending || FoodPatch < 0))
                 Sip(energyTarget);
-            double cost = Action == AntAction.Rest || Action == AntAction.Harden ? .000032 :
+            double cost = Action == AntAction.Rest || Action == AntAction.Harden ? RestCost :
                 Moving ? .000112 : .000064;
             SpendEnergy(cost);
         }

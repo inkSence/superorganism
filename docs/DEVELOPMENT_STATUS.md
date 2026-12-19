@@ -2,6 +2,10 @@
 
 ## Versuch · Unity 6 und URP
 
+### Energie sparen · Durchgang 53
+
+Die Königin kann bei erschöpften Fettreserven in der geschlossenen Kammer ruhen, bis sie einen Futteranteil erhält. .NET und Linux bestanden `--verify-colony`. In der Linux-Langzeitprüfung lebten alle zwölf Königinnen nach 60.000 Schritten, darunter Startwert 40. 222 abgestützte Kokons, 53 Linux-Aufnahmen einschließlich `queen-fasting`.
+
 ### Fühler an der Wurzel · Durchgang 52
 
 Unter **Nestbau → Stopp Wurzel** pausiert die Simulation bei einer frontalen Wurzelprobe. Mit **Einzeltick** den nächsten Schritt beobachten. Linux und .NET bestanden die Kolonieprüfung. 52 Linux-Aufnahmen, darunter die untersuchende Arbeiterin 27 bei Schritt 17.608 und ihre Ausweichgrabung bei 17.611 (Saatwert 42).

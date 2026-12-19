@@ -44,6 +44,8 @@ namespace Superorganism.Domain
         public double Reserves => fat + muscle;
         public double Hydration => hydration;
         public bool QueenAlive { get; private set; } = true;
+        public bool QueenConserving => QueenAlive && chamberClosed &&
+            Queen.Action == AntAction.Rest && Queen.NeedsRecovery(fat);
         public int SoilLoad(ColonyAnt ant)
         {
             if (carrier == ant.Id || (ant == Queen && ant.Action == AntAction.Dig) ||
@@ -224,6 +226,7 @@ namespace Superorganism.Domain
                     Support = Math.Min(1, Support + 0.018);
 
             if (Queen.Partner != null) { Queen.Act(AntAction.Share); return; }
+            if (Queen.NeedsRecovery(fat)) { Queen.Act(AntAction.Rest); return; }
             Brood needy = HungryBrood(Queen.Position);
             if (needy != null && protein >= 0.035 && Queen.Energy > 0.08)
             {

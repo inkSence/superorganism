@@ -835,6 +835,8 @@ internal sealed class LiveColonyView : IDisposable
             GUI.color = dew ? new Color(.64f,.95f,.95f) : new Color(1,.74f,.35f);
             GUI.DrawTexture(new Rect(240, y + 34, 132 * ant.CropFraction, 6), Texture2D.whiteTexture);
             GUI.color = prior;
+            if (colony.QueenConserving)
+                GUI.Box(new Rect(8, y - 32, 381, 30), "Reserven erschöpft · Königin ruht und spart Energie");
             if (ant.Action == AntAction.Share)
                 for (int i = 0; i < colony.WorkerCount; i++)
                 {

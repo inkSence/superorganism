@@ -55,6 +55,7 @@ namespace Superorganism.Application
         public double Hydration => world.Hydration;
         public double QueenSupport => world.Support;
         public bool QueenAlive => world.QueenAlive;
+        public bool QueenConserving => world.QueenConserving;
         public bool Opened => world.Nest.OpenedByWorker;
         public bool Sealed => world.Nest.Sealed;
         public bool MaterialBalanced => world.Nest.MaterialBalanced;

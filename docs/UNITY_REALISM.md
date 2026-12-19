@@ -6,6 +6,10 @@ und Ernährung ist die laufende Kolonie maßgeblich. Godot bleibt von
 diesen Änderungen unberührt. Die [biologischen Quellen](BIOLOGY.md)
 und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
+## Energie sparen · Durchgang 53
+
+Im vorherigen Langtest starb die Königin bei Startwert 40. Ruhe in der Kammer mit leerem Kropf, verbrauchtem Fett und Energie unter der Rückkehrschwelle kostet jetzt bei Größe 1,65 pro Schritt 0,000144 statt 0,00055. Das Bild zeigt die erste Sparphase bei Schritt 7.048. Der Einzeltest startet mit 0,30 Energie, prüft den Restbestand nach 1.000 Schritten, unterbricht das Sparen mit 0,10 Nektar und prüft nach weiteren 2.000 Schritten auf vollständige Erschöpfung. Der Langtest belegt das Überleben in den geprüften Läufen. Die genaue frühere Todesursache wurde nicht aufgezeichnet.
+
 ## Fühler an der Wurzel · Durchgang 52
 
 Der erste geschützte Teil des geplanten Querschnitts bestimmt die Blickrichtung. Beim Prüfen bleibt die Ladung erhalten. Danach prüft die Arbeiterin beide Ausweichrichtungen bei Bedarf erneut auf freien Platz. Auch Rückzug ist möglich. Der sichtbare Schnitt kann zwischen Fühler und tiefer liegendem Gewebe noch eine dünne Erdschicht zeigen.

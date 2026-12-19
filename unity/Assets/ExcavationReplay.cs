@@ -356,6 +356,12 @@ public sealed class ExcavationReplay : MonoBehaviour
         yield return SaveCapture(directory, "passing");
         live.CaptureGalleryTraffic();
         yield return SaveCapture(directory, "gallery-traffic");
+        live.Reset(40);
+        if (live.AdvanceTo(60000, c => c.QueenConserving))
+        {
+            live.FocusQueen();
+            yield return SaveCapture(directory, "queen-fasting");
+        }
         Debug.Log("Live colony captured from founding through worker excavation.");
         Application.Quit();
     }

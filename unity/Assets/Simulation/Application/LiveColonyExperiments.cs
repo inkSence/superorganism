@@ -34,7 +34,7 @@ namespace Superorganism.Application
                         }
                     }
                 }
-                Require(placed.Count > 0 && colony.QueenAlive, $"Seed {seed}, niches {placed.Count}, queen alive {colony.QueenAlive}");
+                Require(placed.Count > 0 && colony.QueenAlive, $"Seed {seed}, niches {placed.Count}, queen alive {colony.QueenAlive}, energy {colony.Energy}, hydration {colony.Hydration}");
                 total += placed.Count;
             }
             return $"{total} supported cocoons in 12 colonies through tick 60000";
@@ -584,6 +584,15 @@ namespace Superorganism.Application
 
         private static void CheckQueenCrop()
         {
+            var fasting = new ColonyAnt(1, System.Numerics.Vector3.Zero, 1.65f, .30);
+            fasting.Act(AntAction.Rest);
+            for (int tick = 0; tick < 1000; tick++) fasting.MetabolizeQueen(true, 0);
+            Require(fasting.NeedsRecovery(0) && fasting.Energy > 0 && fasting.Energy < .20,
+                "Resting at low reserves slows depletion without generating energy");
+            fasting.Receive(SurfaceFood.Nectar, .1);
+            Require(!fasting.NeedsRecovery(0), "Receiving liquid interrupts fasting");
+            for (int tick = 0; tick < 2000; tick++) fasting.MetabolizeQueen(true, 0);
+            Require(fasting.Energy == 0, "Rest cannot sustain a queen indefinitely");
             var queen = new ColonyAnt(1, System.Numerics.Vector3.Zero, 1.65f, .62);
             Require(!queen.CanInvestInEgg(0, 126) && queen.CanInvestInEgg(.15, 126),
                 "Reserves cover egg costs and maintenance between clutches");

@@ -5,6 +5,10 @@ Individuelle Wahrnehmung, Gedächtnis und physiologischer Zustand begrenzen
 seine Entscheidungen. Die Kolonie entwickelt sich aus den Handlungen ihrer
 Individuen und deren Wechselwirkungen mit der Umgebung.
 
+### Ruhende Königin in Versorgungslücken
+
+[Vergleich des Stoffwechsels bei *Lasius niger*](https://pubmed.ncbi.nlm.nih.gov/41070840/) motiviert einen niedrigen Ruhebedarf der Königin relativ zur Körpergröße. Das Spiel skaliert den Ruheverbrauch einer Arbeiterin mit dem Körpervolumen. Schwelle, Unterbrechung der Pflege und Verbrauch pro Schritt sind Modellannahmen. Ein leerer Kropf erzeugt keine Energie.
+
 ## Untersuchen einer Grabfront in Unity
 
 [Monaenkova et al., Abb. 7](https://crablab.gatech.edu/pages/publications/pdf/J%20Exp%20Biol-2015-Monaenkova-1295-305.pdf#page=6) und [Gravish et al.](https://crablab.gatech.edu/pages/publications/pdf/PNAS-2013-Gravish-1302428110.pdf#page=5) beschreiben den Fühlereinsatz von Feuerameisen beim Graben und im Gang. Das Tasten vor einer Wurzel bei *Lasius niger* ist eine Übertragung. Die fünf Schritte mit freien Mandibeln und drei bei angefangener Erdportion sind Spielannahmen.
