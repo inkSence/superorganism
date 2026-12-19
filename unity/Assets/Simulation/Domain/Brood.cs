@@ -101,8 +101,9 @@ namespace Superorganism.Domain
         public double EmergenceEnergy => Math.Min(1, Nutrition / ReferenceMeals);
         public bool Lost => uncared >= 440;
         private const double MinimumNutrition = .34;
-        public bool NeedsCare => Stage == BroodStage.Larva && Nutrition < MinimumNutrition;
-        public double FoodDeficit => NeedsCare ? MinimumNutrition - Nutrition : 0;
+        public float Fullness { get; private set; }
+        public double FoodDeficit => Stage == BroodStage.Larva ? Math.Max(0, MinimumNutrition - Nutrition) : 0;
+        public bool NeedsCare => FoodDeficit > 0 && Fullness <= 0;
         public float Length => WorldScale.Millimetre * (Stage switch
         {
             BroodStage.Egg => .56f,
@@ -115,8 +116,9 @@ namespace Superorganism.Domain
 
         public void Feed(double amount)
         {
-            if (Stage != BroodStage.Larva || !(amount > 0) || double.IsInfinity(amount)) return;
+            if (!NeedsCare || !(amount > 0) || double.IsInfinity(amount)) return;
             Nutrition += amount;
+            Fullness = Math.Min(1, (float)(amount / .12));
             uncared = Math.Max(0, uncared - 45);
         }
 
@@ -134,7 +136,9 @@ namespace Superorganism.Domain
             {
                 case BroodStage.Egg: growth = rate / 145; break;
                 case BroodStage.Larva:
-                    if (Nutrition < MinimumNutrition) uncared++;
+                    // Larger larvae use a small meal faster. Warmth accelerates both clocks.
+                    Fullness = Math.Max(0, Fullness - rate * (1 + Progress) / 58);
+                    if (NeedsCare) uncared++;
                     growth = rate / 255 * Math.Min(1, (float)Nutrition / 0.46f);
                     if (Nutrition < MinimumNutrition && Progress > 0.76f) return;
                     break;

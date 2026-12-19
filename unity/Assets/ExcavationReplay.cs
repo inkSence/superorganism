@@ -366,6 +366,11 @@ public sealed class ExcavationReplay : MonoBehaviour
         live.CaptureGalleryTraffic();
         yield return SaveCapture(directory, "gallery-traffic");
         live.Reset(42);
+        if (live.AdvanceTo(8000, c => c.QueenFeeds == 1 && c.Young(0).Fullness is > .3f and < .6f))
+        {
+            live.FocusBrood();
+            yield return SaveCapture(directory, "digestion");
+        }
         if (live.AdvanceTo(18000, c => c.WorkerFeeds > 0))
         {
             live.FocusBrood();

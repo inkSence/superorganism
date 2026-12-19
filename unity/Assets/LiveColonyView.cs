@@ -905,7 +905,7 @@ internal sealed class LiveColonyView : IDisposable
             string status = young.Stage switch
             {
                 BroodStage.Egg => "Noch keine Fütterung",
-                BroodStage.Larva => $"Versorgung {young.Provisioning:P0}",
+                BroodStage.Larva => $"Versorgt {young.Provisioning:P0} · Satt {young.Fullness:P0}",
                 _ => $"Energie beim Schlupf {young.Provisioning:P0}"
             };
             float mm = young.Length / SurfaceExperiment.Millimetre;

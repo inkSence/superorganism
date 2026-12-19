@@ -6,6 +6,10 @@ und Ernährung ist die laufende Kolonie maßgeblich. Godot bleibt von
 diesen Änderungen unberührt. Die [biologischen Quellen](BIOLOGY.md)
 und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
+## Sättigung zwischen Larvenmahlzeiten · Durchgang 59
+
+Die Larve fordert nach einer Mahlzeit vorübergehend kein Futter an. Die Königin berücksichtigt den verbleibenden Bedarf trotzdem bei der Eiablage. In denselben zwölf gemäßigten Läufen wie in Durchgang 58 beträgt die mittlere Zeit zwischen erster und letzter Gabe bis zur Verpuppung 279 statt 147 Schritte. Die mittlere Zahl der Gaben änderte sich von 3,33 auf 3,37. Die Zahl der Brutverluste bis Schritt 20.000 stieg leicht von 80 auf 84. Bis Schritt 60.000 sank sie von 322 auf 279, bei 821 statt 899 lebenden Arbeiterinnen. Alle zwölf Königinnen überlebten. `digestion` zeigt die getrennten Werte.
+
 ## Eiablage und Futterbedarf · Durchgang 58
 
 Vergleich mit `05070a3`, Saatwerte 17, 42, 73 und 40–49 ohne zweites 42. Nach 20.000 Schritten waren 80 statt 185 Bruttiere verloren und 308 statt 348 geschlüpft. Nach 60.000 Schritten lebten alle zwölf Königinnen. Insgesamt schlüpften 1.728 statt 1.801 Tiere. Die ersten Kohorten wachsen langsamer, der Bestand am Ende ist ähnlich. Bei einer Pause verbraucht die Königin kein Futter für ein Ei. Pflegerinnen können im selben Schritt weiterhin Nahrung entnehmen. Aufnahme `egg-pause` zeigt die Entscheidung.

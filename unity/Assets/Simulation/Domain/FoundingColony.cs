@@ -230,7 +230,7 @@ namespace Superorganism.Domain
         {
             double deficit = 0;
             foreach (var young in brood)
-                if (young.NeedsCare && Vector3.DistanceSquared(Queen.Position, young.Position) < .30f)
+                if (young.FoodDeficit > 0 && Vector3.DistanceSquared(Queen.Position, young.Position) < .30f)
                     deficit += young.FoodDeficit;
             return deficit;
         }

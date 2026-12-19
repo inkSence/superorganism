@@ -5,6 +5,10 @@ Individuelle Wahrnehmung, Gedächtnis und physiologischer Zustand begrenzen
 seine Entscheidungen. Die Kolonie entwickelt sich aus den Handlungen ihrer
 Individuen und deren Wechselwirkungen mit der Umgebung.
 
+### Sättigung zwischen Larvenmahlzeiten
+
+[Cassill und Tschinkel](https://www.sciencedirect.com/science/article/abs/pii/0003347295801405) beobachteten bei *Solenopsis invicta* individuelle Fütterungsraten abhängig von Größe und Hunger. Als Übertragung auf *Lasius niger* erhält eine frisch geschlüpfte Larve bei normaler Wärme nach einer vollen Mahlzeit bis zu 58 Schritte Ruhe. Bei größerer Larve und in Wärme kehrt der Bedarf schneller zurück. Während der Sättigung läuft die Hungerfrist nicht weiter. Die Zeitwerte und die zusammengefasste Mischkost sind Annahmen.
+
 ### Eiablage und Futterbedarf
 
 Bei *Lasius niger* unterscheiden sich die Effekte der Larven auf die Eiablage je nach Gründungssituation, siehe [Majidifar et al.](https://besjournals.onlinelibrary.wiley.com/doi/full/10.1111/1365-2435.14536). Als Näherung berücksichtigt die Königin beim Legen den offenen Bedarf naher Larven einschließlich gerade betreuter Tiere und eine erste Portion von 0,12 für das neue Ei. Regelmäßige Hilfe kann diese Sicherheitsmarge halbieren. Die Größe der Portion und die Abschwächung sind Spielparameter. Eine stimulierende Wirkung in etablierten Kolonien ist damit nur teilweise abgebildet.

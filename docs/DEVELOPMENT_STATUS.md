@@ -2,6 +2,10 @@
 
 ## Versuch · Unity 6 und URP
 
+### Sättigung zwischen Larvenmahlzeiten · Durchgang 59
+
+Die Brutansicht trennt kurzfristige Sättigung von der bereits aufgenommenen Nahrung. Der Vergleich über zwölf Saatwerte bis Schritt 20.000 erfasst bei 289 Verpuppungen keinen Fall mit weniger als 60 Schritten von erster bis letzter Fütterung. Vorher waren es 134 von 317.
+
 ### Eiablage und Futterbedarf · Durchgang 58
 
 Die Königin verschiebt bei knappem Vorrat ihre Eiablage. Die Königinnenansicht zeigt die Ursache. Zwölf gemäßigte Läufe über 60.000 Schritte ergaben 322 statt 571 Brutverluste bei 899 statt 903 lebenden Arbeiterinnen. Nächste Prüfung ist der zeitliche Abstand der Larvenmahlzeiten.

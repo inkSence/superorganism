@@ -591,6 +591,23 @@ namespace Superorganism.Application
                 carrier.Metabolize();
                 rival.Metabolize();
             }
+            var warmMeal = new Brood(5, position);
+            var coolMeal = new Brood(6, position);
+            foreach (var larva in new[] { warmMeal, coolMeal })
+            {
+                for (int i = 0; i < 160; i++) larva.Develop(ThermalRegime.Temperate);
+                larva.Feed(.12);
+                larva.Feed(.12);
+                Require(!larva.NeedsCare && !larva.Approach(3, 1) && larva.Nutrition == .12,
+                    "No second meal during satiety");
+            }
+            for (int i = 0; i < 55; i++)
+            {
+                warmMeal.Develop(ThermalRegime.Hot);
+                coolMeal.Develop(ThermalRegime.Cool);
+            }
+            Require(warmMeal.NeedsCare && !coolMeal.NeedsCare && warmMeal.Nutrition == coolMeal.Nutrition,
+                "Hunger returns faster in warmth without losing accumulated nutrition");
             Require(!young.PickUp(carrier), "No larval relocation");
             young.Feed(.36);
             wellFed.Feed(.45);
