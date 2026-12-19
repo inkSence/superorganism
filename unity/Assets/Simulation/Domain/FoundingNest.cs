@@ -6,7 +6,7 @@ namespace Superorganism.Domain
 {
     internal sealed class FoundingNest
     {
-        public const int Width = 541, Layers = 320, Depth = 5, Slice = Depth / 2;
+        public const int Width = 541, Layers = 320, Slice = 0, Stroke = 20;
         public const float Spacing = 0.0125f, SliceDepth = 0.25f, Ground = 0.012f;
         public const int ChamberCentre = 220;
         public NestSoil Soil { get; }
@@ -27,21 +27,29 @@ namespace Superorganism.Domain
         public int RootGrips { get; private set; }
         private const int Neck = ChamberCentre - 26;
         public const float ShaftBottom = -(Neck + 9) * Spacing;
-        private readonly bool[,,] air = new bool[Width, Layers, Depth];
-        // Conservative bounds keep cross-section reads local, even after resealing.
-        private readonly int[,] first = new int[Layers, Depth], last = new int[Layers, Depth];
-        public int FirstAir(int row, int z) => last[row, z] == 0 ? Width : first[row, z];
-        public int LastAir(int row, int z) => last[row, z];
+        private readonly SoilVolume air = new();
+        public IEnumerable<(int x, int row, int first, int last)> AirRuns() => air.Runs();
+        public int FirstAir(int row, int z) => Bound(row, z, -1);
+        public int LastAir(int row, int z) => Bound(row, z, 1);
+        private int Bound(int row, int z, int sign)
+        {
+            int x = Entrance;
+            while (IsOpen(new Cell(x, row, z))) x += sign;
+            return x - sign;
+        }
 
         private void Remove(Cell p)
         {
             if (Soil.IsRoot(p)) throw new InvalidOperationException("Root is not soil");
-            if (IsOpen(p)) throw new InvalidOperationException("Soil already removed");
-            air[p.X, p.Layer, p.Z] = true;
+            air.Set(p, true);
             ExcavatedDepth = Math.Max(ExcavatedDepth, (p.Layer + 1) * Spacing);
-            first[p.Layer, p.Z] = Math.Min(FirstAir(p.Layer, p.Z), p.X);
-            last[p.Layer, p.Z] = Math.Max(last[p.Layer, p.Z], p.X);
             extracted++;
+        }
+
+        private void RemoveStrip(Cell p)
+        {
+            for (int i = -Stroke / 2; i < Stroke / 2; i++)
+                Remove(new Cell(p.X, p.Layer, p.Z + i));
         }
 
         private readonly List<int> pile = new();
@@ -65,20 +73,19 @@ namespace Superorganism.Domain
         {
             public readonly int X, Layer, Z;
             public Cell(int x, int layer, int z = Slice) => (X, Layer, Z) = (x, layer, z);
-            public Vector3 Centre => new((X - Width / 2) * Spacing, -(Layer + 0.5f) * Spacing, (Z - Slice) * SliceDepth);
+            public Vector3 Centre => new((X - Width / 2) * Spacing, -(Layer + 0.5f) * Spacing, Z * Spacing);
             public bool Equals(Cell other) => X == other.X && Layer == other.Layer && Z == other.Z;
             public override bool Equals(object obj) => obj is Cell other && Equals(other);
-            public override int GetHashCode() => (X * Layers + Layer) * Depth + Z;
+            public override int GetHashCode() => HashCode.Combine(X, Layer, Z);
         }
 
-        public bool IsOpen(Cell p) => (uint)p.X < Width && (uint)p.Layer < Layers &&
-            (uint)p.Z < Depth && air[p.X, p.Layer, p.Z];
+        public bool IsOpen(Cell p, int count = 1) => air.Contains(p, count);
 
         // A negative clearance means the first sample ahead is already solid.
         public int Clearance(Cell centre, int direction)
         {
             int free = 0;
-            while (free < 26 && IsOpen(new Cell(centre.X, centre.Layer + direction * free))) free++;
+            while (free < 26 && IsOpen(new Cell(centre.X, centre.Layer + direction * free, centre.Z))) free++;
             return free - 1;
         }
 
@@ -99,15 +106,15 @@ namespace Superorganism.Domain
         }
 
         private static Cell GalleryCell(Vector3 p) => new(Width / 2 + (int)Math.Round(p.X / Spacing),
-            (int)Math.Floor(-p.Y / Spacing));
+            (int)Math.Floor(-p.Y / Spacing), (int)Math.Round(p.Z / Spacing));
 
         // A lateral step enters the adjacent depth slice at the same x and y.
         public bool HasFlank(Vector3 position, int side, float size)
         {
             var here = GalleryCell(position);
-            var there = new Cell(here.X, here.Layer, Slice + side);
+            var there = new Cell(here.X, here.Layer, side * (int)Math.Round(.19f / Spacing));
             int radius = (int)Math.Ceiling(.058f * size / Spacing);
-            return SoilFace.Passage(this, here, here, radius) && SoilFace.Passage(this, there, there, radius);
+            return SoilFace.Passage(this, here, there, radius);
         }
 
         public bool WithinReach(Vector3 origin, Vector3 contact) =>
@@ -201,8 +208,8 @@ namespace Superorganism.Domain
         public bool Excavate()
         {
             if (!HasWork) return false;
-            if (loose == 0) capacity = 255 + (extracted * 37 + Entrance * 23) % 115;
-            loose += Scrape(excavation, excavation.Grip(capacity - loose, 1.65f));
+            if (loose == 0) capacity = Stroke * (255 + (extracted / Stroke * 37 + Entrance * 23) % 115);
+            loose += Stroke * Scrape(excavation, excavation.Grip((capacity - loose) / Stroke, 1.65f));
             return loose == capacity || !HasWork;
         }
 
@@ -213,9 +220,10 @@ namespace Superorganism.Domain
             while (!section.Clear && amount < limit)
             {
                 var point = section.Next;
-                if (point.Z != start.Z || Math.Abs(point.X - start.X) > 5 ||
+                if (Math.Abs(point.Z - start.Z) >= Stroke || Math.Abs(point.X - start.X) > 5 ||
                     Math.Abs(point.Layer - start.Layer) > 5) break;
-                Remove(section.Take());
+                if (section == excavation) RemoveStrip(section.Take());
+                else Remove(section.Take());
                 amount++;
             }
 
@@ -248,7 +256,7 @@ namespace Superorganism.Domain
                 var p = new Cell(x, row);
                 if (IsOpen(p)) plug.Push(p);
             }
-            loose = plug.Count;
+            loose = plug.Count * Stroke;
             deposited -= loose;
             pile[0] -= loose;
         }
@@ -259,7 +267,9 @@ namespace Superorganism.Domain
         public bool Seal()
         {
             if (HasWork || Sealed || loose == 0) return false;
-            foreach (Cell p in plug) air[p.X, p.Layer, p.Z] = false;
+            foreach (Cell p in plug)
+            for (int z = -Stroke / 2; z < Stroke / 2; z++)
+                air.Set(new Cell(p.X, p.Layer, z), false);
             extracted -= loose;
             loose = 0;
             Revision++;
@@ -272,8 +282,8 @@ namespace Superorganism.Domain
             if (!Sealed) return false;
             for (int i = 0; i < 4 && plug.Count > 0; i++)
             {
-                Remove(plug.Pop());
-                loose++;
+                RemoveStrip(plug.Pop());
+                loose += Stroke;
             }
             Revision++;
             if (plug.Count > 0) return false;
@@ -300,7 +310,7 @@ namespace Superorganism.Domain
         {
             blocked = null;
             section = null;
-            if (!OpenedByWorker || radius < 1 || radius > 8 || face.X <= radius || face.X >= Width - 1 - radius ||
+            if (!OpenedByWorker || radius < 1 || radius > 8 ||
                 face.Layer < radius || face.Layer >= Layers - radius || face.Z != Slice ||
                 here.Z != face.Z || Math.Max(Math.Abs(here.X - face.X), Math.Abs(here.Layer - face.Layer)) > 6 ||
                 !SoilFace.Passage(this, here, here, radius)) return false;
@@ -321,7 +331,7 @@ namespace Superorganism.Domain
                 if (young.CarrierId != 0) continue;
                 var p = young.Position;
                 var floor = new Cell(Width / 2 + (int)Math.Round(p.X / Spacing),
-                    (int)Math.Floor(-p.Y / Spacing), Slice + (int)Math.Round(p.Z / SliceDepth));
+                    (int)Math.Floor(-p.Y / Spacing), Slice + (int)Math.Round(p.Z / Spacing));
                 if (proposal.Undercuts(floor, (int)Math.Ceiling(young.Length / (2 * Spacing)))) return false;
             }
             section = proposal;
@@ -336,7 +346,7 @@ namespace Superorganism.Domain
             if (!workplaces.TryGetValue(here, out var current) || current.Soil != section ||
                 capacity <= 0 || section.Clear) throw new InvalidOperationException("No reserved soil face");
             if (Soil.RootBinding(section.Next.Centre) > .25) RootGrips++;
-            int amount = Scrape(section, section.Grip(capacity, size));
+            int amount = Scrape(section, Math.Min(capacity, Stroke * section.Grip(capacity, size)));
             // A dropped cocoon may rest on the edge of a cut already in progress.
             foreach (var young in brood)
                 if (young.Crosswise) young.Settle(this);

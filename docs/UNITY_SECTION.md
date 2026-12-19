@@ -20,3 +20,5 @@ Startvorschlag 10 mm Dicke (2–50 mm), 45°/s, 10 mm/s, orthografisch. Änderun
 **Etappe 1** · Geometrie, Fokus, Drehpunkt, Grenzen und bildrelativer Vortrieb im .NET-Test unity／Tests bestanden. Weiter mit der Eingabe.
 
 **Etappe 2** · Pfeile, Bild auf und ab, Zoom und Ziehen nutzen das Sichtmodell. Beobachtervergleich über 6.500 Schritte und bestehender Kolonietest bestanden. Die Geländedarstellung folgt in Etappe 6.
+
+**Etappe 3** · Kubische Bodenproben, Wurzelkontakt, Verschluss und Bilanz bestanden. Der Ausweichtest nutzt einen wurzelfreien Standort, weil die reale Wurzel nun in den bisherigen Testplatz ragt.

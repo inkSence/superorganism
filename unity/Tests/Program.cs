@@ -37,3 +37,18 @@ Check(control.Queen().Position == observed.Queen().Position && control.Energy ==
     control.DeliveredSugar == observed.DeliveredSugar, "Observer cannot change colony");
 Console.WriteLine("Section geometry and observer independence passed");
 if (Array.IndexOf(args, "colony") >= 0) Console.WriteLine(LiveColonyExperiments.Verify());
+
+var volume = new Superorganism.Domain.SoilVolume();
+foreach (int sign in new[] { -1, 1 })
+{
+    var edge = new Superorganism.Domain.FoundingNest.Cell(sign * 100000, 10, sign * 5000);
+    for (int i = 0; i < 80; i++) volume.Set(new(edge.X, edge.Layer, edge.Z + i), true);
+    Check(volume.Contains(edge, 80) && !volume.Contains(edge, 81), "Sparse signed coordinates and block edges");
+    volume.Set(edge, false);
+    Check(!volume.Contains(edge), "Plug");
+    volume.Set(edge, true);
+}
+int count = 0;
+foreach (var run in volume.Runs()) count += run.last - run.first + 1;
+Check(count == 160, "Air volume");
+Console.WriteLine("Sparse volume passed");

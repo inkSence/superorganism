@@ -306,7 +306,7 @@ namespace Superorganism.Domain
             for (int attempt = 0; attempt < 8; attempt++)
             {
                 int x = Nest.Entrance + random.Next(-16, 17);
-                int z = random.Next(3) == 0 ? FoundingNest.Slice : FoundingNest.Slice - 1;
+                int z = random.Next(3) == 0 ? FoundingNest.Slice : -FoundingNest.Stroke;
                 var cell = new FoundingNest.Cell(x, FoundingNest.ChamberCentre, z);
                 int floor = cell.Layer;
                 while (Nest.IsOpen(new FoundingNest.Cell(x, floor + 1, z))) floor++;

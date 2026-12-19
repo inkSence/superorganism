@@ -16,6 +16,13 @@ namespace Superorganism.Domain
         private readonly System.Collections.Generic.HashSet<Cell> tissue = new();
         public bool IsRoot(Cell p) => tissue.Contains(p);
 
+        public bool RootInStroke(Cell p)
+        {
+            for (int i = -Stroke / 2; i < Stroke / 2; i++)
+                if (IsRoot(new Cell(p.X, p.Layer, p.Z + i))) return true;
+            return false;
+        }
+
         private void MapRoots(int plant)
         {
             var roots = habitat.Patch(plant).Plant.Roots;
@@ -43,12 +50,8 @@ namespace Superorganism.Domain
             float pad = r0 + Spacing;
             var lo = Vector3.Min(a, b) - new Vector3(pad);
             var hi = Vector3.Max(a, b) + new Vector3(pad);
-            // Allow for the thickness of a worker perpendicular to the section.
-            const float depthMargin = .05f;
-            for (int z = 0; z < Depth; z++)
+            for (int z = (int)Math.Floor(lo.Z / Spacing); z <= hi.Z / Spacing; z++)
             {
-                float depth = (z - Slice) * SliceDepth;
-                if (depth < lo.Z - depthMargin || depth > hi.Z + depthMargin) continue;
                 for (int y = Math.Max(0, (int)(-hi.Y / Spacing)); y <= Math.Min(Layers - 1, (int)(-lo.Y / Spacing)); y++)
                 for (int x = (int)Math.Floor(lo.X / Spacing); x <= hi.X / Spacing; x++)
                 {
@@ -56,7 +59,7 @@ namespace Superorganism.Domain
                     var delta = p.Centre - a;
                     float t = Math.Clamp(Vector3.Dot(delta, segment) / length2, 0, 1);
                     var gap = delta - segment * t;
-                    gap.Z = Math.Max(0, Math.Abs(gap.Z) - depthMargin);
+
                     float radius = r0 + t * (r1 - r0) + Spacing * .6f;
                     if (gap.LengthSquared() <= radius * radius) tissue.Add(p);
                 }

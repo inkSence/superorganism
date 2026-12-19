@@ -23,7 +23,7 @@ namespace Superorganism.Domain
         public SoilFace(NestSoil soil) => this.soil = soil;
         public int Resistance => 1 + Texture(Next) % 3 + soil.ExtraResistance(Next.Centre);
         private static int Texture(Cell p) =>
-            ((p.X / 4 * 73 ^ p.Layer / 5 * 157 ^ p.Z * 31) & 0x7fffffff);
+            ((p.X / 4 * 73 ^ p.Layer / 5 * 157 ^ (p.Z / Stroke + 2) * 31) & 0x7fffffff);
 
         private static int Shoulder(int x, int row, int side)
         {
@@ -46,10 +46,10 @@ namespace Superorganism.Domain
                     int y = band + j - delay;
                     if (y < 0 || y >= ChamberCentre || Math.Abs(i) > Shoulder(x, y, Math.Sign(i))) continue;
                     var sample = new Cell(x + i, y);
-                    if (!soil.IsRoot(sample)) face.front.Enqueue(sample);
+                    if (!soil.RootInStroke(sample)) face.front.Enqueue(sample);
                 }
             }
-            foreach (int z in new[] { Slice, Slice + 1, Slice - 1 })
+            foreach (int z in new[] { Slice, Stroke, -Stroke })
             {
                 int width = z == Slice ? 34 : 24;
                 int height = z == Slice ? 20 : 16;
@@ -65,7 +65,7 @@ namespace Superorganism.Domain
                         if (z == Slice && y < ChamberCentre &&
                             i <= Shoulder(x, y, side)) continue;
                         var sample = new Cell(column, y, z);
-                        if (soil.IsRoot(sample)) break;
+                        if (soil.RootInStroke(sample)) break;
                         face.front.Enqueue(sample);
                     }
                 }
@@ -77,21 +77,27 @@ namespace Superorganism.Domain
         // govern both movement and excavation, including diagonal steps and corners.
         public static bool Passage(FoundingNest nest, Cell from, Cell to, int radius, SoilFace cut = null)
         {
-            int dx = to.X - from.X, dy = to.Layer - from.Layer;
-            int steps = Math.Max(Math.Abs(dx), Math.Abs(dy));
+            int dx = to.X - from.X, dy = to.Layer - from.Layer, dz = to.Z - from.Z;
+            int steps = Math.Max(Math.Abs(dz), Math.Max(Math.Abs(dx), Math.Abs(dy)));
             var selected = cut == null ? null : new HashSet<Cell>();
             for (int i = 0; i <= steps; i++)
             {
                 int x = from.X + (int)Math.Round((double)dx * i / Math.Max(1, steps));
                 int y = from.Layer + (int)Math.Round((double)dy * i / Math.Max(1, steps));
+                int z = from.Z + (int)Math.Round((double)dz * i / Math.Max(1, steps));
                 for (int u = -radius; u <= radius; u++)
                 for (int v = -radius; v <= radius; v++)
                 {
                     if (u * u + v * v > radius * radius) continue;
-                    var p = new Cell(x + u, y + v, from.Z);
-                    if (nest.IsOpen(p)) continue;
+                    int width = radius == 0 ? 1 : Stroke;
+                    var first = new Cell(x + u, y + v, z - width / 2);
+                    if (nest.IsOpen(first, width)) continue;
                     if (cut == null) return false;
-                    if (selected.Add(p)) cut.front.Enqueue(p);
+                    for (int j = 0; j < width; j++)
+                    {
+                        var p = new Cell(first.X, first.Layer, first.Z + j);
+                        if (!nest.IsOpen(p) && selected.Add(p)) cut.front.Enqueue(p);
+                    }
                 }
             }
             return cut == null || cut.Clear;
@@ -112,7 +118,7 @@ namespace Superorganism.Domain
         public bool Undercuts(Cell floor, int halfLength)
         {
             foreach (var sample in front)
-                if (sample.Z == floor.Z && Math.Abs(sample.X - floor.X) <= halfLength &&
+                if (Math.Abs(sample.Z - floor.Z) <= 4 && Math.Abs(sample.X - floor.X) <= halfLength &&
                     sample.Layer > floor.Layer && sample.Layer <= floor.Layer + 2)
                     return true;
             return false;

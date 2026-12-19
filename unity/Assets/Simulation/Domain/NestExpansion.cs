@@ -235,7 +235,7 @@ namespace Superorganism.Domain
             front = work;
             ant.FaceSoil(front.Next.Centre);
             ant.Act(AntAction.Dig);
-            if (!Carrying) capacity = Math.Max(12, (int)(ant.Size * random.Next(36, 76)));
+            if (!Carrying) capacity = Stroke * Math.Max(12, (int)(ant.Size * random.Next(36, 76)));
             cuts = 5;
             return true;
         }

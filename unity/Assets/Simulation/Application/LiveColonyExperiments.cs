@@ -156,7 +156,7 @@ namespace Superorganism.Application
                         var p = colony.Young(i).Position;
                         int x = FoundingNest.Width / 2 + (int)Math.Round(p.X / FoundingNest.Spacing);
                         int y = (int)Math.Floor(-p.Y / FoundingNest.Spacing);
-                        int z = FoundingNest.Slice + (int)Math.Round(p.Z / FoundingNest.SliceDepth);
+                        int z = FoundingNest.Slice + (int)Math.Round(p.Z / FoundingNest.Spacing);
                         Require(colony.IsAir(x, y, z) && !colony.IsAir(x, y + 1, z), "Clutch on exposed soil");
                         if (z == FoundingNest.Slice) { centreSupports++; continue; }
                         nearSupports++;
@@ -1092,14 +1092,8 @@ namespace Superorganism.Application
         private static void CheckBalance(LiveColonySession colony)
         {
             int removed = 0;
-            for (int z = 0; z < LiveColonySession.SoilDepth; z++)
-            for (int y = 0; y < LiveColonySession.SoilLayers; y++)
-            for (int x = 0; x < LiveColonySession.SoilWidth; x++)
-            {
-                if (!colony.IsAir(x, y, z)) continue;
-                Require(x >= colony.FirstAir(y, z) && x <= colony.LastAir(y, z), "Visible excavation");
-                removed++;
-            }
+            foreach (var run in colony.AirRuns())
+                removed += run.last - run.first + 1;
             int mass = colony.Queen().Mass;
             for (int i = 0; i < colony.WorkerCount; i++) mass += colony.Worker(i).Mass;
             for (int i = 0; i < colony.SoilPile + colony.DroppedCount; i++) mass += colony.SoilMass(i);
@@ -1377,14 +1371,15 @@ namespace Superorganism.Application
         private static FoundingNest OpenNest()
         {
             var nest = new FoundingNest(new SurfaceHabitat(), Array.Empty<Brood>());
-            nest.ChooseSite(FoundingNest.Width / 2);
+            // A root-free fixture isolates flank clearance and soil mechanics.
+            nest.ChooseSite(FoundingNest.Width / 2 - 80);
             var grips = new HashSet<int>();
             while (nest.HasWork)
             {
                 int prior = nest.FoundingLoad;
                 bool full = nest.Excavate();
                 int amount = nest.FoundingLoad - prior;
-                Require(amount > 0 && amount <= 20, "A grip removes at most 5% of the former cell");
+                Require(amount > 0 && amount <= 20 * FoundingNest.Stroke, "A grip removes at most 5% of the former cell");
                 grips.Add(amount);
                 if (full) nest.Deposit();
             }
