@@ -1,5 +1,9 @@
 # Nestbau im Unity-Versuch · Begegnungsräume
 
+[Rangliste der Hauptserie](passage-study/ranking.csv) · [Einzelmessungen](passage-study/runs.csv) · [Bei 700 mm³](passage-study/volume-700.csv) · [Effekt je Schalter](passage-study/effects.csv)
+
+[Gegenprobe](passage-study/validation-ranking.csv) · [Einzelmessungen](passage-study/validation-runs.csv) · [Bei 700 mm³](passage-study/validation-volume-700.csv) · [Bilder nach gleicher Zeit](passage-study/equal-time.png) · [Bilder bei gleichem Aushub](passage-study/equal-volume.png)
+
 ## Ausprobieren
 
 **Experiment · Gründung → Nestbau → Vorbereiten**. Beim pausierten Start
@@ -14,6 +18,63 @@ Schritt gewählt werden. Ein Lesezeichen merkt den Start ohne Versuchsregel.
 Enge gelöst wurde. Im bisherigen Modell gibt es schon andere seitliche
 Griffe. **Ausgewichen** zählt Umkehraktionen wegen Gedränge im niedrigen
 Gang. Beide Anzeigen beginnen bei null.
+
+[Linux-Player mit allen acht Schaltern auf hoher Stufe](passage-study/controls.png)
+
+## Ergebnisse
+
+**Regel 79 eignet sich für die Beobachtung von Seitenkammern.** Sie erzeugte
+in der Gegenprobe nach 30.000 Schritten bei allen zehn Starts mindestens
+eine getrennte Seitenkammer. Mit **352** lässt sich untersuchen, wie sich
+starkes seitliches Weiten und seltenes Umkehren auf den Verkehr auswirken.
+**56** ergab die meisten langen Arme. Die Standardgründung bleibt unverändert.
+
+Die Hauptserie umfasste 1.290 Läufe. Die besten drei neuen Varianten
+erzeugten in allen fünf Ausgangskolonien Seitenkammern. Bei zehn weiteren
+Starts fiel die Trefferquote auf 50 bis 70 Prozent. Die erste Rangfolge
+ließ sich somit nicht bestätigen. Alle 1.350 Läufe erreichten das Zeitende
+mit ausgeglichener Erdbilanz, lebender Königin und Arbeiterinnen.
+
+| Regel | Punkte Hauptserie | Punkte Gegenprobe | Nester mit Seitenkammer in der Gegenprobe | Seitenkammern je Nest | Lange Arme je Nest | Aushub in mm³ |
+|---|---:|---:|---:|---:|---:|---:|
+| 79 | 71,48 | 72,57 | 10/10 | 1,7 | 3,5 | 1.097 |
+| Kontrolle | 68,83 | 70,56 | 9/10 | 1,5 | 2,9 | 916 |
+| 352 | 79,83 | 68,05 | 7/10 | 1,1 | 3,5 | 1.106 |
+| 144 | 80,04 | 68,02 | 6/10 | 1,0 | 3,3 | 1.008 |
+| 56 | – | 66,28 | 7/10 | 1,0 | 5,3 | 1.260 |
+| 117 | 79,79 | 58,24 | 5/10 | 0,8 | 3,4 | 811 |
+
+Die letzten drei Spalten sind Mittelwerte der Gegenprobe einschließlich
+der Nester ohne Seitenkammern. Trotz der höchsten Gesamtwertung übertraf
+79 den Einzelwert der Kontrolle nur in vier von zehn Paaren. Bei gleichem
+Aushub von 700 mm³ erreichten beide Regeln die Marke in acht gemeinsamen
+Starts. Zu diesem Zeitpunkt hatte die Kontrolle in allen acht Fällen
+Seitenkammern, 79 erst in fünf. Über alle Regeln erreichten 1.170 von
+1.290 Hauptläufen und 54 von 60 Gegenproben die Marke.
+
+### Was die einzelnen Schalter bewirken
+
+- **Toleranz**. Bei Umkehr ab vier statt zwei Nachbarinnen ergeben sich
+  im Mittel 178 Umkehraktionen weniger, 257 mm³ mehr Aushub und 0,42
+  zusätzliche Seitenkammern nach gleicher Zeit. Bei gleichem Aushub
+  beträgt der Unterschied in den 534 vollständigen Paaren nur 0,03
+  Kammern. Die höhere Toleranz beschleunigt vor allem die Arbeit.
+- **Breite**. Die höhere Reaktionsschwelle für freie Breite verschiebt
+  81 mm³ zusätzlich in seitliche Griffe. Der Gesamtaushub sinkt um
+  133 mm³, der Kontrastwert um 6 Punkte. Ein durchgehend breiter Gang
+  macht einzelne Erweiterungen schwerer erkennbar.
+- **Geradeaus**. Geringere Winkelstreuung ergibt im Mittel 0,41 lange
+  Arme mehr nach gleicher Zeit und 0,23 mehr bei gleichem Aushub
+  in 536 Paaren. Die mittlere Einzelwertung ändert sich um weniger
+  als einen Zehntelpunkt.
+
+Die Spalten mit Suffix `_700` in der Effekttabelle berücksichtigen nur
+Paare, in denen beide Stufen die Marke erreichen. Unterschiedliche
+Stichproben können einen Teil der Unterschiede zwischen Zeit- und
+Volumenvergleich erklären. Die Effekte gelten für die getesteten
+Stufen und Startbedingungen. Eine nächste Versuchsreihe könnte prüfen,
+ob sich Engstellen gezielt an häufigen Begegnungsorten weiten lassen,
+während die Verbindungsgänge schmal bleiben.
 
 ## Hypothese und Parameter
 
@@ -148,4 +209,23 @@ dotnet run -c Release --project unity/Tests -- experiment colony
 (cd unity/Tests && python3 -B -m unittest test_nest_study test_passage_study)
 dotnet run -c Release --project unity/Tests -- passage-study build/passage-main
 python3 -B unity/Tests/passage_study.py build/passage-main
+dotnet run -c Release --project unity/Tests -- passage-study build/passage-check-seeds \
+  101,211,307,419,523,631,743,857,967,1061 -1,56,79,144,352,117
+python3 -B unity/Tests/passage_study.py build/passage-check-seeds
+python3 -B unity/Tests/passage_study.py build/passage-check-seeds --atlas
 ```
+
+Zur Kontrolle wurden die fünf Läufe mit Saatwert 42 und den Regeln
+−1, 79, 108, 144 und 238 separat wiederholt. Die Messwerte waren identisch, die
+41 zugehörigen Rohdateien bytegleich. Nach Unterbrechungen bei 965
+und 1.185 fertigen Versuchen wurden die jeweils fehlenden Läufe mit
+demselben Programm nachgeholt. Die fünf neu erzeugten Startvolumina
+stimmten bytegenau mit den ursprünglichen
+Dateien überein. Das Kommando für neue Studien verlangt ein leeres
+Verzeichnis, damit sich Ergebnisse verschiedener Serien nicht vermischen.
+
+Die Messdaten stammen aus dem .NET-10-Kern. Der Unity-Linux-Player bestand
+den separaten Kolonietest mit `--verify-colony`. Im Player wurden bei
+1.152 × 720 Pixeln unter Xvfb und OpenGL die Schalter von 108 bis 363,
+der Start und das Zurücksetzen auf die Kontrolle geprüft. Abweichende
+Einzelverläufe zwischen Mono und .NET sind möglich.

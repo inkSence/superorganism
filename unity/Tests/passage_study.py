@@ -247,16 +247,22 @@ def rank(rows):
     return sorted(results, key=lambda r: (-r['total'], r['id']))
 
 
-def effects(rows):
+def effects(rows, matched=()):
     """Average high minus low within matched pairs, not between unpaired survivors."""
     by_key = {(r['id'], r['seed']): r for r in rows}
+    at_volume = {(r['id'], r['seed']): r for r in matched}
     for bit, name in enumerate(FACTORS):
-        pairs = [(r, by_key[i + (1 << bit), seed]) for (i, seed), r in by_key.items()
-                 if 108 <= i <= 363 and not (i-108) & (1 << bit)]
+        keys = [((i, seed), (i + (1 << bit), seed)) for i, seed in by_key
+                if 108 <= i <= 363 and not (i-108) & (1 << bit)]
+        pairs = [(by_key[a], by_key[b]) for a, b in keys]
         columns = ('individual', 'mm3_30000', 'widened_mm3', 'arms', 'splits', 'sides', 'contrast',
                    'orientation', 'haul_per_load', 'energy_per_1000', 'yields')
         deltas = {key: mean([high[key]-low[key] for low, high in pairs]) for key in columns}
         deltas['chamber_rate'] = mean([int(high['sides'] > 0)-int(low['sides'] > 0) for low, high in pairs])
+        common = [(at_volume[a], at_volume[b]) for a, b in keys if a in at_volume and b in at_volume]
+        deltas['pairs_700'] = len(common)
+        for key in ('elapsed', 'arms', 'splits', 'sides'):
+            deltas[key + '_700'] = mean([high[key]-low[key] for low, high in common]) if common else ''
         yield dict(factor=name, pairs=len(pairs), **deltas)
 
 
@@ -269,7 +275,7 @@ def report(path, results):
     if matched:
         write_csv(path / 'volume-700.csv', matched)
     if {r['id'] for r in rows if r['id'] >= 108} == set(range(108, 364)):
-        write_csv(path / 'effects.csv', list(effects(rows)))
+        write_csv(path / 'effects.csv', list(effects(rows, matched)))
     print(f"{len(rows)} runs, {len(matched)} reached 700 mm³")
     for r in ranking[:5]:
         print(f"{r['id']:3}  {r['total']:.2f}  {r['chamber_runs']} with chambers")

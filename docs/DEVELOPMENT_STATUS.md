@@ -5,7 +5,9 @@
 
 - Der pausierte Versuch **Nestbau → Neu** bietet acht umschaltbare Reaktionen (108–363). Nach dem Start zeigt die Ansicht den zusätzlichen seitlichen Abtrag und die Zahl der Umkehraktionen wegen Gedränge. Die Standardgründung und die bisherigen IDs bleiben erhalten.
 - .NET 10, Release, `experiment colony` bestanden. Geprüft sind u. a. alle 256 Kombinationen, Kontaktabklingen, räumliche Wahrnehmung, echte seitliche Griffe, Fortsetzung einer Kopie und Rücksetzen. Der Referenzlauf 42 endet nach weiteren 30.000 Ticks weiterhin mit 58 Arbeiterinnen und 1.048,3 mm³ Aushub.
-- Der [Messlauf](PASSAGE_STUDY.md) vergleicht dieselben Starts bei gleicher Zeit und gleichem Aushub. Sechs Python-Tests bestanden. Bei Saatwert 42 lieferten Wiederholungen von −1, 79, 108, 144 und 238 identische Einzelmessungen und 41 bytegleiche Rohdateien. Die große Serie und die Gegenprobe laufen.
+- [Ergebnisse und Bedienung](PASSAGE_STUDY.md) · [30.000 Schritte](passage-study/equal-time.png) · [700 mm³](passage-study/equal-volume.png) · [Effekte](passage-study/effects.csv). 1.290 Hauptläufe und 60 Gegenproben mit ausgeglichener Erdbilanz. Die neuen Favoriten 144, 352 und 117 hielten ihre Wertung bei zehn weiteren Starts nicht. 79 ergab nach gleicher Zeit in 10/10 Fällen Seitenkammern, die Kontrolle in 9/10 und 352 in 7/10. Bei 700 mm³ hatte die Kontrolle in den acht gemeinsamen Starts häufiger Seitenkammern als 79.
+- Sieben Python-Tests bestanden. Bei Saatwert 42 lieferten Wiederholungen von −1, 79, 108, 144 und 238 identische Einzelmessungen und 41 bytegleiche Rohdateien. Unity-Linux-Player gebaut, nach abgebrochenen Versuchen bestand der vollständige Test mit `--verify-colony`. Im Player unter Xvfb und OpenGL alle acht Schalter von 108 auf 363, Start, Aushub und Rücksetzen auf Kontrolle geprüft. Die Serien wurden mit .NET 10 gemessen.
+- Nächster Versuch mit länger anhaltenden lokalen Begegnungen an Engstellen. Prüfen, ob sich einzelne Ausweichräume bei gleichem Aushub deutlicher von Verbindungsgängen abheben. Keine neue Regel als Standard übernommen.
 
 ### Nestbau · 108 experimentelle Grabregeln
 

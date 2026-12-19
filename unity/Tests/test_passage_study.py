@@ -66,3 +66,14 @@ class PassageStudyTest(unittest.TestCase):
         contrasts = list(effects(rows))
         self.assertEqual([r['sides'] for r in contrasts], [1]+[0]*7)
         self.assertTrue(all(r['pairs'] == 128 for r in contrasts))
+
+    def test_matched_effect_excludes_both_sides_of_an_incomplete_pair(self):
+        rows = [self.trial(i, 17) for i in range(108, 364)]
+        rank([self.trial(-1, 17)] + rows)
+        reached = [dict(rows[0], elapsed=23000), dict(rows[1], elapsed=21000),
+                   dict(rows[4], elapsed=9000)]
+        contrast = list(effects(rows, reached))
+        self.assertEqual(contrast[0]['pairs_700'], 1)
+        self.assertEqual(contrast[0]['elapsed_700'], -2000)
+        self.assertEqual(contrast[1]['pairs_700'], 0)
+        self.assertEqual(contrast[1]['sides_700'], '')
