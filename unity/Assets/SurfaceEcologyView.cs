@@ -65,6 +65,8 @@ internal sealed class SurfaceEcologyView : IDisposable
         return part.AddComponent<MeshFilter>();
     }
 
+    public void ShowAllRootDepths(bool overview) => roots.ShowAllDepths(overview);
+
     public void RotatePlant(int index, float degrees)
     {
         specimenIndex = index;

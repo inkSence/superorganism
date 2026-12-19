@@ -195,7 +195,7 @@ internal sealed class LiveColonyView : IDisposable
             shoot = Mathf.Max(shoot, plant.Height);
             depth = Mathf.Max(depth, plant.RootDepth);
         }
-        Focus(System.Numerics.Vector3.UnitY * ((shoot - depth) * .5f + .55f), (shoot + depth) * .5f + 1.65f);
+        Focus(System.Numerics.Vector3.UnitY * ((shoot - depth) * .5f + .55f), (shoot + depth) * .5f + 1.65f, true);
         watchingRoots = true;
         trackedFrame = camera.transform.position;
         trackedZoom = camera.orthographicSize;
@@ -380,8 +380,9 @@ internal sealed class LiveColonyView : IDisposable
         Focus(new System.Numerics.Vector3(0, -depth * 0.45f, 0), depth * 0.5f + 0.68f);
     }
 
-    private void Focus(System.Numerics.Vector3 point, float zoom)
+    private void Focus(System.Numerics.Vector3 point, float zoom, bool allRootDepths = false)
     {
+        ecology.ShowAllRootDepths(allRootDepths);
         observingDescent = false;
         observedLeaf = 0;
         observedDonor = observedRecipient = observedForager = 0;
@@ -405,7 +406,11 @@ internal sealed class LiveColonyView : IDisposable
             if (watchingBrood) FocusBrood();
             if (watchingGalleries && (revision != colony.SoilRevision || (!colony.Opened && !colony.Sealed))) FocusGalleries();
         }
-        else watchingRoots = watchingGalleries = watchingBrood = watchingAphids = watchingQueen = false;
+        else
+        {
+            if (watchingRoots) ecology.ShowAllRootDepths(false);
+            watchingRoots = watchingGalleries = watchingBrood = watchingAphids = watchingQueen = false;
+        }
         ecology.Observe(colony.Surface);
         if (waterDay != colony.Surface.Day)
         {
@@ -848,6 +853,7 @@ internal sealed class LiveColonyView : IDisposable
             if (watchingRoots)
             {
                 if (Button(16, 233, 160, "Pflanze 3D")) FocusBean(1, 25);
+                GUI.Label(new Rect(188, 233, 285, 23), "Wurzeln aller Tiefen eingeblendet");
             }
             else
             {

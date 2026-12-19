@@ -12,10 +12,12 @@ internal sealed class RootSection : System.IDisposable
     private readonly List<Vector3> vertices = new();
     private readonly List<Vector3> normals = new();
     private readonly List<Vector4> shades = new();
+    private readonly List<Vector2> sections = new();
     private readonly List<int> triangles = new();
     private readonly Material pigment = new(Resources.Load<Shader>("RootSection"));
     private readonly RenderTexture imprint;
     private readonly float[] depths;
+    private bool overview;
 
     public RootSection(int count, Vector3 surface, params Material[] materials)
     {
@@ -51,6 +53,7 @@ internal sealed class RootSection : System.IDisposable
             vertices.Clear();
             normals.Clear();
             shades.Clear();
+            sections.Clear();
             triangles.Clear();
             int count = habitat.Observe(i).RootBranches;
             for (int j = 0; j < count; j++)
@@ -64,9 +67,23 @@ internal sealed class RootSection : System.IDisposable
             mesh.SetVertices(vertices);
             mesh.SetNormals(normals);
             mesh.SetUVs(0, shades);
+            mesh.SetUVs(1, sections);
             mesh.SetTriangles(triangles, 0);
         }
-        using var buffer = new CommandBuffer { name = "Root section after growth" };
+        Project();
+    }
+
+    public void ShowAllDepths(bool enabled)
+    {
+        if (overview == enabled) return;
+        overview = enabled;
+        Project();
+    }
+
+    private void Project()
+    {
+        pigment.SetFloat("_HalfDepth", overview ? 0 : .5f * LiveColonySession.SliceDepth / Span);
+        using var buffer = new CommandBuffer { name = "Root section projection" };
         buffer.SetRenderTarget(imprint);
         buffer.ClearRenderTarget(true, true, Color.clear);
         for (int i = 0; i < depths.Length; i++)
@@ -112,6 +129,7 @@ internal sealed class RootSection : System.IDisposable
                 vertices.Add(here + n * (radius * ripple));
                 normals.Add((n + tangent * (.35f * youth)).normalized);
                 shades.Add(new Vector4(youth, order, d, k / (float)sides));
+                sections.Add(new Vector2(here.z, radius));
                 if (i == 0 || k == 0) continue;
                 int v = start + k, u = v - 1, step = sides + 1;
                 triangles.Add(u - step); triangles.Add(u); triangles.Add(v);
@@ -123,6 +141,7 @@ internal sealed class RootSection : System.IDisposable
                 vertices.Add(here + tangent * radius);
                 normals.Add(tangent);
                 shades.Add(new Vector4(1, order, d, .5f));
+                sections.Add(new Vector2(here.z, radius));
                 for (int k = 0; k < sides; k++)
                 {
                     triangles.Add(start + k); triangles.Add(cap); triangles.Add(start + k + 1);

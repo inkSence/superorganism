@@ -11,15 +11,16 @@ Shader "Superorganism/RootSection"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "BeanRootLight.hlsl"
 
+            float _HalfDepth;
             struct Varyings
             {
                 float4 position : SV_POSITION;
                 half3 normal : TEXCOORD0;
                 float4 tissue : TEXCOORD1;
-                half depth : TEXCOORD2;
+                float3 section : TEXCOORD2;
             };
 
-            Varyings Vert(float3 p : POSITION, float3 n : NORMAL, float4 uv : TEXCOORD0)
+            Varyings Vert(float3 p : POSITION, float3 n : NORMAL, float4 uv : TEXCOORD0, float2 axis : TEXCOORD1)
             {
                 Varyings o;
                 p = TransformObjectToWorld(p);
@@ -33,14 +34,21 @@ Shader "Superorganism/RootSection"
                 #endif
                 o.normal = n;
                 o.tissue = uv;
-                o.depth = abs(p.z);
+                o.section = float3(p.z, TransformObjectToWorld(float3(0, 0, axis.x)).z,
+                                   axis.y * GetObjectToWorldMatrix()._m22);
                 return o;
             }
 
             half4 Frag(Varyings i) : SV_Target
             {
-                half coverage = .98 - .65 * smoothstep(.015,.14,i.depth);
-                return half4(RootColour(i.normal, i.tissue) * coverage, coverage);
+                // Test the whole root cross section, including thick axes straddling both planes.
+                float depth = _HalfDepth > 0 ? abs(i.section.y) - i.section.z : abs(i.section.x);
+                if (_HalfDepth > 0) clip(_HalfDepth - depth);
+                half coverage = _HalfDepth > 0 ?
+                    .98 - .84 * smoothstep(.70 * _HalfDepth, _HalfDepth, depth) :
+                    .98 - .65 * smoothstep(.015,.14,depth);
+                half3 pigment = RootColour(i.normal, i.tissue);
+                return half4(pigment * coverage, coverage);
             }
             ENDHLSL
         }

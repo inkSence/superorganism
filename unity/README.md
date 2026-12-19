@@ -100,7 +100,9 @@ und **Trockenheit** nach 14 Wachstumszyklen (Tick 3360).
 Wurzel gemeinsam. Zoom und Verschieben funktionieren wie im Nest.
 **Wurzelspitze** folgt der wachsenden Pfahlwurzel, bis du selbst die Kamera
 bewegst. **Ganze Pflanze** zeigt das Exemplar wieder in voller Länge.
-**Wurzeln** bringt dich zum Erdquerschnitt zurück. Unter **Nestbau**
+**Wurzeln** zeigt die Übersicht aller Tiefen. Bei manueller Kamerabewegung
+oder Wechsel zur Nestansicht zeigt die Schnittfläche wieder nur Wurzeln
+der vordersten sichtbaren Bodenschicht. Unter **Nestbau**
 zählen Wurzelproben die abgelehnten Grabansätze an Wurzeln und Abzweige
 die unmittelbar danach begonnenen Ausweichgrabungen.
 [Wachstum und Modellgrenzen](../docs/BIOLOGY.md#wurzelsystem-der-ackerbohne-in-unity)

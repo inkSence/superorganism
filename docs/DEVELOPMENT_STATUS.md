@@ -2,6 +2,10 @@
 
 ## Versuch · Unity 6 und URP
 
+### Wurzeln in der Schnittebene · Durchgang 38
+
+Der Nestquerschnitt zeigt die Wurzeln, die seine Schicht treffen. „Wurzeln“ zeigt weiter alle Tiefen. Linux-Build, 44 Aufnahmen und `--verify-colony` erfolgreich.
+
 ### Wachsende Wurzelspitze · Durchgang 37
 
 **Wurzeln → Pflanze 3D → Wurzelspitze** folgt der Hauptwurzel in Nahansicht. Linux-Build, 44 Aufnahmen und `--verify-colony` bestanden.
