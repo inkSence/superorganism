@@ -26,6 +26,8 @@ Die ersten beiden Plätze liegen sehr eng zusammen. Die Gewichtung kann ihre Rei
 - [Fünf Starts](nest-morphology/five.csv) einschließlich 40 und 41 liegen für 267 Varianten vor. Es führt 351.
 - [Zehn weitere Starts](nest-morphology/ten.csv) vergleichen elf ausgewählte Varianten. Die [50 Zusatzläufe](nest-morphology/extra-runs.csv) ergänzen 59, 351, 75, 105 und 32 zu den sechs bereits geprüften Varianten. 79 erreicht 0,2473 gegenüber 0,2726 für die Kontrolle und 0,2732 für 351. Sie schlägt die Kontrolle in acht von zehn Paaren. Separate Seitenkammern finden sich bei 79 in zehn, bei der Kontrolle in neun und bei 59 in fünf Läufen. Das erklärt einen großen Teil der Rangwechsel. Die zehn Starts waren für sechs Varianten bereits bekannt. Die Gegenprobe erlaubt keine Aussage über alle 365 Varianten.
 
+Die [Folgestudie zum Freiraum](NEST_CLEARANCE.md) vergleicht zwölf weitere Regeln direkt mit 79 und prüft zusätzlich die Abnahme der Grabaktivität.
+
 ## Wie wir morphologische Ähnlichkeit messen
 
 Der **Formabstand** mittelt vier relative Abweichungen gleichgewichtet. Für Messwert x und nächstgelegenen Referenzwert z gilt |x − z| / max(x, z). Innerhalb eines Referenzintervalls ist der Fehler null. Eine fehlende Seitenkammer ergibt für diese Einzelgröße den Fehler eins. Mittlere Kammerweiten beziehen sich nur auf Läufe mit Kammer. Der Abstand ist ein projektspezifisches Vergleichsmaß. Er lässt sich weder als Wahrscheinlichkeit noch als Prozentwert für Realismus interpretieren. Die frühere Gesamtwertung enthält auch Verzweigungen und Kammerzahlen. Sie fließt hier nicht ein.

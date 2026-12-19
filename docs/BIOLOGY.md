@@ -804,6 +804,18 @@ tatsächlich gegangenen Weg zurücklaufen. Das dauerhaft verfügbare
 Weggedächtnis des Bodens ist eine Vereinfachung der lokalen Orientierung.
 Ein besonderes Grabpheromon wird nicht vorausgesetzt.
 
+**Freiraum nach einem Engpass.** [Rasse und Deneubourg](https://doi.org/10.1023/A:1011163804217)
+beschreiben bei gleichbleibender Gruppengröße nachlassenden Aushub und
+erneutes Graben nach dem Hinzufügen von Arbeiterinnen. Wie ein einzelnes
+Tier das Platzangebot bewertet, bleibt offen. Die [Varianten 364–381](NEST_CLEARANCE.md)
+prüfen eine Hypothese. Eine Arbeiterin merkt sich für den laufenden Ausflug,
+ob sie eine niedrige Passage durchquert hat. Erst danach dämpfen zugleich
+hohe und breite Abschnitte ihren Suchantrieb. Die Breite wird quer zur
+Ankunftsrichtung geprüft. Die Gründungskammer allein löst den Effekt
+beim Aufbruch nicht aus. Die Zahl naher Tiere bestimmt weiterhin die
+anfängliche Suchstrecke. Die Schwellen sind Versuchsparameter, keine
+empirisch bestimmten Wahrnehmungsgrenzen.
+
 **Experimentelle Grabregeln.** Im Einstieg Nestbau lassen sich vor dem
 ersten Abtrag die [ersten 108 Varianten](NEST_STUDY.md) und die
 [256 Varianten für Begegnungsräume](PASSAGE_STUDY.md) vergleichen. In der Kontrolle

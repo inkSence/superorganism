@@ -455,7 +455,7 @@ namespace Superorganism.Domain
                     bool contact = false;
                     foreach (var other in workers)
                         if (other != worker && Vector3.DistanceSquared(worker.Position, other.Position) < 0.20f &&
-                            (Nest.Rules.Passage == null || SoilFace.Passage(Nest, FoundingNest.GalleryCell(worker.Position),
+                            (!Nest.Rules.RequireOpenPath || SoilFace.Passage(Nest, FoundingNest.GalleryCell(worker.Position),
                                 FoundingNest.GalleryCell(other.Position), 0)))
                         {
                             neighbours++;

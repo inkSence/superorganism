@@ -25,7 +25,7 @@ namespace Superorganism.Domain
         private int probing;
         private int lastTurn, forgetAt;
         private const int NarrowSpan = 19, WallReach = 19;
-        private bool returning, widening;
+        private bool returning, widening, reachedPassage;
         private SoilFace front;
         private Cell goal;
         private bool successful, touching;
@@ -56,7 +56,7 @@ namespace Superorganism.Domain
             return count;
         }
 
-        private int capacity;
+        private int capacity, clearanceCost;
         public int Mass { get; private set; }
         public bool Carrying => Mass > 0;
         public bool Busy => route.Count > 0 || returning;
@@ -72,11 +72,12 @@ namespace Superorganism.Domain
             if (departure > 0.81) return;
             double change = response == null ? .32 : successful ? 1 - response.Fidelity : .80;
             if (choice == 0 || random.NextDouble() < change) choice = random.Next(1, int.MaxValue);
-            successful = widening = false;
+            successful = widening = reachedPassage = false;
             bearing = random.NextDouble() * 2 * Math.PI;
             alongX = alongZ = lateral = sweeps = 0;
             // Remember the departure stimulus until the first visit to the nursery.
             reach = neighbours + 1;
+            clearanceCost = nest.Rules.SearchCost(neighbours);
             radius = (int)Math.Ceiling(ant.Size * 0.058f / Spacing) + ant.Id % 2;
             confinedSteps = stepsToTurn = wall = 0;
             inclination = random.Next(-2, 3);
@@ -184,6 +185,18 @@ namespace Superorganism.Domain
             bool start = route.Count == 1;
             var rules = nest.Rules;
             int span = nest.Clearance(here, -1) + nest.Clearance(here, 1) + 1;
+            // The open nursery alone says nothing about space beyond the passage.
+            // After confinement, each roomy step reduces the urge to keep searching.
+            if (clearanceCost > 0)
+            {
+                if (span <= NarrowSpan) reachedPassage = true;
+                else if (reachedPassage && (alongX != 0 || alongZ != 0))
+                {
+                    int width = 1 + nest.SideSpace(here, alongX, alongZ, -1) + nest.SideSpace(here, alongX, alongZ, 1);
+                    if (width >= rules.RecessWidth) reach -= clearanceCost;
+                    if (reach < 0) { returning = true; return; }
+                }
+            }
             var response = rules.Passage;
             Cell fresh = default;
             double attraction = 0;

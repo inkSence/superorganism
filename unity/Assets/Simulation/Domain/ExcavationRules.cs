@@ -36,12 +36,20 @@ namespace Superorganism.Domain
         public readonly int PitchLimit, StepsPerContact, ShoulderRise, JunctionCost;
         public readonly bool LocalForks;
         public readonly PassageResponse Passage;
+        public readonly int RecessWidth;
+        private readonly int clearanceCost, crowdRelief;
+        public readonly bool RequireOpenPath;
 
         public ExcavationRules(double forkPenalty, double budChance, int pitchLimit, int stepsPerContact,
             double recessResponse, int shoulderRise, bool localForks = true, int junctionCost = 0,
-            PassageResponse passage = null)
+            PassageResponse passage = null, int recessWidth = 0, int clearanceCost = 0,
+            int crowdRelief = 0, bool requireOpenPath = false)
         {
+            this.crowdRelief = crowdRelief;
+            RequireOpenPath = requireOpenPath || passage != null;
             Passage = passage;
+            RecessWidth = recessWidth;
+            this.clearanceCost = clearanceCost;
             ForkPenalty = forkPenalty;
             BudChance = budChance;
             PitchLimit = pitchLimit;
@@ -51,6 +59,10 @@ namespace Superorganism.Domain
             JunctionCost = junctionCost;
             LocalForks = localForks;
         }
+
+        // Four neighbours already suffice for the least responsive worker to set out.
+        public int SearchCost(int neighbours) =>
+            System.Math.Max(0, clearanceCost - crowdRelief * System.Math.Max(0, neighbours - 4));
 
         // Reuse a worker's preference at a familiar junction, without making
         // every binary junction on the route lead to the same exit index.

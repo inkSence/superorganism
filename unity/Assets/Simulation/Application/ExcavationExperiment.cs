@@ -47,7 +47,7 @@ namespace Superorganism.Application
             Session.SetExcavationRules(ExcavationSettings.Rules(id));
             Trial = id;
         }
-        public bool PassageTrial => Trial >= ExcavationSettings.FirstPassageTrial;
+        public bool PassageTrial => Trial is >= ExcavationSettings.FirstPassageTrial and < ExcavationSettings.FirstClearanceTrial;
         public bool HighResponse(int bit) => PassageTrial && ((Trial - ExcavationSettings.FirstPassageTrial) & (1 << bit)) != 0;
 
         public void ToggleResponse(int bit)

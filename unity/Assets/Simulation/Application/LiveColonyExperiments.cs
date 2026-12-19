@@ -465,8 +465,8 @@ namespace Superorganism.Application
                 Require(diameter >= 25, $"Chamber beyond a narrow passage {seed}, sphere {diameter}");
                 if (diameter >= 27) broadChambers++;
                 Require(alignment < .8, $"Excavation concentrated on world axes {seed} {alignment:P1}");
-                int early = VisitFront(seed, 4, out int late);
-                Require(early > late && VisitFront(seed, 0, out _) == 0, "Space and contact feedback");
+                var front = VisitFront(seed, 4);
+                Require(front.early > front.late && VisitFront(seed, 0).total == 0, "Space and contact feedback");
                 Require(flyVisits > 0 && hunting.Captures > 0 && hunting.Captures == seenPrey &&
                     colony.Captures == 0, $"Optional predation {seed} fly {flyVisits}, captures {hunting.Captures}, seen {seenPrey}");
                 Require(hunting.QueenAlive && hunting.DeliveredProtein > 0 && colony.DeliveredProtein > 0 &&
@@ -490,7 +490,7 @@ namespace Superorganism.Application
                 }
                 relayCount += relays;
                 summaries.Add($"{seed} onward transfers {relays}");
-                summaries.Add($"{seed} inspection samples {inspections}, rooted grips {colony.RootGrips}, recalled {colony.RememberedTurns}, turns {colony.RootTurns}/{colony.RootContacts}, prey trial {seenPrey}/{hunting.Captures}, aphids {trialCount}/{controlCount} in {samples} samples, carried {carried.Count}, shares {colony.WorkerExchanges}, cues {colony.TrailChoices}, resting samples {resting}, honeydew pickups {honeydewVisits}, pile {colony.SoilPile}, side diameter {diameter} samples, axis share {alignment:P1}, cuts per 60 visits {early}/{late}, sealed {sealedAt}, hatch {hatchAt}, opened {openedAt}, fed {deliveryAt}");
+                summaries.Add($"{seed} inspection samples {inspections}, rooted grips {colony.RootGrips}, recalled {colony.RememberedTurns}, turns {colony.RootTurns}/{colony.RootContacts}, prey trial {seenPrey}/{hunting.Captures}, aphids {trialCount}/{controlCount} in {samples} samples, carried {carried.Count}, shares {colony.WorkerExchanges}, cues {colony.TrailChoices}, resting samples {resting}, honeydew pickups {honeydewVisits}, pile {colony.SoilPile}, side diameter {diameter} samples, axis share {alignment:P1}, cuts per 60 visits {front.early}/{front.late}, sealed {sealedAt}, hatch {hatchAt}, opened {openedAt}, fed {deliveryAt}");
             }
 
             Require(broadChambers >= 2, "Median side chamber fits a 27-sample sphere");
@@ -1483,9 +1483,11 @@ namespace Superorganism.Application
             return nest;
         }
 
-        private static int VisitFront(int seed, int contacts, out int late)
+        internal static (int early, int late, int total) VisitFront(int seed, int contacts,
+            int rule = ExcavationSettings.DefaultTrial)
         {
             var nest = OpenNest();
+            nest.SetExcavationRules(ExcavationSettings.Rules(rule));
             var random = new Random(seed);
             int early = 0, middle = 0;
             for (int i = 0; i < 180; i++)
@@ -1499,8 +1501,7 @@ namespace Superorganism.Application
                 if (i == 59) early = nest.ExpansionCuts;
                 if (i == 119) middle = nest.ExpansionCuts;
             }
-            late = nest.ExpansionCuts - middle;
-            return early;
+            return (early, nest.ExpansionCuts - middle, nest.ExpansionCuts);
         }
 
         private static void Require(bool condition, string message)

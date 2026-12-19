@@ -8,6 +8,24 @@ using Superorganism.Domain;
 
 internal static class NestStudy
 {
+    public static void CompareFronts(string[] args)
+    {
+        if (args.Length != 3) throw new ArgumentException("front-study SEEDS VARIANTS");
+        var seeds = args[1].Split(',').Select(int.Parse).ToArray();
+        var ids = args[2].Split(',').Select(int.Parse).ToArray();
+        var trials = ids.SelectMany(id => seeds.Select(seed => (id, seed))).ToArray();
+        var rows = new string[trials.Length];
+        Parallel.For(0, trials.Length, new ParallelOptions { MaxDegreeOfParallelism = 4 }, i =>
+        {
+            var (id, seed) = trials[i];
+            var front = LiveColonyExperiments.VisitFront(seed, 4, id);
+            int quiet = LiveColonyExperiments.VisitFront(seed, 0, id).total;
+            rows[i] = $"{id},{seed},{front.early},{front.late},{quiet}";
+        });
+        Console.WriteLine("id,seed,early,late,without_contacts");
+        foreach (var row in rows) Console.WriteLine(row);
+    }
+
     public static void Run(string[] args)
     {
         bool passage = args[0] == "passage-study";

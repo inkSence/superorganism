@@ -6,17 +6,28 @@ namespace Superorganism.Application
     // Stable trial numbers for the Nestbau comparison in docs/NEST_STUDY.md.
     internal static class ExcavationSettings
     {
-        internal const int Control = -1, FirstPassageTrial = 108, LastTrial = FirstPassageTrial + 255;
+        internal const int Control = -1, FirstPassageTrial = 108, FirstClearanceTrial = FirstPassageTrial + 256;
+        internal const int LastTrial = FirstClearanceTrial + 17;
         internal const int DefaultTrial = 79;
         private static readonly ExcavationRules OriginalRules = new(4, .004, 2, 5, .84, 4, false);
         internal static readonly ExcavationRules Workers = Rules(DefaultTrial);
 
-        // One control, then a complete two-level factorial design.
         internal static ExcavationRules Rules(int id)
         {
             if (id == Control) return OriginalRules;
+            // In crowded conditions extra neighbours offset the cost of open space.
+            if (id is >= 376 and <= LastTrial)
+                return new(4, .018, 2, 7, .96, 5, recessWidth: 22, clearanceCost: 3,
+                    crowdRelief: 1 + (id - 376) % 3, requireOpenPath: id >= 379);
+            // Same digging responses as 79, varying only the response to open space.
+            if (id is >= FirstClearanceTrial and < 376)
+            {
+                int i = id - FirstClearanceTrial;
+                return new(4, .018, 2, 7, .96, 5,
+                    recessWidth: 22 + 3 * (i % 4), clearanceCost: 1 + i / 4);
+            }
             // Eight independent local responses on the same substrate as trial 79.
-            if (id is >= FirstPassageTrial and <= LastTrial)
+            if (id is >= FirstPassageTrial and < FirstClearanceTrial)
             {
                 int bits = id - FirstPassageTrial;
                 bool High(int bit) => (bits & (1 << bit)) != 0;

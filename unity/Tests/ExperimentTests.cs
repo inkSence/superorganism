@@ -42,6 +42,7 @@ internal static class ExperimentTests
     public static void Run()
     {
         CheckPassageResponses();
+        CheckClearanceResponses();
         CheckExcavationTrials();
         var experiment = new ExcavationExperiment();
         experiment.Prepare(ExperimentStart.Growing, 17);
@@ -161,6 +162,29 @@ internal static class ExperimentTests
         Console.WriteLine("Local contacts, fresh soil, clearance and 256 parameter combinations passed");
     }
 
+    private static void CheckClearanceResponses()
+    {
+        var trials = Enumerable.Range(364, 12).Select(ExcavationSettings.Rules).ToArray();
+        Check(trials.Select(r => (r.RecessWidth, r.SearchCost(4))).Distinct().Count() == 12 &&
+            trials.All(r => r.Passage == null && r.RecessWidth > 0 && r.SearchCost(4) > 0),
+            "Independent width and search responses");
+        Check(Enumerable.Range(-1, 365).Select(ExcavationSettings.Rules).All(r => r.RecessWidth == 0),
+            "Keep previous experiments unchanged");
+        for (int id = 376; id <= 381; id++)
+        {
+            var rule = ExcavationSettings.Rules(id);
+            Check(rule.RequireOpenPath == (id >= 379) && rule.SearchCost(4) == 3 &&
+                rule.SearchCost(5) == 2 - (id - 376) % 3 && rule.SearchCost(8) == 0,
+                "Crowding can cancel inhibition without extending the search");
+        }
+        foreach (int seed in new[] { 17, 42, 73 })
+        {
+            var front = LiveColonyExperiments.VisitFront(seed, 4, 372);
+            Check(front.early > front.late && LiveColonyExperiments.VisitFront(seed, 0, 372).total == 0,
+                $"Local clearance and contacts at {seed}");
+        }
+    }
+
     private static void CheckExcavationTrials()
     {
         var experiment = new ExcavationExperiment();
@@ -182,13 +206,15 @@ internal static class ExperimentTests
         for (int id = -1; id <= ExcavationSettings.LastTrial; id++)
             experiment.ChooseTrial(id);
         Compare(experiment.Session, initial);
+        Check(!experiment.PassageTrial, "Recess rules have no passage toggles");
+        experiment.ChooseTrial(363);
         for (int bit = 0; bit < 8; bit++)
         {
             experiment.ToggleResponse(bit);
             Check(!experiment.HighResponse(bit) && experiment.Trial == 363 - (1 << bit), "Toggle exactly one response");
             experiment.ToggleResponse(bit);
         }
-        foreach (int id in new[] { -1, 25, 56, 79, 108, 363 })
+        foreach (int id in new[] { -1, 25, 56, 79, 108, 363, 372, 376, 381 })
         {
             experiment.ChooseTrial(id);
             var expected = initial.Fork();

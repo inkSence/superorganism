@@ -1,6 +1,14 @@
 # Entwicklungsstand
 
 ## Versuch · Unity 6 und URP
+### Lokale Reaktion auf Freiraum · Regeln 364–381
+
+- **Ausprobieren** · Experiment → Nestbau → Vorbereiten → 372 → Setzen → Start. M zeigt die Draufsicht. 79 bleibt der Standard. [Versuchsaufbau, Formvergleich und Rohmessungen](NEST_CLEARANCE.md) umfassen 182 unterschiedliche Kombinationen aus Regel und Startwert sowie 30 Vergleiche bei gleichem Aushub.
+- Nach einer niedrigen Passage hemmen Höhe und Breite gemeinsam die weitere Suche. 376–381 gewichten zusätzlich die Dichte am Ausgangspunkt, 379–381 prüfen dabei freie Verbindungen. Alles sind Hypothesen über lokale Reize. Bei vier vorgegebenen Nachbarinnen sinkt die Grabaktivität über beide Testserien bei 372 in 21 von 22 Fällen, bei 79 in 15 von 22. In den wachsenden Kolonien liegt der Formabstand über 23 gemeinsame Starts bei 0,3057 für 372 und 0,2718 für 79. Kleinere Abstände sind günstiger.
+- .NET 10 Release mit `experiment` und elf Python-Tests bestanden. Die drei Ranglisten sind aus den archivierten Profilen reproduzierbar. `colony` scheitert mit 79 weiterhin an `Space and contact feedback`. Das Kriterium bleibt bestehen. Für 372 prüft `experiment` denselben Rückgang und alle 180 Besuche ohne Reiz für 17, 42 und 73.
+- Linux-Player neu gebaut. Seine Assembly unter Unity Mono bei Startwert 42 je zweimal nach 30.000 Schritten mit Rücksetzen geprüft. Regel 372 ergab 62 Arbeiterinnen und 1.116,65 mm³ Aushub, 79 ergab 63 und 1.616,00 mm³. Die Werte wiederholten sich je Regel bei ausgeglichener Erdbilanz und lebender Königin. Der Verlauf weicht von .NET ab. Kein neuer grafischer oder iPhone-Test.
+- **Nächster Versuch** · Abtrag an Kammerflanken und Gangspitzen zeitlich trennen und die frühen Formänderungen häufiger messen. Die Ausläufer entstehen weiterhin früh und Kammern bleiben oft schmal.
+
 ### Grabregel 79 als Standard
 
 - Die [Konfiguration](../unity/Assets/Simulation/Application/Config/ExcavationSettings.cs) setzt `DefaultTrial` auf 79. Neue Gründungen, vorbereitete Starts und **Zum Ausgangszustand** verwenden die Regel. Im pausierten **Nestbau** bleibt die alte Regel −1 über **Kontrolle** verfügbar.

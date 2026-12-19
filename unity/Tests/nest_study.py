@@ -193,7 +193,7 @@ def draw_depth(ax, runs, mm, palette):
     return np.abs(bounds).max()
 
 
-def compare(path, variant, seed):
+def compare(path, variant, seed, baseline=-1):
     """Render the observed cavities only. Both rows use the same physical scale."""
     import matplotlib.pyplot as plt
     from matplotlib.colors import LinearSegmentedColormap
@@ -201,7 +201,7 @@ def compare(path, variant, seed):
     palette = LinearSegmentedColormap.from_list("depth", ["#ace2dc", "#44839d", "#15354f"])
     fig, axes = plt.subplots(2, 4, figsize=(14, 7.4), facecolor="#faf8ef")
     extent = 0
-    for row, i in enumerate((-1, variant)):
+    for row, i in enumerate((baseline, variant)):
         for col, elapsed in enumerate((0,) + TIMES):
             ax = axes[row, col]
             _, workers, _, mm, runs = read(path, seed, i if elapsed else -1, elapsed)
@@ -217,7 +217,7 @@ def compare(path, variant, seed):
             ax.text(.04, .94, f"{workers} Arbeiterinnen", transform=ax.transAxes,
                     va="top", fontsize=9, color="#354a50")
             if col == 0:
-                ax.set_ylabel("Bisher" if i == -1 else f"Variante {i}", fontsize=14, labelpad=10)
+                ax.set_ylabel("Kontrolle" if i == -1 else f"Variante {i}", fontsize=14, labelpad=10)
     radius = np.ceil(extent) + 3
     for ax in axes.flat:
         ax.set(xlim=(-radius, radius), ylim=(-radius, radius))
@@ -253,6 +253,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("path", type=Path)
     parser.add_argument("--jobs", type=int, default=3)
+    parser.add_argument("--baseline", type=int, default=-1, help="Reference rule for --compare")
     parser.add_argument("--compare", type=int, nargs=2, metavar=("VARIANT", "SEED"))
     parser.add_argument("--atlas", type=int, metavar="SEED")
     parser.add_argument("--volume", type=int, metavar="MM3")
@@ -261,7 +262,7 @@ def main():
         atlas(args.path, args.atlas)
         return
     if args.compare:
-        compare(args.path, *args.compare)
+        compare(args.path, *args.compare, baseline=args.baseline)
         return
     seeds = sorted(int(p.name.split("_")[0]) for p in args.path.glob("*_-1_0.gz"))
     checkpoint = -args.volume if args.volume else TIMES[0]
