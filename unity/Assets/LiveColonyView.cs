@@ -292,6 +292,32 @@ internal sealed class LiveColonyView : IDisposable
         Focus(System.Numerics.Vector3.Zero, 1.94f);
     }
 
+    public bool CaptureYoungNestmate()
+    {
+        Reset(42);
+        System.Numerics.Vector3 centre = default;
+        if (!AdvanceTo(24000, c =>
+        {
+            for (int i = 0; i < c.WorkerCount; i++)
+            {
+                var young = c.Worker(i);
+                if (young.Pigmentation is < .34f or > .7f || young.Action != AntAction.Rest ||
+                    young.Load > 0 || young.InPassage || young.ActionTicks < 12) continue;
+                for (int j = 0; j < c.WorkerCount; j++)
+                {
+                    var courier = c.Worker(j);
+                    if (courier.Load < .04 || courier.Pigmentation < 1 ||
+                        System.Numerics.Vector3.DistanceSquared(young.Position, courier.Position) > .2f) continue;
+                    centre = (young.Position + courier.Position)*.5f;
+                    return true;
+                }
+            }
+            return false;
+        })) return false;
+        Focus(centre, .39f);
+        return true;
+    }
+
     public static bool Feeding(LiveColonySession session, bool prey)
     {
         for (int i = 0; i < session.WorkerCount; i++)

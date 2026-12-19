@@ -6,6 +6,10 @@ und Ernährung ist die laufende Kolonie maßgeblich. Godot bleibt von
 diesen Änderungen unberührt. Die [biologischen Quellen](BIOLOGY.md)
 und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
+## Erste Ausflüge und Nachschub · Durchgang 62
+
+Ab dem ersten Schlupf wurde pro Identität das erste Erreichen der Oberfläche erfasst, einschließlich Aushub. Die Grenze von acht Arbeiterinnen trennt nur die Auswertung. Bei ausreichender Energie bleiben unerfahrene Arbeiterinnen zunächst 120–200 Schritte in der Kammer. Kontakt zu beladenen Nestgenossinnen verlängert die Bereitschaft um 216 Schritte seit der letzten Beobachtung, längstens bis Alter 600–840. Öffnung, Brutpflege und Grabhandlungen gehen vor. Ausbleibender Nachschub erlaubt frühe Außendienste. Dieselben zwölf Startwerte wie beim Nischentest, gemäßigt, je 60.000 Schritte. Schlupf 1.639 → 1.579, Brutverluste 301 → 312, lebende Arbeiterinnen am Ende 908 → 927. Alle Königinnen überlebten. Weder mehr Schlupf noch ein Überlebensvorteil sind damit belegt.
+
 ## Erkennbare Insektenreste · Durchgang 61
 
 Der Hinterleib sah wie eine Kette gleich großer Perlen aus. Ein durchgehender Mantel mit eingezogenen Segmenträndern fällt mit dem Anteil essbaren Gewebes zusammen. Die sieben vorhandenen, gemeinsam genutzten Meshstufen genügen. Thoraxzeichnung, Augen, Borsten und geknickte Füße gehören zur festen Hülle. Der Fresspunkt und die Bilanz bleiben in der Domäne.

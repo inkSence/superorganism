@@ -415,6 +415,7 @@ namespace Superorganism.Domain
                     worker.Expansion.Consider(worker, Nest, neighbours, random);
                     if (worker.Expansion.Busy) return;
                 }
+                if (worker.WaitForForagers(workers)) return;
                 if (!worker.SeekProtein && worker.CanRest && worker.Age % 5 == 0 &&
                     random.NextDouble() < (worker.Age < 800 ? .58 : .25))
                 {

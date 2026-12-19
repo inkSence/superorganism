@@ -392,6 +392,8 @@ public sealed class ExcavationReplay : MonoBehaviour
             live.FocusQueen();
             yield return SaveCapture(directory, "egg-pause");
         }
+        if (live.CaptureYoungNestmate())
+            yield return SaveCapture(directory, "age-roles");
         live.Reset(40);
         if (live.AdvanceTo(60000, c => c.QueenConserving))
         {

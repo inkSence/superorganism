@@ -371,6 +371,25 @@ namespace Superorganism.Domain
         public bool Active => Age >= 36;
         // A foundress is already pigmented. Workers continue tanning after becoming mobile.
         public float Pigmentation => Id == 1 ? 1f : Math.Min(1f, Age / 720f);
+        // A recent encounter with a laden nestmate lets a callow stay near
+        // the brood. Without new deliveries even a young worker can set out.
+        private int provisionedUntil;
+        public bool WaitForForagers(IReadOnlyList<ColonyAnt> neighbours)
+        {
+            if (Age >= 600 + Id % 5 * 60 || Memory >= 0 || Energy < .42) return false;
+            if (Age % 8 == 0)
+                foreach (var other in neighbours)
+                    if (other != this && other.Load > .03 &&
+                        Vector3.DistanceSquared(Position, other.Position) < .20f)
+                    {
+                        provisionedUntil = Age + 216;
+                        break;
+                    }
+            if (Age >= 120 + Id % 5 * 20 && Age >= provisionedUntil) return false;
+            Act(AntAction.Rest);
+            return true;
+        }
+
         public int Memory { get; set; } = -1;
         private int emptyPatch = -1, avoidUntil;
         public bool Avoids(int patch) => patch == emptyPatch && Age < avoidUntil;

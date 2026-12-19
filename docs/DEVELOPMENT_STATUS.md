@@ -2,6 +2,10 @@
 
 ## Versuch · Unity 6 und URP
 
+### Erste Ausflüge und Nachschub · Durchgang 62
+
+Junge Arbeiterinnen bleiben bei eintreffenden Lieferungen länger im Nest und können dort weiterhin pflegen und bauen. Messung mit zwölf Startwerten über 60.000 Schritte. Bei mindestens acht lebenden Arbeiterinnen sank der Anteil erster Oberflächenkontakte vor Alter 240 von 1.042/1.545 auf 65/1.463. Die erste Arbeiterin kam nach 121–122 eigenen Schritten an die Oberfläche. Die Gründung blieb möglich.
+
 ### Erkennbare Insektenreste · Durchgang 61
 
 Der Linux-Player zeigt den Proteinabriss an einer Fliege mit zusammenhängendem Hinterleib. Die Ansicht von Kopf, Brust und Beinen bleibt beim Entleeren stabil. Kontrollpaar `fly` und `fly-remains` im Lauf `proof61`.

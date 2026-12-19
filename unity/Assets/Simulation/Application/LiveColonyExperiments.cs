@@ -827,6 +827,23 @@ namespace Superorganism.Application
                     "Movement starts before pigmentation is complete");
             }
             Require(worker.Pigmentation == 1 && worker.Size == 1, "Tanning finishes without adult growth");
+
+            var callow = new ColonyAnt(3, System.Numerics.Vector3.Zero, 1);
+            var far = new ColonyAnt(4, System.Numerics.Vector3.UnitX, 1);
+            var near = new ColonyAnt(5, System.Numerics.Vector3.UnitX * .34f, 1);
+            far.Receive(SurfaceFood.Nectar, .19);
+            for (int i = 0; i < 240; i++) callow.Metabolize();
+            Require(!callow.WaitForForagers(new[] { far, near }), "Only nearby deliveries delay a first trip");
+            near.Receive(SurfaceFood.Insect, .16);
+            Require(callow.WaitForForagers(new[] { near }) && callow.Action == AntAction.Rest,
+                "A provisioned young worker stays inside");
+            near.Give(1);
+            for (int i = 0; i < 160; i++) callow.Metabolize();
+            Require(callow.WaitForForagers(new[] { near }), "Local delivery memory survives unloading");
+            for (int i = 0; i < 80; i++) callow.Metabolize();
+            Require(!callow.WaitForForagers(new[] { near }), "A gap in deliveries allows early foraging");
+            near.Receive(SurfaceFood.Nectar, .11);
+            Require(!worker.WaitForForagers(new[] { near }), "Mature workers can leave despite supply");
         }
 
         private static void CheckNestSoil()

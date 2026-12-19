@@ -5,6 +5,10 @@ Individuelle Wahrnehmung, Gedächtnis und physiologischer Zustand begrenzen
 seine Entscheidungen. Die Kolonie entwickelt sich aus den Handlungen ihrer
 Individuen und deren Wechselwirkungen mit der Umgebung.
 
+### Erste Ausflüge und Nachschub
+
+Bei *Lasius niger* beeinflussen sowohl Alter als auch soziales Umfeld die [Aufgabenteilung](https://www.nature.com/articles/s41598-022-26515-1). Auch junge Tiere können sammeln. Die [Nachdunklung der Cuticula](https://bazawiedzy.uwm.edu.pl/seam/resource/rest/download/UWM0af26f66548745c18fd44a62e41c2a66?entityId=UWM8dd0b8abf17b4ce2964ab1e6a9ed7d4c&entityType=article#page=6) dauert mehrere Tage. Lokale Kontakte mit beladenen Tieren als Signal für sichere Versorgung und sämtliche Zeitgrenzen sind Modellannahmen.
+
 ### Erkennbare Insektenreste
 
 Merkmale der [Stubenfliege bei LSU AgCenter](https://www.lsuagcenter.com/articles/page1669656019180) und das [Bild von Virginia Tech](https://vtechworks.lib.vt.edu/server/api/core/bitstreams/c1947862-f280-49ae-8ae0-862dce6eedc6/content#page=1) dienen als Vorlage für rotbraune Augen, Borsten, vier dunkle Rückenstreifen und die Zeichnung des Hinterleibs. Die Verformung bei Gewebeverlust ist eine visuelle Annäherung. Der feste Brustpanzer bleibt erhalten.
