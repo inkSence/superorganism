@@ -2,6 +2,25 @@
 
 ## Versuch · Unity 6 und URP
 
+### Teilen im Schacht · zweiundzwanzigster Prüfdurchgang
+
+- Startwerte 17/42/73, jeweils 36.000 Ticks. Bei 318/431, 345/467
+  und 202/285 Kontakten wich der Körperabstand beim ersten Schluck um
+  mehr als 0,2 mm von der rechnerischen Reichweite ab. Schwelle im
+  Modell 0,015 bei 0,075 Welteinheiten pro mm. Die Reichweite ist
+  0,164 mal der Summe der beiden Größenfaktoren.
+- Bei Nachrechnung der früheren Kopfneigung lag der Abstand der
+  Mundanker in 287, 303 und 183 Fällen über 0,2 mm. Das misst die
+  Geometrie, keine biologische Toleranz. Der Adapter nutzt jetzt die
+  beiden individuellen Größen und ihren Abstand. **Stopp beim Teilen**
+  zentriert den Kontakt. Der Linux-Test prüft die Mundanker am ersten
+  erfassten Paar mit einer Toleranz von 0,001 Welteinheiten.
+- .NET-Ergebnis identisch mit Durchgang 21. Linux `--verify-colony`
+  und `--verify-niches` bestanden, 423 gestützte Kokons in zwölf
+  Kolonien bis Tick 60.000. 32 Aufnahmen gesichtet. Bei Startwert 42
+  und Tick 7.264 liegt der Nektar zwischen den Mandibeln. Als Nächstes
+  die Eigenversorgung beladener Arbeiterinnen auf langen Wegen prüfen.
+
 ### Sichtbarer Mundkontakt · einundzwanzigster Prüfdurchgang
 
 - 32 Linux-Ansichten geprüft. Bei Startwert 42 ist der erste Tropfen

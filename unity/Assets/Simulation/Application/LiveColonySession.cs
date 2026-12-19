@@ -103,6 +103,18 @@ namespace Superorganism.Application
         public AntView Queen() => ReadAnt(world.Queen);
         public int QueenDonorId => world.Queen.Partner?.Id ?? 0;
         public AntView Worker(int index) => ReadAnt(world.Workers[index]);
+        public bool TryShaftPartner(int index, out AntView partner)
+        {
+            var other = world.Workers[index].Partner;
+            if (other == null || other == world.Queen)
+            {
+                partner = default;
+                return false;
+            }
+            partner = ReadAnt(other);
+            return true;
+        }
+
         public BroodView Young(int index)
         {
             var young = world.Brood[index];

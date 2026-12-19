@@ -230,7 +230,8 @@ internal sealed class LiveColonyView : IDisposable
         {
             var ant = colony.Worker(i);
             if (ant.Id != colony.LastDonorId) continue;
-            Focus(ant.Position + ant.Heading * (.164f * ant.Size) - System.Numerics.Vector3.UnitY * .08f, .39f);
+            if (!colony.TryShaftPartner(i, out var partner)) continue;
+            Focus(ExchangeAxis(ant, partner), .42f);
             observedDonor = ant.Id;
             observedRecipient = ant.RecipientId;
             observedAt = colony.Tick;
@@ -364,7 +365,16 @@ internal sealed class LiveColonyView : IDisposable
         for (int i = 0; i < colony.WorkerCount; i++)
         {
             var worker = colony.Worker(i);
-            DrawAnt(worker, worker.Id == donor ? contact : null);
+            Vector3? target = worker.Id == donor ? contact : null;
+            if (worker.Action == AntAction.Share && colony.TryShaftPartner(i, out var partner))
+            {
+                // Flex both necks towards the shaft wall as the gap closes.
+                float span = worker.Size + partner.Size;
+                float reach = System.Numerics.Vector3.Distance(worker.Position, partner.Position) / span;
+                float bend = Mathf.Clamp(.054f + .95f * (.164f - reach), .023f, .063f);
+                target = root.position + Convert(ExchangeAxis(worker, partner)) + Vector3.forward * (bend * span * .5f);
+            }
+            DrawAnt(worker, target);
         }
         expired.Clear();
         foreach (var item in ants)
@@ -442,6 +452,9 @@ internal sealed class LiveColonyView : IDisposable
         return new Vector3((column - centre) * 0.038f + 0.007f * Mathf.Sin(index * 3),
             bottom + height * 0.38f, (row - 1) * 0.037f);
     }
+
+    private static System.Numerics.Vector3 ExchangeAxis(LiveColonySession.AntView a, LiveColonySession.AntView b)
+        => (a.Position * b.Size + b.Position * a.Size) / (a.Size + b.Size);
 
     private void DrawAnt(LiveColonySession.AntView ant, Vector3? exchangePoint)
     {
@@ -760,6 +773,9 @@ internal sealed class LiveColonyView : IDisposable
         bool stopped = !pauseOnSharing;
         pauseOnSharing = false;
         Present();
+        if (stopped && (observedRecipient == 0 ||
+            Vector3.Distance(ants[observedDonor].Mouth, ants[observedRecipient].Mouth) > .001f))
+            throw new InvalidOperationException("Sharing workers must meet at one meniscus in the shaft");
         return stopped;
     }
 

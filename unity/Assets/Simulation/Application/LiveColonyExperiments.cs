@@ -129,6 +129,7 @@ namespace Superorganism.Application
                 for (int tick = 1; tick <= 8500; tick++)
                 {
                     double priorSugar = colony.DeliveredSugar;
+                    int priorExchanges = colony.WorkerExchanges;
                     colony.Step();
                     repeated.Step();
                     StepTrial(tick);
@@ -147,6 +148,20 @@ namespace Superorganism.Application
                         maxDrop = Math.Max(maxDrop, drop);
                     }
                     Require(colony.MaterialBalanced, "Soil mass");
+                    if (colony.WorkerExchanges > priorExchanges)
+                    {
+                        bool sharing = false;
+                        for (int j = 0; j < colony.WorkerCount; j++)
+                        {
+                            var donor = colony.Worker(j);
+                            if (donor.Id != colony.LastDonorId || !colony.TryShaftPartner(j, out var partner)) continue;
+                            sharing = donor.RecipientId == partner.Id && partner.Id != 1 &&
+                                donor.Action == AntAction.Share && partner.Action == AntAction.Share &&
+                                (donor.Heading + partner.Heading).Length() < .001f &&
+                                Math.Abs((donor.Position - partner.Position).Length() - .164f * (donor.Size + partner.Size)) <= .046f;
+                        }
+                        Require(sharing, "Worker exchange starts between facing partners within reach");
+                    }
                     var queen = colony.Queen();
                     if (colony.DeliveredSugar > priorSugar)
                         Require(queen.Action == AntAction.Share, "No feeding during brood care or laying");

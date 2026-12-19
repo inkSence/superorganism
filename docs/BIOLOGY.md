@@ -168,6 +168,10 @@ Die bei Arbeiterinnen beschriebenen geöffneten Mandibeln und der direkte
 Mundkontakt dienen als Vorlage. Wie hoch die Partnerinnen dazu den Kopf
 heben, ergibt sich aus der Geometrie unserer beiden Modelle. Die Höhe
 ist keine beobachtete Körperhaltung einer *L. niger*-Königin.
+Bei zwei Arbeiterinnen im Schacht teilt die Darstellung den Abstand
+der Körperachsen im Verhältnis ihrer Körpergrößen auf. Das Beugen zur
+Wand erhält dabei einen gemeinsamen Kontaktpunkt. Die Winkel folgen
+der Länge der Modellköpfe. Für diese Winkel fehlen Messwerte der Art.
 
 Eine gesättigte Königin veranlasst die Trägerin, mit Restladung einen
 Ruheplatz zu suchen. Sie folgt begehbaren Gängen, berücksichtigt dort
