@@ -6,6 +6,10 @@ und Ernährung ist die laufende Kolonie maßgeblich. Godot bleibt von
 diesen Änderungen unberührt. Die [biologischen Quellen](BIOLOGY.md)
 und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
+## Die bewohnte Bohne drehen · Durchgang 49
+
+Die in der Welt berechneten Kontakte drehen sich mit dem Exemplar. Eine Gruppe am Stängel enthält Läuse, Tropfen und aktuell dort laufende Ameisen. Zur Berechnung der nächsten Pose kehrt sie an den ursprünglichen Ort zurück. Die Gruppe folgt auch im pausierten Zustand dem Blickwechsel. In `offered.png`, `nectar.png` und `leaf-walk.png` blieb jeder Pixel gegenüber Durchgang 48 gleich. Beim Zwischenwechsel änderte sich der Bildausschnitt der Folgeaufnahme `drunk.png`. Die Aufnahme aus zwei Blickwinkeln dient der Beobachtung des in [Versuchen mit Ackerbohnen](https://pmc.ncbi.nlm.nih.gov/articles/PMC3825118/) untersuchten Besuchsverhaltens.
+
 ## Begegnungen am Stängel · Durchgang 48
 
 Ein Paarversuch prüft Begegnung, Haftung und Ankunft am Ziel. In zwölf .NET-Kolonien (17, 42, 73 und 40–49 ohne doppelten Startwert, je 36 000 Ticks) betrug die Zahl der Beobachtungen zweier Körperzentren unter 0,53 mm Abstand 35 457 von 1 408 041 vor und 2 595 von 1 325 043 nach der Änderung. Nenner sind Paar-Ticks am selben Stängel mit Abstand unter 4 mm. Die Summe des je Lauf gerundeten Zuckereintrags lag bei 344,9 bzw. 344,5. Das sind Näherungen für Überlagerungen, keine Kollisionszählung. Bei enger Futterstelle ist weiterhin Kontakt möglich. `stem-traffic.png` zeigt die Passage. Beim Linux-Test fiel zusätzlich ein quer liegender Kokon ohne Bodenberührung auf. Nach jedem Biss prüft ein solcher Kokon erneut den ersten tragenden Kontakt.

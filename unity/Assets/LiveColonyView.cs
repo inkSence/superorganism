@@ -44,7 +44,8 @@ internal sealed class LiveColonyView : IDisposable
     private Vector3 trackedFrame;
     private float trackedZoom;
     private bool watchingBean;
-    private bool tipView;
+    public enum BeanFocus { Whole, Tip, Aphids }
+    private BeanFocus beanFocus;
     private int beanIndex = 1;
     private float rotation, tilt;
     private readonly Color sky;
@@ -205,34 +206,40 @@ internal sealed class LiveColonyView : IDisposable
         trackedZoom = camera.orthographicSize;
     }
 
-    public void FocusBean(int index, float degrees, bool tip = false, float elevation = 0)
+    public void FocusBean(int index, float degrees, BeanFocus focus = BeanFocus.Whole, float elevation = 0)
     {
         beanIndex = index;
         rotation = degrees;
         tilt = elevation;
         var orientation = Quaternion.Euler(tilt, degrees, 0);
-        tipView = tip;
+        beanFocus = focus;
         var plant = colony.Surface.Observe(index);
-        if (tip)
+        if (focus == BeanFocus.Tip)
         {
             var sample = colony.Surface.RootSample(index, 0, colony.Surface.RootBranch(index, 0).extent);
             var local = orientation * (Convert(sample.point) + Vector3.up * .39f);
             Focus(new System.Numerics.Vector3(SurfaceEcologyView.SpecimenX + local.x, local.y - .08f, 0), .58f);
         }
+        else if (focus == BeanFocus.Aphids)
+        {
+            var centre = orientation * Convert(SurfaceExperiment.ColonyCentre);
+            Focus(new System.Numerics.Vector3(SurfaceEcologyView.SpecimenX + centre.x, centre.y - .08f, 0), .79f);
+        }
         else Focus(new System.Numerics.Vector3(SurfaceEcologyView.SpecimenX,
             (plant.Height - plant.RootDepth) * .5f * Mathf.Cos(tilt * Mathf.Deg2Rad), 0),
             (plant.Height + plant.RootDepth) * .55f + .5f);
         watchingBean = true;
-        camera.backgroundColor = tip ? new Color(.22f, .26f, .27f) : new Color(.88f, .88f, .85f);
+        camera.backgroundColor = focus == BeanFocus.Tip ? new Color(.22f, .26f, .27f) : new Color(.88f, .88f, .85f);
         trackedFrame = camera.transform.position;
         trackedZoom = camera.orthographicSize;
         ecology.RotatePlant(index, orientation);
+        ecology.DisplayVisitors();
     }
 
     public void TurnBean(float degrees, float elevation)
     {
         if (camera.transform.position == trackedFrame && camera.orthographicSize == trackedZoom)
-            FocusBean(beanIndex, degrees, tipView, elevation);
+            FocusBean(beanIndex, degrees, beanFocus, elevation);
         else
         {
             rotation = degrees;
@@ -402,6 +409,7 @@ internal sealed class LiveColonyView : IDisposable
 
     private void Focus(System.Numerics.Vector3 point, float zoom, bool allRootDepths = false)
     {
+        ecology.ReturnVisitors();
         ecology.ShowAllRootDepths(allRootDepths);
         camera.backgroundColor = sky;
         observingDescent = false;
@@ -422,7 +430,7 @@ internal sealed class LiveColonyView : IDisposable
         if (camera.transform.position == trackedFrame && camera.orthographicSize == trackedZoom)
         {
             if (watchingRoots) FocusRoots();
-            if (watchingBean) FocusBean(beanIndex, rotation, tipView, tilt);
+            if (watchingBean) FocusBean(beanIndex, rotation, beanFocus, tilt);
             if (watchingQueen) FocusQueen();
             if (watchingBrood) FocusBrood();
             if (watchingGalleries && (revision != colony.SoilRevision || (!colony.Opened && !colony.Sealed))) FocusGalleries();
@@ -432,6 +440,7 @@ internal sealed class LiveColonyView : IDisposable
             if (watchingRoots) ecology.ShowAllRootDepths(false);
             watchingRoots = watchingGalleries = watchingBrood = watchingAphids = watchingQueen = false;
         }
+        ecology.ReturnVisitors();
         ecology.Observe(colony.Surface);
         if (waterDay != colony.Surface.Day)
         {
@@ -471,6 +480,7 @@ internal sealed class LiveColonyView : IDisposable
             DrawAnt(worker, target);
         }
         ecology.ApplyFootfallShadows();
+        if (watchingBean) ecology.DisplayVisitors();
         expired.Clear();
         foreach (var item in ants)
             if (!visible.Contains(item.Key)) expired.Add(item.Key);
@@ -682,6 +692,7 @@ internal sealed class LiveColonyView : IDisposable
             foliage: ant.OnPetiole || stem.HasValue && ant.Position.Y > SurfaceExperiment.Node
                 ? ecology.Foliage(ant.FoodPatch) : null,
             leaf: ant.OnPetiole ? ant.Leaf : FoliageContact.Stem);
+        ecology.AttachWorker(model.Root.transform, ant.OnPetiole || stem.HasValue ? ant.FoodPatch : -1);
         if (ant.OnPetiole || stem.HasValue)
             ecology.ShadeFoliage(ant.FoodPatch, model.Root.transform, ant.Size);
     }
@@ -898,9 +909,11 @@ internal sealed class LiveColonyView : IDisposable
             else
             {
                 if (Button(16, 233, 108, $"Bohne {beanIndex + 1} von 3"))
-                    FocusBean((beanIndex + 1) % colony.Surface.PatchCount, rotation, tipView, tilt);
-                if (Button(352, Screen.height - 48, 132, tipView ? "Ganze Pflanze" : "Wurzelspitze"))
-                    FocusBean(beanIndex, rotation, !tipView, tilt);
+                    FocusBean((beanIndex + 1) % colony.Surface.PatchCount, rotation, beanFocus, tilt);
+                if (Button(352, Screen.height - 48, 132, beanFocus == BeanFocus.Tip ? "Ganze Pflanze" : "Wurzelspitze"))
+                    FocusBean(beanIndex, rotation, beanFocus == BeanFocus.Tip ? BeanFocus.Whole : BeanFocus.Tip, tilt);
+                if (Button(490, Screen.height - 48, 132, beanFocus == BeanFocus.Aphids ? "Ganze Pflanze" : "Am Stängel"))
+                    FocusBean(beanIndex, rotation, beanFocus == BeanFocus.Aphids ? BeanFocus.Whole : BeanFocus.Aphids, tilt);
                 float degrees = GUI.HorizontalSlider(new Rect(137, 241, 238, 20), rotation, 0, 360);
                 float elevation = GUI.HorizontalSlider(new Rect(137, 267, 238, 20), tilt, -72, 72);
                 if (Button(16, 259, 108, "Seitenansicht")) elevation = 0;

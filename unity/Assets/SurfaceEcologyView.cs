@@ -16,6 +16,8 @@ internal sealed class SurfaceEcologyView : IDisposable
     private readonly Transform specimen;
     private readonly MeshFilter specimenShoot, specimenRoots, specimenHairs;
     private int specimenIndex;
+    private PlantView mounted;
+    private readonly MeshRenderer specimenRenderer;
     public const float SpecimenX = 96;
     private readonly PlantView[] plants;
     private readonly Material soil, section;
@@ -47,6 +49,7 @@ internal sealed class SurfaceEcologyView : IDisposable
         // Keep even the tilted, fully grown taproot behind the section clip plane.
         specimen.localPosition = new Vector3(SpecimenX, 0, 19);
         specimenShoot = SpecimenPart("Shoot", anatomy);
+        specimenRenderer = specimenShoot.GetComponent<MeshRenderer>();
         specimenRoots = SpecimenPart("Roots", tissue);
         specimenHairs = SpecimenPart("Root hairs", tissue);
         plants = new PlantView[experiment.PatchCount];
@@ -81,6 +84,24 @@ internal sealed class SurfaceEcologyView : IDisposable
         specimen.localRotation = orientation;
         specimenShoot.sharedMesh = plants[index].Shoot;
         specimenRoots.sharedMesh = roots.At(index);
+    }
+
+    public void ReturnVisitors()
+    {
+        mounted?.ReturnVisitors();
+        mounted = null;
+    }
+
+    public void DisplayVisitors()
+    {
+        mounted = plants[specimenIndex];
+        mounted.DisplayVisitors(specimen, specimenRenderer);
+    }
+
+    public void AttachWorker(Transform worker, int patch)
+    {
+        var target = patch < 0 ? root.parent : plants[patch].Visitors;
+        if (worker.parent != target) worker.SetParent(target, true);
     }
 
     public void Observe(SurfaceExperiment current)
@@ -188,8 +209,17 @@ internal sealed class SurfaceEcologyView : IDisposable
         private int bodyCount;
         private bool shaded;
 
-        // Two vectors per visitor, in shoot coordinates. Only the live
-        // foliage receives these contacts, even though the specimen shares its mesh.
+        // Keep a single set of animals. Pose contacts against the upright plant
+        // before rotating the whole community as one rigid group for inspection.
+        public readonly Transform Visitors;
+        public void ReturnVisitors() => Visitors.SetParent(origin, false);
+
+        public void DisplayVisitors(Transform specimen, MeshRenderer shoot)
+        {
+            Visitors.SetParent(specimen, false);
+            shoot.SetPropertyBlock(shaded ? shadows : null);
+        }
+
         public void Shade(Transform body, float size)
         {
             if (bodyCount * 2 >= bodies.Length) return;
@@ -228,16 +258,19 @@ internal sealed class SurfaceEcologyView : IDisposable
             origin = new GameObject("Broad bean " + index).transform;
             origin.SetParent(view.root, false);
             origin.localPosition = offset;
+            Visitors = new GameObject("Stem community").transform;
+            ReturnVisitors();
             bean = MeshPart("Stem and foliage", view.anatomy);
             foliageRenderer = bean.GetComponent<MeshRenderer>();
             MeshPart("Root tissue", view.tissue).sharedMesh = view.roots.At(index);
             for (int side = 0; side < nectar.Length; side++)
-                nectar[side] = Part(origin, "Extrafloral nectar", view.nectar,
+                nectar[side] = Part(Visitors, "Extrafloral nectar", view.nectar,
                     Convert(SurfaceExperiment.Nectary(side)), Vector3.zero);
             for (int i = 0; i < aphids.Length; i++)
             {
                 aphids[i] = MeshPart("Black bean aphid", view.anatomy);
-                drops[i] = Part(origin, "Honeydew", view.honeydew, Vector3.zero, Vector3.zero);
+                aphids[i].transform.SetParent(Visitors, false);
+                drops[i] = Part(Visitors, "Honeydew", view.honeydew, Vector3.zero, Vector3.zero);
             }
             flyMeshes = view.flyMeshes;
             for (int site = 0; site < flies.Length; site++)

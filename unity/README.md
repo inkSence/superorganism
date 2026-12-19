@@ -99,6 +99,10 @@ und **Trockenheit** nach 14 Wachstumszyklen (Tick 3360).
 **Bohne … von 3** wechselt das Exemplar. **Drehen** und **Neigen** bewegen
 Spross und Wurzel gemeinsam, auch bei Pause. **Seitenansicht** setzt die
 Neigung zurück. Zoom und Verschieben funktionieren wie im Nest.
+**Am Stängel** zentriert die Blattlausgruppen. Drehe die Pflanze, um
+auch die Tiere auf der Rückseite zu sehen. Bei Pause bleiben Honigtau,
+Läuse und Sammlerinnen an derselben Stelle der Bohne. **Ganze Pflanze**
+führt zurück zum Überblick.
 **Wurzelspitze** folgt der wachsenden Pfahlwurzel, bis du selbst die Kamera
 bewegst. In der Nahansicht siehst du die feinen Wurzelhaare hinter der
 Spitze der Pfahlwurzel. Der Maßstab oben rechts folgt dem Zoom der

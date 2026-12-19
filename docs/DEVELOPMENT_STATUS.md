@@ -2,6 +2,10 @@
 
 ## Versuch · Unity 6 und URP
 
+### Die bewohnte Bohne drehen · Durchgang 49
+
+**Wurzeln → Pflanze 3D → Am Stängel** zeigt die Blattläuse, Tropfen und kletternden Arbeiterinnen. `bean-visit.png` und `bean-back.png` zeigen denselben Tick mit um 180° gedrehter Pflanze. Linux `--verify-colony` und 51 Aufnahmen erfolgreich.
+
 ### Begegnungen am Stängel · Durchgang 48
 
 Kletternde Arbeiterinnen weichen einander am Umfang der Bohne aus. Sehr enge Paarbeobachtungen gingen über zwölf .NET-Läufe von 35 457 auf 2 595 zurück. Ein quer gefallener Kokon sinkt nach, wenn eine laufende Grabung ihm die Auflage nimmt. Linux `--verify-colony` mit 21 Rückholungen nach 24 Unterbrechungen und 49 Aufnahmen erfolgreich. `--verify-niches` bestätigte 193 gestützte Kokons in zwölf Kolonien bis Tick 60 000.

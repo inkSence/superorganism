@@ -203,7 +203,7 @@ public sealed class ExcavationReplay : MonoBehaviour
         yield return SaveCapture(directory, "bean-side");
         live.TurnBean(128, -56);
         yield return SaveCapture(directory, "bean-tilt");
-        live.FocusBean(1, 25, true);
+        live.FocusBean(1, 25, LiveColonyView.BeanFocus.Tip);
         yield return SaveCapture(directory, "root-tip");
         live.TurnBean(204, 40);
         yield return SaveCapture(directory, "tip-tilt");
@@ -270,6 +270,11 @@ public sealed class ExcavationReplay : MonoBehaviour
             yield return SaveCapture(directory, "honeydew");
             for (int tick = 0; tick < 3; tick++) live.StepOnce();
             yield return SaveCapture(directory, "offered");
+            live.FocusBean(1, 35, LiveColonyView.BeanFocus.Aphids, 14);
+            yield return SaveCapture(directory, "bean-visit");
+            live.TurnBean(215, -10);
+            yield return SaveCapture(directory, "bean-back");
+            live.FocusAphids();
             live.StepOnce();
             yield return SaveCapture(directory, "drunk");
         }
