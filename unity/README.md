@@ -6,6 +6,47 @@ Tempo bis 32× steuern denselben festen Takt. **Königin**, **Kammer** und
 **Oberfläche** setzen den Kameraausschnitt. Ziehen und Mausrad bewegen
 die Kamera frei.
 
+### Grabregeln unter gleichen Bedingungen testen
+
+1. Öffne links **Experiment · Gründung**, wähle **Nestbau**, lass den
+   Saatwert auf **42** und drücke **Vorbereiten**. Der Vorlauf endet pausiert
+   mit Blick in den Bau. Die separate Kamerataste **Nestbau** ändert nur die Ansicht.
+2. Beobachte mit **Einzeltick** den ersten Vorstoß oder drücke **Start**.
+   Die zusätzliche Tickzahl und der Materialabtrag zählen ab Versuchsbeginn.
+3. **Zum Ausgangszustand** setzt sofort auch Wetter, Tiere, Brut, Erde,
+   Nahrung, Duftspuren, Gedächtnis und Zufallsfolgen zurück. Ändere jetzt
+   eine Bedingung und vergleiche nach derselben Zahl von Ticks.
+
+| Start | Bedingung für das Ende des Vorlaufs |
+|---|---|
+| Gründung | Eine Königin, Tick 0 |
+| Erste Generation | Vier ausgehärtete, einsatzfähige Arbeiterinnen |
+| Nestbau | Offener Zugang und erster Ausbauversuch vor dem ersten Abtrag |
+| Kleine Kolonie | 20 lebende Arbeiterinnen |
+| Wachsende Kolonie | 50 lebende Arbeiterinnen |
+
+Die Simulation erreicht jedes Ziel durch ihre normalen Regeln. Der Nestbau
+kann je nach Saatwert mit unterschiedlich vielen Arbeiterinnen einsetzen.
+**Neustart** berechnet den gewählten Start mit den aktuellen Einstellungen
+neu. Abbruch, Tod der Königin oder ein unerreichtes Ziel nach 60.000 Ticks
+lassen den bisherigen Versuch pausiert erhalten.
+
+Im Experimentmenü merkt **Aktuellen Start merken** den bereits vorbereiteten
+Start auf diesem Gerät. Es gibt einen Speicherplatz. **Laden** wiederholt
+den Vorlauf mit den gemerkten Einstellungen und prüft Tick, Arbeiterinnenzahl
+und offenes Bodenvolumen. Bei einer Abweichung bleibt der bisherige Lauf
+erhalten. Der vollständige Zustand für das schnelle Zurücksetzen liegt nur
+im Arbeitsspeicher. Änderungen an den Regeln und Unterschiede zwischen
+Laufzeitumgebungen können den Vorlauf verändern.
+
+**Grabend** zählt Arbeiterinnen beim Lösen von Erde. **Nest** misst das
+offene Volumen einschließlich Schacht. **Seitenkammern** ist eine Schätzung
+aus zusammenhängenden weiten Innenräumen ohne Gründungskammer. Breite
+Verbindungen können zwei Kammern zusammenfassen. Die Messung erfolgt im
+laufenden Versuch höchstens alle 120 Ticks und beim Pausieren.
+
+### Weitere Ansichten
+
 **Räumlicher Schnitt** · Wähle **Nestbau** und später **Pause**. Mit **← / →**
 drehst du den Schnitt um die Bildmitte, mit **↑ / ↓** gehst du in Blickrichtung
 vor und zurück. **Bild ↑ / Bild ↓** machen die sichtbare Schicht dicker oder

@@ -6,10 +6,12 @@ namespace Superorganism.Domain
 {
     internal sealed class ForagingTrail
     {
+        internal ForagingTrail Copy() => new() { marks = new(marks), decay = new(decay) };
+
         public const float Interval = .075f;
         private const int Lifetime = 550;
-        private readonly Dictionary<(int x, int z), (float strength, int tick)> marks = new();
-        private readonly Queue<((int x, int z) key, int tick)> decay = new();
+        private Dictionary<(int x, int z), (float strength, int tick)> marks = new();
+        private Queue<((int x, int z) key, int tick)> decay = new();
 
         public static (int x, int z) Index(Vector3 p) =>
             ((int)Math.Round(p.X / Interval), (int)Math.Round(p.Z / Interval));

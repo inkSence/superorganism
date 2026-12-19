@@ -8,10 +8,23 @@ namespace Superorganism.Domain
 
     internal sealed class ColonyAnt
     {
+        internal ColonyAnt Copy() => (ColonyAnt)MemberwiseClone();
+
+        internal void Reconnect(Func<ColonyAnt, ColonyAnt> ant, Func<Brood, Brood> young,
+            Dictionary<SoilFace, SoilFace> faces)
+        {
+            Partner = ant(Partner);
+            nursing = young(nursing);
+            attended = young(attended);
+            VisitChamber = VisitChamber.Copy(young);
+            Expansion = Expansion.Copy(faces);
+            PlantWalk = PlantWalk.Copy();
+        }
+
         public int Id { get; }
-        public NestExpansion Expansion { get; } = new();
-        public ChamberVisit VisitChamber { get; } = new();
-        public PlantWalk PlantWalk { get; } = new();
+        public NestExpansion Expansion { get; private set; } = new();
+        public ChamberVisit VisitChamber { get; private set; } = new();
+        public PlantWalk PlantWalk { get; private set; } = new();
         private int nextRest;
         public bool CanRest => Energy > .42 && Age >= nextRest;
         public void SeekRest(FoundingNest nest, Random random)

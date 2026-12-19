@@ -9,6 +9,8 @@ namespace Superorganism.Domain
     // tissue independently of the size of the adult's hardened cuticle.
     internal sealed class FallenFly
     {
+        internal FallenFly Copy() => (FallenFly)MemberwiseClone();
+
         public const float Length = 6f * WorldScale.Millimetre;
         // Fresh mass is only a scale check. Much of a fly is not accessible
         // to an individual scavenger. The extractable fraction is a model fit.
@@ -49,18 +51,27 @@ namespace Superorganism.Domain
 
     internal sealed class SurfacePatch
     {
+        internal SurfacePatch Copy()
+        {
+            var copy = (SurfacePatch)MemberwiseClone();
+            copy.Plant = Plant.Copy();
+            copy.scatter = scatter.Copy();
+            copy.litter = Array.ConvertAll(litter, fly => fly.Copy());
+            return copy;
+        }
+
         public double Moisture { get; private set; }
-        public BroadBean Plant { get; }
+        public BroadBean Plant { get; private set; }
         public const int FallSites = 2;
-        private readonly FallenFly[] litter = { new(), new() };
-        private readonly Random scatter;
+        private FallenFly[] litter = { new(), new() };
+        private ColonyRandom scatter;
         private int next;
         public FallenFly Fly(int site) => litter[site];
         public double Insect => litter[0].Tissue + litter[1].Tissue;
 
         public SurfacePatch(int id, double moisture, double vigour, int founders, int seed = 42)
         {
-            scatter = new Random(seed ^ (0x4CF3 + id * 7919));
+            scatter = new ColonyRandom(seed ^ (0x4CF3 + id * 7919));
             Moisture = Math.Clamp(moisture, 0, 1);
             Plant = new BroadBean(id, vigour, founders);
         }

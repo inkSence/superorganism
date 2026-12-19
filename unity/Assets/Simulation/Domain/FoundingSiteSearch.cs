@@ -7,6 +7,8 @@ namespace Superorganism.Domain
     // Only sites physically visited and probed by the queen enter her memory.
     internal sealed class FoundingSiteSearch
     {
+        internal FoundingSiteSearch Copy() => (FoundingSiteSearch)MemberwiseClone();
+
         private int candidate = Width / 2 - 40, best, probing;
         private double bestScore = double.NegativeInfinity;
         public int Samples { get; private set; }

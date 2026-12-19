@@ -7,6 +7,8 @@ namespace Superorganism.Domain
     // Intrinsic coordinates keep a scout on the same living leaflet as the shoot grows.
     internal sealed class PlantWalk
     {
+        internal PlantWalk Copy() => (PlantWalk)MemberwiseClone();
+
         private const float Stride = .046f;
         private int node = -1;
         private bool far, returning, lateral;

@@ -8,8 +8,17 @@ namespace Superorganism.Domain
     // changes slowly. Each column has the same water source as its bean.
     internal sealed class NestSoil
     {
-        private readonly SurfaceHabitat habitat;
-        private readonly double[] deep;
+        internal NestSoil Copy(SurfaceHabitat surface)
+        {
+            // Root tissue is mapped once at founding and never mutated afterwards.
+            var copy = (NestSoil)MemberwiseClone();
+            copy.habitat = surface;
+            copy.deep = (double[])deep.Clone();
+            return copy;
+        }
+
+        private SurfaceHabitat habitat;
+        private double[] deep;
 
         // The thick axes in the shallow nest already have their mature diameter
         // at founding. Tips extend below it and fine flexible roots yield to a grip.

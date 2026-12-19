@@ -1,6 +1,16 @@
 # Entwicklungsstand
 
 ## Versuch · Unity 6 und URP
+### Reproduzierbare Startzustände für Grabversuche
+
+Im Linux-Player führt **Experiment · Gründung → Nestbau → Vorbereiten** mit Saatwert 42 bei Wechselwetter und gemäßigter Temperatur bis Tick 6593. Sechs Arbeiterinnen leben im geöffneten Nest. Der erste Ausbauversuch beginnt, die Wand ist noch unverändert. **Erste Generation** hält früher bei vier einsatzfähigen Tieren. [Bedienung der fünf Starts](../unity/README.md#grabregeln-unter-gleichen-bedingungen-testen)
+
+- **Zum Ausgangszustand** kopiert den vollständigen Ausgangszustand im Speicher. Verknüpfungen zu Trägerinnen und Grabstellen bleiben intakt. Bei neuen veränderlichen Feldern die Kopierpfade und die Kontrollsimulation ergänzen. Die Zufallsfolgen werden anhand der bisherigen Einzelziehungen wiederhergestellt.
+- Lokal gemerkte Startbedingungen werden nach einem Neustart durch Vorlauf rekonstruiert. Tick, Arbeiterinnenzahl und freies Volumen dienen als Plausibilitätsprüfung. Ein dauerhafter vollständiger Spielstand oder identische Ergebnisse über Laufzeiten und Regeländerungen hinweg sind damit nicht garantiert. Beispiel für 50 Arbeiterinnen bei Saatwert 42 ist Tick 33921 in Unity und 33521 in .NET.
+- `dotnet run -c Release --project unity/Tests -- experiment` prüft alle fünf Starts mit 17, 42 und 73, Abbruch, abweichende und gültige Merkdaten sowie die Fortsetzung während der Erdarbeit. Nach Entfernen der Arbeiterinnen, Wetterwechsel, Zurücksetzen und 1200 Ticks stimmten alle 15 Läufe mit der durchlaufenden Kontrolle überein. Beim Nestbaustart mit Saatwert 42 stimmte der Vergleich alle 500 Ticks bis zum Ende nach 30.000 Ticks. Dann gab es 58 Arbeiterinnen, 1.048,3 mm³ Abtrag und vier geschätzte Seitenkammern. Auch die bestehenden Kolonietests in .NET (`colony`) und Unity (`--verify-colony`) bestanden.
+- Linux-Player mit `--capture-experiment build/unity/reference/exp2` bei 1920 × 1080 geprüft. Die vier Bildpaare vor und nach Reset waren pixelgleich. Der erneute Abtrag nach 1200 Ticks betrug jeweils 6,02, 11,48, 36,39 und 67,15 mm³ in der Reihenfolge der vier späteren Starts. Auch Kodierung und erneuter Vorlauf des Nestbau-Lesezeichens wurden im Player geprüft. Das Laden nach echtem Prozessneustart ist noch offen.
+- Als Nächstes Grabregelvarianten im selben Versuchszeitraum vergleichen. Die Seitenkammerzahl schätzt verbundene weite Innenräume und sollte zusammen mit Ansichten und Volumen bewertet werden.
+
 ### Gänge und Seitenkammern im Unity-Live-Bau
 
 Bei `efc924e` liefen die Vorstöße fast immer parallel zu X oder Z. Eine feste Ellipse und drei Tiefenstreifen bestimmten die Gründung. Jetzt bearbeiten die Gründerinnen unterschiedlich geneigte Flanken. Arbeiterinnen folgen lokalen Tritten auch auf gekrümmten Wegen und weiten Vertiefungen nach längerer Enge seitlich. Die Brutträgerinnen prüfen den Platz für die Ladung an Kurven. [Modell und Grenzen](BIOLOGY.md#nestausbau-nach-der-gründung-in-unity) · [Ansicht und Prüfungen](UNITY_SECTION.md).

@@ -8,7 +8,15 @@ namespace Superorganism.Domain
     // One worker's short excursion from the nursery, retracing only visited points.
     internal sealed class NestExpansion
     {
-        private readonly Stack<Cell> route = new();
+        internal NestExpansion Copy(Dictionary<SoilFace, SoilFace> faces)
+        {
+            var copy = (NestExpansion)MemberwiseClone();
+            copy.route = new(new Stack<Cell>(route));
+            copy.front = front == null ? null : faces[front];
+            return copy;
+        }
+
+        private Stack<Cell> route = new();
         private double bearing;
         private int alongX, alongZ, reach, cuts, restUntil, radius;
         private int confinedSteps, stepsToTurn, inclination, wall, lateral, sweeps;

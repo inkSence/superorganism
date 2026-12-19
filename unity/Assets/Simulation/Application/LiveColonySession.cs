@@ -80,7 +80,36 @@ namespace Superorganism.Application
         public Vector3 PilePosition => world.Nest.Spoil;
         public Vector3 Chamber => world.Nest.Chamber;
 
-        public LiveColonySession() => Reset(42);
+        public LiveColonySession(int seed = 42) => Reset(seed);
+
+        internal LiveColonySession Fork()
+        {
+            var copy = (LiveColonySession)MemberwiseClone();
+            copy.world = world.Fork();
+            copy.Surface = new SurfaceExperiment(copy.world);
+            return copy;
+        }
+
+        public int OpenSamples => world.Nest.OpenSamples;
+        public int RemovedSamples => world.Nest.RemovedSamples;
+        public int DiggingWorkers => CountWorkers(w => w.Action == AntAction.Dig);
+        private int CountWorkers(System.Predicate<ColonyAnt> matches)
+        {
+            int count = 0;
+            foreach (var worker in world.Workers)
+                if (matches(worker)) count++;
+            return count;
+        }
+
+        internal bool Reached(ExperimentStart start) => start switch
+        {
+            ExperimentStart.Founding => Tick == 0,
+            ExperimentStart.FirstGeneration => CountWorkers(w => w.Active) >= 4,
+            ExperimentStart.Excavation => Opened && ExpansionCuts == 0 && CountWorkers(w => w.Expansion.Busy) > 0,
+            ExperimentStart.Small => WorkerCount >= 20,
+            ExperimentStart.Growing => WorkerCount >= 50,
+            _ => throw new System.ArgumentOutOfRangeException(nameof(start))
+        };
 
         public void Reset(int seed)
         {

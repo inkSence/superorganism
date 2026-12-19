@@ -6,6 +6,16 @@ namespace Superorganism.Domain
 {
     internal sealed class BroadBean
     {
+        internal BroadBean Copy()
+        {
+            // The immutable canopy is replaced on each growth step.
+            var copy = (BroadBean)MemberwiseClone();
+            copy.Roots = Roots.Copy();
+            copy.nectar = (double[])nectar.Clone();
+            copy.residents = System.Array.ConvertAll(residents, a => a?.Copy());
+            return copy;
+        }
+
         public const float Radius = 2 * Millimetre;
         public const float ColonyBase = 36 * Millimetre;
         public const float ColonyTop = ColonyBase + 1.15f;
@@ -15,14 +25,14 @@ namespace Superorganism.Domain
         public static Vector3 Nectary(int side) => Flank(side) * (Radius + .04f) + Vector3.UnitY * Node;
         public int Id { get; }
         public double Vigour { get; private set; }
-        public BeanRootSystem Roots { get; }
+        public BeanRootSystem Roots { get; private set; }
         public BeanCanopy Canopy { get; private set; }
         public float Height { get; private set; }
-        private readonly double[] nectar = new double[2];
+        private double[] nectar = new double[2];
         public double Nectar => nectar[0] + nectar[1];
         public double NectarAt(int side) => nectar[side];
         public int AphidCount { get; private set; }
-        private readonly BlackBeanAphid[] residents = new BlackBeanAphid[Sites];
+        private BlackBeanAphid[] residents = new BlackBeanAphid[Sites];
         private int nextId;
         public BlackBeanAphid Resident(int site) => residents[site];
         public double Honeydew

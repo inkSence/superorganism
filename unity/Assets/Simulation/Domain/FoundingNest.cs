@@ -6,11 +6,34 @@ namespace Superorganism.Domain
 {
     internal sealed class FoundingNest
     {
+        internal FoundingNest Copy(SurfaceHabitat surface, IReadOnlyList<Brood> young,
+            Dictionary<SoilFace, SoilFace> faces)
+        {
+            var copy = (FoundingNest)MemberwiseClone();
+            copy.Soil = Soil.Copy(surface);
+            copy.brood = young;
+            copy.air = air.Copy();
+            copy.pile = new(pile);
+            copy.dropped = new(dropped);
+            copy.plug = new(new Stack<Cell>(plug));
+            copy.excavation = excavation?.Copy(copy.Soil);
+            copy.tracks = new();
+            foreach (var item in tracks) copy.tracks.Add(item.Key, new(item.Value));
+            copy.workplaces = new();
+            foreach (var item in workplaces)
+            {
+                var face = item.Value.Soil.Copy(copy.Soil);
+                faces.Add(item.Value.Soil, face);
+                copy.workplaces.Add(item.Key, (item.Value.Target, face));
+            }
+            return copy;
+        }
+
         public const int Width = 541, Layers = 320, Slice = 0, Stroke = 20;
         public const float Spacing = 0.0125f, SliceDepth = 0.25f, Ground = 0.012f;
         public const int ChamberCentre = 220;
-        public NestSoil Soil { get; }
-        private readonly IReadOnlyList<Brood> brood;
+        public NestSoil Soil { get; private set; }
+        private IReadOnlyList<Brood> brood;
         public FoundingNest(SurfaceHabitat habitat, IReadOnlyList<Brood> brood)
         {
             Soil = new NestSoil(habitat);
@@ -27,7 +50,7 @@ namespace Superorganism.Domain
         public int RootGrips { get; private set; }
         private const int Neck = ChamberCentre - 26;
         public const float ShaftBottom = -(Neck + 9) * Spacing;
-        private readonly SoilVolume air = new();
+        private SoilVolume air = new();
         public IEnumerable<(int x, int row, int first, int last)> AirRuns() => air.Runs();
         private int FirstAir(int row, int z) => Bound(row, z, -1);
         private int LastAir(int row, int z) => Bound(row, z, 1);
@@ -44,6 +67,7 @@ namespace Superorganism.Domain
             air.Set(p, true);
             ExcavatedDepth = Math.Max(ExcavatedDepth, (p.Layer + 1) * Spacing);
             extracted++;
+            RemovedSamples++;
         }
 
         private void RemoveStrip(Cell p)
@@ -52,13 +76,15 @@ namespace Superorganism.Domain
                 Remove(new Cell(p.X, p.Layer, p.Z + i));
         }
 
-        private readonly List<int> pile = new();
+        private List<int> pile = new();
         public int PortionMass(int index) => pile[index];
         private SoilFace excavation;
-        private readonly Stack<Cell> plug = new();
+        private Stack<Cell> plug = new();
         private int loose, capacity;
         public int Entrance { get; private set; } = Width / 2;
         private int extracted, deposited, fallen;
+        public int OpenSamples => extracted;
+        public int RemovedSamples { get; private set; }
         public int Pile => pile.Count;
         public int Revision { get; private set; }
         public bool Sealed { get; private set; }
@@ -310,14 +336,14 @@ namespace Superorganism.Domain
         }
 
         public int FoundingLoad => loose;
-        private readonly Dictionary<Cell, (Cell Target, SoilFace Soil)> workplaces = new();
+        private Dictionary<Cell, (Cell Target, SoilFace Soil)> workplaces = new();
         private int inTransit;
-        private readonly List<(Vector3 Position, int Mass)> dropped = new();
+        private List<(Vector3 Position, int Mass)> dropped = new();
         public IReadOnlyList<(Vector3 Position, int Mass)> Dropped => dropped;
         public int ExpansionCuts { get; private set; }
         // Adjacent footholds worn into a route. A partly cleared step is a
         // local notch, never permission to enter without checking clearance.
-        private readonly Dictionary<Cell, List<Cell>> tracks = new();
+        private Dictionary<Cell, List<Cell>> tracks = new();
         public void Trace(Cell here, Cell next)
         {
             if (!tracks.TryGetValue(here, out var choices)) tracks.Add(here, choices = new());

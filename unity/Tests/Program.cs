@@ -39,6 +39,7 @@ Check(control.Queen().Position == observed.Queen().Position && control.Energy ==
     control.DeliveredSugar == observed.DeliveredSugar, "Observer cannot change colony");
 Console.WriteLine("Section geometry and observer independence passed");
 if (Array.IndexOf(args, "colony") >= 0) Console.WriteLine(LiveColonyExperiments.Verify());
+if (Array.IndexOf(args, "experiment") >= 0) ExperimentTests.Run();
 
 var volume = new Superorganism.Domain.SoilVolume();
 foreach (int sign in new[] { -1, 1 })

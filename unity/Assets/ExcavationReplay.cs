@@ -134,6 +134,14 @@ public sealed class ExcavationReplay : MonoBehaviour
             StartCoroutine(Capture(args[capture + 1]));
             return;
         }
+        int captureExperiment = Array.IndexOf(args, "--capture-experiment");
+        if (captureExperiment >= 0 && captureExperiment + 1 < args.Length)
+        {
+            Application.runInBackground = true;
+            StartLive();
+            StartCoroutine(CaptureExperiment(args[captureExperiment + 1]));
+            return;
+        }
         int captureSection = Array.IndexOf(args, "--capture-section");
         if (captureSection >= 0 && captureSection + 1 < args.Length)
         {
@@ -195,6 +203,45 @@ public sealed class ExcavationReplay : MonoBehaviour
     }
 
 #if UNITY_STANDALONE_LINUX
+    private IEnumerator CaptureExperiment(string directory)
+    {
+        Directory.CreateDirectory(directory);
+        while (!SplashScreen.isFinished) yield return null;
+        live.SelectExperiment();
+        yield return SaveCapture(directory, "Selection");
+        foreach (var stage in new[] { Superorganism.Application.ExperimentStart.FirstGeneration,
+            Superorganism.Application.ExperimentStart.Excavation, Superorganism.Application.ExperimentStart.Small,
+            Superorganism.Application.ExperimentStart.Growing })
+        {
+            live.BeginExperiment(stage, 42);
+            while (live.Preparing) yield return null;
+            if (!live.Prepared) { Application.Quit(1); yield break; }
+            int start = live.Tick;
+            yield return SaveCapture(directory, stage.ToString());
+            live.StepOnce();
+            if (live.Tick != start + 1) { Application.Quit(1); yield break; }
+            live.AdvanceTo(start + 1200, _ => false);
+            double volume = live.Excavated;
+            live.FocusGalleries();
+            yield return SaveCapture(directory, stage + "-later");
+            live.RestoreStart();
+            if (live.Tick != start || live.Excavated != 0) { Application.Quit(1); yield break; }
+            yield return SaveCapture(directory, stage + "-reset");
+            live.AdvanceTo(start + 1200, _ => false);
+            if (live.Excavated != volume) { Application.Quit(1); yield break; }
+            if (stage == Superorganism.Application.ExperimentStart.Excavation)
+            {
+                var saved = ExperimentPreferences.Decode(ExperimentPreferences.Encode(live.Bookmark));
+                if (!saved.HasValue) { Application.Quit(1); yield break; }
+                live.Recreate(saved.Value);
+                while (live.Preparing) yield return null;
+                if (!live.Prepared || live.Tick != start) { Application.Quit(1); yield break; }
+            }
+            Debug.Log($"Verified {stage} at {start}, removed {volume:F2} cubic millimetres after 1200 ticks");
+        }
+        Application.Quit();
+    }
+
     private IEnumerator CaptureSection(string directory)
     {
         Directory.CreateDirectory(directory);

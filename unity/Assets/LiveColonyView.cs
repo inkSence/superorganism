@@ -38,7 +38,18 @@ internal sealed class LiveColonyView : IDisposable
     private float receivedAtEnergy;
     private readonly SurfaceEcologyView ecology;
     private readonly LiveNestMesh soil;
-    private readonly LiveColonySession colony = new();
+    private readonly ExcavationExperiment experiment = new();
+    private LiveColonySession colony => experiment.Session;
+    private static readonly string[] Starts = { "Gründung", "Erste Generation", "Nestbau", "Kleine Kolonie", "Wachsende Kolonie" };
+    private bool selecting;
+    private ExperimentBookmark? saved = ExperimentPreferences.Read();
+    private string bookmarkStatus = "";
+    private string seedText = "42";
+    private ExperimentStart selection;
+    private int surveyedRevision = -1, surveyedTick, chambers;
+    public bool Preparing => experiment.Preparing;
+    public bool Prepared => !Preparing && !experiment.Failed;
+    public double Excavated => experiment.Excavated;
     private readonly Dictionary<int, ReplayAnt> ants = new();
     private readonly Dictionary<int, Transform> brood = new();
     private readonly HashSet<int> visible = new();
@@ -60,7 +71,8 @@ internal sealed class LiveColonyView : IDisposable
     private int beanIndex = 1;
     private float rotation, tilt;
     private readonly Color sky;
-    public float PanelHeight => watchingBean ? 292 : watchingGalleries || watchingRoots || watchingBrood || watchingAphids || watchingQueen ? 266 : 240;
+    public float PanelHeight => ControlsHeight + (selecting ? 176 : 61);
+    private int ControlsHeight => watchingBean ? 292 : watchingGalleries || watchingRoots || watchingBrood || watchingAphids || watchingQueen ? 266 : 240;
     public const float PanelWidth = 504;
 
     public LiveColonyView(Transform parent, Camera camera, Vector3 origin,
@@ -90,14 +102,23 @@ internal sealed class LiveColonyView : IDisposable
         };
         ecology = new SurfaceEcologyView(root, origin, joints, soilMaterial, sectionMaterial);
         soil = new LiveNestMesh(root, sectionMaterial);
-        Reset(42);
+        ShowStart();
     }
 
     public void Update(float delta)
     {
         section.Aspect = camera.aspect;
+        if (Preparing)
+        {
+            // Keep the current view intact and spend a bounded slice of each frame on warm-up.
+            var until = Time.realtimeSinceStartupAsDouble + .012;
+            do experiment.Advance(32);
+            while (Preparing && Time.realtimeSinceStartupAsDouble < until);
+            if (Prepared) ShowStart();
+            return;
+        }
         var keys = Keyboard.current;
-        if (keys != null && !watchingBean)
+        if (keys != null && !watchingBean && !selecting)
         {
             if (keys.mKey.wasPressedThisFrame) ToggleMap();
             int Axis(bool positive, bool negative) => (positive ? 1 : 0) - (negative ? 1 : 0);
@@ -221,7 +242,44 @@ internal sealed class LiveColonyView : IDisposable
 
     public void Reset(int seed)
     {
-        colony.Reset(seed);
+        BeginExperiment(ExperimentStart.Founding, seed);
+    }
+
+    public void BeginExperiment(ExperimentStart stage, int seed)
+    {
+        running = selecting = false;
+        experiment.Prepare(stage, seed);
+        if (Prepared) ShowStart();
+    }
+
+    public void SelectExperiment()
+    {
+        selecting = true;
+        running = false;
+        seedText = colony.Seed.ToString();
+        selection = experiment.Start;
+        bookmarkStatus = "";
+    }
+
+    public ExperimentBookmark Bookmark => experiment.Bookmark;
+
+    public void Recreate(ExperimentBookmark bookmark)
+    {
+        running = selecting = false;
+        experiment.Recreate(bookmark);
+        if (Prepared) ShowStart();
+    }
+
+    public void RestoreStart()
+    {
+        experiment.Restore();
+        ShowStart();
+    }
+
+    private void ShowStart()
+    {
+        selecting = false;
+        surveyedRevision = -1;
         map.Invalidate();
         section.Reset();
         pauseOnRoot = pauseOnLeaf = pauseOnHaul = pauseOnSharing = pauseOnHoneydew = pauseOnSugar = pauseOnNectar = pauseOnDescent = false;
@@ -233,7 +291,8 @@ internal sealed class LiveColonyView : IDisposable
         ants.Clear();
         foreach (var young in brood.Values) UnityEngine.Object.Destroy(young.gameObject);
         brood.Clear();
-        FocusNest();
+        if (experiment.Start == ExperimentStart.Founding) FocusNest();
+        else FocusGalleries();
         Present();
     }
 
@@ -907,12 +966,81 @@ internal sealed class LiveColonyView : IDisposable
             GUI.Label(new Rect(left + 15, top + 36, 305, 19),
                 $"{colony.TrailChoices} Richtungswahlen nach Duft");
         }
-        GUI.Box(new Rect(8, 8, 488, PanelHeight - 8), $"Kolonie live · Tick {colony.Tick} · Saatwert {colony.Seed}");
+        DrawExperiment();
+        bool enabled = GUI.enabled;
+        GUI.enabled = enabled && !Preparing && !selecting;
+        DrawColony(returnToReplay);
+        GUI.enabled = enabled;
+    }
+
+    private void DrawExperiment()
+    {
+        int y = ControlsHeight;
+        GUI.Box(new Rect(8, y, 488, PanelHeight - y), GUIContent.none);
+        y += 5;
+        if (Preparing || experiment.Failed)
+        {
+            string label = Preparing ? $"Vorlauf · {Starts[(int)experiment.Target]} · Tick {experiment.PreparedTicks}" :
+                "Start weicht ab oder Ziel nicht erreicht";
+            GUI.Label(new Rect(16, y, 340, 23), label);
+            if (Button(370, y, 118, Preparing ? "Abbrechen" : "OK")) experiment.Cancel();
+            GUI.Label(new Rect(16, y + 24, 470, 22), "Bisheriger Lauf bleibt bis zum erfolgreichen Start erhalten.");
+            return;
+        }
+        if (selecting)
+        {
+            GUI.Label(new Rect(16, y, 234, 23), "Ausgangszustand · Saatwert");
+            seedText = GUI.TextField(new Rect(242, y, 111, 23), seedText, 11);
+            if (Button(362, y, 126, "Abbrechen")) selecting = false;
+            selection = (ExperimentStart)GUI.SelectionGrid(new Rect(16, y + 28, 472, 76),
+                (int)selection, Starts, 3);
+            string hint = selection switch
+            {
+                ExperimentStart.Founding => "Eine Königin auf Nestsuche",
+                ExperimentStart.FirstGeneration => "Vier arbeitsfähige Arbeiterinnen",
+                ExperimentStart.Excavation => "Erster Vorstoß vor dem ersten Abtrag",
+                ExperimentStart.Small => "20 Arbeiterinnen",
+                _ => "50 Arbeiterinnen"
+            };
+            bool valid = int.TryParse(seedText, out int seed);
+            GUI.Label(new Rect(16, y + 106, 325, 22), valid ? hint : "Ganze Zahl als Saatwert eingeben");
+            if (valid && Button(348, y + 106, 140, "Vorbereiten")) BeginExperiment(selection, seed);
+            if (Button(16, y + 138, 197, bookmarkStatus.Length == 0 ? "Aktuellen Start merken" : bookmarkStatus))
+            {
+                if (ExperimentPreferences.Save(Bookmark))
+                {
+                    saved = Bookmark;
+                    bookmarkStatus = "Start gemerkt";
+                }
+                else bookmarkStatus = "Speichern fehlgeschlagen";
+            }
+            if (saved is { } mark && Button(218, y + 138, 270, $"Laden · {Starts[(int)mark.Start]} · {mark.Seed}"))
+                Recreate(mark);
+            return;
+        }
+        if (Button(16, y, 212, $"Experiment · {Starts[(int)experiment.Start]}"))
+            SelectExperiment();
+        GUI.Label(new Rect(237, y, 91, 23), $"+{experiment.Elapsed} Ticks");
+        if (Button(328, y, 160, "Zum Ausgangszustand")) RestoreStart();
+        if (Event.current.type != EventType.Repaint) return;
+        if (surveyedRevision != colony.SoilRevision && (surveyedRevision < 0 || !running || colony.Tick - surveyedTick >= 120))
+        {
+            chambers = ChamberSurvey.Count(colony);
+            surveyedRevision = colony.SoilRevision;
+            surveyedTick = colony.Tick;
+        }
+        GUI.Label(new Rect(16, y + 26, 472, 23),
+            $"Grabend {colony.DiggingWorkers}  ·  Abtrag {experiment.Excavated:F1} mm³  ·  Nest {experiment.NestVolume:F1} mm³  ·  Seitenkammern ≈ {chambers}");
+    }
+
+    private void DrawColony(Action returnToReplay)
+    {
+        GUI.Box(new Rect(8, 8, 488, ControlsHeight - 8), $"Kolonie live · Tick {colony.Tick} · Saatwert {colony.Seed}");
         if (Button(16, 33, 75, running ? "Pause" : "Start")) running = !running;
         if (Button(95, 33, 83, "Einzeltick")) StepOnce();
         if (Button(182, 33, 58, speed + "×")) speed = speed >= 32 ? 1 : speed * (speed < 4 ? 4 : 2);
-        if (Button(244, 33, 72, "Neustart")) Reset(colony.Seed);
-        if (Button(320, 33, 68, "Seed +1")) Reset(colony.Seed + 1);
+        if (Button(244, 33, 72, "Neustart")) BeginExperiment(experiment.Start, colony.Seed);
+        if (Button(320, 33, 68, "Seed +1")) BeginExperiment(experiment.Start, unchecked(colony.Seed + 1));
         if (Button(392, 33, 96, "Grabaufnahme")) returnToReplay();
 
         if (Button(16, 60, 75, "Königin")) FocusQueen();

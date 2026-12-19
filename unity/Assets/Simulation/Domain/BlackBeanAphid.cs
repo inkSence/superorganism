@@ -6,6 +6,8 @@ namespace Superorganism.Domain
     // Wingless summer generation. Positions are relative to the host's root.
     internal sealed class BlackBeanAphid
     {
+        internal BlackBeanAphid Copy() => (BlackBeanAphid)MemberwiseClone();
+
         public int Id { get; }
         public int Site { get; }
         // Equivalent days under temperate conditions, so a change of regime

@@ -8,7 +8,14 @@ namespace Superorganism.Domain
     // existing branch junctions fixed relative to the root collar.
     internal sealed class BeanRootSystem
     {
-        private readonly List<Axis> axes = new();
+        internal BeanRootSystem Copy()
+        {
+            var copy = (BeanRootSystem)MemberwiseClone();
+            copy.axes = axes.ConvertAll(axis => axis.Copy());
+            return copy;
+        }
+
+        private List<Axis> axes = new();
         private readonly float potential;
         public float Depth { get; private set; }
         public float AbsorbingLength { get; private set; }
@@ -77,6 +84,7 @@ namespace Superorganism.Domain
 
         internal sealed class Axis
         {
+            internal Axis Copy() => (Axis)MemberwiseClone();
             public int Parent { get; }
             public int Order { get; }
             public float Insertion { get; }

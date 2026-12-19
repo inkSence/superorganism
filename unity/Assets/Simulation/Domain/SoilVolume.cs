@@ -7,7 +7,9 @@ namespace Superorganism.Domain
     // One bit per cubic sample. Keep the founding shaft inside one word.
     internal sealed class SoilVolume
     {
-        private readonly Dictionary<(int x, int row, int block), uint> openings = new();
+        internal SoilVolume Copy() => new() { openings = new(openings) };
+
+        private Dictionary<(int x, int row, int block), uint> openings = new();
 
         public bool Contains(Cell cell, int count = 1)
         {

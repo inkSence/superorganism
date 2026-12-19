@@ -5,7 +5,14 @@ namespace Superorganism.Domain
 {
     internal sealed class SurfaceHabitat
     {
-        private readonly SurfacePatch[] patches;
+        internal SurfaceHabitat Copy()
+        {
+            var copy = (SurfaceHabitat)MemberwiseClone();
+            copy.patches = Array.ConvertAll(patches, patch => patch.Copy());
+            return copy;
+        }
+
+        private SurfacePatch[] patches;
 
         public SurfaceHabitat(int seed = 42)
         {

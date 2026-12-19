@@ -7,6 +7,15 @@ namespace Superorganism.Domain
 
     internal sealed class Brood
     {
+        internal Brood Copy()
+        {
+            var copy = (Brood)MemberwiseClone();
+            copy.passage = (FoundingNest.Cell[])passage?.Clone();
+            return copy;
+        }
+
+        internal void Reconnect(Func<ColonyAnt, ColonyAnt> ant) => carrier = ant(carrier);
+
         public int Id { get; }
         private Vector3 position;
         private ColonyAnt carrier;

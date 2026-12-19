@@ -8,7 +8,15 @@ namespace Superorganism.Domain
     // Follow open passages, pause away from the busiest traffic, then retrace the walk.
     internal sealed class ChamberVisit
     {
-        private readonly Stack<Cell> path = new();
+        internal ChamberVisit Copy(Func<Brood, Brood> young)
+        {
+            var copy = (ChamberVisit)MemberwiseClone();
+            copy.path = new(new Stack<Cell>(path));
+            copy.cocoon = young(cocoon);
+            return copy;
+        }
+
+        private Stack<Cell> path = new();
         private int choice, remaining, until;
         private bool returning;
         private Brood cocoon;

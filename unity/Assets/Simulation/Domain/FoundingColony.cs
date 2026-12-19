@@ -8,26 +8,68 @@ namespace Superorganism.Domain
 
     internal sealed class FoundingColony
     {
-        private readonly Random random, heatExposure, plantChoices;
+        // Preserve shared identities (including a departing visitor's last brood)
+        // while isolating all mutable state from subsequent experimental runs.
+        internal FoundingColony Fork()
+        {
+            var copy = (FoundingColony)MemberwiseClone();
+            copy.random = random.Copy();
+            copy.heatExposure = heatExposure.Copy();
+            copy.plantChoices = plantChoices.Copy();
+            copy.search = search.Copy();
+            copy.Trail = Trail.Copy();
+            copy.Habitat = Habitat.Copy();
+            var ants = new Dictionary<ColonyAnt, ColonyAnt>();
+            var young = new Dictionary<Brood, Brood>();
+            var faces = new Dictionary<SoilFace, SoilFace>();
+            copy.brood = new();
+            copy.Nest = Nest.Copy(copy.Habitat, copy.brood, faces);
+            copy.Queen = Ant(Queen);
+            copy.workers = workers.ConvertAll(Ant);
+            foreach (var item in brood) copy.brood.Add(Young(item));
+            return copy;
+
+            ColonyAnt Ant(ColonyAnt original)
+            {
+                if (original == null) return null;
+                if (ants.TryGetValue(original, out var known)) return known;
+                var ant = original.Copy();
+                ants.Add(original, ant);
+                ant.Reconnect(Ant, Young, faces);
+                return ant;
+            }
+
+            Brood Young(Brood original)
+            {
+                if (original == null) return null;
+                if (young.TryGetValue(original, out var known)) return known;
+                var child = original.Copy();
+                young.Add(original, child);
+                child.Reconnect(Ant);
+                return child;
+            }
+        }
+
+        private ColonyRandom random, heatExposure, plantChoices;
         public int HeatDeaths { get; private set; }
-        private readonly List<Brood> brood = new();
-        private readonly List<ColonyAnt> workers = new();
+        private List<Brood> brood = new();
+        private List<ColonyAnt> workers = new();
         private int nextId = 2, nextEgg, nextQueenFeeding, carrier, opener;
         private bool chamberClosed;
         private int watchedLarva, waitForNurse;
-        private readonly FoundingSiteSearch search = new();
+        private FoundingSiteSearch search = new();
         public int SitesProbed => search.Samples;
         private double fat = 6.6, muscle = 2.25, protein = 0.62;
         private double hydration = 0.82;
-        public ColonyAnt Queen { get; } = new(1, new Vector3(-0.88f, FoundingNest.Ground, 0), 1.65f, .62);
-        public FoundingNest Nest { get; }
-        public ForagingTrail Trail { get; } = new();
+        public ColonyAnt Queen { get; private set; } = new(1, new Vector3(-0.88f, FoundingNest.Ground, 0), 1.65f, .62);
+        public FoundingNest Nest { get; private set; }
+        public ForagingTrail Trail { get; private set; } = new();
         public bool AphidPredation { get; set; }
         public int Captures { get; private set; }
         public int TrailChoices { get; private set; }
         public int SugarReturns { get; private set; }
         public int MarkedReturns { get; private set; }
-        public SurfaceHabitat Habitat { get; }
+        public SurfaceHabitat Habitat { get; private set; }
         public IReadOnlyList<Brood> Brood => brood;
         public IReadOnlyList<ColonyAnt> Workers => workers;
         public int Tick { get; private set; }
@@ -57,9 +99,9 @@ namespace Superorganism.Domain
 
         public FoundingColony(int seed)
         {
-            random = new Random(seed);
-            heatExposure = new Random(seed ^ 0x513AB);
-            plantChoices = new Random(seed ^ 0xB3A7);
+            random = new ColonyRandom(seed);
+            heatExposure = new ColonyRandom(seed ^ 0x513AB);
+            plantChoices = new ColonyRandom(seed ^ 0xB3A7);
             Habitat = new SurfaceHabitat(seed);
             Habitat.AdvanceDay(0.35);
             Nest = new FoundingNest(Habitat, brood);

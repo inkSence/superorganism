@@ -7,7 +7,9 @@ namespace Superorganism.Domain
     // An ordered set of exposed samples, not a tile that must be removed as a unit.
     internal sealed class SoilFace
     {
-        private readonly Queue<Cell> front = new();
+        internal SoilFace Copy(NestSoil ground) => new(ground) { front = new(front) };
+
+        private Queue<Cell> front = new();
         public Cell? FirstRoot
         {
             get
