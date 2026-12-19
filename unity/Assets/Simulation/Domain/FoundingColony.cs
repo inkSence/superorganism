@@ -565,7 +565,7 @@ namespace Superorganism.Domain
             }
 
             // Keep nectar and honeydew separate. Turn around above the last row.
-            if (worker.Sugary && mouth >= BroadBean.ColonyTop)
+            if (worker.Food == SurfaceFood.Honeydew && worker.Sugary && mouth >= BroadBean.ColonyTop)
             {
                 worker.FinishHoneydewVisit();
                 return;
@@ -580,8 +580,8 @@ namespace Superorganism.Domain
                         worker.LeaveSource(0);
                         return;
                     }
-            if (!AtSource(worker, foot, BroadBean.Node - reach, 0)) return;
-            worker.LeaveSource(patch.Plant.DrinkNectar(worker.FoodSite, capacity));
+            AtSource(worker, foot, BroadBean.Node - reach, 0);
+            worker.DrinkAt(patch.Plant);
         }
 
         private bool AtSource(ColonyAnt worker, Vector3 foot, float height, int aphidId)

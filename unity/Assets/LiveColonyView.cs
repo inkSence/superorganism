@@ -114,7 +114,7 @@ internal sealed class LiveColonyView : IDisposable
             {
                 var ant = colony.Worker(i);
                 bool nectar = ant.Action == AntAction.Collect && ant.SupportNormal.HasValue &&
-                    ant.Food == SurfaceFood.Nectar && ant.ActionTicks == 8;
+                    ant.Food == SurfaceFood.Nectar && ant.ActionTicks == 5;
                 bool milking = ant.AttendedId > 0 && ant.ActionTicks == 4;
                 if (ant.CropFraction <= 0 || !(pauseOnNectar && nectar || pauseOnHoneydew && milking)) continue;
                 pauseOnNectar = pauseOnHoneydew = running = false;
@@ -513,7 +513,7 @@ internal sealed class LiveColonyView : IDisposable
         }
         GUI.Box(new Rect(8, 8, 488, PanelHeight - 8), $"Kolonie live · Tick {colony.Tick} · Saatwert {colony.Seed}");
         if (Button(16, 33, 75, running ? "Pause" : "Start")) running = !running;
-        if (Button(95, 33, 83, "Einzeltick")) { running = false; StepToEvent(); Present(); }
+        if (Button(95, 33, 83, "Einzeltick")) StepOnce();
         if (Button(182, 33, 58, speed + "×")) speed = speed >= 32 ? 1 : speed * (speed < 4 ? 4 : 2);
         if (Button(244, 33, 72, "Neustart")) Reset(colony.Seed);
         if (Button(320, 33, 68, "Seed +1")) Reset(colony.Seed + 1);
@@ -694,6 +694,13 @@ internal sealed class LiveColonyView : IDisposable
         pauseOnSugar = false;
         Present();
         return stopped;
+    }
+
+    public void StepOnce()
+    {
+        running = false;
+        StepToEvent();
+        Present();
     }
 
     public bool CaptureNextPlantVisit(int limit, bool nectar)

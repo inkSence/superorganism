@@ -2,6 +2,18 @@
 
 ## Versuch · Unity 6 und URP
 
+### Nektar schluckweise aufnehmen · achtzehnter Prüfdurchgang
+
+- Tropfen und Kropf ändern sich pro Schluck. Die benachbarte Blattspreite
+  verdeckt den Kopf nicht mehr. Die Aufnahmen `nectar` und `nectar-end`
+  zeigen dieselbe Sammlerin bei 25 und rund 61 Prozent Kropffüllung.
+- .NET bis Tick 36.000 bei 17/42/73. 335/327/196 Besuche mit Restladung,
+  davon 22/19/15 mit vier Zunahmen. Kleine Tropfen reichen oft nur für
+  einen Teil der möglichen Menge. 79/77/52 geschlüpfte Arbeiterinnen.
+- .NET und Linux `--verify-colony` bestanden, 32 Aufnahmen. Linux
+  `--verify-niches` mit 425 gestützten Kokons in zwölf Kolonien bis
+  Tick 60.000. Nächste Prüfung betrifft Kropffüllung und Rekrutierung.
+
 ### Nektar an beiden Nebenblättern · siebzehnter Prüfdurchgang
 
 - Zwei einzeln trinkbare Drüsen teilen das Angebot. Der Stopp bei Nektar

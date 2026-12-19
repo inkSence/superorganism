@@ -58,10 +58,11 @@ die auf derselben Tour schon getrunken hat. Unten links siehst du die
 Nummern der beiden Tiere und die Kropffüllung. Drücke viermal
 **Einzeltick**, um die nächste Aufnahme zu verfolgen. Die Aufnahme
 `honeydew.png` zeigt den Moment vor dem Nachtrinken.
-**Blattläuse → Stopp bei Nektar** hält bei der nächsten erfolgreichen
-Aufnahme am Nebenblatt. Beide dunklen Drüsen können getrennt
-orangefarbene Tropfen tragen. Mit **Einzeltick** kannst du den Abstieg
-verfolgen. Die Aufnahme `nectar.png` zeigt den gefüllten Kropf.
+**Blattläuse → Stopp bei Nektar** hält nach dem ersten Schluck am
+Nebenblatt. Beide dunklen Drüsen können getrennt orangefarbene Tropfen
+tragen. Drücke dreimal **Einzeltick**, um zu beobachten, wie der Tropfen
+schrumpft und der Kropf sich füllt. Bei kleinen Tropfen bleibt die
+Sammlerin teilgefüllt. Vergleiche `nectar.png` und `nectar-end.png`.
 [Maßstab und Biologie](../docs/BIOLOGY.md#ackerbohne-und-schwarze-bohnenlaus-in-unity)
 
 Für den Vergleich **Läuse als Beute** einschalten und **Neustart**

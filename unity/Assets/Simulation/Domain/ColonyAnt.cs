@@ -136,7 +136,22 @@ namespace Superorganism.Domain
             if (AttendedId != aphidId) ActionTicks = 0;
             AttendedId = aphidId;
             Act(AntAction.Collect);
-            return ActionTicks >= 8;
+            return ActionTicks >= ContactTicks + Sips;
+        }
+
+        public void DrinkAt(BroadBean plant)
+        {
+            if (Descending || FoodPatch != plant.Id || Food != SurfaceFood.Nectar ||
+                !SupportNormal.HasValue || AttendedId != 0 || Action != AntAction.Collect ||
+                ActionTicks <= ContactTicks || lastSip == Age) return;
+            lastSip = Age;
+            double limit = Math.Min(AvailableFor(Food), Capacity / Sips);
+            Receive(Food, plant.DrinkNectar(FoodSite, limit));
+            if (ActionTicks < ContactTicks + Sips) return;
+            if (Load > 0) Memory = FoodPatch;
+            else AvoidEmptyPatch(FoodPatch);
+            Sip(.46);
+            Descending = true;
         }
 
         public float PreyLength { get; private set; }

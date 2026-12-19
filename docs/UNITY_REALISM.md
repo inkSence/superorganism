@@ -29,7 +29,11 @@ und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 Weg wie links früher zu einer leeren Stelle. Nun erreicht jede Seite eine
 eigene Drüse. Besetzte Trinkplätze lösen ein Umkehren aus. Die Zahl der
 Quellen verdoppelt sich, das Zuckerangebot pro Pflanze bleibt gleich.
-**Blattläuse → Stopp bei Nektar** zeigt die Sammlerin nach dem Trinken.
+**Blattläuse → Stopp bei Nektar** zeigt die Sammlerin nach dem ersten
+Schluck. In drei Einzelschritten lässt sich die restliche Aufnahme anhand
+von Tropfengröße und Kropffüllung verfolgen. Die Blattspreiten dieses
+Knotens wachsen in der Darstellung weiter hinten, damit die Mundwerkzeuge
+am Nachbarstängel frei sichtbar bleiben.
 Orange kennzeichnet Nektar, Hellblau Honigtau von Läusen.
 
 **Auflage der Brut.** Die Gründerin nutzt zwei Tiefen der Kammer. Der

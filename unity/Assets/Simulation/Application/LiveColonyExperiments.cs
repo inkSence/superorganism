@@ -174,9 +174,9 @@ namespace Superorganism.Application
                             worker.Load > 0 && worker.SupportNormal.HasValue)
                         {
                             int side = worker.SupportNormal.Value.X < 0 ? 0 : 1;
-                            Require(worker.ActionTicks == 8 && Math.Abs(worker.Position.Y + .164f * worker.Size -
+                            Require(worker.ActionTicks >= 5 && worker.ActionTicks <= 8 && Math.Abs(worker.Position.Y + .164f * worker.Size -
                                 SurfaceExperiment.Nectary(side).Y) < .004f, "Nectar only after contact at the node");
-                            nectarPickups[side]++;
+                            if (worker.ActionTicks == 8) nectarPickups[side]++;
                         }
                         if (worker.AttendedId > 0)
                         {
@@ -650,6 +650,21 @@ namespace Superorganism.Application
                 clean.DrinkNectar(1, 1) == budget / 2 && clean.DrinkNectar(1, 1) == 0 &&
                 clean.NectarAt(0) == budget / 2 && clean.NectarAt(1) == 0 && clean.Nectar == budget / 2,
                 "Independent stipules with one secretion budget");
+            var drinker = new ColonyAnt(55, System.Numerics.Vector3.Zero, 1);
+            drinker.Visit(clean.Id, SurfaceFood.Nectar, 0);
+            drinker.Cling(BroadBean.Flank(0));
+            for (int step = 0; step <= 8; step++)
+            {
+                drinker.Metabolize();
+                drinker.Attend(0);
+                drinker.DrinkAt(host);
+                drinker.DrinkAt(clean);
+                drinker.DrinkAt(clean);
+                double expected = Math.Min(budget / 2, Math.Max(0, step - 4) * drinker.Capacity / 4);
+                Require(Math.Abs(drinker.Load - expected) < 1e-10 && drinker.Descending == (step == 8) &&
+                    Math.Abs(clean.Nectar + drinker.Load - budget / 2) < 1e-10,
+                    "One sip per tick on the visited bean, remaining nectar stays at the gland");
+            }
             var aphid = host.Resident(0);
             double available = aphid.Honeydew, total = host.Honeydew, nectar = host.Nectar;
             Require(available > 0 && aphid.Drink(-1) == 0 && aphid.Drink(double.NaN) == 0 &&

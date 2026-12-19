@@ -184,6 +184,8 @@ internal sealed class SurfaceAnatomy
             float size = i == 0 ? .78f : i == 1 ? 1 : Mathf.Clamp01((height-node-.61f*(i-2))*.29f) * (1.24f-.123f*i);
             if (size < .13f) continue;
             var axis = new Vector3(side, .26f + .12f*i, -.31f + 1.15f*(float)random.NextDouble()).normalized;
+            // Keep the paired blades behind the neighbouring stem at the feeding node.
+            if (i == 1) axis = new Vector3(side, .53f, .68f).normalized;
             var joint = start + axis * ((.84f+.42f*(float)random.NextDouble())*size);
             if (i != 1)
                 Leaf(start, new Vector3(side*.62f,1,-.38f),.61f*size,.19f*size,stem,side*.73f);
@@ -194,6 +196,7 @@ internal sealed class SurfaceAnatomy
                 Rod(joint,tip,.037f*size,.026f*size,stem);
                 float rise = .21f + .13f*i + (float)random.NextDouble()*.42f - (1-vigour)*.49f;
                 var dir = new Vector3(side * (s < 0 ? 1.21f : .37f),rise,s*.74f);
+                if (i == 1 && s < 0) dir.z = -.12f;
                 if (i == 0) dir.y = Mathf.Max(-.12f, dir.y - .22f);
                 float curl = .63f+.34f*(float)random.NextDouble();
                 var pigment = Color.Lerp(green,stem,i*i*.019f) * (.81f+.081f*i);

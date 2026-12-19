@@ -256,7 +256,11 @@ public sealed class ExcavationReplay : MonoBehaviour
         if (live.CaptureNextPlantVisit(14000, false))
             yield return SaveCapture(directory, "honeydew");
         if (live.CaptureNextPlantVisit(16000, true))
+        {
             yield return SaveCapture(directory, "nectar");
+            for (int tick = 0; tick < 3; tick++) live.StepOnce();
+            yield return SaveCapture(directory, "nectar-end");
+        }
         if (live.CaptureNextExchange(18000))
         {
             yield return SaveCapture(directory, "exchange");

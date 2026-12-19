@@ -167,8 +167,8 @@ zu einem schmalen Streifen zusammen. Heimkehrende Zuckerträgerinnen
 verstärken lokal eine vergängliche Spur. Am Ausgang kann der Unterschied
 zwischen beiden Seiten die Richtung beeinflussen. Erinnerung hat Vorrang,
 ein erfolgloser Besuch hemmt die sofortige Rückkehr. Die grüne Anzeige
-ist eine Messansicht. Die Wölbung des Hinterleibs und der sichtbare
-Zuckertropfen auf dem Rückweg veranschaulichen dieselbe Ladung.
+ist eine Messansicht. Die Wölbung des Hinterleibs folgt der Kropffüllung.
+Der Mundtropfen ist nur bei Aufnahme oder Übergabe sichtbar.
 Die [Kokons](https://commons.wikimedia.org/wiki/File:Coccons_of_Black_Garden_Ant_Lasius_Niger_9925.jpg)
 dienen als Formreferenz. Brutgrößen und Farben sind angenähert.
 
@@ -309,6 +309,15 @@ Paar. Ein voller Tropfen misst im Bild rund 1,07 mm, als Kugel etwa
 0,64 µl. Der Durchmesser ist eine Größenordnung für die Darstellung.
 Die beiden Drüsen teilen sich den bisherigen pflanzlichen Nachschub
 hälftig. Jede kann unabhängig geleert werden.
+
+[Detrain und Prieur (2014)](https://pubmed.ncbi.nlm.nih.gov/24667145/)
+beobachteten bei *Lasius niger* eine Konzentrationsabhängigkeit von
+Annahme, Trinkdauer und Aufnahmerate. Im Spiel prüft die Sammlerin
+zunächst den Kontakt zur Drüse. Danach nimmt sie in vier Schritten
+jeweils höchstens ein Viertel ihrer Kropfkapazität auf. Sinkt die Menge
+auf null, bleibt der Kropf beim weiteren Prüfen unverändert. Die Zeit
+ist gerafft. Die Zuckerkonzentration wird noch nicht simuliert.
+Honigtau bleibt eine einzelne Portion pro erfolgreichem Besuch einer Laus.
 
 **Spielannahmen.** Wachstums- und Sekretionsraten, Haltbarkeit, zehn
 mögliche Saugstellen, ein aktives Nebenblattpaar und die zwei
