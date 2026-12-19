@@ -7,6 +7,7 @@ internal sealed class ReplayAnt
     public GameObject Root { get; }
     private readonly Transform head;
     private static readonly Vector3 JawGrip = new(0, -.023f, .082f);
+    public Vector3 Mouth => head.TransformPoint(JawGrip);
 
     public void HoldCocoon(Transform cocoon, float length)
     {
@@ -75,7 +76,8 @@ internal sealed class ReplayAnt
 
     public void Present(ExcavationReplay.Worker state, ExcavationReplay.Worker next,
         float fraction, Vector3 position, float supportDistance, float foodLoad = 0, Material foodMaterial = null,
-        float soilUnit = 1f, Mesh prey = null, float preyLength = 0, bool fragment = false)
+        float soilUnit = 1f, Mesh prey = null, float preyLength = 0, bool fragment = false,
+        Vector3? exchangePoint = null)
     {
         var body = Root.transform;
         var rotation = Quaternion.Slerp(Orientation(state), Orientation(next), fraction);
@@ -101,7 +103,20 @@ internal sealed class ReplayAnt
             "haul" => carried * 4,
             _ => 0
         };
+        head.localPosition = new Vector3(0, 0, queen ? .102f : .098f);
         head.localRotation = Quaternion.Euler(pitch + 9, 0, 0);
+        if (exchangePoint.HasValue)
+        {
+            // Raise the jaws together during the approach, keeping the feet planted.
+            Vector3 target = body.InverseTransformPoint(exchangePoint.Value);
+            Vector3 grip = Vector3.Scale(JawGrip, head.localScale);
+            float elevation = Mathf.Asin(Mathf.Clamp(target.y / grip.magnitude, -.85f, .85f));
+            float angle = Mathf.Atan2(grip.y, grip.z) - elevation;
+            Quaternion aligned = Quaternion.Euler(angle * Mathf.Rad2Deg, 0, 0);
+            float blend = Mathf.SmoothStep(0, 1, progress * 4);
+            head.localRotation = Quaternion.Slerp(head.localRotation, aligned, blend);
+            head.localPosition = Vector3.Lerp(head.localPosition, target - aligned * grip, blend);
+        }
         for (int side = 0; side < 2; side++)
         {
             float sign = side == 0 ? -1 : 1;

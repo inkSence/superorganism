@@ -164,6 +164,10 @@ Die Grenze von 46 % unter Arbeiterinnen gilt hier nicht. Bei Unterbrechung
 bleibt alles bereits Übertragene im Kropf der Königin und unterliegt
 ihrem gewöhnlichen Stoffwechsel. Dauer, Ration und Ausschluss der
 gleichzeitigen Eiablage sind Modellregeln, keine Messwerte für Königinnen.
+Die bei Arbeiterinnen beschriebenen geöffneten Mandibeln und der direkte
+Mundkontakt dienen als Vorlage. Wie hoch die Partnerinnen dazu den Kopf
+heben, ergibt sich aus der Geometrie unserer beiden Modelle. Die Höhe
+ist keine beobachtete Körperhaltung einer *L. niger*-Königin.
 
 Eine gesättigte Königin veranlasst die Trägerin, mit Restladung einen
 Ruheplatz zu suchen. Sie folgt begehbaren Gängen, berücksichtigt dort

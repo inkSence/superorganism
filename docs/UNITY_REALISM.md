@@ -33,6 +33,16 @@ währenddessen weiterhin Zucker. Prozentpunkte sind wegen der verschiedenen
 Kropfgrößen keine direkt vergleichbaren Stoffmengen. Der Mundkontakt
 blockiert die Brutpflege und die Eiablage für seine Dauer.
 
+Die Gründungskammer enthält mehrere Tiefen. Bei Startwert 42 liegt eine
+Larve beim ersten Schluck rund 2,2 mm vor dem Kontaktpunkt. Die Geberin
+und die größere Königin heben die Köpfe in den vier vorbereitenden
+Schritten. Der Adapter richtet ihre Mundwerkzeuge auf einen Punkt nahe
+der Kopfhöhe der Königin aus. Die Füße und die Brut bleiben stehen.
+Der Tropfen erscheint mit dem ersten Schluck. Die Aufnahme
+`queen-fed` vergleicht beide Mundpositionen am animierten Modell.
+Der Test prüft diesen einen Kontakt. Er schließt Verdeckungen durch
+weitere Tiere in einer vollen Kammer nicht aus.
+
 **Kletterseite und Nektar.** Auf der rechten Seite führte der gleiche
 Weg wie links früher zu einer leeren Stelle. Nun erreicht jede Seite eine
 eigene Drüse. Besetzte Trinkplätze lösen ein Umkehren aus. Die Zahl der

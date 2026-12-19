@@ -351,8 +351,21 @@ internal sealed class LiveColonyView : IDisposable
 
         PresentSpoil();
         visible.Clear();
-        if (colony.QueenAlive) DrawAnt(colony.Queen());
-        for (int i = 0; i < colony.WorkerCount; i++) DrawAnt(colony.Worker(i));
+        int donor = colony.QueenDonorId;
+        Vector3? contact = null;
+        if (colony.QueenAlive)
+        {
+            var queen = colony.Queen();
+            if (donor != 0)
+                contact = root.position + Convert(queen.Position) +
+                    (.164f * Convert(queen.Heading) + .09f * Vector3.up) * queen.Size;
+            DrawAnt(queen, contact);
+        }
+        for (int i = 0; i < colony.WorkerCount; i++)
+        {
+            var worker = colony.Worker(i);
+            DrawAnt(worker, worker.Id == donor ? contact : null);
+        }
         expired.Clear();
         foreach (var item in ants)
             if (!visible.Contains(item.Key)) expired.Add(item.Key);
@@ -430,7 +443,7 @@ internal sealed class LiveColonyView : IDisposable
             bottom + height * 0.38f, (row - 1) * 0.037f);
     }
 
-    private void DrawAnt(LiveColonySession.AntView ant)
+    private void DrawAnt(LiveColonySession.AntView ant, Vector3? exchangePoint)
     {
         visible.Add(ant.Id);
         Material body = ant.Id == 1 ? queenShell :
@@ -487,11 +500,12 @@ internal sealed class LiveColonyView : IDisposable
         model.ShowCrop(ant.CropFraction);
         // A single meniscus at mouth contact. In transit the crop holds the liquid.
         float external = !liquid ? (float)ant.Load : (ant.Action == AntAction.Collect && ant.AttendedId == 0) ||
-            ant.Action == AntAction.Donate || ant.RecipientId != 0 ? Mathf.Min(.028f, (float)ant.Load) : 0;
+            ant.RecipientId != 0 && ant.ActionTicks >= 5 ? Mathf.Min(.028f, (float)ant.Load) : 0;
         Material cargo = ant.Soil ? soilLoad : ant.PreyLength > 0 ? ecology.Anatomy : foodMaterials[(int)ant.Food];
         model.Present(pose, pose, 0, position, 0.075f * ant.Size, external, cargo, 140f,
             ant.PreyLength > 0 ? ecology.AphidMesh : null, ant.PreyLength,
-            fragment: ant.Food == SurfaceFood.Insect && !ant.Soil && ant.PreyLength == 0 && ant.Load > 0);
+            fragment: ant.Food == SurfaceFood.Insect && !ant.Soil && ant.PreyLength == 0 && ant.Load > 0,
+            exchangePoint: exchangePoint);
     }
 
     public void DrawControls(Action returnToReplay)
@@ -715,6 +729,9 @@ internal sealed class LiveColonyView : IDisposable
         bool stopped = !pauseOnSugar;
         pauseOnSugar = false;
         Present();
+        if (stopped && (colony.QueenDonorId == 0 ||
+            Vector3.Distance(ants[colony.QueenDonorId].Mouth, ants[colony.Queen().Id].Mouth) > .001f))
+            throw new InvalidOperationException("The queen and donor must meet at the meniscus");
         return stopped;
     }
 

@@ -2,6 +2,22 @@
 
 ## Versuch · Unity 6 und URP
 
+### Sichtbarer Mundkontakt · einundzwanzigster Prüfdurchgang
+
+- 32 Linux-Ansichten geprüft. Bei Startwert 42 ist der erste Tropfen
+  jetzt über der Larve zu sehen. Die beiden animierten Mundpositionen
+  liegen dabei weniger als 0,001 Welteinheiten auseinander. Füße,
+  Tierpositionen und Gelege bleiben unverändert.
+- Vergleich der Projektion bei 17/42/73 bis Tick 36.000. Von 6.016
+  Schlucken lagen bei angenommener früherer Kontakthöhe 0,058 rund
+  1.815 hinter dem Begrenzungsrechteck vorderer Brut, bei 0,1485 noch
+  61. Grobe Schätzung mit halber Brutlänge als Höhe und 0,026 seitlichem
+  Zuschlag, keine Messung verdeckter Bildpunkte.
+- .NET und Linux `--verify-colony` bestanden. Die .NET-Ergebniszeile
+  stimmt mit Durchgang 20 überein. Linux `--verify-niches` bestätigte
+  423 gestützte Kokons in zwölf Kolonien bis Tick 60.000. Nächste
+  Sichtprüfung an den Begegnungen der Arbeiterinnen im engen Schacht.
+
 ### Königin im Mundkontakt · zwanzigster Prüfdurchgang
 
 - Die Königin nimmt Flüssigkeit nur in Ruhe an. Vier Kontaktticks

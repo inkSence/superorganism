@@ -150,6 +150,21 @@ namespace Superorganism.Application
                     var queen = colony.Queen();
                     if (colony.DeliveredSugar > priorSugar)
                         Require(queen.Action == AntAction.Share, "No feeding during brood care or laying");
+                    if (colony.QueenDonorId != 0)
+                    {
+                        bool close = false;
+                        for (int j = 0; j < colony.WorkerCount; j++)
+                        {
+                            var giver = colony.Worker(j);
+                            if (giver.Id != colony.QueenDonorId) continue;
+                            var offset = giver.Position - queen.Position;
+                            offset.Y = 0;
+                            close = giver.RecipientId == queen.Id && giver.Action == AntAction.Share &&
+                                (giver.Heading + queen.Heading).Length() < .001f &&
+                                (offset - .164f * (giver.Size + queen.Size) * queen.Heading).Length() < .004f;
+                        }
+                        Require(close, "Both ants face a common contact point within mouth reach");
+                    }
                     Require(queen.Load + 1e-10 >= colony.DeliveredSugar - priorSugar,
                         "A new liquid donation goes into the queen's crop");
                     Require(colony.Energy >= 0 && colony.Energy <= 1 && (float)colony.Energy == queen.Energy &&

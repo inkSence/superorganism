@@ -101,6 +101,7 @@ namespace Superorganism.Application
         public bool IsAir(int x, int layer, int z) => world.Nest.IsOpen(new FoundingNest.Cell(x, layer, z));
 
         public AntView Queen() => ReadAnt(world.Queen);
+        public int QueenDonorId => world.Queen.Partner?.Id ?? 0;
         public AntView Worker(int index) => ReadAnt(world.Workers[index]);
         public BroodView Young(int index)
         {
