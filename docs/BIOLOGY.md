@@ -804,6 +804,19 @@ tatsächlich gegangenen Weg zurücklaufen. Das dauerhaft verfügbare
 Weggedächtnis des Bodens ist eine Vereinfachung der lokalen Orientierung.
 Ein besonderes Grabpheromon wird nicht vorausgesetzt.
 
+**Kammerbildung hinter einem Engpass.** Bei *Lasius niger* zeigen
+[Toffin et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC2773997/) anfangs
+kompakten Aushub und in einem Teil der Versuche später wachsende Ausläufer.
+[García Ibarra et al.](https://doi.org/10.1111/1365-2656.14040) unterscheiden
+in CT-Daten breitere Kammern und schmalere Gänge. Die [Varianten 382–411](NEST_CHAMBERS.md)
+testen eine eigene Erklärung dafür. Eine Arbeiterin wendet nach einer
+niedrigen Passage verzögert und trifft die Wand einer Öffnung aus wechselnden
+Winkeln. Zusätzlich kann sie den ersten Engpass pro Ausflug kurz seitlich
+sondieren, wenn beim Aufbruch wenig Verkehr herrschte oder Erde vorausliegt.
+Die Verzögerung erhält häufiger den schmalen Hals vor der Erweiterung.
+Die konkreten Sinnesreize und Schrittzahlen sind Hypothesen. Der simulierte
+zeitliche Verlauf weicht weiterhin von den verzweigenden Labornestern ab.
+
 **Freiraum nach einem Engpass.** [Rasse und Deneubourg](https://doi.org/10.1023/A:1011163804217)
 beschreiben bei gleichbleibender Gruppengröße nachlassenden Aushub und
 erneutes Graben nach dem Hinzufügen von Arbeiterinnen. Wie ein einzelnes

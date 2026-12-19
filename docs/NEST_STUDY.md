@@ -14,6 +14,7 @@ wieder her. **Kontrolle** wählt die ursprüngliche Regel −1.
 Über das Zahlenfeld und **Setzen** sind alle IDs von
 0 bis 107 erreichbar. Die zusätzlichen IDs 108 bis 363 gehören zur zweiten Reihe.
 Die IDs 364 bis 381 testen den [Einfluss von Freiraum](NEST_CLEARANCE.md).
+Die IDs 382 bis 411 testen die [Bildung separater Seitenkammern](NEST_CHAMBERS.md).
 Lesezeichen merken den Ausgangszustand. Die
 Versuchsregel wird danach neu gewählt. Ein Wechsel während des laufenden
 Versuchs würde die Aussage über die entstandene Form verfälschen.

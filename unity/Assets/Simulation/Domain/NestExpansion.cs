@@ -25,7 +25,7 @@ namespace Superorganism.Domain
         private int probing;
         private int lastTurn, forgetAt;
         private const int NarrowSpan = 19, WallReach = 19;
-        private bool returning, widening, reachedPassage;
+        private bool returning, widening, reachedPassage, inspectRim;
         private SoilFace front;
         private Cell goal;
         private bool successful, touching;
@@ -73,6 +73,9 @@ namespace Superorganism.Domain
             double change = response == null ? .32 : successful ? 1 - response.Fidelity : .80;
             if (choice == 0 || random.NextDouble() < change) choice = random.Next(1, int.MaxValue);
             successful = widening = reachedPassage = false;
+            var chamber = nest.Rules.Chamber;
+            inspectRim = chamber != null && chamber.RimChance > 0 &&
+                (chamber.ProbeSteps > 0 || neighbours <= chamber.MaxNeighbours);
             bearing = random.NextDouble() * 2 * Math.PI;
             alongX = alongZ = lateral = sweeps = 0;
             // Remember the departure stimulus until the first visit to the nursery.
@@ -136,7 +139,7 @@ namespace Superorganism.Domain
                 Mass += amount;
                 double before = ant.Energy;
                 ant.PayForDigging(amount / (double)capacity);
-                nest.RecordEffort(before - ant.Energy, widening ? amount : 0);
+                nest.RecordEffort(before - ant.Energy, widening ? amount : 0, wall != 0 ? amount : 0);
                 if (Mass < capacity && !front.Clear)
                 {
                     cuts = 2 + front.Resistance;
@@ -268,6 +271,22 @@ namespace Superorganism.Domain
                 next = new Cell(here.X + alongX, here.Layer + inclination, here.Z + alongZ);
             }
             if (route.Contains(next)) { returning = true; return; }
+            // Sample the first low rim once per trip. Repeated rolls would erode every neck.
+            if (inspectRim && span <= NarrowSpan)
+            {
+                inspectRim = false;
+                int steps = rules.Chamber.ProbeSteps;
+                var ahead = new Cell(here.X + alongX * steps, here.Layer + inclination * steps, here.Z + alongZ * steps);
+                if ((steps == 0 || !SoilFace.Passage(nest, here, ahead, 0)) &&
+                    random.NextDouble() < rules.Chamber.RimChance)
+                {
+                    lateral = random.Next(2) == 0 ? -1 : 1;
+                    wall = random.Next(2) == 0 ? -1 : 1;
+                    sweeps = 2;
+                    if (ProbeWall(ant, nest, random, here)) return;
+                    wall = lateral = 0;
+                }
+            }
             if (TurnsAside(span, ant.Id, random, rules))
             {
                 wall = ChooseWall(nest, here, random);
@@ -275,6 +294,12 @@ namespace Superorganism.Domain
                 // than repeatedly drilling straight into the roof or floor.
                 lateral = span > NarrowSpan ? (random.Next(2) == 0 ? -1 : 1) : random.Next(-1, 2);
                 sweeps = 3;
+                if (rules.Chamber != null && span > NarrowSpan && rules.Chamber.FanAngle > 0)
+                {
+                    double turn = bearing + (2 * random.NextDouble() - 1) * rules.Chamber.FanAngle;
+                    alongX = (int)Math.Round(4 * Math.Cos(turn));
+                    alongZ = (int)Math.Round(4 * Math.Sin(turn));
+                }
                 if (wall != 0 && ProbeWall(ant, nest, random, here)) return;
                 wall = lateral = 0;
             }
@@ -297,7 +322,8 @@ namespace Superorganism.Domain
                 (confinedSteps >= 7 + id % 8 && random.NextDouble() < 0.28))
             {
                 // Scatter turns around the opening rather than eroding its lip.
-                if (random.NextDouble() < rules.RecessResponse) stepsToTurn = random.Next(1, 5);
+                if (random.NextDouble() < rules.RecessResponse)
+                    stepsToTurn = random.Next(1, 5) + (rules.Chamber?.ExtraSteps ?? 0);
                 confinedSteps = 0;
             }
             if (span > NarrowSpan) confinedSteps = 0;

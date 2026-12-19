@@ -92,6 +92,7 @@ namespace Superorganism.Application
             return copy;
         }
 
+        internal int WallSamples => world.Nest.WallSamples;
         public int OpenSamples => world.Nest.OpenSamples;
         public int RemovedSamples => world.Nest.RemovedSamples;
         public int DiggingWorkers => CountWorkers(w => w.Action == AntAction.Dig);

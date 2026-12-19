@@ -97,7 +97,8 @@ def report(rows, out):
     out.mkdir(exist_ok=True, parents=True)
     data = [measure(r) for r in rows]
     write_csv(out/'profiles.csv', sorted(data, key=lambda r: (r['distance'], int(r['id']), int(r['seed']))))
-    for label, seeds in [('three', [17, 42, 73]), ('five', [17, 40, 41, 42, 73]),
+    for label, seeds in [('all', sorted({int(r['seed']) for r in data})),
+                         ('three', [17, 42, 73]), ('five', [17, 40, 41, 42, 73]),
                          ('ten', [101, 211, 307, 419, 523, 631, 743, 857, 967, 1061]),
                          ('holdout', [1201, 1301, 1409, 1511, 1601, 1709, 1801, 1901, 2003, 2111])]:
         ranking = rank(data, seeds)

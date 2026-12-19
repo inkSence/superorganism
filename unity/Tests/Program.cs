@@ -9,7 +9,7 @@ static void Check(bool success, string message)
 {
     if (!success) throw new Exception(message);
 }
-if (args.Length > 0 && args[0] is "nest-study" or "passage-study" or "front-study")
+if (args.Length > 0 && args[0] is "nest-study" or "passage-study" or "front-study" or "chamber-study")
 {
     try
     {

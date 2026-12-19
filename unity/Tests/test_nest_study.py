@@ -1,8 +1,11 @@
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 import numpy as np
 
-from nest_study import outline, survey
+from nest_study import chamber_history, outline, survey
 
 
 def runs(air):
@@ -13,6 +16,27 @@ def runs(air):
 
 
 class NestStudyTest(unittest.TestCase):
+    def test_chamber_history_requires_matching_growth_at_each_checkpoint(self):
+        ticks = [1500, 3000, 4500, 6000, 7500, 15000, 30000]
+        header = "id,seed,ticks,workers,wall,advance\n"
+        rows = [f"387,42,{t},6,{t},{t}\n" for t in ticks]
+
+        def volume(path, seed, variant, elapsed):
+            count = 10 + elapsed * 2
+            return 500 + elapsed, 6, count, .5, np.array([[0, 1, 0, count - 1]])
+
+        with TemporaryDirectory() as root, patch("nest_study.read", volume):
+            path = Path(root)
+            ledger = path / "42_387_work.csv"
+            ledger.write_text(header + "".join(rows))
+            history = list(chamber_history(path, 42, 387))
+            self.assertEqual([r["ticks"] for r in history], ticks)
+            self.assertEqual(history[-1]["wall_mm3"], 3750)
+            for incorrect in (rows[1:], rows + rows[-1:], [rows[0].replace(",1500,1500", ",1500,1499"), *rows[1:]]):
+                ledger.write_text(header + "".join(incorrect))
+                with self.assertRaises(ValueError):
+                    list(chamber_history(path, 42, 387))
+
     def test_neck_separates_a_second_chamber(self):
         x, y, z = np.ogrid[-30:121, -30:31, -30:31]
         nest = x*x + y*y + z*z <= 18**2

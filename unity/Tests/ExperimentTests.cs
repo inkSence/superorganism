@@ -24,6 +24,7 @@ internal static class ExperimentTests
         for (int i = 0; i < actual.BroodCount; i++)
             Check(actual.Young(i).Equals(expected.Young(i)), $"Brood {i} at {run}");
         Check(actual.MaterialBalanced && actual.OpenSamples == expected.OpenSamples &&
+            actual.WallSamples == expected.WallSamples &&
             actual.RemovedSamples == expected.RemovedSamples && actual.SoilPile == expected.SoilPile &&
             actual.AirRuns().ToHashSet().SetEquals(expected.AirRuns()), $"Soil mismatch at {run}");
         Check(actual.Trail().ToHashSet().SetEquals(expected.Trail()), $"Trail mismatch at {run}");
@@ -214,7 +215,7 @@ internal static class ExperimentTests
             Check(!experiment.HighResponse(bit) && experiment.Trial == 363 - (1 << bit), "Toggle exactly one response");
             experiment.ToggleResponse(bit);
         }
-        foreach (int id in new[] { -1, 25, 56, 79, 108, 363, 372, 376, 381 })
+        foreach (int id in new[] { -1, 25, 56, 79, 108, 363, 372, 376, 381, 387, 394, 410, 411 })
         {
             experiment.ChooseTrial(id);
             var expected = initial.Fork();
@@ -230,6 +231,9 @@ internal static class ExperimentTests
                 var effort = experiment.Session.ExcavationEffort;
                 Check(effort == expected.ExcavationEffort && effort.energy > 0 && effort.haul > 0 &&
                     experiment.Widened > 0 && experiment.Widened <= experiment.Excavated, "Real flank cuts and loaded return");
+            }
+            if (experiment.PassageTrial || id >= ExcavationSettings.FirstChamberTrial)
+            {
                 var fork = experiment.Session.Fork();
                 for (int i = 0; i < 1000; i++)
                 {
@@ -251,6 +255,15 @@ internal static class ExperimentTests
             Check(experiment.Trial == 79 && experiment.Widened == 0 && experiment.Session.ExcavationEffort == default, "Restore rule 79");
             Compare(experiment.Session, initial);
         }
+        experiment.ChooseTrial(387);
+        var colony = experiment.Session;
+        for (int i = 0; i < 30000; i++) colony.Step();
+        int walls = colony.WallSamples - initial.WallSamples;
+        Check(colony.MaterialBalanced && walls > 0 && walls < colony.RemovedSamples - initial.RemovedSamples,
+            "A chamber requires both wall and forward work with balanced soil");
+        Check(LiveColonyExperiments.SideChamberDiameter(colony, out _) > 0, "Separate cavity beyond a neck");
+        experiment.Restore();
+        Compare(experiment.Session, initial);
         Console.WriteLine("Nestbau rule selection, replay and reset passed");
     }
 }

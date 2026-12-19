@@ -1,6 +1,13 @@
 # Entwicklungsstand
 
 ## Versuch · Unity 6 und URP
+### Kammern hinter Engpässen · Regeln 382–411
+
+- **Ausprobieren** · Experiment → Nestbau → Vorbereiten → 387 → Setzen → Start → M. Regel 79 bleibt Standard. [Versuch, Bild und Messwerte](NEST_CHAMBERS.md) umfassen 216 Kolonieläufe, 40 Vergleiche bei 700 mm³ und 60 Kontaktversuche.
+- **Ergebnis** · Über 23 gemeinsame Starts erreicht 387 im Mittel 4,43 mm Kammerweite bei 2,35 mm Gangweite. Mit 79 sind es 4,09 und 2,35 mm. 394 liefert den geringsten mittleren Formabstand (0,2646), 410 einen kompakteren frühen Umriss. Der spätere Anstieg des Umfang-Fläche-Exponenten aus Toffins verzweigenden Nestern fehlt weiterhin im Mittel.
+- **Geprüft** · .NET 10 Release, `experiment`, zwölf Python-Tests und erneute Berechnung aller vier Ranglisten aus den Profilen bestanden. `colony` scheitert weiterhin für 79 an `Space and contact feedback`. Linux-Player gebaut, seine Assembly unter Unity Mono mit Startwert 42 je zweimal nach Rücksetzen über 30.000 Schritte geprüft. Bei lebender Königin und ausgeglichener Erdbilanz wiederholten sich die Aushubmengen für 387 (1.463,63 mm³), 394 (1.459,64 mm³) und 410 (1.349,26 mm³). Kein grafischer oder iPhone-Test.
+- **Nächster Versuch** · Die Verteilung der Arbeit auf neue und wiederholt besuchte Vertiefungen über die Zeit messen. Prüfen, ob lokale Konzentration an einzelnen Kerben den Übergang zur Verzweigung verbessert, ohne die breiteren Kammern zu verlieren.
+
 ### Lokale Reaktion auf Freiraum · Regeln 364–381
 
 - **Ausprobieren** · Experiment → Nestbau → Vorbereiten → 372 → Setzen → Start. M zeigt die Draufsicht. 79 bleibt der Standard. [Versuchsaufbau, Formvergleich und Rohmessungen](NEST_CLEARANCE.md) umfassen 182 unterschiedliche Kombinationen aus Regel und Startwert sowie 30 Vergleiche bei gleichem Aushub.

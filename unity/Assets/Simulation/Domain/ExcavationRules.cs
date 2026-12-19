@@ -29,6 +29,17 @@ namespace Superorganism.Domain
         }
     }
 
+    internal sealed class ChamberResponse
+    {
+        public readonly int ExtraSteps, MaxNeighbours, ProbeSteps;
+        public readonly double FanAngle, RimChance;
+
+        public ChamberResponse(int extraSteps, double fanAngle, double rimChance = 0,
+            int maxNeighbours = 0, int probeSteps = 0) =>
+            (ExtraSteps, FanAngle, RimChance, MaxNeighbours, ProbeSteps) =
+            (extraSteps, fanAngle, rimChance, maxNeighbours, probeSteps);
+    }
+
     // Local worker responses. No nest-wide measurement enters these decisions.
     internal sealed class ExcavationRules
     {
@@ -36,6 +47,7 @@ namespace Superorganism.Domain
         public readonly int PitchLimit, StepsPerContact, ShoulderRise, JunctionCost;
         public readonly bool LocalForks;
         public readonly PassageResponse Passage;
+        public readonly ChamberResponse Chamber;
         public readonly int RecessWidth;
         private readonly int clearanceCost, crowdRelief;
         public readonly bool RequireOpenPath;
@@ -43,11 +55,12 @@ namespace Superorganism.Domain
         public ExcavationRules(double forkPenalty, double budChance, int pitchLimit, int stepsPerContact,
             double recessResponse, int shoulderRise, bool localForks = true, int junctionCost = 0,
             PassageResponse passage = null, int recessWidth = 0, int clearanceCost = 0,
-            int crowdRelief = 0, bool requireOpenPath = false)
+            int crowdRelief = 0, bool requireOpenPath = false, ChamberResponse chamber = null)
         {
             this.crowdRelief = crowdRelief;
             RequireOpenPath = requireOpenPath || passage != null;
             Passage = passage;
+            Chamber = chamber;
             RecessWidth = recessWidth;
             this.clearanceCost = clearanceCost;
             ForkPenalty = forkPenalty;

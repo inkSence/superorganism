@@ -123,6 +123,27 @@ def evaluate(job, details=None):
     return row
 
 
+def chamber_history(path, seed, variant):
+    """Match the worker ledger to the evolving cavity, including early turns."""
+    start, _, initial, mm, _ = read(path, seed, -1, 0)
+    checkpoints = (*range(1500, 7500, 1500), *TIMES)
+    with (path / f"{seed}_{variant}_work.csv").open() as src:
+        ledger = [r for r in csv.DictReader(src) if int(r["ticks"]) in checkpoints]
+    if [int(r["ticks"]) for r in ledger] != list(checkpoints):
+        raise ValueError("Missing or repeated work checkpoint")
+    previous_wall = previous_advance = 0
+    for elapsed, r in zip(checkpoints, ledger):
+        tick, workers, samples, step, runs = read(path, seed, variant, elapsed)
+        wall, advance = int(r["wall"]), int(r["advance"])
+        if (int(r["id"]) != variant or int(r["seed"]) != seed or tick != start + elapsed
+                or int(r["workers"]) != workers or step != mm or wall + advance != samples - initial
+                or wall < previous_wall or advance < previous_advance):
+            raise ValueError("Excavation ledger disagrees with saved air volume")
+        previous_wall, previous_advance = wall, advance
+        yield dict(id=variant, seed=seed, ticks=elapsed, workers=workers, wall_mm3=wall*mm**3,
+                   advance_mm3=advance*mm**3, area_mm2=footprint(runs).sum()*mm**2, outline=outline(runs))
+
+
 def matched_volume(path, seed, variant, volume):
     start, _, initial, mm, _ = read(path, seed, -1, 0)
     tick, workers, samples, step, runs = read(path, seed, variant, -volume)
@@ -277,6 +298,8 @@ def main():
             return
         results = list(pool.map(evaluate, tasks))
     summarize(args.path, results)
+    if any(args.path.glob("*_work.csv")):
+        write_csv(args.path / "history.csv", [r for job in tasks for r in chamber_history(*job)])
 
 
 if __name__ == "__main__":

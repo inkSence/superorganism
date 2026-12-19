@@ -7,7 +7,7 @@ namespace Superorganism.Application
     internal static class ExcavationSettings
     {
         internal const int Control = -1, FirstPassageTrial = 108, FirstClearanceTrial = FirstPassageTrial + 256;
-        internal const int LastTrial = FirstClearanceTrial + 17;
+        internal const int FirstChamberTrial = FirstClearanceTrial + 18, LastTrial = FirstChamberTrial + 29;
         internal const int DefaultTrial = 79;
         private static readonly ExcavationRules OriginalRules = new(4, .004, 2, 5, .84, 4, false);
         internal static readonly ExcavationRules Workers = Rules(DefaultTrial);
@@ -15,8 +15,27 @@ namespace Superorganism.Application
         internal static ExcavationRules Rules(int id)
         {
             if (id == Control) return OriginalRules;
+            // Short oblique probes at the first constriction, triggered by nearby soil or low traffic.
+            if (id is >= 403 and <= LastTrial)
+            {
+                int i = id - 403;
+                return new(4, .018, 2, 7, .96, 5, chamber: new ChamberResponse(
+                    2, .45, .55 + .2 * (i % 3), probeSteps: 2 + i / 3));
+            }
+            if (id is >= 394 and < 403)
+            {
+                int i = id - 394;
+                return new(4, .018, 2, 7, .96, 5, chamber: new ChamberResponse(
+                    2, .45, .45 + .22 * (i % 3), 3 + i / 3));
+            }
+            if (id is >= FirstChamberTrial and < 394)
+            {
+                int i = id - FirstChamberTrial;
+                return new(4, .018, 2, 7, .96, 5, chamber: new ChamberResponse(
+                    1 + i % 4, .45 * (i / 4)));
+            }
             // In crowded conditions extra neighbours offset the cost of open space.
-            if (id is >= 376 and <= LastTrial)
+            if (id is >= 376 and < FirstChamberTrial)
                 return new(4, .018, 2, 7, .96, 5, recessWidth: 22, clearanceCost: 3,
                     crowdRelief: 1 + (id - 376) % 3, requireOpenPath: id >= 379);
             // Same digging responses as 79, varying only the response to open space.

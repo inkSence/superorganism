@@ -29,15 +29,18 @@ internal static class NestStudy
     public static void Run(string[] args)
     {
         bool passage = args[0] == "passage-study";
-        if (args.Length < 2 || args.Length > (passage ? 4 : 5))
-            throw new ArgumentException($"{args[0]} DIRECTORY [SEEDS] [VARIANTS]" + (passage ? "" : " [VOLUME_MM3]"));
+        bool chambers = args[0] == "chamber-study";
+        if (args.Length < 2 || args.Length > (passage || chambers ? 4 : 5))
+            throw new ArgumentException($"{args[0]} DIRECTORY [SEEDS] [VARIANTS]" + (passage || chambers ? "" : " [VOLUME_MM3]"));
         string path = args[1];
         Directory.CreateDirectory(path);
         // Never mix checkpoints from different parameter sets or partial runs.
-        if (passage && Directory.EnumerateFileSystemEntries(path).Any())
-            throw new ArgumentException("Use an empty directory for a new passage study");
+        if ((passage || chambers) && Directory.EnumerateFileSystemEntries(path).Any())
+            throw new ArgumentException("Use an empty directory for a new study");
         int[] seeds = args.Length > 2 ? args[2].Split(',').Select(int.Parse).ToArray() : passage ? new[] { 17, 42, 73, 40, 41 } : new[] { 17, 42, 73 };
-        int[] ids = args.Length > 3 ? args[3].Split(',').Select(int.Parse).ToArray() : passage
+        int[] ids = args.Length > 3 ? args[3].Split(',').Select(int.Parse).ToArray() : chambers
+            ? new[] { 79, 372, 387, 394, 410 }
+            : passage
             ? new[] { -1, 79 }.Concat(Enumerable.Range(ExcavationSettings.FirstPassageTrial, 256)).ToArray()
             : Enumerable.Range(-1, ExcavationSettings.FirstPassageTrial + 1).ToArray();
         int volume = args.Length > 4 ? int.Parse(args[4]) : 0;
@@ -69,12 +72,21 @@ internal static class NestStudy
             int checkpoint = 0;
             int[] targets = { 200, 400, 700, 1000 };
             using var log = passage ? new StreamWriter(Path.Combine(path, $"{seed}_{id}.csv")) : null;
+            using var work = chambers ? new StreamWriter(Path.Combine(path, $"{seed}_{id}_work.csv")) : null;
+            work?.WriteLine("id,seed,ticks,workers,wall,advance");
             log?.WriteLine("ticks,workers,mm3,loads,energy,haul_mm,widened_mm3,yields,feeds,exchanges,returns,trail");
             for (int tick = 1; tick <= 30000; tick++)
             {
                 s.Step();
                 if (!s.MaterialBalanced || !s.QueenAlive || s.WorkerCount == 0)
                     throw new InvalidOperationException($"Invalid colony {seed}/{id} at {tick}");
+                if (work != null && (tick is 15000 or 30000 || tick <= 7500 && tick % 1500 == 0))
+                {
+                    int walls = s.WallSamples - start.WallSamples;
+                    int advance = s.RemovedSamples - start.RemovedSamples - walls;
+                    work.WriteLine($"{id},{seed},{tick},{s.WorkerCount},{walls},{advance}");
+                    if (tick < 7500) Save(s, path, seed, id, tick);
+                }
                 if (passage)
                 {
                     double mm3 = (s.OpenSamples - start.OpenSamples) * sampleVolume;

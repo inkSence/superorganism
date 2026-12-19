@@ -347,14 +347,16 @@ namespace Superorganism.Domain
         public IReadOnlyList<(Vector3 Position, int Mass)> Dropped => dropped;
         public double DiggingEnergy { get; private set; }
         public double LoadedDistance { get; private set; }
+        public int WallSamples { get; private set; }
         public int WidenedSamples { get; private set; }
         public int TrafficYields { get; private set; }
         internal void RecordYield() => TrafficYields++;
         internal void RecordHaul(float distance) => LoadedDistance += distance;
-        internal void RecordEffort(double energy, int flankSamples)
+        internal void RecordEffort(double energy, int flankSamples, int wallSamples)
         {
             DiggingEnergy += energy;
             WidenedSamples += flankSamples;
+            WallSamples += wallSamples;
         }
 
         public int ExpansionCuts { get; private set; }
