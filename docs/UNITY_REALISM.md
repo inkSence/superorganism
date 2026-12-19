@@ -6,6 +6,10 @@ und Ernährung ist die laufende Kolonie maßgeblich. Godot bleibt von
 diesen Änderungen unberührt. Die [biologischen Quellen](BIOLOGY.md)
 und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
+## Halt am kantigen Stängel · Durchgang 50
+
+Die Zielpunkte der Füße folgen den nächstgelegenen Dreiecken am Stängel. Beim Trinken bleiben die Vorderbeine auf dem Nebenblatt. Der Vergleich in `--capture-colony` misst die größte Abweichung der aufliegenden Füße zur Oberfläche im jeweiligen Einzelbild. Am Honigtau sank sie von 0,1142 auf 0,0000 mm, beim Nektar von 0,1342 auf 0,0000 mm. Das belegt den Kontakt an diesen beiden Zeitpunkten. Es ist keine Messung der Kräfte oder aller Schritte.
+
 ## Die bewohnte Bohne drehen · Durchgang 49
 
 Die in der Welt berechneten Kontakte drehen sich mit dem Exemplar. Eine Gruppe am Stängel enthält Läuse, Tropfen und aktuell dort laufende Ameisen. Zur Berechnung der nächsten Pose kehrt sie an den ursprünglichen Ort zurück. Die Gruppe folgt auch im pausierten Zustand dem Blickwechsel. In `offered.png`, `nectar.png` und `leaf-walk.png` blieb jeder Pixel gegenüber Durchgang 48 gleich. Beim Zwischenwechsel änderte sich der Bildausschnitt der Folgeaufnahme `drunk.png`. Die Aufnahme aus zwei Blickwinkeln dient der Beobachtung des in [Versuchen mit Ackerbohnen](https://pmc.ncbi.nlm.nih.gov/articles/PMC3825118/) untersuchten Besuchsverhaltens.

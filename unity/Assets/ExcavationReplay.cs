@@ -270,13 +270,13 @@ public sealed class ExcavationReplay : MonoBehaviour
             yield return SaveCapture(directory, "honeydew");
             for (int tick = 0; tick < 3; tick++) live.StepOnce();
             yield return SaveCapture(directory, "offered");
+            live.StepOnce();
+            yield return SaveCapture(directory, "drunk");
             live.FocusBean(1, 35, LiveColonyView.BeanFocus.Aphids, 14);
             yield return SaveCapture(directory, "bean-visit");
             live.TurnBean(215, -10);
             yield return SaveCapture(directory, "bean-back");
             live.FocusAphids();
-            live.StepOnce();
-            yield return SaveCapture(directory, "drunk");
         }
         if (live.CaptureNextPlantVisit(16000, true))
         {

@@ -687,9 +687,8 @@ internal sealed class LiveColonyView : IDisposable
             ant.PreyLength > 0 ? ecology.AphidMesh(false) : null, ant.PreyLength,
             fragment: ant.Food == SurfaceFood.Insect && !ant.Soil && ant.PreyLength == 0 && ant.Load > 0,
             exchangePoint: exchangePoint, tending: stem.HasValue && exchangePoint.HasValue,
-            stem: ant.Position.Y > SurfaceExperiment.Node ? null : stem,
-            stemRadius: SurfaceExperiment.StemRadius, stipule: stipule,
-            foliage: ant.OnPetiole || stem.HasValue && ant.Position.Y > SurfaceExperiment.Node
+            stem: stem, stipule: stipule,
+            foliage: ant.OnPetiole || stem.HasValue
                 ? ecology.Foliage(ant.FoodPatch) : null,
             leaf: ant.OnPetiole ? ant.Leaf : FoliageContact.Stem);
         ecology.AttachWorker(model.Root.transform, ant.OnPetiole || stem.HasValue ? ant.FoodPatch : -1);
@@ -1033,8 +1032,10 @@ internal sealed class LiveColonyView : IDisposable
                 float gap = Vector3.Distance(ants[ant.Id].Mouth, target);
                 Debug.Log($"Feeding contact {ant.Food}: {gap / SurfaceExperiment.Millimetre:F4} mm");
                 if (gap > .001f) throw new InvalidOperationException("Mouth misses the offered drop");
-                if (ants[ant.Id].MaxFootGap(root.position + Convert(SurfaceExperiment.PatchPosition(ant.FoodPatch)),
-                    SurfaceExperiment.StemRadius, nectar ? Gland(ant) : -1) > .001f)
+                float gripGap = ants[ant.Id].MaxFootGap(root.position + Convert(SurfaceExperiment.PatchPosition(ant.FoodPatch)),
+                    ecology.Foliage(ant.FoodPatch), out float cylinderGap, nectar ? Gland(ant) : -1);
+                Debug.Log($"Stem contact {ant.Food} in mm: circular {cylinderGap / SurfaceExperiment.Millimetre:F4}, mesh {gripGap / SurfaceExperiment.Millimetre:F4}");
+                if (gripGap > .001f)
                     throw new InvalidOperationException("Tarsi do not grip the plant");
                 return true;
             }

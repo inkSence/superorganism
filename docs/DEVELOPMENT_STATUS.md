@@ -2,6 +2,10 @@
 
 ## Versuch · Unity 6 und URP
 
+### Halt am kantigen Stängel · Durchgang 50
+
+Die Beine der Arbeiterinnen greifen beim Klettern auf das Stängelnetz. Linux-Build, 51 Aufnahmen und `--verify-colony` erfolgreich.
+
 ### Die bewohnte Bohne drehen · Durchgang 49
 
 **Wurzeln → Pflanze 3D → Am Stängel** zeigt die Blattläuse, Tropfen und kletternden Arbeiterinnen. `bean-visit.png` und `bean-back.png` zeigen denselben Tick mit um 180° gedrehter Pflanze. Linux `--verify-colony` und 51 Aufnahmen erfolgreich.

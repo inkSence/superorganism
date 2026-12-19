@@ -80,7 +80,7 @@ internal sealed class ReplayAnt
     public void Present(ExcavationReplay.Worker state, ExcavationReplay.Worker next,
         float fraction, Vector3 position, float supportDistance, float foodLoad = 0, Material foodMaterial = null,
         float soilUnit = 1f, Mesh prey = null, float preyLength = 0, bool fragment = false,
-        Vector3? exchangePoint = null, bool tending = false, Vector3? stem = null, float stemRadius = 0,
+        Vector3? exchangePoint = null, bool tending = false, Vector3? stem = null,
         int stipule = -1, FoliageContact foliage = null, int leaf = -1)
     {
         var body = Root.transform;
@@ -156,18 +156,10 @@ internal sealed class ReplayAnt
                     }
                     foot = body.InverseTransformPoint(grip) + Vector3.up * lift;
                 }
-                else if (stem.HasValue)
+                if (pair == 0 && stipule >= 0)
                 {
-                    // Wrap the stance around the stem. Lift the swinging foot radially.
-                    foot.y = FootHeight;
-                    Vector3 point = body.TransformPoint(foot);
-                    Vector3 axis = new(stem.Value.x, point.y, stem.Value.z);
-                    foot = body.InverseTransformPoint(axis + (point - axis).normalized * (stemRadius + lift * size));
-                    if (pair == 0 && stipule >= 0)
-                    {
-                        Vector3 grip = stem.Value + Forefoot(stipule, side);
-                        foot = Vector3.Lerp(foot, body.InverseTransformPoint(grip), Mathf.SmoothStep(0, 1, progress * 4));
-                    }
+                    Vector3 grip = stem.Value + Forefoot(stipule, side);
+                    foot = Vector3.Lerp(foot, body.InverseTransformPoint(grip), Mathf.SmoothStep(0, 1, progress * 4));
                 }
                 Vector3 ankle = Vector3.Lerp(knee, foot, 0.83f) + Vector3.down * 0.012f;
                 ankle.z -= (1 - pair) * 0.026f;
@@ -297,9 +289,10 @@ internal sealed class ReplayAnt
         return error;
     }
 
-    public float MaxFootGap(Vector3 stem, float radius, int stipule = -1)
+    public float MaxFootGap(Vector3 stem, FoliageContact surface, out float cylinderGap, int stipule = -1)
     {
         float error = 0;
+        cylinderGap = 0;
         for (int i = 2; i < legs.Length; i += 3)
         {
             var toe = legs[i].TransformPoint(Vector3.forward * (1.013f / 1.026f)) - stem;
@@ -308,8 +301,11 @@ internal sealed class ReplayAnt
                 error = Mathf.Max(error, Vector3.Distance(toe, Forefoot(stipule, i / 9)));
                 continue;
             }
-            toe.y = 0;
-            error = Mathf.Max(error, Mathf.Abs(toe.magnitude - radius));
+            var point = stem + toe;
+            error = Mathf.Max(error, Vector3.Distance(point, surface.Grip(FoliageContact.Stem, point)));
+            var centre = stem + Vector3.up * toe.y;
+            var circular = centre + (point - centre).normalized * Superorganism.Application.SurfaceExperiment.StemRadius;
+            cylinderGap = Mathf.Max(cylinderGap, Vector3.Distance(circular, surface.Grip(FoliageContact.Stem, circular)));
         }
         return error;
     }
