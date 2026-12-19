@@ -3,7 +3,7 @@
 ## Versuch · Unity 6 und URP
 ### Frei beweglicher Querschnitt
 
-[Zielbild, Arbeitsplan und Abnahmen](UNITY_SECTION.md) sind festgehalten. Ausgangspunkt 88fc63a. Nächster Schritt ist das engine-neutrale Sichtmodell.
+[Zielbild, Arbeitsplan und Abnahmen](UNITY_SECTION.md) · Etappe 1 · Geometrie, Fokus, Drehpunkt, Grenzen und bildrelativer Vortrieb im .NET-Test unity／Tests bestanden. Weiter mit der Eingabe.
 
 
 ### Platz am Schachtausgang · Durchgang 63

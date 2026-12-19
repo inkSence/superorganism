@@ -1,0 +1,57 @@
+using System;
+using System.Numerics;
+using Superorganism.Application;
+using static Superorganism.Application.SectionSettings;
+
+namespace Superorganism.Presentation
+{
+    // All positions are relative to the live colony, never the Unity scene origin.
+    internal sealed class SectionViewModel
+    {
+        private const float Mm = SurfaceExperiment.Millimetre;
+        public Vector3 Center { get; private set; }
+        public float Yaw { get; private set; }
+        public Vector3 Forward { get; private set; } = Vector3.UnitZ;
+        public Vector3 Right => new(Forward.Z, 0, -Forward.X);
+        public float Thickness { get; private set; } = InitialThickness * Mm;
+        public float Zoom { get; private set; } = 1;
+        public float Height => Zoom * 2;
+        public float Width => Height * Aspect;
+        public float Aspect { get; set; } = 16f / 9;
+        public bool Tracking { get; private set; }
+
+        public void Focus(Vector3 center, float zoom)
+        {
+            Center = center;
+            Zoom = zoom;
+            Tracking = true;
+        }
+
+        public void Navigate(float turn, float drive, float thickness, float seconds)
+        {
+            if (turn == 0 && drive == 0 && thickness == 0) return;
+            Tracking = false;
+            Yaw = (Yaw + turn * TurnDegrees * seconds) % 360;
+            float angle = Yaw * MathF.PI / 180;
+            Forward = new Vector3(MathF.Sin(angle), 0, MathF.Cos(angle));
+            Center += Forward * (drive * TravelMillimetres * Mm * seconds);
+            Thickness = Math.Clamp(Thickness + thickness * TravelMillimetres * Mm * seconds,
+                MinimumThickness * Mm, MaximumThickness * Mm);
+        }
+
+        public void Pan(float x, float y)
+        {
+            Tracking = false;
+            Center += x * Right + y * Vector3.UnitY;
+        }
+
+        public void Magnify(float factor)
+        {
+            Tracking = false;
+            Zoom = Math.Clamp(Zoom * factor, MinZoom, MaxZoom);
+        }
+
+        public float Distance(Vector3 p) => Vector3.Dot(p - Center, Forward);
+        public bool Includes(Vector3 p) => MathF.Abs(Distance(p)) <= Thickness * .5f;
+    }
+}

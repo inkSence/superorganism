@@ -16,3 +16,5 @@ Die Welt besitzt drei Dimensionen. Nur Oberfläche und Untergrund begrenzen den 
 6. **Darstellung.** Tatsächliche Hohlräume in Schnittkoordinaten abtasten, organische Kontur, Tiefenwirkung, passende Wurzeln und sichtbare Individuen. Optionale Draufsicht mit Königin, Gängen, Blickrichtung und Schnitt. Linux-Player bauen, Bilder verschiedener Winkel und Positionen prüfen, Regressionen und Laufzeit bewerten.
 
 Startvorschlag 10 mm Dicke (2–50 mm), 45°/s, 10 mm/s, orthografisch. Änderungen anhand der Versuche hier begründen. Größere Gestaltungsentscheidungen als ADR festhalten. Die Darstellung darf zur Glättung feiner abtasten. Änderungen des Blicks erzeugen keine Simulationsdaten.
+
+**Etappe 1** · Geometrie, Fokus, Drehpunkt, Grenzen und bildrelativer Vortrieb im .NET-Test unity／Tests bestanden. Weiter mit der Eingabe.
