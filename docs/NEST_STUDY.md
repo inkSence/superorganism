@@ -2,6 +2,8 @@
 
 [Formenatlas](nest-study/atlas.png) · [Rangliste](nest-study/ranking.csv) · [Einzelmessungen](nest-study/runs.csv) · [Zusatzvergleich](nest-study/validation.csv) · [Zusatzläufe](nest-study/validation-runs.csv)
 
+Die [zweite Versuchsreihe](PASSAGE_STUDY.md) ergänzt 256 Varianten mit lokaler Reaktion auf Engstellen.
+
 ## Im Spiel ausprobieren
 
 **Experiment · Gründung → Nestbau → Vorbereiten** mit Saatwert 42.
@@ -9,7 +11,7 @@ Im pausierten Start bei +0 Ticks unten **56** wählen, **Start** drücken und
 mit **M** die Draufsicht öffnen. Bis 32× beschleunigen. Für den direkten
 Vergleich **Zum Ausgangszustand** drücken. Das stellt auch die bisherige
 Regel wieder her. Über das Zahlenfeld und **Setzen** sind alle IDs von
-0 bis 107 erreichbar. Lesezeichen merken den Ausgangszustand. Die
+0 bis 107 erreichbar. Die zusätzlichen IDs 108 bis 363 gehören zur zweiten Reihe. Lesezeichen merken den Ausgangszustand. Die
 Versuchsregel wird danach neu gewählt. Ein Wechsel während des laufenden
 Versuchs würde die Aussage über die entstandene Form verfälschen.
 

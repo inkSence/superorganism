@@ -57,7 +57,7 @@ def geometry(runs, mm):
     return air, origin, unit
 
 
-def survey(runs, mm):
+def survey(runs, mm, details=None):
     air, origin, unit = geometry(runs, mm)
     # Detect cores separated by a neck. Exclude the component containing the
     # queen's chamber. Estimate widths from local maxima of free sphere size.
@@ -86,16 +86,19 @@ def survey(runs, mm):
             roots = ndi.maximum(parent, parts, far)
             forks += len(roots) - len(np.unique(roots))
         parent = parts
-    return dict(arms=arms, splits=forks, sides=len(sides),
-                chamber_mm=np.mean(sides) if len(sides) else 0,
-                tunnel_mm=np.median(tunnels) if len(tunnels) else 0)
+    result = dict(arms=arms, splits=forks, sides=len(sides),
+                  chamber_mm=np.mean(sides) if len(sides) else 0,
+                  tunnel_mm=np.median(tunnels) if len(tunnels) else 0)
+    if details:
+        result.update(details(diameter, origin, unit, cores, main, widths))
+    return result
 
 
 def band(value, low, high):
     return max(0, 1 - max(low - value, value - high, 0) / (high - low))
 
 
-def evaluate(job):
+def evaluate(job, details=None):
     path, seed, variant = job
     start, workers, samples, mm, initial = read(path, seed, -1, 0)
     row = dict(id=variant, seed=seed, start=start, workers=workers, initial=outline(initial))
@@ -105,7 +108,7 @@ def evaluate(job):
             raise ValueError("Inconsistent warm-up or scale")
         row[f"outline_{elapsed}"] = outline(runs)
         row[f"mm3_{elapsed}"] = (opened - samples) * mm ** 3
-    row.update(survey(runs, mm))
+    row.update(survey(runs, mm, details))
     row["end_workers"] = active
     # Heuristic preferences, not probabilities or published effect sizes.
     change = row["outline_30000"] - row["initial"]
@@ -177,6 +180,19 @@ def atlas(path, seed):
     plt.close(fig)
 
 
+def draw_depth(ax, runs, mm, palette):
+    x, y, lo, hi = runs.T
+    # Map the deepest air sample of each XZ column, including overlaps.
+    depths = np.zeros((np.ptp(x) + 1, hi.max() - lo.min() + 1))
+    for u, v, a, b in zip(x - x.min(), y, lo - lo.min(), hi - lo.min()):
+        line = depths[u, a:b+1]
+        np.maximum(line, v, out=line)
+    bounds = np.array([x.min()-.5, x.max()+.5, lo.min()-.5, hi.max()+.5]) * mm
+    ax.imshow(np.ma.masked_equal(depths.T, 0) * mm, cmap=palette, vmin=34, vmax=52,
+              origin="lower", extent=bounds, interpolation="nearest")
+    return np.abs(bounds).max()
+
+
 def compare(path, variant, seed):
     """Render the observed cavities only. Both rows use the same physical scale."""
     import matplotlib.pyplot as plt
@@ -189,16 +205,7 @@ def compare(path, variant, seed):
         for col, elapsed in enumerate((0,) + TIMES):
             ax = axes[row, col]
             _, workers, _, mm, runs = read(path, seed, i if elapsed else -1, elapsed)
-            x, y, lo, hi = runs.T
-            # Map the deepest air sample of each XZ column, including overlaps.
-            depths = np.zeros((np.ptp(x) + 1, hi.max() - lo.min() + 1))
-            for u, v, a, b in zip(x - x.min(), y, lo - lo.min(), hi - lo.min()):
-                line = depths[u, a:b+1]
-                np.maximum(line, v, out=line)
-            bounds = np.array([x.min()-.5, x.max()+.5, lo.min()-.5, hi.max()+.5]) * mm
-            extent = max(extent, np.abs(bounds).max())
-            ax.imshow(np.ma.masked_equal(depths.T, 0) * mm, cmap=palette, vmin=34, vmax=52,
-                      origin="lower", extent=bounds, interpolation="nearest")
+            extent = max(extent, draw_depth(ax, runs, mm, palette))
             ax.set_facecolor("#f0eee3")
             ax.set_xticks([])
             ax.set_yticks([])

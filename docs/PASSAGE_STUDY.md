@@ -48,3 +48,104 @@ Breitenanteil mit dem Gewicht fürs Weiten und der Summe aus gewichteter
 Aktivierung und lokaler Frische. Das Ergebnis, auf 0 bis 1 begrenzt,
 ist die Versuchswahrscheinlichkeit. Eine tatsächliche Abtragung
 erfordert die normale Freigabe der Grabstelle und verfügbare Erde.
+
+## Versuchsaufbau
+
+Die Matrix umfasst 256 Kombinationen, die normale Regel −1 und die
+Ausgangsregel 79. Mit jedem der fünf Saatwerte 17, 42, 73, 40 und 41
+beginnen alle Varianten mit einer isolierten Kopie derselben Kolonie
+aus dem Einstieg **Nestbau**. Die erste Arbeiterin ist bereits unterwegs.
+Ihre erste Aufgabenwahl liegt vor dem Regelwechsel. Unterschiede im
+Zufallsverbrauch und in der Entwicklung nach diesem Punkt sind möglich.
+
+- **Gleiche Zeit** · Pro Lauf 30.000 weitere Schritte. Der Treiber prüft
+  nach jedem Schritt Materialbilanz, Überleben der Königin und Anwesenheit
+  von Arbeiterinnen. Alle 500 Ticks erfasst er die Kolonie und den
+  Arbeitsaufwand. Räumliche Abzüge bei 0, 7.500, 15.000 und 30.000.
+- **Gleiche Arbeit** · Weitere Abzüge beim ersten Erreichen von 200, 400,
+  700 und 1.000 mm³ zusätzlichem Aushub. Der letzte Griff kann die Marke
+  überschreiten. Bei 700 mm³ messen wir die Geometrie erneut. Eine fehlende
+  Marke hat in den Zeitspalten den Wert 0 und erscheint nicht als vermessenes
+  Nest im Volumenvergleich. Für direkte Vergleiche nur gemeinsame Seeds
+  verwenden, sonst verzerren langsame Kolonien das Ergebnis.
+- **Einzelfaktoren** · Für jeden Schalter 640 Vergleiche. Jeweils hohe
+  minus geringe Stufe bei identischem Start und gleichen sieben anderen
+  Schaltern. Der Mittelwert kann gegenläufige Wechselwirkungen verdecken.
+  Das sind fünf Kolonieausgänge mit vielen Varianten, keine 640 unabhängigen
+  biologischen Replikate.
+- **Gegenprobe** · Die drei neuen Regeln mit dem höchsten Gesamtwert
+  treten auf zehn weiteren Saatwerten gegen −1, 56 und 79 an. Dabei bleiben
+  die Gewichte und Schwellen unverändert. Auch diese Stichprobe ist klein.
+
+## Messung und Bewertung
+
+Die [bisherige Messung](NEST_STUDY.md) bleibt für Arme, Aufspaltungen,
+getrennte Seitenkammern und Weiten erhalten. Die Rohwerte `toffin`,
+`ibarra` und `score` in den Einzelmessungen erlauben den Vergleich
+mit der ersten Studie. Der neue Gesamtwert steht als `total` in der
+Rangliste. Alle sieben Gewichte und die folgenden Grenzwerte sind
+Projektentscheidungen. Die Punktzahl ist kein Prozentwert für Realismus.
+
+| Anteil | Berechnung auf der Skala 0 bis 100 |
+|---|---|
+| 25 % Geometrie | Bisheriger García-Ibarra-Wert für Weiten und Seitenkammern. |
+| 20 % Entwicklung | Halb bisheriger Toffin-Wert, halb Zunahme des relativen Umfangs über vier Volumenstufen. Pro Stufe zählt ein Zuwachs bis 0,25. Rückgang oder nicht erreichte Stufen bringen dort null. |
+| 15 % Kontrast | Verhältnis von mittlerer Seitenkammerweite zu medianer Gangweite. Von 1 bis 1,9 linear. Unter 1,68 mm Gangweite bzw. 4,41 mm Kammerweite jeweils proportional abgeschwächt. |
+| 15 % Regulation | Abtrag pro 1.000 Arbeiterinnenticks im ersten und letzten Drittel. Ein Rückgang um die Hälfte bringt volle Punkte. Unter 700 mm³ Gesamtarbeit und unter 0,2 mm³ pro 1.000 Arbeiterinnenticks im letzten Drittel jeweils proportional abgeschwächt. |
+| 10 % Funktion | Zur Hälfte Brutfütterungen, Zuckerrückkehr und Futteraustausch relativ zur Kontrolle, zur Hälfte umgekehrtes Verhältnis von Rückweglänge je Ladung und Grabenergie je Volumen. Pro Merkmal maximal der Kontrollwert. |
+| 10 % Orientierung | Eins minus Betrag des mittleren Kosinus des vierfachen horizontalen Segmentwinkels, mal 100. So fallen regelmäßige Achsen- und Diagonalmuster auf. Ohne Segmente null. |
+| 5 % Robustheit | Schlechtester Saatwert der sechs anderen, auf 100 normierten Komponenten. Die restlichen 95 % stammen aus deren Mittelwert. |
+
+Die Regulation ist ein Indikator. Sie kann auch durch längere Transporte
+oder andere Kolonieaufgaben sinken. Die mittlere Zahl der Arbeiterinnen
+beruht auf den 500-Tick-Stichproben. Die Transportstrecke umfasst die
+Rückwege mit Erde einschließlich laufender Rücktransporte. Energie misst
+nur die unmittelbaren Kosten der Griffe. Absolute Versorgungszahlen
+hängen auch von der Koloniegröße ab.
+
+### Räumliche Zusatzmessungen
+
+- Aus den 3D-Hohlräumen bilden wir ab 5 mm Schachtabstand konzentrische
+  Zylinderschalen mit 2 mm Breite. Innerhalb einer Schale gehören
+  zusammenhängende Bereiche mit mindestens 0,60 mm freier Kugelweite
+  zusammen. Über gemeinsame Flächen angrenzender Schalen verbinden wir
+  die Schwerpunkte der Abschnitte ab acht Rasterpunkten. Daraus folgen
+  Weglängen, Aufspaltungen, Winkel, Zusammenführungen und äußere Enden.
+  Für die Krümmung teilen wir die Länge unverzweigter Abschnitte ab zwei
+  Verbindungen durch die Luftlinie. Ein Rücklauf kann als zweite Front
+  erscheinen. Vertikale Gänge ohne radialen Fortschritt werden unterschätzt.
+- Das ist eine eigene Näherung an die CT-Auswertung von
+  [García Ibarra et al.](https://doi.org/10.1111/1365-2656.14040).
+  Abstände beziehen sich auf die Schwerpunkte aller Paare getrennter
+  Seitenkammerkerne. Seitenverhältnis und relative Höhe beruhen auf
+  achsenparallelen Ausmaßen der Kerne plus 3 mm. Das Kernvolumen umfasst
+  nur die möglichen Kugelmittelpunkte. Null steht bei fehlender Struktur
+  für keine Messung. Die Rangliste mittelt Kammerweiten, Kontrastverhältnisse,
+  Krümmung und Winkel nur über positive Messwerte.
+- Für den zeitlichen Vergleich zählen wir reale Luftproben in festen
+  Würfeln von etwa 2 mm Kantenlänge. Ab 1 mm³ zusätzlichem Abtrag pro
+  Intervall gilt eine Zone als aktiv. Arbeit im selben oder einem direkt
+  flächenbenachbarten Würfel gilt als Fortsetzung. Wir erfassen den
+  fortgesetzten Anteil, neue und ruhende Zonen und die Konzentration
+  des Aushubs als Summe der quadrierten Volumenanteile. Die Intervalle
+  sind unterschiedlich lang. Eine Zone kann mehrere Grabstellen enthalten.
+  Die Nettoabnahme von Luft in einer Zone würde Wiederverfüllung anzeigen.
+  Die Arbeiterinnen legen den Aushub derzeit an der Oberfläche ab.
+- Die ersten Beobachtungen von 2 und 6 mm zusätzlicher horizontaler
+  Reichweite dienen als grobe zeitliche Anhaltspunkte. Die von
+  [Toffin et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC2982035/)
+  in flachen Versuchen beobachteten Übergänge lassen sich daraus allein
+  nicht belegen. Die simulierte Tiefe endet bei rund 53 mm.
+
+## Reproduktion
+
+.NET 10 und Python mit NumPy und SciPy. Für Abbildungen zusätzlich
+Matplotlib. Kommandos ab Projektwurzel, pro Serie ein leeres Verzeichnis.
+Die Rohvolumina bleiben unter `build/`.
+
+```bash
+dotnet run -c Release --project unity/Tests -- experiment colony
+(cd unity/Tests && python3 -B -m unittest test_nest_study test_passage_study)
+dotnet run -c Release --project unity/Tests -- passage-study build/passage-main
+python3 -B unity/Tests/passage_study.py build/passage-main
+```

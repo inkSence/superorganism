@@ -10,13 +10,23 @@ internal static class NestStudy
 {
     public static void Run(string[] args)
     {
-        if (args.Length < 2)
-            throw new ArgumentException("nest-study DIRECTORY [SEEDS] [VARIANTS] [VOLUME_MM3]");
+        bool passage = args[0] == "passage-study";
+        if (args.Length < 2 || args.Length > (passage ? 4 : 5))
+            throw new ArgumentException($"{args[0]} DIRECTORY [SEEDS] [VARIANTS]" + (passage ? "" : " [VOLUME_MM3]"));
         string path = args[1];
         Directory.CreateDirectory(path);
-        int[] seeds = args.Length > 2 ? args[2].Split(',').Select(int.Parse).ToArray() : new[] { 17, 42, 73 };
-        int[] ids = args.Length > 3 ? args[3].Split(',').Select(int.Parse).ToArray() : Enumerable.Range(-1, ExcavationSettings.LastTrial + 2).ToArray();
+        // Never mix checkpoints from different parameter sets or partial runs.
+        if (passage && Directory.EnumerateFileSystemEntries(path).Any())
+            throw new ArgumentException("Use an empty directory for a new passage study");
+        int[] seeds = args.Length > 2 ? args[2].Split(',').Select(int.Parse).ToArray() : passage ? new[] { 17, 42, 73, 40, 41 } : new[] { 17, 42, 73 };
+        int[] ids = args.Length > 3 ? args[3].Split(',').Select(int.Parse).ToArray() : passage
+            ? new[] { -1, 79 }.Concat(Enumerable.Range(ExcavationSettings.FirstPassageTrial, 256)).ToArray()
+            : Enumerable.Range(-1, ExcavationSettings.FirstPassageTrial + 1).ToArray();
         int volume = args.Length > 4 ? int.Parse(args[4]) : 0;
+        if (passage && !ids.Contains(ExcavationSettings.Control))
+            throw new ArgumentException("Passage study requires the normal control (-1)");
+        if (seeds.Distinct().Count() != seeds.Length) throw new ArgumentException("Duplicate seeds");
+        foreach (int id in ids) ExcavationSettings.Rules(id);
         if (volume < 0 || ids.Distinct().Count() != ids.Length) throw new ArgumentException("Invalid trial list or volume");
         double sampleVolume = Math.Pow(LiveColonySession.SoilSpacing / (double)SurfaceExperiment.Millimetre, 3);
         var starts = seeds.ToDictionary(seed => seed, seed =>
@@ -38,11 +48,27 @@ internal static class NestStudy
             var start = starts[seed];
             var s = start.Fork();
             s.SetExcavationRules(ExcavationSettings.Rules(id));
+            int checkpoint = 0;
+            int[] targets = { 200, 400, 700, 1000 };
+            using var log = passage ? new StreamWriter(Path.Combine(path, $"{seed}_{id}.csv")) : null;
+            log?.WriteLine("ticks,workers,mm3,loads,energy,haul_mm,widened_mm3,yields,feeds,exchanges,returns,trail");
             for (int tick = 1; tick <= 30000; tick++)
             {
                 s.Step();
                 if (!s.MaterialBalanced || !s.QueenAlive || s.WorkerCount == 0)
                     throw new InvalidOperationException($"Invalid colony {seed}/{id} at {tick}");
+                if (passage)
+                {
+                    double mm3 = (s.OpenSamples - start.OpenSamples) * sampleVolume;
+                    if (checkpoint < targets.Length && mm3 >= targets[checkpoint])
+                        Save(s, path, seed, id, -targets[checkpoint++]);
+                    if (tick % 500 == 0)
+                    {
+                        var cost = s.ExcavationEffort;
+                        double distance = cost.haul / SurfaceExperiment.Millimetre;
+                        log.WriteLine(FormattableString.Invariant($"{tick},{s.WorkerCount},{mm3:F5},{s.ExpansionCuts},{cost.energy:F6},{distance:F3},{cost.widened * sampleVolume:F5},{cost.yields},{s.WorkerFeeds - start.WorkerFeeds},{s.WorkerExchanges - start.WorkerExchanges},{s.SugarReturns - start.SugarReturns},{s.TrailChoices - start.TrailChoices}"));
+                    }
+                }
                 if (volume > 0)
                 {
                     if ((s.OpenSamples - start.OpenSamples) * sampleVolume < volume) continue;
@@ -50,14 +76,14 @@ internal static class NestStudy
                     Console.WriteLine($"Matched {id}/{seed} at +{tick}");
                     return;
                 }
-                if (s.Tick == 36000) MeasureSphere(s, id);
+                if (!passage && s.Tick == 36000) MeasureSphere(s, id);
                 if (tick is 7500 or 15000 or 30000) Save(s, path, seed, id, tick);
             }
             if (volume > 0) throw new InvalidOperationException($"Volume not reached in {seed}/{id}");
             Console.WriteLine($"Completed {id}/{seed} at {s.Tick}, {s.OpenSamples - start.OpenSamples} new samples");
             // Compare with the production regression at its absolute tick,
             // even when a seed reaches the experiment unusually early.
-            if (s.Tick < 36000)
+            if (!passage && s.Tick < 36000)
             {
                 while (s.Tick < 36000) s.Step();
                 MeasureSphere(s, id);

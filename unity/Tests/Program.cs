@@ -9,9 +9,17 @@ static void Check(bool success, string message)
 {
     if (!success) throw new Exception(message);
 }
-if (args.Length > 0 && args[0] == "nest-study")
+if (args.Length > 0 && args[0] is "nest-study" or "passage-study")
 {
-    NestStudy.Run(args);
+    try
+    {
+        NestStudy.Run(args);
+    }
+    catch (Exception problem) when (problem is ArgumentException or FormatException or OverflowException)
+    {
+        Console.Error.WriteLine(problem.Message);
+        Environment.ExitCode = 2;
+    }
     return;
 }
 

@@ -5,13 +5,13 @@
 
 - Der pausierte Versuch **Nestbau → Neu** bietet acht umschaltbare Reaktionen (108–363). Nach dem Start zeigt die Ansicht den zusätzlichen seitlichen Abtrag und die Zahl der Umkehraktionen wegen Gedränge. Die Standardgründung und die bisherigen IDs bleiben erhalten.
 - .NET 10, Release, `experiment colony` bestanden. Geprüft sind u. a. alle 256 Kombinationen, Kontaktabklingen, räumliche Wahrnehmung, echte seitliche Griffe, Fortsetzung einer Kopie und Rücksetzen. Der Referenzlauf 42 endet nach weiteren 30.000 Ticks weiterhin mit 58 Arbeiterinnen und 1.048,3 mm³ Aushub.
-- Die neue Versuchsreihe vergleicht dieselben Starts bei gleicher Zeit und gleichem Aushub. Auswertung und Gegenprobe mit weiteren Saatwerten folgen.
+- Der [Messlauf](PASSAGE_STUDY.md) vergleicht dieselben Starts bei gleicher Zeit und gleichem Aushub. Sechs Python-Tests bestanden. Bei Saatwert 42 lieferten Wiederholungen von −1, 79, 108, 144 und 238 identische Einzelmessungen und 41 bytegleiche Rohdateien. Die große Serie und die Gegenprobe laufen.
 
 ### Nestbau · 108 experimentelle Grabregeln
 
 [Versuch, Literatur und Bedienung](NEST_STUDY.md) · [Formenatlas](nest-study/atlas.png) · [Vorher und nachher](nest-study/comparison.png) · [Rangliste](nest-study/ranking.csv)
 
-- **Experiment · Gründung → Nestbau → Vorbereiten**. Bei +0 Ticks die Regel **56** wählen, starten und mit **M** die Draufsicht öffnen. **Zum Ausgangszustand** stellt die Kontrolle wieder her. Auch 25 und 79 sind direkt anwählbar, das Zahlenfeld akzeptiert 0–107. Die normale Gründung bleibt bei der bisherigen Regel.
+- **Experiment · Gründung → Nestbau → Vorbereiten**. Bei +0 Ticks die Regel **56** wählen, starten und mit **M** die Draufsicht öffnen. **Zum Ausgangszustand** stellt die Kontrolle wieder her. Auch 25 und 79 sind direkt anwählbar, das Zahlenfeld akzeptiert inzwischen 0–363. Die normale Gründung bleibt bei der bisherigen Regel.
 - 327 Versuche mit 17, 42, 73 und 99 weitere mit neun anderen Saatwerten. Jeweils 30.000 Schritte ab der ersten Ausbauentscheidung. Regel 56 erzielte in elf von zwölf Paaren mehr Formpunkte als die Kontrolle. 79 lag bei den neun Zusatzkolonien im Mittel vorne. Die Kammerweite und die Regulation des Aushubs sind weiterhin offene Probleme. Keine einheitliche Überlegenheit im vollständigen Kolonietest.
 - .NET 10 Release mit `colony experiment` bestanden. Für 25, 56, 79 den gewählten Anwendungsfall nach 7.500 Schritten mit dem Messpfad verglichen. Sechs Läufe mit Saatwert 42 einschließlich Kontrolle ergaben bei erneuter Auswertung dieselben CSV-Werte. Zwei Python-Tests prüfen die Messung an künstlichen Hohlräumen und einer Gabelung.
 - Unity 6 Linux-Player gebaut. Der Kolonietest mit `--verify-colony` bestand für die Kontrolle. `--capture-experiment` bei 1440 × 810 bestand für alle vier späteren Einstiege. Auswahlzeile im Nestbau-Bild geprüft, Aufnahme nach dem Zurücksetzen bytegleich. Die Variantenwahl wurde im Anwendungstest ausgeführt. Die Formmessungen stammen aus dem .NET-Kern. Ergebnisse unter Mono können abweichen.
