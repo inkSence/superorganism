@@ -9,15 +9,17 @@ Shader "Superorganism/RootSection"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "BeanRootLight.hlsl"
 
             struct Varyings
             {
                 float4 position : SV_POSITION;
                 half3 normal : TEXCOORD0;
-                half3 tissue : TEXCOORD1;
+                float4 tissue : TEXCOORD1;
+                half depth : TEXCOORD2;
             };
 
-            Varyings Vert(float3 p : POSITION, float3 n : NORMAL, float2 uv : TEXCOORD0)
+            Varyings Vert(float3 p : POSITION, float3 n : NORMAL, float4 uv : TEXCOORD0)
             {
                 Varyings o;
                 p = TransformObjectToWorld(p);
@@ -30,18 +32,15 @@ Shader "Superorganism/RootSection"
                     o.position.y *= -1;
                 #endif
                 o.normal = n;
-                o.tissue = half3(uv, abs(p.z));
+                o.tissue = uv;
+                o.depth = abs(p.z);
                 return o;
             }
 
             half4 Frag(Varyings i) : SV_Target
             {
-                half3 n = normalize(i.normal);
-                half light = .5 + .52 * saturate(dot(n,half3(-.43,.47,-.77)));
-                half fresh = saturate(.18 + .19 * i.tissue.y + i.tissue.x);
-                half3 pigment = lerp(half3(.70,.483,.275), half3(1,.928,.715), fresh);
-                half coverage = .94 - .52 * smoothstep(.015,.14,i.tissue.z);
-                return half4(pigment * light * coverage, coverage);
+                half coverage = .98 - .65 * smoothstep(.015,.14,i.depth);
+                return half4(RootColour(i.normal, i.tissue) * coverage, coverage);
             }
             ENDHLSL
         }

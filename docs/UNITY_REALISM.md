@@ -6,6 +6,10 @@ und Ernährung ist die laufende Kolonie maßgeblich. Godot bleibt von
 diesen Änderungen unberührt. Die [biologischen Quellen](BIOLOGY.md)
 und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
+## Wachsende Wurzelspitze · Durchgang 37
+
+Wurzelnetz und Relief teilen Pigment, Längsstruktur und Gewebeübergang. Die Spitzen tragen geschlossene Kappen. Bodenrauschen beeinflusst das Gewebe schwächer. Die Nahansicht folgt der Position der gedrehten Spitze bis zum ersten manuellen Kamerazug. `root-tip` zeigt Bohne 2 bei 25°, `root-contact` den ersten Ausweichschnitt neben der Wurzel.
+
 ## Laufweg auf dem Blattstiel · Durchgang 36
 
 Der Kontaktpunkt am Stängel folgt der Schnittlinie zwischen Stieloberfläche und geneigtem Spross. Simulation und Darstellung verwenden denselben Radiusverlauf. Die Körperhaltung dreht beim Wechsel der Standfläche allmählich.

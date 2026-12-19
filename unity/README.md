@@ -98,6 +98,8 @@ und **Trockenheit** nach 14 Wachstumszyklen (Tick 3360).
 Über **Wurzeln → Pflanze 3D** kannst du jede Ackerbohne einzeln drehen.
 **Bohne … von 3** wechselt das Exemplar. Der Regler dreht Spross und
 Wurzel gemeinsam. Zoom und Verschieben funktionieren wie im Nest.
+**Wurzelspitze** folgt der wachsenden Pfahlwurzel, bis du selbst die Kamera
+bewegst. **Ganze Pflanze** zeigt das Exemplar wieder in voller Länge.
 **Wurzeln** bringt dich zum Erdquerschnitt zurück. Unter **Nestbau**
 zählen Wurzelproben die abgelehnten Grabansätze an Wurzeln und Abzweige
 die unmittelbar danach begonnenen Ausweichgrabungen.

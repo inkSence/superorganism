@@ -11,7 +11,7 @@ internal sealed class RootSection : System.IDisposable
     public Mesh At(int plant) => meshes[plant];
     private readonly List<Vector3> vertices = new();
     private readonly List<Vector3> normals = new();
-    private readonly List<Vector2> shades = new();
+    private readonly List<Vector4> shades = new();
     private readonly List<int> triangles = new();
     private readonly Material pigment = new(Resources.Load<Shader>("RootSection"));
     private readonly RenderTexture imprint;
@@ -101,20 +101,32 @@ internal sealed class RootSection : System.IDisposable
             var tangent = (next - prev).normalized;
             var normal = Vector3.Cross(tangent, across).normalized;
             across = Vector3.Cross(normal, tangent);
-            float youth = 1 - Mathf.Clamp01((extent - d) / 9);
+            float youth = 1 - Mathf.SmoothStep(0, 1, (extent - d - 1) / 7);
             int start = vertices.Count;
-            for (int k = 0; k < sides; k++)
+            // Duplicate the texture seam so axial grain does not reverse on the last face.
+            for (int k = 0; k <= sides; k++)
             {
-                float a = k * (2 * Mathf.PI / sides);
+                float a = (k % sides) * (2 * Mathf.PI / sides);
                 Vector3 n = across * Mathf.Cos(a) + normal * Mathf.Sin(a);
-                float ripple = 1 + .055f * Mathf.Sin(1.7f * d + 3 * a) + .043f * Mathf.Cos(.93f * d + a);
+                float ripple = 1 + .026f * Mathf.Sin(.71f * d + 3 * a) + .041f * Mathf.Cos(.43f * d + a);
                 vertices.Add(here + n * (radius * ripple));
-                normals.Add(n);
-                shades.Add(new Vector2(youth, order));
-                if (i == 0) continue;
-                int u = start + k, v = start + (k + 1) % sides;
-                triangles.Add(u - sides); triangles.Add(u); triangles.Add(v);
-                triangles.Add(u - sides); triangles.Add(v); triangles.Add(v - sides);
+                normals.Add((n + tangent * (.35f * youth)).normalized);
+                shades.Add(new Vector4(youth, order, d, k / (float)sides));
+                if (i == 0 || k == 0) continue;
+                int v = start + k, u = v - 1, step = sides + 1;
+                triangles.Add(u - step); triangles.Add(u); triangles.Add(v);
+                triangles.Add(u - step); triangles.Add(v); triangles.Add(v - step);
+            }
+            if (i == samples)
+            {
+                int cap = vertices.Count;
+                vertices.Add(here + tangent * radius);
+                normals.Add(tangent);
+                shades.Add(new Vector4(1, order, d, .5f));
+                for (int k = 0; k < sides; k++)
+                {
+                    triangles.Add(start + k); triangles.Add(cap); triangles.Add(start + k + 1);
+                }
             }
             prev = here;
             here = next;

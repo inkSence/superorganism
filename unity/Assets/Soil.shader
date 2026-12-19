@@ -138,12 +138,12 @@ Shader "Superorganism/Soil"
                 half3 tissue = 0;
                 if (all(rootUV >= 0) && all(rootUV <= 1) && i.relief.x < .5 && _RootOrigin.z > 0)
                 {
-                    float2 at = rootUV + .0007 * (grit - .5);
+                    float2 at = rootUV + .00022 * (grit - .5);
                     half4 root = SAMPLE_TEXTURE2D(_RootMap,sampler_RootMap,at);
                     half shadow = SAMPLE_TEXTURE2D_LOD(_RootMap,sampler_RootMap,at - .0014,2.4).a;
-                    half crust = saturate(.62 + .48 * grit - .16 * normal.x);
+                    half crust = saturate(.88 + .12 * grit - .04 * normal.x);
                     earth *= (1 - .49 * shadow) * (1 - root.a * crust);
-                    tissue = root.rgb * crust * (.76 + .42 * grit);
+                    tissue = root.rgb * crust * (.93 + .14 * grit);
                 }
                 earth *= 1 + 0.32 * (1 - smoothstep(0, 0.027, depth));
 
@@ -164,7 +164,7 @@ Shader "Superorganism/Soil"
                     light *= lerp(0.51 + facing * 0.64, contact, i.relief.x);
                     earth *= lerp(half3(1,1,1), half3(1.19,1.01,0.81) * 0.58, i.relief.z);
                 }
-                return half4(earth * light + tissue * (.43 + .59 * light), 1);
+                return half4(earth * light + tissue * (.80 + .24 * light), 1);
             }
             ENDHLSL
         }

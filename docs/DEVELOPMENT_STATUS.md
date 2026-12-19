@@ -2,6 +2,10 @@
 
 ## Versuch · Unity 6 und URP
 
+### Wachsende Wurzelspitze · Durchgang 37
+
+**Wurzeln → Pflanze 3D → Wurzelspitze** folgt der Hauptwurzel in Nahansicht. Linux-Build, 44 Aufnahmen und `--verify-colony` bestanden.
+
 ### Laufweg auf dem Blattstiel · Durchgang 36
 
 Der Laufweg folgt dem Radius des Blattstiels bis zur Gabel. Linux mit 43 Bildern, `--verify-colony` mit 189/212/248 geprüften Kontakten und `--verify-niches` mit 181 abgelegten Kokons in zwölf Kolonien bis Tick 60.000 bestanden.

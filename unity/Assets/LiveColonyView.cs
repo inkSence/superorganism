@@ -44,6 +44,7 @@ internal sealed class LiveColonyView : IDisposable
     private Vector3 trackedFrame;
     private float trackedZoom;
     private bool watchingBean;
+    private bool tipView;
     private int beanIndex = 1;
     private float rotation;
     public float PanelHeight => watchingRoots || watchingBean || watchingBrood || watchingAphids || watchingQueen ? 266 : 240;
@@ -200,12 +201,19 @@ internal sealed class LiveColonyView : IDisposable
         trackedZoom = camera.orthographicSize;
     }
 
-    public void FocusBean(int index, float degrees)
+    public void FocusBean(int index, float degrees, bool tip = false)
     {
         beanIndex = index;
         rotation = degrees;
+        tipView = tip;
         var plant = colony.Surface.Observe(index);
-        Focus(new System.Numerics.Vector3(SurfaceEcologyView.SpecimenX,
+        if (tip)
+        {
+            var sample = colony.Surface.RootSample(index, 0, colony.Surface.RootBranch(index, 0).extent);
+            var local = Quaternion.Euler(0, degrees, 0) * Convert(sample.point);
+            Focus(new System.Numerics.Vector3(SurfaceEcologyView.SpecimenX + local.x, local.y + .31f, 0), .58f);
+        }
+        else Focus(new System.Numerics.Vector3(SurfaceEcologyView.SpecimenX,
             (plant.Height - plant.RootDepth) * .5f, 0), (plant.Height + plant.RootDepth) * .55f + .5f);
         watchingBean = true;
         trackedFrame = camera.transform.position;
@@ -392,7 +400,7 @@ internal sealed class LiveColonyView : IDisposable
         if (camera.transform.position == trackedFrame && camera.orthographicSize == trackedZoom)
         {
             if (watchingRoots) FocusRoots();
-            if (watchingBean) FocusBean(beanIndex, rotation);
+            if (watchingBean) FocusBean(beanIndex, rotation, tipView);
             if (watchingQueen) FocusQueen();
             if (watchingBrood) FocusBrood();
             if (watchingGalleries && (revision != colony.SoilRevision || (!colony.Opened && !colony.Sealed))) FocusGalleries();
@@ -844,7 +852,9 @@ internal sealed class LiveColonyView : IDisposable
             else
             {
                 if (Button(16, 233, 108, $"Bohne {beanIndex + 1} von 3"))
-                    FocusBean((beanIndex + 1) % colony.Surface.PatchCount, rotation);
+                    FocusBean((beanIndex + 1) % colony.Surface.PatchCount, rotation, tipView);
+                if (Button(352, Screen.height - 48, 132, tipView ? "Ganze Pflanze" : "Wurzelspitze"))
+                    FocusBean(beanIndex, rotation, !tipView);
                 rotation = GUI.HorizontalSlider(new Rect(137, 241, 238, 20), rotation, 0, 360);
                 ecology.RotatePlant(beanIndex, rotation);
                 GUI.Label(new Rect(384, 233, 100, 23), $"Drehen {rotation:F0}°");

@@ -5,6 +5,10 @@ Individuelle Wahrnehmung, Gedächtnis und physiologischer Zustand begrenzen
 seine Entscheidungen. Die Kolonie entwickelt sich aus den Handlungen ihrer
 Individuen und deren Wechselwirkungen mit der Umgebung.
 
+### Wurzelgewebe im Bild
+
+Eine [Untersuchung an Vicia faba](https://bp.ueb.cas.cz/artkey/bpl-196606-0003_Position-and-extent-of-the-elongation-zone-in-the-root-tip-of-the-broad-beanVicia-faba-L.php) verortet die Streckungszone etwa 1–2 bis 7–8 mm hinter den Initialen. Der Helligkeitsverlauf in den ersten acht Millimetern ab der Spitze ist daran angelehnt. Die Farben, Längsstruktur, Rundung und die Übertragung auf Seitenwurzeln sind gestalterische Annahmen. Daraus folgt keine zusätzliche Wasseraufnahme.
+
 ## Erkundung der Blattunterseite
 
 Beim [Klettern auf Pflanzen](https://www.mdpi.com/2223-7747/15/18/2751) beeinflusst die Oberflächenstruktur die Haftung von *Lasius niger*. Der [Versuch zum kopfüber Laufen](https://www.sciencedirect.com/science/article/pii/S1467803903001361) betrifft *Oecophylla smaragdina*. Im Spiel sind beide Seiten begehbar. Die Drehtendenz beim Aufstieg entscheidet über die Seite. Das ist eine unkalibrierte Wegwahl. Ein Wechsel über den Rand, Abrutschen und eine Rechnung mit Kontaktkräften fehlen. Die deutlicheren Seitenadern unten orientieren sich an der [Beschreibung von Vicia faba](https://www.insidecotton.com/sites/default/files/article-files/Plant_and_weed_ID.pdf#page=104).
