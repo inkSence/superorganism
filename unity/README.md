@@ -99,7 +99,9 @@ und **Trockenheit** nach 14 Wachstumszyklen (Tick 3360).
 **Bohne … von 3** wechselt das Exemplar. Der Regler dreht Spross und
 Wurzel gemeinsam. Zoom und Verschieben funktionieren wie im Nest.
 **Wurzelspitze** folgt der wachsenden Pfahlwurzel, bis du selbst die Kamera
-bewegst. **Ganze Pflanze** zeigt das Exemplar wieder in voller Länge.
+bewegst. In der Nahansicht siehst du die feinen Wurzelhaare hinter der
+Spitze der Pfahlwurzel. Der Maßstab oben rechts folgt dem Zoom der
+Livekamera. **Ganze Pflanze** zeigt das Exemplar wieder in voller Länge.
 **Wurzeln** zeigt die Übersicht aller Tiefen. Bei manueller Kamerabewegung
 oder Wechsel zur Nestansicht zeigt die Schnittfläche wieder nur Wurzeln
 der vordersten sichtbaren Bodenschicht. Unter **Nestbau**

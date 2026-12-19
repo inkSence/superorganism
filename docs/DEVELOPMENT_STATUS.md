@@ -2,6 +2,10 @@
 
 ## Versuch · Unity 6 und URP
 
+### Wurzelhaare und Maßstab · Durchgang 40
+
+Die Lupe der Pfahlwurzel zeigt eine räumliche Haarzone auch bei Pause. Der Maßstab der Livekamera folgt dem Zoom. Linux-Bildprüfung mit 1920 × 1080 ergab 140 px für 2 mm bei erwarteten 139,7 px. Nur die vergrößerte Hauptwurzel trägt das Detail.
+
 ### Begegnungen im Gründungsschacht · Durchgang 39
 
 Arbeiterinnen weichen im offenen Schacht räumlich aus. Linux `--verify-colony` mit 1.736/1.838 getrennten Gegenverkehrsproben, `--verify-niches` mit 177 abgestützten Kokons in zwölf Kolonien bis Tick 60 000. 45 Aufnahmen einschließlich `passing`.

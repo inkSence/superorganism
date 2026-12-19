@@ -5,6 +5,10 @@ Individuelle Wahrnehmung, Gedächtnis und physiologischer Zustand begrenzen
 seine Entscheidungen. Die Kolonie entwickelt sich aus den Handlungen ihrer
 Individuen und deren Wechselwirkungen mit der Umgebung.
 
+## Wurzelhaare der Ackerbohne
+
+Der [ISRR-Feldversuch, S. 17](https://www.12-isrr-2024.de/assets/isrr2024----book-of-abstracts-2024-06-13.pdf#page=17) nennt für *Vicia faba* rund 545 µm mittlere Länge und 26,9 Haare/mm². Die [Auswertung der Feldstudie](https://link.springer.com/article/10.1007/s11104-025-07448-w) untersucht auch den Zusammenhang mit anhaftender Erde. Das zugängliche Hauptwurzelstück der Lupe nutzt diese Größenordnung. Die Übergänge 5–22 mm hinter der Spitze, die Krümmung und der Ansatzdurchmesser von 16 µm sind Darstellungsannahmen. Die Geometrie beeinflusst weder Wasseraufnahme noch Grabwiderstand.
+
 ## Verkehr im Gründungsschacht (Unity)
 
 [Dussutour et al.](https://pubmed.ncbi.nlm.nih.gov/16043595/) beobachteten an schmalen Brücken bei *Lasius niger* wechselnde Gruppen beider Richtungen. Wir übertragen nur die lokale Reaktion auf Verkehr. Beim Annähern scheren Arbeiterinnen abhängig vom verfügbaren Querschnitt seitlich und in die Tiefe aus und bremsen hinter einer Nachbarin. Auch Erdträgerinnen benutzen diese Regel. Die bevorzugte Seite, Abstände und zeitliche Glättung sind Annahmen für den senkrechten Schacht. Ein enger Kontakt zur Nahrungsübergabe hat Vorrang. Die lokale Regel ist keine vollständige Kollisionsphysik.

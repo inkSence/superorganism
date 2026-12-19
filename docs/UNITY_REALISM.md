@@ -6,6 +6,10 @@ und Ernährung ist die laufende Kolonie maßgeblich. Godot bleibt von
 diesen Änderungen unberührt. Die [biologischen Quellen](BIOLOGY.md)
 und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
+## Wurzelhaare und Maßstab · Durchgang 40
+
+Über **Wurzeln → Pflanze 3D → Wurzelspitze** ist die junge glatte Spitze unterhalb der Haarzone zu sehen. Die Haare sitzen auf den Dreiecken der gewellten Oberfläche. Die Ansicht verwendet ein einziges zusätzliches Mesh, das nur bei Nahansicht und einem Wechsel von Exemplar oder Wachstum neu erzeugt wird. Die Millimeterskala bezieht sich auf die Bildebene. Schräg stehende Strukturen erscheinen entsprechend verkürzt. Vergleichsbild `root-tip` mit Saatwert 42 bei Pause und 25° Drehung.
+
 ## Begegnungen im Gründungsschacht · Durchgang 39
 
 Bei Saat 17/42/73 alle fünf Ticks von 20 000 bis 36 000 im mittleren Schacht beobachtet (.NET). Bei entgegengesetzter Orientierung und Höhenabstand unter 0,09 Einheiten lag der räumliche Abstand vorher in 6.477 von 6.477 Paarproben ebenfalls darunter. Nachher waren es 280 von 6.718. Mehrfachbeobachtungen desselben Paars sind möglich. Der Wert dient als Regressionsmaß, er erfasst keine Beinüberschneidungen. Ein erster Bremsversuch kostete bei Saat 17 die Versorgung der Königin. Die Begrenzung auf die eigene Spur und eine Mindestschrittlänge ließen alle zwölf Königinnen im 60 000-Tick-Test überleben. Unter Linux prüft die integrierte Kontrolle alle 20 Ticks ab 18 000 zusätzlich die offene Schachtmitte. 703/755, 678/711 und 355/372 Proben waren getrennt.

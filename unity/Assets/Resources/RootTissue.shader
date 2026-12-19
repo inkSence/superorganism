@@ -31,6 +31,8 @@ Shader "Superorganism/RootTissue"
             half4 Frag(Varyings i) : SV_Target
             {
                 clip(i.world.z - _SectionFront);
+                if (i.tissue.y < 0)
+                    return half4(half3(.98,.89,.67) * (.58 + .25 * i.tissue.x - .14 * i.normal.z), 1);
                 return half4(RootColour(i.normal, i.tissue), 1);
             }
             ENDHLSL

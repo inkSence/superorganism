@@ -79,6 +79,8 @@ internal sealed class LiveColonyView : IDisposable
 
     public void Update(float delta)
     {
+        ecology.MagnifyRoot(Mathf.Abs(camera.transform.position.x - root.position.x -
+            SurfaceEcologyView.SpecimenX) < 10 && camera.orthographicSize < 1.6f);
         if (!running) return;
         ticks += delta * speed * LiveColonySession.TicksPerSecond;
         int budget = Mathf.Min((int)ticks, 48);
@@ -662,8 +664,24 @@ internal sealed class LiveColonyView : IDisposable
             leaf: ant.OnPetiole ? ant.Leaf : FoliageContact.Stem);
     }
 
+    private void DrawScale()
+    {
+        float pixels = SurfaceExperiment.Millimetre * camera.pixelHeight / (2 * camera.orthographicSize);
+        float target = Mathf.Min(144, Screen.width * .15f) / pixels;
+        float step = Mathf.Pow(10, Mathf.Floor(Mathf.Log10(target)));
+        float mm = step * (target >= step * 5 ? 5 : target >= step * 2 ? 2 : 1);
+        float width = pixels * mm;
+        float x = Screen.width - width - 25;
+        if (x < 516) return;
+        GUI.Box(new Rect(x - 12, 8, width + 24, 39), mm >= 10 ? $"{mm / 10:g3} cm" : $"{mm:g3} mm");
+        GUI.DrawTexture(new Rect(x, 35, width, 2), Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(x, 31, 1, 8), Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(x + width - 1, 31, 1, 8), Texture2D.whiteTexture);
+    }
+
     public void DrawControls(Action returnToReplay)
     {
+        if (Event.current.type == EventType.Repaint) DrawScale();
         if (showTrail && Event.current.type == EventType.Repaint)
         {
             Color prior = GUI.color;

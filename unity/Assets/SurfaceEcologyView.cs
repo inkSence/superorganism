@@ -14,7 +14,7 @@ internal sealed class SurfaceEcologyView : IDisposable
     private readonly RootSection roots;
     private readonly Material tissue;
     private readonly Transform specimen;
-    private readonly MeshFilter specimenShoot, specimenRoots;
+    private readonly MeshFilter specimenShoot, specimenRoots, specimenHairs;
     private int specimenIndex;
     public const float SpecimenX = 96;
     private readonly PlantView[] plants;
@@ -47,6 +47,7 @@ internal sealed class SurfaceEcologyView : IDisposable
         specimen.localPosition = new Vector3(SpecimenX, 0, 10);
         specimenShoot = SpecimenPart("Shoot", anatomy);
         specimenRoots = SpecimenPart("Roots", tissue);
+        specimenHairs = SpecimenPart("Root hairs", tissue);
         plants = new PlantView[experiment.PatchCount];
         for (int i = 0; i < plants.Length; i++)
         {
@@ -66,6 +67,12 @@ internal sealed class SurfaceEcologyView : IDisposable
     }
 
     public void ShowAllRootDepths(bool overview) => roots.ShowAllDepths(overview);
+
+    public void MagnifyRoot(bool enabled)
+    {
+        var detail = enabled ? roots.TapHairs(specimenIndex, experiment.RootBranch(specimenIndex, 0).extent) : null;
+        if (specimenHairs.sharedMesh != detail) specimenHairs.sharedMesh = detail;
+    }
 
     public void RotatePlant(int index, float degrees)
     {

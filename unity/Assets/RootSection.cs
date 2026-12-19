@@ -7,6 +7,9 @@ using UnityEngine.Rendering;
 internal sealed class RootSection : System.IDisposable
 {
     private const float Span = 16;
+    private const int TapSides = 14;
+    private readonly Mesh hairs = new() { name = "Taproot differentiation zone" };
+    private int hairyPlant = -1;
     private readonly Mesh[] meshes;
     public Mesh At(int plant) => meshes[plant];
     private readonly List<Vector3> vertices = new();
@@ -47,6 +50,7 @@ internal sealed class RootSection : System.IDisposable
             depths[i] = depth;
         }
         if (!changed) return;
+        hairyPlant = -1;
         if (!imprint.IsCreated()) imprint.Create();
         for (int i = 0; i < depths.Length; i++)
         {
@@ -99,7 +103,7 @@ internal sealed class RootSection : System.IDisposable
 
     private void Tube(SurfaceExperiment habitat, int plant, int branch, int order, float extent)
     {
-        int sides = order == 0 ? 14 : order == 1 ? 8 : 5;
+        int sides = order == 0 ? TapSides : order == 1 ? 8 : 5;
         int samples = Mathf.CeilToInt(extent);
         var across = Vector3.right;
         Vector3 Point(float d, out float radius)
@@ -153,8 +157,86 @@ internal sealed class RootSection : System.IDisposable
         }
     }
 
+    // Sample the actual triangles of the first tube, including its surface ripple.
+    // Only the magnified specimen needs these sub-millimetre structures.
+    public Mesh TapHairs(int plant, float extent)
+    {
+        if (plant == hairyPlant) return hairs;
+        hairyPlant = plant;
+        const int stride = TapSides + 1;
+        const float mm = SurfaceExperiment.Millimetre;
+        var skin = new List<Vector3>();
+        meshes[plant].GetVertices(skin);
+        vertices.Clear();
+        normals.Clear();
+        shades.Clear();
+        triangles.Clear();
+        for (int d = Mathf.Max(0, Mathf.FloorToInt(extent - 22)); d < extent - 5; d++)
+        {
+            var random = new System.Random(plant * 7919 + d);
+            float Sample() => (float)random.NextDouble();
+            for (int k = 0; k < TapSides; k++)
+            {
+                int j = d * stride + k;
+                var axis = (skin[j + stride] - skin[j]).normalized;
+                for (int face = 0; face < 2; face++)
+                {
+                    var a = skin[j];
+                    var b = skin[j + (face == 0 ? stride : 1 + stride)] - a;
+                    var c = skin[j + (face == 0 ? 1 + stride : 1)] - a;
+                    var cross = Vector3.Cross(b, c);
+                    int count = Mathf.FloorToInt(.5f * cross.magnitude * 26.9f / (mm * mm) + Sample());
+                    var n = -cross.normalized;
+                    var side = Vector3.Cross(axis, n);
+                    for (int h = 0; h < count; h++)
+                    {
+                        float u = Sample(), v = Sample();
+                        if (u + v > 1) { u = 1 - u; v = 1 - v; }
+                        float age = extent - d - u - (face == 0 ? v : 0);
+                        float growth = Mathf.SmoothStep(0, 1, (age - 5 - Sample()) / 3)
+                            * Mathf.SmoothStep(0, 1, (22 - age) / 6);
+                        float length = mm * .545f * (.64f + .72f * Sample()) * growth;
+                        var bend = axis * (.9f * Sample() - .68f) + side * (.8f * Sample() - .4f);
+                        if (length < .035f * mm) continue;
+                        Hair(a + b * u + c * v, n, axis, side, bend, length);
+                    }
+                }
+            }
+        }
+        hairs.Clear();
+        hairs.SetVertices(vertices);
+        hairs.SetNormals(normals);
+        hairs.SetUVs(0, shades);
+        hairs.SetTriangles(triangles, 0);
+        return hairs;
+    }
+
+    private void Hair(Vector3 point, Vector3 n, Vector3 axis, Vector3 side, Vector3 bend, float length)
+    {
+        const float mm = SurfaceExperiment.Millimetre;
+        for (int s = 0; s <= 3; s++)
+        {
+            float t = s / 3f;
+            if (s > 0) point += (n + bend * t).normalized * (length / 3);
+            int ring = vertices.Count;
+            for (int l = 0; l < 3; l++)
+            {
+                float angle = l * (2 * Mathf.PI / 3);
+                var radial = axis * Mathf.Cos(angle) + side * Mathf.Sin(angle);
+                vertices.Add(point + radial * (mm * .008f * (1 - .68f * t * t)));
+                normals.Add((n + radial * .4f).normalized);
+                shades.Add(new Vector4(t, -1, 0, 0));
+                if (s == 0) continue;
+                int x = ring + l, y = ring + (l + 1) % 3;
+                triangles.Add(x - 3); triangles.Add(x); triangles.Add(y);
+                triangles.Add(x - 3); triangles.Add(y); triangles.Add(y - 3);
+            }
+        }
+    }
+
     public void Dispose()
     {
+        Object.Destroy(hairs);
         foreach (var mesh in meshes) Object.Destroy(mesh);
         Object.Destroy(pigment);
         imprint.Release();
