@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using Superorganism.Presentation;
 using Superorganism.Application;
 using Superorganism.Domain;
 using Vector3 = UnityEngine.Vector3;
@@ -9,6 +11,9 @@ internal sealed class LiveColonyView : IDisposable
 {
     private readonly Transform root;
     private readonly Camera camera;
+    private readonly SectionViewModel section = new();
+    private readonly Transform meadow;
+    private readonly Vector3 meadowHome;
     private readonly Material joints, soilLoad, queenShell, broodMaterial;
     private readonly Material[] workerShells = new Material[17];
     private readonly Material[] foodMaterials;
@@ -58,6 +63,8 @@ internal sealed class LiveColonyView : IDisposable
     {
         this.camera = camera;
         sky = camera.backgroundColor;
+        meadow = GameObject.Find("Meadow behind section").transform;
+        meadowHome = meadow.position;
         this.joints = joints;
         soilLoad = load;
         root = new GameObject("Live colony").transform;
@@ -83,6 +90,15 @@ internal sealed class LiveColonyView : IDisposable
 
     public void Update(float delta)
     {
+        section.Aspect = camera.aspect;
+        var keys = Keyboard.current;
+        if (keys != null && !watchingBean)
+        {
+            int Axis(bool positive, bool negative) => (positive ? 1 : 0) - (negative ? 1 : 0);
+            Navigate(Axis(keys.rightArrowKey.isPressed, keys.leftArrowKey.isPressed),
+                Axis(keys.upArrowKey.isPressed, keys.downArrowKey.isPressed),
+                Axis(keys.pageUpKey.isPressed, keys.pageDownKey.isPressed), delta);
+        }
         ecology.MagnifyRoot(Mathf.Abs(camera.transform.position.x - root.position.x -
             SurfaceEcologyView.SpecimenX) < 10 && camera.orthographicSize < 1.6f);
         if (!running) return;
@@ -260,7 +276,7 @@ internal sealed class LiveColonyView : IDisposable
 
     public void TurnBean(float degrees, float elevation)
     {
-        if (camera.transform.position == trackedFrame && camera.orthographicSize == trackedZoom)
+        if (section.Tracking && camera.transform.position == trackedFrame && camera.orthographicSize == trackedZoom)
             FocusBean(beanIndex, degrees, beanFocus, elevation);
         else
         {
@@ -478,9 +494,41 @@ internal sealed class LiveColonyView : IDisposable
         observedDigger = observedLeaf = 0;
         observedDonor = observedRecipient = observedForager = 0;
         watchingBean = watchingRoots = watchingGalleries = watchingBrood = watchingAphids = watchingQueen = false;
-        Vector3 position = root.position + Convert(point);
-        camera.transform.position = new Vector3(position.x, position.y + 0.08f, root.position.z - 35);
-        camera.orthographicSize = zoom;
+        section.Focus(point + System.Numerics.Vector3.UnitY * .08f, zoom);
+        ApplySection();
+
+    }
+
+    private void ApplySection()
+    {
+        var direction = Convert(section.Forward);
+        var orientation = Quaternion.LookRotation(direction);
+        var center = root.position + Convert(section.Center);
+        camera.transform.SetPositionAndRotation(center - 35 * direction, orientation);
+        camera.orthographicSize = section.Zoom;
+        var skyPoint = center + direction * 12;
+        skyPoint.y = meadowHome.y;
+        meadow.SetPositionAndRotation(skyPoint, orientation);
+    }
+
+    public void Navigate(int turn, int travel, int widen, float seconds)
+    {
+        if (turn == 0 && travel == 0 && widen == 0) return;
+        section.Navigate(turn, travel, widen, seconds);
+        ApplySection();
+        Present();
+    }
+
+    public void Pan(float x, float y)
+    {
+        section.Pan(x, y);
+        ApplySection();
+    }
+
+    public void Magnify(float factor)
+    {
+        section.Magnify(factor);
+        ApplySection();
     }
 
     private static Vector3 Convert(System.Numerics.Vector3 p) => new(p.X, p.Y, p.Z);
@@ -489,7 +537,7 @@ internal sealed class LiveColonyView : IDisposable
     {
         if (running) observedDigger = observedLeaf = observedDonor = observedRecipient = observedForager = 0;
         // Preserve manual pans and wheel/pinch zoom while the scene grows.
-        if (camera.transform.position == trackedFrame && camera.orthographicSize == trackedZoom)
+        if (section.Tracking && camera.transform.position == trackedFrame && camera.orthographicSize == trackedZoom)
         {
             if (watchingRoots) FocusRoots();
             if (watchingBean) FocusBean(beanIndex, rotation, beanFocus, tilt);
@@ -1072,6 +1120,7 @@ internal sealed class LiveColonyView : IDisposable
 
     public void Dispose()
     {
+        if (meadow) meadow.SetPositionAndRotation(meadowHome, Quaternion.identity);
         if (camera) camera.backgroundColor = sky;
         ecology.Dispose();
         soil.Release();

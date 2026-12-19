@@ -22,5 +22,18 @@ section.Navigate(0, 0, 1, 10);
 Check(Math.Abs(section.Thickness - 3.75f) < .00001f, "Maximum thickness");
 section.Magnify(.5f);
 Check(section.Zoom == 1, "Zoom");
-Console.WriteLine("Section geometry passed");
+var control = new LiveColonySession();
+var observed = new LiveColonySession();
+for (int i = 0; i < 6500; i++)
+{
+    control.Step();
+    observed.Step();
+    section.Focus(observed.Queen().Position, 1);
+    section.Navigate(1, 1, 0, .05f);
+    section.Includes(observed.Chamber);
+}
+Check(control.Queen().Position == observed.Queen().Position && control.Energy == observed.Energy &&
+    control.Hatched == observed.Hatched && control.SoilRevision == observed.SoilRevision &&
+    control.DeliveredSugar == observed.DeliveredSugar, "Observer cannot change colony");
+Console.WriteLine("Section geometry and observer independence passed");
 if (Array.IndexOf(args, "colony") >= 0) Console.WriteLine(LiveColonyExperiments.Verify());

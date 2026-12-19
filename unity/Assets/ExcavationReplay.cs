@@ -167,6 +167,7 @@ public sealed class ExcavationReplay : MonoBehaviour
     {
         live?.Dispose();
         live = null;
+        sideCamera.transform.rotation = Quaternion.identity;
         recording ??= LoadRecording();
         float ground = recording.ground * recording.cell_size - 0.5f;
         soil.SetFloat("_SurfaceY", ground);
@@ -648,6 +649,12 @@ public sealed class ExcavationReplay : MonoBehaviour
         if (drag is Vector2 previous)
         {
             Vector2 offset = (point - previous) * (2 * sideCamera.orthographicSize / Screen.height);
+            if (live != null)
+            {
+                live.Pan(-offset.x, -offset.y);
+                drag = point;
+                return;
+            }
             pan -= offset;
             sideCamera.transform.position -= (Vector3)offset;
         }
@@ -656,8 +663,11 @@ public sealed class ExcavationReplay : MonoBehaviour
 
     private void ZoomWheel(float steps) => Zoom(Mathf.Pow(2f, -steps / 8f));
 
-    private void Zoom(float factor) =>
+    private void Zoom(float factor)
+    {
+        if (live != null) { live.Magnify(factor); return; }
         sideCamera.orthographicSize = Mathf.Clamp(sideCamera.orthographicSize * factor, 0.16f, 18f);
+    }
 
     private void OnGUI()
     {

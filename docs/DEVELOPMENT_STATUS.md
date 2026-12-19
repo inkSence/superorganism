@@ -3,7 +3,7 @@
 ## Versuch · Unity 6 und URP
 ### Frei beweglicher Querschnitt
 
-[Zielbild, Arbeitsplan und Abnahmen](UNITY_SECTION.md) · Etappe 1 · Geometrie, Fokus, Drehpunkt, Grenzen und bildrelativer Vortrieb im .NET-Test unity／Tests bestanden. Weiter mit der Eingabe.
+[Zielbild, Arbeitsplan und Abnahmen](UNITY_SECTION.md) · Etappe 2 · Pfeile, Bild auf und ab, Zoom und Ziehen nutzen das Sichtmodell. Beobachtervergleich über 6.500 Schritte und bestehender Kolonietest bestanden. Die Geländedarstellung folgt in Etappe 6.
 
 
 ### Platz am Schachtausgang · Durchgang 63
