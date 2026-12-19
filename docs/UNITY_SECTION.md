@@ -22,3 +22,5 @@ Startvorschlag 10 mm Dicke (2–50 mm), 45°/s, 10 mm/s, orthografisch. Änderun
 **Etappe 2** · Pfeile, Bild auf und ab, Zoom und Ziehen nutzen das Sichtmodell. Beobachtervergleich über 6.500 Schritte und bestehender Kolonietest bestanden. Die Geländedarstellung folgt in Etappe 6.
 
 **Etappe 3** · Kubische Bodenproben, Wurzelkontakt, Verschluss und Bilanz bestanden. Der Ausweichtest nutzt einen wurzelfreien Standort, weil die reale Wurzel nun in den bisherigen Testplatz ragt.
+
+**Etappe 4** · Beide Tiefenrichtungen, Seitengänge, Wurzeln, Materialbilanz und Brut bei drei Seeds geprüft. 12 von 81 erfolgreichen Zufallsanteilen erproben die Querachse.

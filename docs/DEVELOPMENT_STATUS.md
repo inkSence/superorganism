@@ -3,7 +3,7 @@
 ## Versuch · Unity 6 und URP
 ### Frei beweglicher Querschnitt
 
-[Zielbild, Arbeitsplan und Abnahmen](UNITY_SECTION.md) · Etappe 3 · Kubische Bodenproben, Wurzelkontakt, Verschluss und Bilanz bestanden. Der Ausweichtest nutzt einen wurzelfreien Standort, weil die reale Wurzel nun in den bisherigen Testplatz ragt.
+[Zielbild, Arbeitsplan und Abnahmen](UNITY_SECTION.md) · Etappe 4 · Beide Tiefenrichtungen, Seitengänge, Wurzeln, Materialbilanz und Brut bei drei Seeds geprüft. 12 von 81 erfolgreichen Zufallsanteilen erproben die Querachse.
 
 
 ### Platz am Schachtausgang · Durchgang 63

@@ -361,7 +361,7 @@ namespace Superorganism.Application
                                 if (Math.Abs(gap.Z) > .09f) clearPairs++;
                             }
                         }
-                        if (ant.Position.Y < -.32f && ant.Position.Y > -2.35f)
+                        if (!ant.InPassage && ant.Position.Y < -.32f && ant.Position.Y > -2.35f)
                         {
                             int column = FoundingNest.Width / 2 + (int)Math.Round(ant.Position.X / FoundingNest.Spacing);
                             int row = (int)(-ant.Position.Y / FoundingNest.Spacing);
@@ -427,6 +427,14 @@ namespace Superorganism.Application
                     }
                 }
                 CheckBalance(colony);
+                int nearest = 0, farthest = 0;
+                foreach (var run in colony.AirRuns())
+                {
+                    nearest = Math.Min(nearest, run.first);
+                    farthest = Math.Max(farthest, run.last);
+                }
+                Require(nearest < -30 && farthest > 29, "Workers excavate beyond both chamber shoulders");
+                summaries.Add($"{seed} depth cells {nearest}..{farthest}");
                 Require(sectors.Count == 12 && blades.Count >= 8 && returns > 0, "Explore around the stem and return from leaves");
                 Require(lower.Count >= 4 && upper.Count >= 4, "Both leaflet faces are explored");
                 Require(stalkSamples > 0, "Sample live petiole crossings");
@@ -459,7 +467,7 @@ namespace Superorganism.Application
                     var centre = SurfaceExperiment.PatchPosition(i) + sample.point;
                     for (int x = 0; x < FoundingNest.Width; x++)
                     {
-                        var cell = new FoundingNest.Cell(x, y);
+                        var cell = new FoundingNest.Cell(x, y, (int)Math.Round(centre.Z / FoundingNest.Spacing));
                         if (System.Numerics.Vector3.DistanceSquared(cell.Centre, centre) < sample.radius * sample.radius)
                             Require(!colony.IsAir(x, y, cell.Z), "Taproot core remains intact");
                     }

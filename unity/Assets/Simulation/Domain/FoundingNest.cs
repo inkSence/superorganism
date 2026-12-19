@@ -217,11 +217,14 @@ namespace Superorganism.Domain
         {
             int amount = 0;
             Cell start = section.Next;
+            // A transverse face can expose a single grain per column. Sweep
+            // across the face in one grip, still bounded by pellet capacity.
+            int span = section == excavation ? 5 : 16;
             while (!section.Clear && amount < limit)
             {
                 var point = section.Next;
-                if (Math.Abs(point.Z - start.Z) >= Stroke || Math.Abs(point.X - start.X) > 5 ||
-                    Math.Abs(point.Layer - start.Layer) > 5) break;
+                if (Math.Abs(point.Z - start.Z) >= Stroke || Math.Abs(point.X - start.X) > span ||
+                    Math.Abs(point.Layer - start.Layer) > span) break;
                 if (section == excavation) RemoveStrip(section.Take());
                 else Remove(section.Take());
                 amount++;
@@ -311,11 +314,12 @@ namespace Superorganism.Domain
             blocked = null;
             section = null;
             if (!OpenedByWorker || radius < 1 || radius > 8 ||
-                face.Layer < radius || face.Layer >= Layers - radius || face.Z != Slice ||
-                here.Z != face.Z || Math.Max(Math.Abs(here.X - face.X), Math.Abs(here.Layer - face.Layer)) > 6 ||
+                face.Layer < radius || face.Layer >= Layers - radius || Math.Abs(here.Z - face.Z) > 6 ||
+                Math.Max(Math.Abs(here.X - face.X), Math.Abs(here.Layer - face.Layer)) > 6 ||
                 !SoilFace.Passage(this, here, here, radius)) return false;
             foreach (var active in workplaces.Values)
-                if (Math.Abs(active.Target.X - face.X) <= 28 && Math.Abs(active.Target.Layer - face.Layer) <= 28)
+                if (Math.Abs(active.Target.X - face.X) <= 28 && Math.Abs(active.Target.Layer - face.Layer) <= 28 &&
+                    Math.Abs(active.Target.Z - face.Z) <= 32)
                     return false;
             var proposal = new SoilFace(Soil);
             if (SoilFace.Passage(this, here, face, radius, proposal)) return false;
