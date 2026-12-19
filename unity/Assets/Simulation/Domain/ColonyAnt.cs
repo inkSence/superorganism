@@ -23,6 +23,8 @@ namespace Superorganism.Domain
         private double sipVolume;
         private const int ContactTicks = 4, Sips = 4;
         private const double Satisfied = .73;
+        private const double ReturnEnergy = .46;
+        private const double GutPassagePerTick = .0035;
         public double Capacity => .34 * Size;
         public double AvailableFor(SurfaceFood kind) => Load > 0 && Food != kind ? 0 : Capacity - Load;
         public double CropFraction => Sugary ? Load / Capacity : 0;
@@ -123,7 +125,7 @@ namespace Superorganism.Domain
             if (!(availableFat >= 0)) throw new ArgumentOutOfRangeException(nameof(availableFat));
             SpendEnergy(sheltered ? .00055 : .00105);
             // Draw slowly on stored liquid before mobilising tissue.
-            Sip(.90, .0035);
+            Sip(.90, GutPassagePerTick);
             double release = Math.Min(Math.Min(availableFat, .0028), Math.Max(0, .60 - Energy));
             Energy += release;
             return release;
@@ -169,7 +171,6 @@ namespace Superorganism.Domain
             if (ActionTicks < ContactTicks + Sips) return;
             if (Load > 0) Memory = FoodPatch;
             else AvoidEmptyPatch(FoodPatch);
-            Sip(.46);
             Descending = true;
         }
 
@@ -201,14 +202,13 @@ namespace Superorganism.Domain
             AttendedId = 0;
             NextAphidSite = aphid.Site + 2;
             // Keep climbing this flank for another drop unless satisfied or tired.
-            if (CropFraction >= .62 + .04 * (Id % 6) || Energy < .46 || NextAphidSite >= BroadBean.Sites)
+            if (CropFraction >= .62 + .04 * (Id % 6) || Energy < ReturnEnergy || NextAphidSite >= BroadBean.Sites)
                 FinishHoneydewVisit();
         }
 
         public void FinishHoneydewVisit()
         {
             if (!Sugary || Food != SurfaceFood.Honeydew || !SupportNormal.HasValue || Descending) return;
-            Sip(.46);
             Descending = true;
         }
 
@@ -219,7 +219,6 @@ namespace Superorganism.Domain
             {
                 Memory = FoodPatch;
                 Receive(Food, amount);
-                Sip(.46);
             }
             else AvoidEmptyPatch(FoodPatch);
             if (SupportNormal.HasValue) Descending = true;
@@ -315,6 +314,9 @@ namespace Superorganism.Domain
         public void Metabolize()
         {
             Age++;
+            // Draw on the crop as the forager travels. Leave a contact ration intact.
+            if (Sugary && Partner == null && (Descending || FoodPatch < 0))
+                Sip(ReturnEnergy, GutPassagePerTick);
             double cost = Action == AntAction.Rest || Action == AntAction.Harden ? .000032 :
                 Moving ? .000112 : .000064;
             SpendEnergy(cost);

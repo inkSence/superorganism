@@ -17,6 +17,8 @@ internal sealed class LiveColonyView : IDisposable
     private bool showTrail;
     private bool pauseOnSharing, pauseOnHaul, pauseOnHoneydew, watchingAphids;
     private bool pauseOnSugar, pauseOnNectar, watchingQueen;
+    private bool pauseOnDescent, observingDescent;
+    private float departureEnergy, departureCrop;
     private int observedForager, observedAphid;
     private int interruptedBrood;
     private int observedDonor, observedRecipient, observedAt;
@@ -108,11 +110,25 @@ internal sealed class LiveColonyView : IDisposable
             FocusBrood();
             return true;
         }
-        if (pauseOnHoneydew || pauseOnNectar)
+        if (pauseOnHoneydew || pauseOnNectar || pauseOnDescent)
         {
             for (int i = 0; i < colony.WorkerCount; i++)
             {
                 var ant = colony.Worker(i);
+                if (pauseOnDescent && ant.Action == AntAction.Return && ant.SupportNormal.HasValue &&
+                    ant.CropFraction > .10f && ant.Energy < .44f && ant.Position.Y > .38f)
+                {
+                    pauseOnDescent = running = false;
+                    ticks = 0;
+                    Focus(ant.Position - System.Numerics.Vector3.UnitY * .25f, .52f);
+                    observingDescent = true;
+                    observedForager = ant.Id;
+                    observedAphid = 0;
+                    observedAt = colony.Tick;
+                    departureEnergy = ant.Energy;
+                    departureCrop = ant.CropFraction;
+                    return true;
+                }
                 bool nectar = ant.Action == AntAction.Collect && ant.SupportNormal.HasValue &&
                     ant.Food == SurfaceFood.Nectar && ant.ActionTicks == 5;
                 bool milking = ant.AttendedId > 0 && ant.ActionTicks == 4;
@@ -136,7 +152,7 @@ internal sealed class LiveColonyView : IDisposable
     public void Reset(int seed)
     {
         colony.Reset(seed);
-        pauseOnHaul = pauseOnSharing = pauseOnHoneydew = pauseOnSugar = pauseOnNectar = false;
+        pauseOnHaul = pauseOnSharing = pauseOnHoneydew = pauseOnSugar = pauseOnNectar = pauseOnDescent = false;
         interruptedBrood = 0;
         running = false;
         ticks = 0;
@@ -317,6 +333,7 @@ internal sealed class LiveColonyView : IDisposable
 
     private void Focus(System.Numerics.Vector3 point, float zoom)
     {
+        observingDescent = false;
         observedDonor = observedRecipient = observedForager = 0;
         watchingRoots = watchingGalleries = watchingBrood = watchingAphids = watchingQueen = false;
         Vector3 position = root.position + Convert(point);
@@ -569,7 +586,7 @@ internal sealed class LiveColonyView : IDisposable
         if (Button(393, 60, 95, temperature))
             colony.Temperature = (ThermalRegime)(((int)colony.Temperature + 1) % 3);
 
-        if ((observedRecipient != 0 || observedForager != 0) && colony.Tick - observedAt < 5)
+        if ((observedRecipient != 0 || observedForager != 0) && colony.Tick - observedAt < (observingDescent ? 9 : 5))
         {
             for (int i = 0; i < colony.WorkerCount; i++)
             {
@@ -577,6 +594,15 @@ internal sealed class LiveColonyView : IDisposable
                 bool donor = ant.Id == observedDonor;
                 bool collecting = ant.Id == observedForager;
                 if (!collecting && !donor && ant.Id != observedRecipient) continue;
+                if (observingDescent)
+                {
+                    float bottom = Screen.height - 89;
+                    string liquid = ant.Food == SurfaceFood.Honeydew ? "Honigtau" : "Nektar";
+                    GUI.Box(new Rect(8, bottom, 381, 80), $"Abstieg · Sammlerin #{ant.Id} · {liquid}");
+                    GUI.Label(new Rect(20, bottom + 24, 350, 22), $"Energie      {departureEnergy:P1}   →   {ant.Energy:P1}");
+                    GUI.Label(new Rect(20, bottom + 48, 350, 22), $"Kropf          {departureCrop:P1}   →   {ant.CropFraction:P1}");
+                    continue;
+                }
                 float y = Screen.height - (donor ? 110 : 59);
                 string role = collecting ? "Sammlerin" : donor ? "Geberin" : "Empfängerin";
                 string source = collecting && observedAphid > 0 ? $"Laus #{observedAphid}" :
@@ -624,12 +650,17 @@ internal sealed class LiveColonyView : IDisposable
         if (watchingAphids && Button(16, 233, 196, pauseOnHoneydew ? "Honigtaustopp · an" : "Stopp bei nächster Laus"))
         {
             pauseOnHoneydew = !pauseOnHoneydew;
-            pauseOnNectar = false;
+            pauseOnNectar = pauseOnDescent = false;
+        }
+        if (watchingAphids && Button(218, 233, 96, pauseOnDescent ? "Abstieg · an" : "Abstieg"))
+        {
+            pauseOnDescent = !pauseOnDescent;
+            pauseOnHoneydew = pauseOnNectar = false;
         }
         if (watchingAphids && Button(320, 233, 168, pauseOnNectar ? "Nektarstopp · an" : "Stopp bei Nektar"))
         {
             pauseOnNectar = !pauseOnNectar;
-            pauseOnHoneydew = false;
+            pauseOnHoneydew = pauseOnDescent = false;
         }
         if (watchingBrood)
         {
@@ -764,6 +795,22 @@ internal sealed class LiveColonyView : IDisposable
         pauseOnNectar = pauseOnHoneydew = false;
         Present();
         return stopped;
+    }
+
+    public void CaptureDescent()
+    {
+        Reset(42);
+        pauseOnDescent = true;
+        while (colony.Tick < 36000 && !StepToEvent()) { }
+        if (!observingDescent) throw new InvalidOperationException("No hungry descending forager");
+        for (int step = 0; step < 6; step++) colony.Step();
+        Present();
+        for (int i = 0; i < colony.WorkerCount; i++)
+        {
+            var ant = colony.Worker(i);
+            if (ant.Id == observedForager && ant.Energy > departureEnergy && ant.CropFraction < departureCrop) return;
+        }
+        throw new InvalidOperationException("No crop draw during descent");
     }
 
     public bool CaptureNextExchange(int limit)

@@ -63,6 +63,11 @@ Nebenblatt. Beide dunklen Drüsen können getrennt orangefarbene Tropfen
 tragen. Drücke dreimal **Einzeltick**, um zu beobachten, wie der Tropfen
 schrumpft und der Kropf sich füllt. Bei kleinen Tropfen bleibt die
 Sammlerin teilgefüllt. Vergleiche `nectar.png` und `nectar-end.png`.
+**Blattläuse → Abstieg** pausiert bei einer hungrigen Sammlerin mit
+Zucker auf dem Rückweg am Stängel. Die beiden Zeilen zeigen beim
+Weiterschalten mit **Einzeltick** jeweils den Wert beim Stopp und den
+aktuellen Wert. Bei Startwert 42 und Wechselwetter entspricht
+`descent.png` sechs Schritten nach diesem Stopp.
 [Maßstab und Biologie](../docs/BIOLOGY.md#ackerbohne-und-schwarze-bohnenlaus-in-unity)
 
 Für den Vergleich **Läuse als Beute** einschalten und **Neustart**

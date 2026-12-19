@@ -45,6 +45,7 @@ namespace Superorganism.Application
             CheckDevelopment();
             CheckLitter();
             CheckQueenCrop();
+            CheckReturnCrop();
             CheckSharing();
             CheckTrail();
             CheckSoil();
@@ -500,6 +501,27 @@ namespace Superorganism.Application
             Require(courier.Partner == null && Math.Abs(queen.Load - .12) < 1e-10 &&
                 Math.Abs(courier.Load - .12) < 1e-10 && queen.Energy == before,
                 "Interrupted transfer preserves both crops without a metabolic burst");
+        }
+
+        private static void CheckReturnCrop()
+        {
+            foreach (var food in new[] { SurfaceFood.Nectar, SurfaceFood.Honeydew, SurfaceFood.Insect })
+            {
+                var worker = new ColonyAnt(2, System.Numerics.Vector3.Zero, 1, .00001);
+                worker.Visit(0, food, 0);
+                if (food != SurfaceFood.Insect) worker.Cling(System.Numerics.Vector3.UnitX);
+                worker.LeaveSource(.05);
+                Require(worker.Load == .05 && worker.Energy == .00001, "Leaving food cannot instantly refill energy");
+                worker.Act(AntAction.Return);
+                worker.Move(System.Numerics.Vector3.UnitY, .01f);
+                worker.Metabolize();
+                if (food == SurfaceFood.Insect)
+                    Require(worker.Energy == 0 && worker.Load == .05, "Solid prey cannot fuel a worker in transit");
+                else
+                    Require(worker.Energy > 0 && worker.Load > .046 && worker.Load < .05 &&
+                        Math.Abs(worker.Energy + .8 * worker.Load - (.00001 + .8 * .05 - .000112)) < 1e-10,
+                        "A bounded crop draw fuels a step without creating energy");
+            }
         }
 
         private static void CheckSharing()

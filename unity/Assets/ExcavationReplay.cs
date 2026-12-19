@@ -298,6 +298,8 @@ public sealed class ExcavationReplay : MonoBehaviour
                 yield return SaveCapture(directory, "retrieval");
             }
         }
+        live.CaptureDescent();
+        yield return SaveCapture(directory, "descent");
         live.BeginPredationTrial();
         if (live.AdvanceTo(8500, c => LiveColonyView.Feeding(c, false)))
         {

@@ -413,8 +413,6 @@ namespace Superorganism.Domain
             if (!Move(worker, meeting)) { worker.Act(AntAction.Return); return; }
             if (worker.Sugary)
             {
-                worker.Sip(.46);
-                if (worker.Load <= 0) return;
                 if (QueenAlive && worker.OfferToQueen(Queen)) return;
                 worker.Sip(.82);
                 if (worker.Load > 0) worker.SeekRest(Nest, random);

@@ -2,6 +2,26 @@
 
 ## Versuch · Unity 6 und URP
 
+### Eigenversorgung auf dem Rückweg · dreiundzwanzigster Prüfdurchgang
+
+- Sammlerinnen entnehmen beim Rückweg bis zu 0,0035 Einheiten Zucker
+  je Tick. Der Test mit fast erschöpfter Arbeiterin prüft Schrittkosten,
+  Umwandlung und Ausschluss fester Beute. In den normalen Läufen vor
+  und nach dem Eingriff gab es keine zuckerbeladene Arbeiterin unter 1 %
+  Energie. Die Änderung korrigiert den Zeitverlauf der Nahrungsnutzung.
+- .NET, Startwerte 17/42/73 bis Tick 36.000. Zuckerübergabe an die
+  Königin 28,500/29,051/28,144 → 28,582/29,196/28,060. Schlupf
+  80/82/67 → 82/81/68. Der geringe Unterschied erlaubt keine Aussage
+  über einen Wachstumsvorteil.
+- **Blattläuse → Abstieg**, Startwert 42, sechs Einzelschritte. In
+  `descent.png` steigt die Energie von Sammlerin 7 von 33,6 auf 35,2 %
+  und die Kropffüllung fällt von 36,7 auf 30,5 %. 33 Ansichten geprüft.
+  Linux `--verify-colony` bestanden. Kokonbergung nach zweitem Ausfall
+  in 7/12 Fällen gegenüber 8/12 unter .NET. Die Läufe sind zwischen
+  Laufzeitumgebungen nicht identisch. Linux `--verify-niches` fand
+  416 gestützte Kokons in zwölf Kolonien
+  bis Tick 60.000. Nächste Prüfung gilt der Verteilung der Insektenfunde.
+
 ### Teilen im Schacht · zweiundzwanzigster Prüfdurchgang
 
 - Startwerte 17/42/73, jeweils 36.000 Ticks. Bei 318/431, 345/467

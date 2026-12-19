@@ -25,6 +25,15 @@ und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
 ## Beziehungen zwischen den Modellen
 
+**Eigenversorgung unterwegs.** Unter **Blattläuse → Abstieg** stoppt
+die Beobachtung bei einer heimkehrenden Sammlerin mit weniger als 44 %
+Energie und mehr als 10 % Kropffüllung. Sechs Einzelschritte zeigen,
+wie Energie aus dem Zucker gewonnen wird. Die Werte links gehören zum
+Beginn der Beobachtung. Die Prozentangaben beziehen sich auf verschiedene
+Kapazitäten. Der Test bilanziert daher die absoluten Mengen einschließlich
+der Bewegungskosten. Nach einer Übergabe unter Arbeiterinnen und bei einer
+abgewiesenen Gabe an die Königin ist die Eigenversorgung noch sprunghaft.
+
 **Zuckerübergabe im Schacht.** Mit **Stopp beim Teilen** hält die Kamera
 beim ersten Schluck zwischen zwei Arbeiterinnen an. Beide beugen ihre
 Köpfe zur Schachtwand. Die Mundwerkzeuge treffen sich näher am kleineren

@@ -530,8 +530,14 @@ Die Gründung bleibt im Spiel bis zur Öffnung ohne externe Nahrung.
 [Tragust et al.](https://elifesciences.org/articles/60287) verfolgten
 bei Arbeiterinnen von *Camponotus floridanus* mit Markern die zeitliche
 Passage aus dem Kropf in den Mitteldarm. Wir übertragen die Trennung
-von Speicherung und Verwertung auf die Königin. Messwerte für die
-Aufnahmerate einer Königin von *L. niger* fehlen uns.
+von Speicherung und Verwertung auf die Königin und heimkehrende
+Sammlerinnen. Die Raten und Energieschwellen sind Spielwerte.
+
+Beim Abstieg und auf dem Rückweg zieht die Sammlerin bei weniger als
+46 % Energie vor den Bewegungskosten höchstens 0,0035 Einheiten Zucker
+je Tick aus dem Kropf. Eine Einheit ergibt 0,8 Energie. Bei einem
+Mundkontakt bleibt die für die Partnerin reservierte Portion unangetastet.
+Ein getragenes Insektenstück steht als Energiequelle nicht zur Verfügung.
 
 Die Königin beginnt mit 0,62 Energie. Der Kropf nutzt wie bei den
 Arbeiterinnen 0,34 × Körperfaktor, bei der Königin also 0,561 Einheiten.
