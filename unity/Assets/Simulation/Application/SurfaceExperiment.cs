@@ -8,6 +8,8 @@ namespace Superorganism.Application
     internal sealed class SurfaceExperiment
     {
         private readonly SurfaceHabitat habitat;
+        private readonly FoundingColony colony;
+        public SurfaceExperiment(FoundingColony colony) : this(colony.Habitat) => this.colony = colony;
         public SurfaceExperiment() : this(new SurfaceHabitat()) {}
         public SurfaceExperiment(SurfaceHabitat habitat) => this.habitat = habitat;
 
@@ -33,7 +35,16 @@ namespace Superorganism.Application
         public AphidView? ObserveAphid(int index, int site)
         {
             var aphid = habitat.Patch(index).Plant.Resident(site);
-            return aphid == null ? null : new AphidView(aphid);
+            return aphid == null ? null : new AphidView(aphid, colony?.Tick ?? 0);
+        }
+
+        public AphidView? FindAphid(int index, int id)
+        {
+            if (index < 0 || index >= PatchCount || id <= 0) return null;
+            var plant = habitat.Patch(index).Plant;
+            for (int site = 0; site < Sites; site++)
+                if (plant.Resident(site)?.Id == id) return ObserveAphid(index, site);
+            return null;
         }
 
         public (int order, float extent) RootBranch(int index, int branch)
@@ -63,11 +74,11 @@ namespace Superorganism.Application
             public readonly int Id;
             public readonly float Length, Tilt;
             public readonly Vector3 Feet, Normal, Drop;
-            public readonly double Honeydew;
+            public readonly double Honeydew, Presented;
 
             public readonly bool Nymph;
-            public AphidView(BlackBeanAphid aphid) => (Id, Length, Tilt, Feet, Normal, Drop, Honeydew, Nymph) =
-                (aphid.Id, aphid.Length, aphid.Tilt, aphid.Feet, aphid.Normal, aphid.Drop, aphid.Honeydew, !aphid.Adult);
+            public AphidView(BlackBeanAphid aphid, int tick) => (Id, Length, Tilt, Feet, Normal, Drop, Honeydew, Presented, Nymph) =
+                (aphid.Id, aphid.Length, aphid.Tilt, aphid.Feet, aphid.Normal, aphid.Drop, aphid.Honeydew, aphid.PresentedAt(tick), !aphid.Adult);
         }
 
         internal readonly struct PatchView

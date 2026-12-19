@@ -223,6 +223,10 @@ namespace Superorganism.Application
                         {
                             Require(worker.SupportNormal.HasValue && worker.Action == AntAction.Collect,
                                 "Aphid contact on the stem");
+                            if (worker.ActionTicks == 4)
+                                Require(colony.Surface.FindAphid(worker.FoodPatch, worker.AttendedId) is { } source &&
+                                    source.Presented > source.Honeydew * .5 && source.Presented <= source.Honeydew,
+                                    "The attended aphid presents its own honeydew");
                             contacts.Add(worker.Id);
                             if (worker.Load > 0) partFilled.Add(worker.Id);
                             else partFilled.Remove(worker.Id);
@@ -731,16 +735,29 @@ namespace Superorganism.Application
                 supplied > visitor.Capacity, "Individual portions reflect size and can exceed capacity in aggregate");
             visitor.Visit(1, SurfaceFood.Nectar, 0);
             visitor.Cling(BroadBean.Flank(0));
-            for (int i = 0; i < 8; i++) visitor.Attend(first.Id);
-            visitor.Milk(first);
+            double resting = first.PresentedAt(0);
+            first.Antennate(3, 3);
+            double partial = first.PresentedAt(3);
+            first.Antennate(3, 3);
+            Require(resting < partial && partial < first.Honeydew && partial == first.PresentedAt(3) &&
+                first.PresentedAt(4) < partial && first.PresentedAt(7) == resting &&
+                first.Honeydew + second.Honeydew == supplied, "Interrupted solicitation retracts without loss");
+            for (int i = 0; i < 8; i++)
+            {
+                visitor.Attend(first.Id);
+                first.Antennate(8 + i, visitor.ActionTicks);
+            }
+            visitor.Milk(first, 15);
             Require(visitor.Load == 0, "No honeydew before sustained contact");
             visitor.Attend(first.Id);
-            visitor.Milk(first);
+            first.Antennate(16, visitor.ActionTicks);
+            visitor.Milk(first, 16);
             Require(!visitor.Descending && visitor.Load > 0 && first.Honeydew == 0 &&
                 visitor.AttendedId == 0 && visitor.NextAphidSite == second.Site, "Continue along the same flank");
             for (int i = 0; i < 9; i++) visitor.Attend(second.Id);
-            visitor.Milk(second);
-            visitor.Milk(second);
+            second.Antennate(25, visitor.ActionTicks);
+            visitor.Milk(second, 25);
+            visitor.Milk(second, 25);
             Require(visitor.Descending && visitor.CropFraction == 1 && second.Honeydew > 0 &&
                 Math.Abs(second.Honeydew + visitor.Load - supplied) < 1e-10, "Excess remains with the aphid");
             var surface = new SurfaceHabitat();
@@ -771,8 +788,9 @@ namespace Superorganism.Application
             }
             var aphid = host.Resident(0);
             double available = aphid.Honeydew, total = host.Honeydew, nectar = host.Nectar;
-            Require(available > 0 && aphid.Drink(-1) == 0 && aphid.Drink(double.NaN) == 0 &&
-                aphid.Drink(10) == available && aphid.Drink(10) == 0 &&
+            aphid.Antennate(6, 6);
+            Require(available > 0 && aphid.Drink(-1, 6) == 0 && aphid.Drink(double.NaN, 6) == 0 &&
+                aphid.Drink(10, 6) == available && aphid.Drink(10, 6) == 0 &&
                 Math.Abs(host.Honeydew + available - total) < 1e-10 && host.Nectar == nectar,
                 "Only the visited aphid loses its droplet, once");
             var nymph = host.Resident(3);

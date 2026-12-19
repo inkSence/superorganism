@@ -582,14 +582,16 @@ namespace Superorganism.Domain
                     }
                 if (occupied) continue;
                 var perch = root + Vector3.Normalize(new Vector3(aphid.Drop.X, 0, aphid.Drop.Z)) * BroadBean.Radius;
-                if (AtSource(worker, perch, aphid.Drop.Y - reach, aphid.Id))
+                bool ready = AtSource(worker, perch, aphid.Drop.Y - reach, aphid.Id);
+                if (worker.AttendedId == aphid.Id) aphid.Antennate(Tick, worker.ActionTicks);
+                if (ready)
                 {
                     if (AphidPredation && worker.Capture(patch.Plant, aphid))
                     {
                         Captures++;
                         return;
                     }
-                    worker.Milk(aphid);
+                    worker.Milk(aphid, Tick);
                 }
                 return;
             }

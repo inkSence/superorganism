@@ -524,6 +524,8 @@ internal sealed class LiveColonyView : IDisposable
             soil_load = ant.Mass
         };
         Vector3 position = root.position + Convert(ant.Position);
+        if (ant.AttendedId > 0 && colony.Surface.FindAphid(ant.FoodPatch, ant.AttendedId) is { } aphid)
+            exchangePoint = root.position + Convert(SurfaceExperiment.PatchPosition(ant.FoodPatch) + aphid.Drop);
         // In the fine tunnels positions describe the body axis. On the surface they
         // describe the feet. Brace against the indicated face with the jaw tips.
         if (ant.SupportNormal.HasValue)
@@ -546,7 +548,7 @@ internal sealed class LiveColonyView : IDisposable
         model.Present(pose, pose, 0, position, 0.075f * ant.Size, external, cargo, 140f,
             ant.PreyLength > 0 ? ecology.AphidMesh(false) : null, ant.PreyLength,
             fragment: ant.Food == SurfaceFood.Insect && !ant.Soil && ant.PreyLength == 0 && ant.Load > 0,
-            exchangePoint: exchangePoint);
+            exchangePoint: exchangePoint, tending: ant.AttendedId > 0);
     }
 
     public void DrawControls(Action returnToReplay)
@@ -621,6 +623,8 @@ internal sealed class LiveColonyView : IDisposable
                     ant.Food == SurfaceFood.Honeydew ? "Honigtau" : "Nektar";
                 GUI.Box(new Rect(8, y, 335, 49), GUIContent.none);
                 GUI.Label(new Rect(20, y, 224, 21), $"{role} #{ant.Id}   ·   Energie {ant.Energy:P1}");
+                if (collecting && colony.Surface.FindAphid(ant.FoodPatch, observedAphid) is { } aphid)
+                    GUI.Box(new Rect(8, y - 32, 335, 28), $"Angebotener Honigtau   {aphid.Presented:F3} von {aphid.Honeydew:F3}");
                 if (ant.Id == observedRecipient)
                 {
                     string change = ant.Energy > receivedAtEnergy
@@ -820,6 +824,18 @@ internal sealed class LiveColonyView : IDisposable
         bool stopped = !pauseOnHoneydew && !pauseOnNectar;
         pauseOnNectar = pauseOnHoneydew = false;
         Present();
+        if (stopped && !nectar)
+        {
+            for (int i = 0; i < colony.WorkerCount; i++)
+            {
+                var ant = colony.Worker(i);
+                if (ant.Id != observedForager) continue;
+                var source = colony.Surface.FindAphid(ant.FoodPatch, observedAphid);
+                if (!source.HasValue || Vector3.Distance(ants[ant.Id].Mouth, root.position +
+                    Convert(SurfaceExperiment.PatchPosition(ant.FoodPatch) + source.Value.Drop)) > .001f)
+                    throw new InvalidOperationException("Mandibles miss the offered drop");
+            }
+        }
         return stopped;
     }
 

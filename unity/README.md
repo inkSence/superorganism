@@ -61,9 +61,10 @@ Ab etwa Tick 5400 lohnt sich der Wechsel auf 1×. Die Arbeiterinnen
 klettern zu den Läusen und trinken die hellen Tropfen am Hinterleib.
 **Blattläuse → Stopp bei nächster Laus** hält bei einer Sammlerin an,
 die auf derselben Tour schon getrunken hat. Unten links siehst du die
-Nummern der beiden Tiere und die Kropffüllung. Drücke viermal
-**Einzeltick**, um die nächste Aufnahme zu verfolgen. Die Aufnahme
-`honeydew.png` zeigt den Moment vor dem Nachtrinken.
+Nummern der beiden Tiere, das Angebot der Laus und die Kropffüllung.
+Drücke dreimal **Einzeltick**. Die Laus bietet der tastenden Ameise
+jetzt den ganzen Tropfen an. Ein weiterer Schritt zeigt die Aufnahme.
+Die Vergleichsbilder heißen `honeydew.png`, `offered.png` und `drunk.png`.
 **Blattläuse → Stopp bei Nektar** hält nach dem ersten Schluck am
 Nebenblatt. Beide dunklen Drüsen können getrennt orangefarbene Tropfen
 tragen. Drücke dreimal **Einzeltick**, um zu beobachten, wie der Tropfen

@@ -193,12 +193,12 @@ namespace Superorganism.Domain
             return true;
         }
 
-        public void Milk(BlackBeanAphid aphid)
+        public void Milk(BlackBeanAphid aphid, int tick)
         {
             if (Descending || !SupportNormal.HasValue || AttendedId != aphid.Id ||
                 Action != AntAction.Collect || ActionTicks < 8 || aphid.Site < NextAphidSite ||
                 aphid.Site % 2 != FoodSite || (Load > 0 && Food != SurfaceFood.Honeydew)) return;
-            double dose = aphid.Drink(Capacity - Load);
+            double dose = aphid.Drink(Capacity - Load, tick);
             if (dose <= 0) return;
             Receive(SurfaceFood.Honeydew, dose);
             Memory = FoodPatch;

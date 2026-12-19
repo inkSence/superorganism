@@ -350,6 +350,17 @@ konnten *Lasius niger* an einer weiteren Quelle nachtrinken und
 auch vor vollständiger Füllung umkehren. Die angebotenen 0,7 µl
 pro Tropfen stammen aus dem Fütterungsversuch.
 
+[Banks (1958)](https://doi.org/10.1017/S0007485300053979) beobachtete
+bei *Aphis fabae* an Ackerbohnen verändertes Ausscheidungsverhalten in
+Anwesenheit von *Lasius niger*. Der [Literaturüberblick zu Banks](https://oaktrust.library.tamu.edu/server/api/core/bitstreams/0196297d-63a6-4df1-9629-fc906f9561d3/content#page=16)
+beschreibt das Einziehen eines Tropfens bis zum nächsten Kontakt.
+Das Modell trennt deshalb den Vorrat der Laus vom dargebotenen Anteil.
+In Ruhe bleibt ein Achtel des Volumens sichtbar, also der halbe
+Durchmesser. Durch Fühlerkontakt wächst das Angebot über sechs Ticks.
+Fehlt der Kontakt, sinkt es binnen höchstens vier Ticks auf den Ruhewert.
+Diese Werte dienen der Beobachtbarkeit. Die Fühler lösen keine zusätzliche
+Produktion aus. Die Tagessumme hängt weiterhin von Pflanze und Laus ab.
+
 Arbeiterinnen untersuchen auf dem Weg nach oben ihre Stängelseite.
 Nach acht Kontaktticks trinken sie höchstens die freie Kropfmenge.
 Der Rest verbleibt bei der Laus. Mit Teilfüllung können sie weiter

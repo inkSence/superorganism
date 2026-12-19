@@ -192,7 +192,7 @@ internal sealed class SurfaceEcologyView : IDisposable
                     * Quaternion.AngleAxis(aphid.Tilt * Mathf.Rad2Deg, Vector3.right);
                 body.localScale = Vector3.one * aphid.Length;
                 drops[i].localPosition = Convert(aphid.Drop);
-                UpdatePortion(drops[i], aphid.Honeydew, Vector3.one * .090f);
+                UpdatePortion(drops[i], aphid.Presented, Vector3.one * .090f);
             }
             // A full gland holds half the plant's standing nectar budget.
             UpdatePortion(nectar[0], patch.LeftNectar * 2, Vector3.one * .080f);

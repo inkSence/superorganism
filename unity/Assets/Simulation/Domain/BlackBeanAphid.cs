@@ -16,6 +16,18 @@ namespace Superorganism.Domain
         // Edible mass scales with body volume. Units match the colony's protein budget.
         public double Protein => .18 * Math.Pow(Length / (2.38 * WorldScale.Millimetre), 3);
         public double Honeydew { get; private set; }
+        private int lastStroke;
+        private double response;
+
+        // Antennation exposes existing liquid. Interrupted visits leave it with the aphid.
+        public void Antennate(int tick, int contactTicks)
+        {
+            response = Math.Max(ResponseAt(tick), Math.Clamp(contactTicks / 6.0, 0, 1));
+            lastStroke = tick;
+        }
+
+        private double ResponseAt(int tick) => Math.Max(0, response - Math.Max(0, tick - lastStroke) / 4.0);
+        public double PresentedAt(int tick) => Honeydew * (.125 + .875 * ResponseAt(tick));
         public Vector3 Normal { get; }
         public float Tilt { get; }
         public Vector3 Feet => Normal * BroadBean.Radius +
@@ -73,10 +85,10 @@ namespace Superorganism.Domain
             return true;
         }
 
-        public double Drink(double capacity)
+        public double Drink(double capacity, int tick)
         {
             if (!(capacity > 0) || double.IsInfinity(capacity)) return 0;
-            double taken = Math.Min(Honeydew, capacity);
+            double taken = Math.Min(PresentedAt(tick), capacity);
             Honeydew -= taken;
             return taken;
         }

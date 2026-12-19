@@ -2,6 +2,11 @@
 
 ## Versuch · Unity 6 und URP
 
+### Fühlerkontakt und Honigtau · achtundzwanzigster Prüfdurchgang
+
+- Die Laus bietet ihren vorhandenen Honigtau schrittweise an und zieht ihn nach Abbruch ein. Die Sammlerin richtet ihre Mandibeln auf den Tropfen. Bei Seed 42 und Laus 13 steigt das Angebot von 0,033 auf 0,046. Beim Trinken steigt die Kropffüllung von 21,4 auf 36,9 %.
+- .NET und Linux `--verify-colony` erfolgreich (42/58/37 Aufnahmen von Honigtau für 17/42/73), Linux `--verify-niches` mit 305 gestützten Kokons bestanden. 37 Bilder, verglichen wurden `honeydew`, `offered` und `drunk`. Der Abstand der Mundwerkzeuge zum Tropfenmittelpunkt wird beim Aufnahmestopp geprüft. Im Nahbild überschneidet sich der Thorax mit einer tiefer sitzenden Laus.
+
 ### Entwicklungsalter der Bohnenlaus · siebenundzwanzigster Prüfdurchgang
 
 - Temperatur verändert Reife, Alterung und Nachwuchs. Nymphen tragen drei Paar helle Wachsflecken. Bei Seed 42 im neunten Wachstumszyklus sind auf der mittleren Pflanze in Kühle 7 von 10 Läusen jung, temperiert 5 von 10. Das ergibt 0,500 gegenüber 0,633 Einheiten Honigtau. Die Obergrenze von zehn Sitzplätzen dämpft den Einfluss auf die Anzahl.

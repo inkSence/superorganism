@@ -77,7 +77,7 @@ internal sealed class ReplayAnt
     public void Present(ExcavationReplay.Worker state, ExcavationReplay.Worker next,
         float fraction, Vector3 position, float supportDistance, float foodLoad = 0, Material foodMaterial = null,
         float soilUnit = 1f, Mesh prey = null, float preyLength = 0, bool fragment = false,
-        Vector3? exchangePoint = null)
+        Vector3? exchangePoint = null, bool tending = false)
     {
         var body = Root.transform;
         var rotation = Quaternion.Slerp(Orientation(state), Orientation(next), fraction);
@@ -150,8 +150,13 @@ internal sealed class ReplayAnt
             float probe = Mathf.Sin(probePhase + side * 2.4f) * (state.activity == "inspect" ? 0.03f : 0.012f);
             Vector3 elbow = new(sign * (0.071f + probe * 0.53f), 0.064f + probe * 0.65f + sign * .007f, 0.084f);
             Segment(antennae[side * 2], new Vector3(sign * 0.019f, 0.022f, 0.025f), elbow, 0.007f);
-            Segment(antennae[side * 2 + 1], elbow,
-                new Vector3(sign * (0.079f + probe), 0.018f + probe + sign * .019f, 0.176f - sign * .006f), 0.006f);
+            Vector3 tip = new(sign * (0.079f + probe), 0.018f + probe + sign * .019f, 0.176f - sign * .006f);
+            if (tending)
+            {
+                float stroke = .75f + .25f * sign * Mathf.Cos(probePhase * 4);
+                tip = Vector3.Lerp(tip, new Vector3(sign * .034f, -.012f, .136f), stroke);
+            }
+            Segment(antennae[side * 2 + 1], elbow, tip, 0.006f);
             float opening = state.activity switch
             {
                 "cut" => 0.63f + 0.37f * swing,

@@ -6,6 +6,16 @@ und Ernährung ist die laufende Kolonie maßgeblich. Godot bleibt von
 diesen Änderungen unberührt. Die [biologischen Quellen](BIOLOGY.md)
 und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
+## Fühlerkontakt und Honigtau
+
+Bei der Schwarzen Bohnenlaus zeigt die Größe der hellen Kugel den
+angebotenen Anteil. Die Sammlerin tastet abwechselnd mit beiden
+Fühlern und richtet ihre Mundwerkzeuge auf den Tropfen. Erst beim
+Trinken sinkt der Vorrat. Bei Abbruch bleibt die Menge bei der Laus.
+Die Anzeige unten links vergleicht Angebot und Vorrat in denselben
+Modelleinheiten. Das Einziehen bleibt eine vereinfachte Reaktion,
+die zwischen einzelnen Tieren zeitlich noch nicht variiert.
+
 ## Was die Modelle erklären
 
 | Konzept | Verhalten und sichtbare Folge | Grenze der Aussage |

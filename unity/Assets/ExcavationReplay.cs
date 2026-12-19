@@ -254,7 +254,13 @@ public sealed class ExcavationReplay : MonoBehaviour
         live.FocusAphids();
         yield return SaveCapture(directory, "aphids");
         if (live.CaptureNextPlantVisit(14000, false))
+        {
             yield return SaveCapture(directory, "honeydew");
+            for (int tick = 0; tick < 3; tick++) live.StepOnce();
+            yield return SaveCapture(directory, "offered");
+            live.StepOnce();
+            yield return SaveCapture(directory, "drunk");
+        }
         if (live.CaptureNextPlantVisit(16000, true))
         {
             yield return SaveCapture(directory, "nectar");
