@@ -124,7 +124,8 @@ namespace Superorganism.Application
 
         private AntView ReadAnt(ColonyAnt ant) => new(ant.Id, ant.Position, ant.Heading, ant.Size,
             ant.Travel, ant.Action, ant.ActionTicks, ant.Load, ant.Food, world.SoilLoad(ant), ant.Active, ant.Moving, ant.Contact, ant.Expansion.Busy || ant.VisitChamber.Busy, ant.SupportNormal, ant.AttendedId, ant.FoodPatch, ant.NextAphidSite - 2, ant.PreyLength,
-            ant.Pigmentation, (float)ant.CropFraction, (float)ant.Energy, ant.Donating ? ant.Partner.Id : 0);
+            ant.Pigmentation, (float)ant.CropFraction, (float)ant.Energy, ant.Donating ? ant.Partner.Id : 0,
+            ant.PlantWalk.Leaf, ant.PlantWalk.OnPetiole, ant.PlantWalk.BladeProgress);
 
         internal readonly struct AntView
         {
@@ -135,6 +136,9 @@ namespace Superorganism.Application
             public readonly double Load;
             public readonly float CropFraction, Energy;
             public readonly int RecipientId;
+            public readonly int Leaf;
+            public readonly bool OnPetiole;
+            public readonly float BladeProgress;
             public readonly SurfaceFood Food;
             public readonly bool Hardened, Moving, InPassage;
             public readonly Vector3? Contact, SupportNormal;
@@ -143,9 +147,12 @@ namespace Superorganism.Application
             public bool Soil => Mass > 0;
             public AntView(int id, Vector3 position, Vector3 heading, float size, float travel, AntAction action,
                 int actionTicks, double load, SurfaceFood food, int soil, bool hardened, bool moving, Vector3? contact, bool inPassage, Vector3? normal, int attended, int foodPatch, int previousSite, float preyLength, float pigmentation,
-                float cropFraction, float energy, int recipientId) =>
+                float cropFraction, float energy, int recipientId, int leaf, bool onPetiole, float bladeProgress)
+            {
                 (Id, Position, Heading, Size, Travel, Action, ActionTicks, Load, Food, Mass, Hardened, Moving, Contact, InPassage, SupportNormal, AttendedId, FoodPatch, PreviousSite, PreyLength, Pigmentation, CropFraction, Energy, RecipientId) =
-                (id, position, heading, size, travel, action, actionTicks, load, food, soil, hardened, moving, contact, inPassage, normal, attended, foodPatch, previousSite, preyLength, pigmentation, cropFraction, energy, recipientId);
+                    (id, position, heading, size, travel, action, actionTicks, load, food, soil, hardened, moving, contact, inPassage, normal, attended, foodPatch, previousSite, preyLength, pigmentation, cropFraction, energy, recipientId);
+                (Leaf, OnPetiole, BladeProgress) = (leaf, onPetiole, bladeProgress);
+            }
         }
 
         internal readonly struct BroodView

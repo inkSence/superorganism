@@ -10,6 +10,7 @@ namespace Superorganism.Domain
         public int Id { get; }
         public NestExpansion Expansion { get; } = new();
         public ChamberVisit VisitChamber { get; } = new();
+        public PlantWalk PlantWalk { get; } = new();
         private int nextRest;
         public bool CanRest => Energy > .42 && Age >= nextRest;
         public void SeekRest(FoundingNest nest, Random random)

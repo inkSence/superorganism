@@ -292,6 +292,10 @@ namespace Superorganism.Application
                 Require(digging && hauling && masses.Count > 1 && colony.SoilPile > before, "Worker excavation and deposition");
                 CheckBalance(colony);
                 int resting = 0;
+                var sectors = new HashSet<int>();
+                var blades = new HashSet<int>();
+                var scouts = new HashSet<int>();
+                int returns = 0;
                 var carried = new HashSet<int>();
                 var placed = new HashSet<int>();
                 for (int tick = 18001; tick <= 36000; tick++)
@@ -325,6 +329,27 @@ namespace Superorganism.Application
                     for (int i = 0; i < colony.WorkerCount; i++)
                     {
                         var ant = colony.Worker(i);
+                        if (ant.SupportNormal is { } normal)
+                        {
+                            Require(Math.Abs(normal.Length() - 1) < .001f, "Unit plant support");
+                            if (!ant.OnPetiole)
+                            {
+                                var plant = colony.Surface.Observe(ant.FoodPatch).Canopy;
+                                var offset = ant.Position - SurfaceExperiment.PatchPosition(ant.FoodPatch) -
+                                    plant.Centre(ant.Position.Y);
+                                Require(Math.Abs(offset.Length() - plant.Radius(ant.Position.Y)) < .005f,
+                                    "Follow the growing stem without crossing the axis");
+                                sectors.Add((int)((Math.PI + Math.Atan2(normal.Z, normal.X)) * 6 / Math.PI) % 12);
+                            }
+                            if (ant.BladeProgress > .2f && ant.BladeProgress < .8f)
+                            {
+                                Require(ant.Load == 0 && ant.OnPetiole && ant.Leaf >= 0 &&
+                                    ant.Action == AntAction.Explore, "Scout returns without invented sugar");
+                                scouts.Add(ant.Id);
+                                blades.Add(ant.Leaf);
+                            }
+                        }
+                        else if (scouts.Remove(ant.Id)) returns++;
                         if (!ant.Hardened && placed.Remove(ant.Id))
                         {
                             Require(Math.Abs(ant.Position.X - colony.Chamber.X) > .47f, "Emergence at deposition site");
@@ -340,6 +365,8 @@ namespace Superorganism.Application
                     }
                 }
                 CheckBalance(colony);
+                Require(sectors.Count == 12 && blades.Count >= 8 && returns > 0, "Explore around the stem and return from leaves");
+                summaries.Add($"{seed} stem sectors {sectors.Count}, leaflets {blades.Count}, observed returns {returns}");
                 Require(resting > 0 && colony.QueenAlive, "Occupied side passages and surviving queen");
                 Require(colony.MarkedReturns > 0 && colony.MarkedReturns < colony.SugarReturns,
                     "Both silent and recruiting sugar returns");

@@ -6,6 +6,14 @@ und Ernährung ist die laufende Kolonie maßgeblich. Godot bleibt von
 diesen Änderungen unberührt. Die [biologischen Quellen](BIOLOGY.md)
 und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
+## Begehbare Ackerbohne · Durchgang 32
+
+Die frühere Auswahl einer Stängelseite begrenzte den gesamten Weg. Jetzt ist die Ankunftsrichtung am Futter ein Zielwinkel. Die Arbeiterin läuft auf der sich verjüngenden Achse rundherum und kann am Knoten zu einem der zwei Fiederblätter wechseln. Beide Schichten verwenden dieselbe gewachsene Form. Die Kamera kann bei einer freien Sicht auf das Tier anhalten. Die Nahrung bleibt an den tatsächlichen Futterstellen.
+
+Linux, Seeds 17/42/73, bis Tick 36.000. In der zweiten Hälfte erfasste die Stichprobe alle 20 Ticks je zwölf Umfangssektoren und zwölf verschiedene Blattpositionen über die Pflanzen hinweg sowie 115/118/102 Rückkehrvorgänge nach einem Blattbesuch. Eine zusätzliche Messung in jedem Schritt über den ganzen Lauf ergab 156/154/132 Ausflüge mit Blattkontakt und 155/154/130 anschließende Abstiege bis zum Messende. Maximaler Schritt 0,04601 Welteinheiten, maximale Abweichung vom Stängelradius 0,00312. Zurückgebrachter Zucker 29,21/28,67/29,19. Frühe Umwege unerfahrener Sammlerinnen hatten in einem Vorversuch die Gründungsversorgung gefährdet.
+
+Die Erkundung umfasst die Oberseite der regulären Blattpaare. Blattunterseiten, die noch gefaltete Triebspitze und beliebige Kollisionen zwischen Nachbarpflanzen sind damit noch nicht abgedeckt.
+
 ## Halt am Nektarium · Durchgang 31
 
 Die Vorderfüße nutzen zwei Punkte derselben Nebenblattfläche wie das sichtbare Modell. Die vier hinteren Beine bleiben am Stängel. Die Mundposition folgt dem verbleibenden Tropfen. Ein zweiter, scheinbar mitgenommener Tropfen entfällt. Der Abstand des modellierten Mundpunkts zum Nektarziel sank in der Kontaktaufnahme von 0,4460 auf 0,0000 mm. Beim Honigtau blieb er bei 0,0000 mm. Diese Prüfung misst die Ausrichtung im Modell, keine anatomische Genauigkeit. Die Linux-Aufnahmeserie läuft auch bei Fensterwechsel weiter.

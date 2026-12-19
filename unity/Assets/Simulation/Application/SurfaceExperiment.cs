@@ -87,11 +87,13 @@ namespace Superorganism.Application
             public double Nectar => LeftNectar + RightNectar;
             public readonly int Aphids, Nymphs, RootBranches;
             public readonly float Height, RootDepth;
+            public readonly BeanCanopy Canopy;
             public PatchView(SurfacePatch patch)
             {
                 Moisture = patch.Moisture;
                 var plant = patch.Plant;
                 Height = plant.Height;
+                Canopy = plant.Canopy;
                 RootDepth = plant.Roots.Depth * Millimetre;
                 RootBranches = plant.Roots.Count;
                 Vigour = plant.Vigour;

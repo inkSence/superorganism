@@ -1,3 +1,4 @@
+using Superorganism.Domain;
 using System.Collections.Generic;
 using UnityEngine;
 using Superorganism.Application;
@@ -184,7 +185,9 @@ internal sealed class SurfaceAnatomy
         return Finish("Aphis fabae");
     }
 
-    internal Mesh Bean(int index, float height, float vigour)
+    private static Vector3 Convert(System.Numerics.Vector3 p) => new(p.X, p.Y, p.Z);
+
+    internal Mesh Bean(BeanCanopy canopy, float vigour)
     {
         float r = SurfaceExperiment.StemRadius;
         Color stem = new(.37f,.55f,.216f,.64f);
@@ -192,41 +195,27 @@ internal sealed class SurfaceAnatomy
         float node = SurfaceExperiment.Node;
         Rod(Vector3.down*.012f,Vector3.up*.39f,r*1.07f,r,stem,true);
         Rod(Vector3.up*.39f,Vector3.up*node,r,r,stem,true);
-        Vector3 Shoot(float t) => new((index-1)*.86f*t*t+.086f*Mathf.Sin(t*5+index)*t,
-            node+(height-node)*t,.22f*Mathf.Sin(t*4));
+        Vector3 Shoot(float t) => Convert(canopy.Shoot(t));
         for (int k = 0; k < 10; k++)
             Rod(Shoot(k*.1f),Shoot((k+1)*.1f),r-k*.01f,r-(k+1)*.01f,stem,true);
-        var random = new System.Random(87 + index * 13);
-        for (int i = 0; i < 6; i++)
+        for (int i = 0; i < canopy.Count; i++)
         {
-            int side = (i + index) % 2 == 0 ? 1 : -1;
-            if (i == 0 && index == 0) side = -1;
-            Vector3 start = i == 0 ? Vector3.up*(1.18f+.36f*index) : Shoot((i-1)*.216f);
-            float size = i == 0 ? .78f : i == 1 ? 1 : Mathf.Clamp01((height-node-.61f*(i-2))*.29f) * (1.24f-.123f*i);
-            if (size < .13f) continue;
-            var axis = new Vector3(side, .26f + .12f*i, -.31f + 1.15f*(float)random.NextDouble()).normalized;
-            // Keep the paired blades behind the neighbouring stem at the feeding node.
-            if (i == 1) axis = new Vector3(side, .53f, .68f).normalized;
-            var joint = start + axis * ((.84f+.42f*(float)random.NextDouble())*size);
+            var branch = canopy.At(i);
+            float size = branch.Scale;
+            int side = branch.Side;
             if (i != 1)
-                Leaf(start, new Vector3(side*.62f,1,-.38f),.61f*size,.19f*size,stem,side*.73f);
-            Rod(start,joint,.058f*size,.036f*size,stem);
+                Leaf(new BeanCanopy.Blade(branch.Base, new(side*.62f,1,-.38f),.61f*size,.19f*size,side*.73f),stem);
+            Rod(Convert(branch.Base),Convert(branch.Joint),.058f*size,.036f*size,stem);
             for (int s = -1; s <= 1; s += 2)
             {
-                var tip = joint + new Vector3(side*.1f,.04f,s*.24f)*size;
-                Rod(joint,tip,.037f*size,.026f*size,stem);
-                float rise = .21f + .13f*i + (float)random.NextDouble()*.42f - (1-vigour)*.49f;
-                var dir = new Vector3(side * (s < 0 ? 1.21f : .37f),rise,s*.74f);
-                if (i == 1 && s < 0) dir.z = -.12f;
-                if (i == 0) dir.y = Mathf.Max(-.12f, dir.y - .22f);
-                float curl = .63f+.34f*(float)random.NextDouble();
-                var pigment = Color.Lerp(green,stem,i*i*.019f) * (.81f+.081f*i);
-                Leaf(tip,dir,(2.25f+.68f*curl)*size,.81f*size,pigment,side*(s < 0 ? curl : -.42f));
+                var blade = s < 0 ? branch.Near : branch.Far;
+                Rod(Convert(branch.Joint),Convert(blade.Root),.037f*size,.026f*size,stem);
+                Leaf(blade,Color.Lerp(green,stem,i*i*.019f) * (.81f+.081f*i));
             }
         }
         for (int s = -1; s <= 1; s += 2)
         {
-            Leaf(Shoot(.91f),new Vector3(.41f*s,1,.21f*s),1.01f,.245f,stem,.84f*s);
+            Leaf(new BeanCanopy.Blade(canopy.Shoot(.91f),new(.41f*s,1,.21f*s),1.01f,.245f,.84f*s),stem);
             Stipule(s < 0 ? 0 : 1, Color.Lerp(green, stem, .62f));
         }
         return Finish("Vicia faba");
@@ -261,25 +250,14 @@ internal sealed class SurfaceAnatomy
             + tangent * (across + fan*h) + Vector3.up * (.56f*h - .28f*across);
     }
 
-    private void Leaf(Vector3 root, Vector3 direction, float length, float width, Color color, float roll)
+    private void Leaf(BeanCanopy.Blade blade, Color color)
     {
-        var axis = direction.normalized;
-        var across = Quaternion.AngleAxis(roll*60,axis) * Vector3.Cross(axis,Vector3.up).normalized;
         for (int i = 0; i <= 24; i++)
         {
-            float t = i/24f;
-            float w = width * Mathf.Pow(Mathf.Max(0,Mathf.Sin(t*Mathf.PI)),.64f) * (.79f+.38f*t);
-            float curve = .21f + .099f * Mathf.Cos(7*root.y+root.x);
-            var mid = root + length * (axis*t - Vector3.up*(curve*t*t*t + .04f*t)
-                + across*(.041f*Mathf.Sin(3.9f*t)*roll));
-            Vector3 face = Vector3.Cross(across, axis);
-            if (face.y < 0) face = -face;
             for (int j = -6; j <= 6; j++)
             {
-                float x = j/6f;
-                float fold = .16f*Mathf.Abs(x) + x*(.36f*(t-.5f)*roll + .031f*Mathf.Sin(t*19+root.y));
-                var p = mid + w * (across*x + face*(fold + .025f*x*x*Mathf.Sin(t*33 + x*3)));
-                Vertex(p,color,x,t);
+                float x = j/6f, t = i/24f;
+                Vertex(Convert(blade.Point(t,x)),color,x,t);
                 if (i > 0 && j > -6) Quad(vertices.Count-2,vertices.Count-1,13);
             }
         }

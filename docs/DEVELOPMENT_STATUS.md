@@ -2,6 +2,11 @@
 
 ## Versuch · Unity 6 und URP
 
+### Begehbare Ackerbohne · Durchgang 32
+
+- Die Domäne beschreibt Stängel, Stiele und gefaltete Fiederblätter gemeinsam mit der Ansicht. Unter **Blattläuse → Stopp Blatt** lässt sich eine erkundende Arbeiterin beobachten.
+- Linux-Spiel, 38 Aufnahmen, `--verify-colony` und `--verify-niches` erfolgreich. Drei Startwerte erreichten alle zwölf Umfangssektoren. Die Fußstellung auf gekrümmten Blättern blieb zunächst eine Annäherung.
+
 ### Halt am Nektarium · Durchgang 31
 
 - Die Vorderfüße stützen sich beim Nektartrinken auf dem Nebenblatt ab. Der Kopf folgt dem schrumpfenden Tropfen.

@@ -16,6 +16,7 @@ namespace Superorganism.Domain
         public int Id { get; }
         public double Vigour { get; private set; }
         public BeanRootSystem Roots { get; }
+        public BeanCanopy Canopy { get; private set; }
         public float Height { get; private set; }
         private readonly double[] nectar = new double[2];
         public double Nectar => nectar[0] + nectar[1];
@@ -40,6 +41,7 @@ namespace Superorganism.Domain
             Vigour = vigour;
             Height = (65 + 45 * (float)vigour) * Millimetre;
             Roots = new BeanRootSystem(id, Height / Millimetre);
+            Canopy = new BeanCanopy(Id, Height, (float)Vigour);
             for (int i = 0; i < founders; i++) Settle(i, 8 + i);
         }
 
@@ -67,6 +69,7 @@ namespace Superorganism.Domain
             // Growth is apical. Established lower feeding sites stay on the stem.
             float potential = (135 + (Id - 1) * 13) * Millimetre;
             Height += (potential - Height) * (float)sap * .19f;
+            Canopy = new BeanCanopy(Id, Height, (float)Vigour);
             // Both stipules share the plant's daily allocation, never the standing drops.
             for (int side = 0; side < nectar.Length; side++)
                 nectar[side] = Math.Min(.5, nectar[side] * .45 + sap * .42);

@@ -91,6 +91,15 @@ internal sealed class SurfaceEcologyView : IDisposable
 
     public Vector3 NectarContact(int patch, int side) => plants[patch].NectarContact(side);
 
+    // The side camera looks down +Z. Test the actual triangles only when a
+    // requested observation stop has a candidate, without adding colliders.
+    public bool ClearView(Vector3 centre, Vector3 span)
+    {
+        foreach (var plant in plants)
+            if (plant.Obscures(centre, span)) return false;
+        return true;
+    }
+
     public void DrawControls()
     {
         float x = 8, y = 81;
@@ -166,6 +175,31 @@ internal sealed class SurfaceEcologyView : IDisposable
 
         public void Release() => UnityEngine.Object.Destroy(bean.sharedMesh);
 
+        private readonly System.Collections.Generic.List<Vector3> points = new();
+        private readonly System.Collections.Generic.List<int> triangles = new();
+        public bool Obscures(Vector3 centre, Vector3 span)
+        {
+            centre -= origin.localPosition;
+            bean.sharedMesh.GetVertices(points);
+            bean.sharedMesh.GetTriangles(triangles, 0);
+            for (int i = 0; i < triangles.Count; i += 3)
+            {
+                var a = points[triangles[i]];
+                var u = points[triangles[i+1]] - a;
+                var v = points[triangles[i+2]] - a;
+                float det = u.x * v.y - u.y * v.x;
+                if (Mathf.Abs(det) < 1e-8f) continue;
+                for (int k = -1; k <= 1; k++)
+                {
+                    var d = centre + k * span - a;
+                    float s = (d.x * v.y - d.y * v.x) / det;
+                    float t = (u.x * d.y - u.y * d.x) / det;
+                    if (s >= 0 && t >= 0 && s + t <= 1 && s * u.z + t * v.z < d.z) return true;
+                }
+            }
+            return false;
+        }
+
         private static Vector3 Convert(System.Numerics.Vector3 p) => new(p.X,p.Y,p.Z);
 
         public void Present(SurfaceExperiment surface, SurfaceExperiment.PatchView patch)
@@ -175,7 +209,7 @@ internal sealed class SurfaceEcologyView : IDisposable
                 Release();
                 height = patch.Height;
                 vigour = (float)patch.Vigour;
-                bean.sharedMesh = new SurfaceAnatomy().Bean(index, height, vigour);
+                bean.sharedMesh = new SurfaceAnatomy().Bean(patch.Canopy, vigour);
             }
             for (int i = 0; i < aphids.Length; i++)
             {

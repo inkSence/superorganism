@@ -8,7 +8,7 @@ namespace Superorganism.Domain
 
     internal sealed class FoundingColony
     {
-        private readonly Random random, heatExposure;
+        private readonly Random random, heatExposure, plantChoices;
         public int HeatDeaths { get; private set; }
         private readonly List<Brood> brood = new();
         private readonly List<ColonyAnt> workers = new();
@@ -56,6 +56,7 @@ namespace Superorganism.Domain
         {
             random = new Random(seed);
             heatExposure = new Random(seed ^ 0x513AB);
+            plantChoices = new Random(seed ^ 0xB3A7);
             Habitat = new SurfaceHabitat(seed);
             Habitat.AdvanceDay(0.35);
             Nest = new FoundingNest(Habitat, brood);
@@ -528,10 +529,16 @@ namespace Superorganism.Domain
             int index = worker.FoodPatch;
             var patch = Habitat.Patch(index);
             var root = SurfaceHabitat.Position(index);
+            if (worker.PlantWalk.Scouting)
+            {
+                worker.PlantWalk.Scout(worker, root, patch.Plant.Canopy, plantChoices);
+                return;
+            }
             if (worker.Descending)
             {
                 worker.Act(AntAction.Return);
-                if (Move(worker, new Vector3(worker.Position.X, FoundingNest.Ground, worker.Position.Z)))
+                if (worker.PlantWalk.Climb(worker, root, patch.Plant.Canopy, FoundingNest.Ground,
+                    Vector3.Normalize(new Vector3(Nest.Mouth.X - root.X, 0, Nest.Mouth.Z - root.Z))))
                 {
                     worker.Dismount();
                     if (worker.Sugary)
@@ -561,7 +568,11 @@ namespace Superorganism.Domain
             if (!worker.SupportNormal.HasValue)
             {
                 worker.Act(AntAction.Explore);
-                if (Move(worker, foot)) worker.Cling(normal);
+                var radial = worker.Position - root;
+                radial.Y = 0;
+                if (radial.LengthSquared() > .00001f) normal = Vector3.Normalize(radial);
+                if (Move(worker, root + normal * BroadBean.Radius + Vector3.UnitY * FoundingNest.Ground))
+                    worker.PlantWalk.Mount(worker, normal, plantChoices);
                 return;
             }
 
@@ -618,9 +629,11 @@ namespace Superorganism.Domain
 
         private bool AtSource(ColonyAnt worker, Vector3 foot, float height, int aphidId)
         {
-            bool there = Move(worker, new Vector3(foot.X, height, foot.Z));
-            Vector3 offset = worker.Position - SurfaceHabitat.Position(worker.FoodPatch);
-            worker.Cling(Vector3.Normalize(new Vector3(offset.X, 0, offset.Z)));
+            var root = SurfaceHabitat.Position(worker.FoodPatch);
+            Vector3 offset = foot - root;
+            offset.Y = 0;
+            bool there = worker.PlantWalk.Climb(worker, root, Habitat.Patch(worker.FoodPatch).Plant.Canopy,
+                height, Vector3.Normalize(offset));
             if (there) return worker.Attend(aphidId);
             worker.Act(AntAction.Explore);
             return false;

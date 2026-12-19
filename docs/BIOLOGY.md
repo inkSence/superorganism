@@ -5,6 +5,10 @@ Individuelle Wahrnehmung, Gedächtnis und physiologischer Zustand begrenzen
 seine Entscheidungen. Die Kolonie entwickelt sich aus den Handlungen ihrer
 Individuen und deren Wechselwirkungen mit der Umgebung.
 
+## Erkundung der Ackerbohne in Unity
+
+[*Lasius niger* besucht an *Vicia faba* Blattläuse und extraflorale Nektarien](https://pmc.ncbi.nlm.nih.gov/articles/PMC3825118/). Die Erkundung von Verzweigungen und Blattflächen orientiert sich zusätzlich an [Gordons Beobachtungen an *Cephalotes goniodontus*](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0050472). Die Übertragung auf die Wegameise ist eine Annahme. Im Modell können erfahrene Tiere mit mindestens 55 % Energie und ohne Last seitlich abbiegen. Die Chancen von 8 % am erinnerten Futterplatz und 22 % an anderen Pflanzen sowie 72 % für das Weitersteigen am Knoten sind Spielparameter. Ein Ausflug auf ein leeres Blatt bringt keinen Zucker.
+
 ## Larvenwachstum und Reserven beim Schlupf in Unity
 
 Die Brut ruht auf dem jeweils freigelegten Kammerboden. Ein

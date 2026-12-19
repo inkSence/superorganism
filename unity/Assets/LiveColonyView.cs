@@ -16,7 +16,7 @@ internal sealed class LiveColonyView : IDisposable
         BroodAnatomy.Build(BroodStage.Larva), BroodAnatomy.Build(BroodStage.Pupa) };
     private bool showTrail;
     private bool pauseOnSharing, pauseOnHaul, pauseOnHoneydew, watchingAphids;
-    private bool pauseOnSugar, pauseOnNectar, watchingQueen;
+    private bool pauseOnSugar, pauseOnNectar, pauseOnLeaf, watchingQueen;
     private bool pauseOnDescent, observingDescent;
     private float departureEnergy, departureCrop;
     private int observedForager, observedAphid;
@@ -111,11 +111,22 @@ internal sealed class LiveColonyView : IDisposable
             FocusBrood();
             return true;
         }
-        if (pauseOnHoneydew || pauseOnNectar || pauseOnDescent)
+        if (pauseOnHoneydew || pauseOnNectar || pauseOnDescent || pauseOnLeaf)
         {
             for (int i = 0; i < colony.WorkerCount; i++)
             {
                 var ant = colony.Worker(i);
+                if (pauseOnLeaf && ant.BladeProgress > .24f && ant.BladeProgress < .74f &&
+                    ant.SupportNormal is { Z: < -.46f } && Mathf.Abs(ant.Heading.Z) < .7f)
+                {
+                    ecology.Observe(colony.Surface);
+                    if (!ecology.ClearView(Convert(ant.Position + ant.SupportNormal.Value * (.075f * ant.Size)),
+                        Convert(ant.Heading) * (.145f * ant.Size))) continue;
+                    pauseOnLeaf = running = false;
+                    ticks = 0;
+                    Focus(ant.Position, .68f);
+                    return true;
+                }
                 if (pauseOnDescent && ant.Action == AntAction.Return && ant.SupportNormal.HasValue &&
                     ant.CropFraction > .10f && ant.Energy < .44f && ant.Position.Y > .38f)
                 {
@@ -153,7 +164,7 @@ internal sealed class LiveColonyView : IDisposable
     public void Reset(int seed)
     {
         colony.Reset(seed);
-        pauseOnHaul = pauseOnSharing = pauseOnHoneydew = pauseOnSugar = pauseOnNectar = pauseOnDescent = false;
+        pauseOnLeaf = pauseOnHaul = pauseOnSharing = pauseOnHoneydew = pauseOnSugar = pauseOnNectar = pauseOnDescent = false;
         interruptedBrood = 0;
         running = false;
         ticks = 0;
@@ -532,7 +543,10 @@ internal sealed class LiveColonyView : IDisposable
         if (ant.SupportNormal.HasValue)
         {
             normal = Convert(ant.SupportNormal.Value);
-            heading = ant.Action == AntAction.Return ? Vector3.down : Vector3.up;
+            heading = Vector3.ProjectOnPlane(heading, normal);
+            if (ant.Action == AntAction.Collect || heading.sqrMagnitude < .0001f)
+                heading = ant.Action == AntAction.Return ? Vector3.down : Vector3.up;
+            heading.Normalize();
         }
         var pose = new ExcavationReplay.Worker
         {
@@ -555,7 +569,7 @@ internal sealed class LiveColonyView : IDisposable
             soil_load = ant.Mass
         };
         Vector3 position = root.position + Convert(ant.Position);
-        Vector3? stem = ant.SupportNormal.HasValue
+        Vector3? stem = ant.SupportNormal.HasValue && !ant.OnPetiole
             ? root.position + Convert(SurfaceExperiment.PatchPosition(ant.FoodPatch)) : null;
         int stipule = -1;
         // In the fine tunnels positions describe the body axis. On the surface they
@@ -587,6 +601,7 @@ internal sealed class LiveColonyView : IDisposable
                 pose.up = new Vector3(normal.x, normal.y, -normal.z);
             }
         }
+        else if (ant.OnPetiole) position += normal * (.075f * ant.Size);
         else if (ant.Contact.HasValue && ant.Id != 1)
             position = root.position + Convert(ant.Contact.Value) - heading * (0.173f * ant.Size);
         else if (!vertical && !ant.InPassage && !ant.Contact.HasValue)
@@ -606,7 +621,8 @@ internal sealed class LiveColonyView : IDisposable
             ant.PreyLength > 0 ? ecology.AphidMesh(false) : null, ant.PreyLength,
             fragment: ant.Food == SurfaceFood.Insect && !ant.Soil && ant.PreyLength == 0 && ant.Load > 0,
             exchangePoint: exchangePoint, tending: stem.HasValue && exchangePoint.HasValue,
-            stem: stem, stemRadius: SurfaceExperiment.StemRadius, stipule: stipule);
+            stem: ant.Position.Y > SurfaceExperiment.Node ? null : stem,
+            stemRadius: SurfaceExperiment.StemRadius, stipule: stipule);
     }
 
     public void DrawControls(Action returnToReplay)
@@ -728,20 +744,25 @@ internal sealed class LiveColonyView : IDisposable
                     break;
                 }
         }
-        if (watchingAphids && Button(16, 233, 196, pauseOnHoneydew ? "Honigtaustopp · an" : "Stopp bei nächster Laus"))
+        if (watchingAphids && Button(16, 233, 116, pauseOnHoneydew ? "Honigtau · an" : "Stopp Laus"))
         {
             pauseOnHoneydew = !pauseOnHoneydew;
-            pauseOnNectar = pauseOnDescent = false;
+            pauseOnLeaf = pauseOnNectar = pauseOnDescent = false;
         }
-        if (watchingAphids && Button(218, 233, 96, pauseOnDescent ? "Abstieg · an" : "Abstieg"))
+        if (watchingAphids && Button(136, 233, 106, pauseOnDescent ? "Abstieg · an" : "Abstieg"))
         {
             pauseOnDescent = !pauseOnDescent;
-            pauseOnHoneydew = pauseOnNectar = false;
+            pauseOnLeaf = pauseOnHoneydew = pauseOnNectar = false;
         }
-        if (watchingAphids && Button(320, 233, 168, pauseOnNectar ? "Nektarstopp · an" : "Stopp bei Nektar"))
+        if (watchingAphids && Button(246, 233, 120, pauseOnNectar ? "Nektar · an" : "Stopp Nektar"))
         {
             pauseOnNectar = !pauseOnNectar;
-            pauseOnHoneydew = pauseOnDescent = false;
+            pauseOnLeaf = pauseOnHoneydew = pauseOnDescent = false;
+        }
+        if (watchingAphids && Button(370, 233, 118, pauseOnLeaf ? "Blatt · an" : "Stopp Blatt"))
+        {
+            pauseOnLeaf = !pauseOnLeaf;
+            pauseOnHoneydew = pauseOnNectar = pauseOnDescent = false;
         }
         if (watchingBrood)
         {
@@ -905,6 +926,15 @@ internal sealed class LiveColonyView : IDisposable
             throw new InvalidOperationException("Missing observed forager");
         }
         return stopped;
+    }
+
+    public void CaptureLeafWalk()
+    {
+        Reset(42);
+        pauseOnLeaf = true;
+        while (colony.Tick < 36000 && !StepToEvent()) { }
+        if (pauseOnLeaf) throw new InvalidOperationException("No scout on a leaflet");
+        Present();
     }
 
     public void CaptureDescent()

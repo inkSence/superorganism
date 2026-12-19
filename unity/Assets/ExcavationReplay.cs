@@ -325,6 +325,8 @@ public sealed class ExcavationReplay : MonoBehaviour
         }
         live.CaptureAphidCohort();
         yield return SaveCapture(directory, "nymphs");
+        live.CaptureLeafWalk();
+        yield return SaveCapture(directory, "leaf-walk");
         Debug.Log("Live colony captured from founding through worker excavation.");
         Application.Quit();
     }
