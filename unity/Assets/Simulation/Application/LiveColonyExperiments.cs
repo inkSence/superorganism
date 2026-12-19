@@ -144,6 +144,8 @@ namespace Superorganism.Application
                 for (int tick = 1; tick <= 8500; tick++)
                 {
                     double priorSugar = colony.DeliveredSugar;
+                    double priorFood = colony.FoodStock;
+                    int priorFeeds = colony.WorkerFeeds;
                     int priorExchanges = colony.WorkerExchanges;
                     colony.Step();
                     repeated.Step();
@@ -178,6 +180,10 @@ namespace Superorganism.Application
                         Require(sharing, "Worker exchange starts between facing partners within reach");
                     }
                     var queen = colony.Queen();
+                    if (colony.DeferringEgg)
+                        Require((queen.Action == AntAction.Rest || queen.Action == AntAction.Share) &&
+                            colony.FoodStock + .15 * (colony.WorkerFeeds - priorFeeds) >= priorFood - 1e-8,
+                            "The queen defers even an affordable egg while protecting meals");
                     if (colony.DeliveredSugar > priorSugar)
                         Require(queen.Action == AntAction.Share, "No feeding during brood care or laying");
                     if (colony.QueenDonorId != 0)
@@ -627,6 +633,11 @@ namespace Superorganism.Application
             for (int tick = 0; tick < 2000; tick++) fasting.MetabolizeQueen(true, 0);
             Require(fasting.Energy == 0, "Rest cannot sustain a queen indefinitely");
             var queen = new ColonyAnt(1, System.Numerics.Vector3.Zero, 1.65f, .62);
+            Require(!FoundingColony.EnoughForClutch(.22, 0, 0) &&
+                FoundingColony.EnoughForClutch(.4, 0, 0) &&
+                !FoundingColony.EnoughForClutch(.4, .30, 0) &&
+                FoundingColony.EnoughForClutch(.4, .30, 1),
+                "A first meal and unmet nursing demand limit laying, local help softens inhibition");
             Require(!queen.CanInvestInEgg(0, 126) && queen.CanInvestInEgg(.15, 126),
                 "Reserves cover egg costs and maintenance between clutches");
             queen.Receive(SurfaceFood.Honeydew, .16);

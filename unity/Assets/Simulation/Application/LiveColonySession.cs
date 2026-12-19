@@ -49,6 +49,8 @@ namespace Superorganism.Application
         public int QueenFeeds => world.QueenFeeds;
         public int WorkerFeeds => world.WorkerFeeds;
         public double DeliveredSugar => world.DeliveredSugar;
+        public bool DeferringEgg => world.DeferringEgg;
+        public double FoodStock => world.FoodStock;
         public double DeliveredProtein => world.DeliveredProtein;
         public double Reserves => world.Reserves;
         public double Energy => world.Queen.Energy;

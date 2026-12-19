@@ -155,6 +155,7 @@ namespace Superorganism.Domain
             double moisture = chamberClosed ? 0.54 + Nest.Soil.Water(Queen.Position) * 0.18 : 0.49;
             hydration = Math.Max(0, Math.Min(1, hydration + (moisture - 0.53) * 0.0018 - 0.00006));
             QueenAlive = Queen.Energy > 0 && hydration > 0;
+            if (!QueenAlive) DeferringEgg = false;
             if (!QueenAlive) Queen.EndExchange();
             if (!QueenAlive && !chamberClosed)
             {
@@ -218,8 +219,25 @@ namespace Superorganism.Domain
             nextEgg = Tick + 16;
         }
 
+        private const double EggCost = .13, MaternalMeal = .12;
+        public double FoodStock => protein;
+        public bool DeferringEgg { get; private set; }
+
+        internal static bool EnoughForClutch(double stock, double unmet, double support) =>
+            stock - EggCost >= (MaternalMeal + unmet) * (1 - .5 * support);
+
+        private double LocalDeficit()
+        {
+            double deficit = 0;
+            foreach (var young in brood)
+                if (young.NeedsCare && Vector3.DistanceSquared(Queen.Position, young.Position) < .30f)
+                    deficit += young.FoodDeficit;
+            return deficit;
+        }
+
         private void TendColony()
         {
+            DeferringEgg = false;
             Support *= 0.994;
             bool company = false;
             foreach (var worker in workers)
@@ -248,7 +266,7 @@ namespace Superorganism.Domain
                 if (Queen.Nurse(needy, Nest.Chamber, Tick) && Queen.ActionTicks >= 12)
                 {
                     // Smaller meals from mobilised reserves. Workers can add larger portions.
-                    double dose = Math.Min(protein, .12);
+                    double dose = Math.Min(protein, MaternalMeal);
                     protein -= dose;
                     Queen.SpendEnergy(.013);
                     needy.Feed(dose);
@@ -259,12 +277,20 @@ namespace Superorganism.Domain
             }
 
             const int eggInterval = 126;
-            if (Tick >= nextEgg && protein >= 0.13 && Queen.CanInvestInEgg(fat, eggInterval) && brood.Count < 12)
+            if (Tick >= nextEgg && protein >= EggCost && Queen.CanInvestInEgg(fat, eggInterval) && brood.Count < 12)
             {
+                // Larval demand inhibits laying. Reliable local help softens the response.
+                // Keep a first meal for the new larva as well as today's unmet needs.
+                if (!EnoughForClutch(protein, LocalDeficit(), Support))
+                {
+                    DeferringEgg = true;
+                    Queen.Act(AntAction.Rest);
+                    return;
+                }
                 Queen.Act(AntAction.Lay);
                 if (Queen.ActionTicks < 10) return;
                 brood.Add(new Brood(nextId++, BroodSite()));
-                protein -= 0.13;
+                protein -= EggCost;
                 Queen.InvestInEgg();
                 nextEgg = Tick + eggInterval;
                 return;

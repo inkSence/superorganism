@@ -100,7 +100,9 @@ namespace Superorganism.Domain
         private float RelativeSize => AdultSize / (.58f + .83f * (float)ReferenceMeals);
         public double EmergenceEnergy => Math.Min(1, Nutrition / ReferenceMeals);
         public bool Lost => uncared >= 440;
-        public bool NeedsCare => Stage == BroodStage.Larva && Nutrition < 0.34;
+        private const double MinimumNutrition = .34;
+        public bool NeedsCare => Stage == BroodStage.Larva && Nutrition < MinimumNutrition;
+        public double FoodDeficit => NeedsCare ? MinimumNutrition - Nutrition : 0;
         public float Length => WorldScale.Millimetre * (Stage switch
         {
             BroodStage.Egg => .56f,
@@ -132,9 +134,9 @@ namespace Superorganism.Domain
             {
                 case BroodStage.Egg: growth = rate / 145; break;
                 case BroodStage.Larva:
-                    if (Nutrition < 0.34) uncared++;
+                    if (Nutrition < MinimumNutrition) uncared++;
                     growth = rate / 255 * Math.Min(1, (float)Nutrition / 0.46f);
-                    if (Nutrition < 0.34 && Progress > 0.76f) return;
+                    if (Nutrition < MinimumNutrition && Progress > 0.76f) return;
                     break;
                 case BroodStage.Pupa: growth = rate / 235; break;
                 default: return;

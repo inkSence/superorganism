@@ -6,6 +6,10 @@ und Ernährung ist die laufende Kolonie maßgeblich. Godot bleibt von
 diesen Änderungen unberührt. Die [biologischen Quellen](BIOLOGY.md)
 und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
+## Eiablage und Futterbedarf · Durchgang 58
+
+Vergleich mit `05070a3`, Saatwerte 17, 42, 73 und 40–49 ohne zweites 42. Nach 20.000 Schritten waren 80 statt 185 Bruttiere verloren und 308 statt 348 geschlüpft. Nach 60.000 Schritten lebten alle zwölf Königinnen. Insgesamt schlüpften 1.728 statt 1.801 Tiere. Die ersten Kohorten wachsen langsamer, der Bestand am Ende ist ähnlich. Bei einer Pause verbraucht die Königin kein Futter für ein Ei. Pflegerinnen können im selben Schritt weiterhin Nahrung entnehmen. Aufnahme `egg-pause` zeigt die Entscheidung.
+
 ## Wechsel am Larvenmund · Durchgang 57
 
 Der vorherige Ablauf ließ mehrere Tiere dieselbe Larve füttern. Jeder Besuch wird für die Dauer der Annäherung und des Kontakts erneuert und verfällt bei Abbruch von selbst. Arbeiterinnen können die nächste Larve betreuen, während die Königin pausiert. In zwölf .NET-Läufen über je 60.000 Schritte überlebten alle Königinnen. In den ersten 10.000 Schritten gingen 132 von 602 Fütterungen auf Arbeiterinnen zurück, in den letzten 10.000 waren es 701 von 1.246. Dazwischen lag der Anteil zeitweise höher. Die Entwicklung ist keine feste Alterskurve.

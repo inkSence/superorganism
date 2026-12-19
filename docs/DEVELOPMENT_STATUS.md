@@ -2,6 +2,10 @@
 
 ## Versuch · Unity 6 und URP
 
+### Eiablage und Futterbedarf · Durchgang 58
+
+Die Königin verschiebt bei knappem Vorrat ihre Eiablage. Die Königinnenansicht zeigt die Ursache. Zwölf gemäßigte Läufe über 60.000 Schritte ergaben 322 statt 571 Brutverluste bei 899 statt 903 lebenden Arbeiterinnen. Nächste Prüfung ist der zeitliche Abstand der Larvenmahlzeiten.
+
 ### Wechsel am Larvenmund · Durchgang 57
 
 Eine Larve hat nur einen Pflegekontakt gleichzeitig. Unter **Brut folgen** erscheint die zugehörige Pflegerin. .NET, Saatwerte 17, 42 und 73, je 18.000 Schritte. Die Zahl der Larven mit parallelem Mundkontakt pro beobachtetem Kontaktschritt sank von 638/3.648 auf 0/3.442. Die Arbeiterinnen übernahmen 95 von 305 Gaben. .NET und Linux `--verify-colony` bestanden. Im Linux-Bild `worker-nursing` bei Schritt 6869 versorgen Königin und Arbeiterin 5 verschiedene Larven.
