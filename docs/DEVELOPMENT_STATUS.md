@@ -2,6 +2,12 @@
 
 ## Versuch · Unity 6 und URP
 
+### Fundorte und Eiweißsuche · vierundzwanzigster Prüfdurchgang
+
+- Fliegenreste liegen je nach Startwert anders. Eine Arbeiterin sucht bei Eiweißbedarf zunächst kurz am Boden und prüft freie, nahe Fraßstellen. Blickrichtung, Zugriff und 3D-Körper verwenden denselben Kontaktpunkt. Der Suchradius von 10 mm ist eine Spielannahme. 8 mm ohne Bodensuche ließen in einem Kontrolllauf den Bruttransporttest scheitern.
+- .NET, Startwerte 17/42/73 bis Tick 36.000, vorher → nachher. Angekommenes Eiweiß 45,48/48,70/39,85 → 48,14/43,90/50,67, Schlupf 82/81/68 → 82/76/85, Erweiterungen 192/195/187 → 215/196/194. Kein einheitlicher Wachstumseffekt.
+- .NET-Prüfung, Linux-Build, `--verify-colony`, `--verify-niches` (433 gestützte Kokons in zwölf Kolonien bis Tick 60.000) und 33 Aufnahmen erfolgreich. Sichtprüfung am Fundort und im Überblick. Offen bleibt die Energieaufnahme nach einer Übergabe unter Arbeiterinnen.
+
 ### Eigenversorgung auf dem Rückweg · dreiundzwanzigster Prüfdurchgang
 
 - Sammlerinnen entnehmen beim Rückweg bis zu 0,0035 Einheiten Zucker

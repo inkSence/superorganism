@@ -146,10 +146,6 @@ internal sealed class SurfaceEcologyView : IDisposable
             for (int site = 0; site < flies.Length; site++)
             {
                 var fly = flies[site] = MeshPart("Insect remains", view.anatomy);
-                var location = Convert(SurfaceExperiment.FlyOffset(site));
-                location.y = .001f;
-                fly.transform.localPosition = location;
-                fly.transform.localRotation = Quaternion.FromToRotation(Vector3.right, -Convert(SurfaceExperiment.FlyAxis(site)));
                 fly.transform.localScale = Vector3.one * SurfaceExperiment.FlyLength;
             }
         }
@@ -199,6 +195,14 @@ internal sealed class SurfaceEcologyView : IDisposable
             {
                 var fly = flies[site];
                 fly.gameObject.SetActive(surface.HasRemains(index, site));
+                if (!fly.gameObject.activeSelf) continue;
+                var location = Convert(surface.FlyOffset(index, site));
+                location.y = .001f;
+                if (fly.transform.localPosition != location)
+                {
+                    fly.transform.localPosition = location;
+                    fly.transform.localRotation = Quaternion.FromToRotation(Vector3.right, -Convert(surface.FlyAxis(index, site)));
+                }
                 int stage = Mathf.RoundToInt(surface.TissueFraction(index, site) * (flyMeshes.Length - 1));
                 if (fly.sharedMesh != flyMeshes[stage]) fly.sharedMesh = flyMeshes[stage];
             }

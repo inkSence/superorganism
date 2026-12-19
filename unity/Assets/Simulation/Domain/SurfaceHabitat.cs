@@ -4,12 +4,17 @@ namespace Superorganism.Domain
 {
     internal sealed class SurfaceHabitat
     {
-        private readonly SurfacePatch[] patches =
+        private readonly SurfacePatch[] patches;
+
+        public SurfaceHabitat(int seed = 42)
         {
-            new SurfacePatch(0, 0.55, 0.45, 0),
-            new SurfacePatch(1, 0.42, 0.39, 3),
-            new SurfacePatch(2, 0.32, 0.25, 1)
-        };
+            patches = new[]
+            {
+                new SurfacePatch(0, 0.55, 0.45, 0, seed),
+                new SurfacePatch(1, 0.42, 0.39, 3, seed),
+                new SurfacePatch(2, 0.32, 0.25, 1, seed)
+            };
+        }
 
         public int Day { get; private set; }
         public int Count => patches.Length;

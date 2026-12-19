@@ -17,13 +17,17 @@ namespace Superorganism.Domain
         private int age = 14;
         public bool Present => age < 14;
         public bool Available => Tissue > .11;
-        public static Vector3 Axis(int site) => new(site == 0 ? .8f : -.8f, 0, .6f);
-        public static Vector3 Offset(int site) =>
-            new(site == 0 ? .56f : -.56f, FoundingNest.Ground, -.19f);
-        public static Vector3 FeedingPoint(int site) => Offset(site) - Axis(site) * (.40f * Length);
+        public Vector3 Axis { get; private set; }
+        public Vector3 Offset { get; private set; }
+        public Vector3 FeedingPoint => Offset - Axis * (.40f * Length);
 
-        public void Fall()
+        public void Fall(int side, Random scatter)
         {
+            // Separate strips leave room for both flies and for access from the stem.
+            float angle = .24f + .60f * (float)scatter.NextDouble();
+            Axis = new Vector3(side * (float)Math.Cos(angle), 0, (float)Math.Sin(angle));
+            Offset = new Vector3(side * (.52f + .31f * (float)scatter.NextDouble()),
+                FoundingNest.Ground, -.13f - .17f * (float)scatter.NextDouble());
             Tissue = Initial;
             age = 0;
         }
@@ -49,12 +53,14 @@ namespace Superorganism.Domain
         public BroadBean Plant { get; }
         public const int FallSites = 2;
         private readonly FallenFly[] litter = { new(), new() };
+        private readonly Random scatter;
         private int next;
         public FallenFly Fly(int site) => litter[site];
         public double Insect => litter[0].Tissue + litter[1].Tissue;
 
-        public SurfacePatch(int id, double moisture, double vigour, int founders)
+        public SurfacePatch(int id, double moisture, double vigour, int founders, int seed = 42)
         {
+            scatter = new Random(seed ^ (0x4CF3 + id * 7919));
             Moisture = Math.Clamp(moisture, 0, 1);
             Plant = new BroadBean(id, vigour, founders);
         }
@@ -66,7 +72,7 @@ namespace Superorganism.Domain
             foreach (var fly in litter) fly.Weather();
             if (!insectFallsHere) return;
             if (litter[next].Present) return;
-            litter[next].Fall();
+            litter[next].Fall(next == 0 ? 1 : -1, scatter);
             next = (next + 1) % FallSites;
         }
     }

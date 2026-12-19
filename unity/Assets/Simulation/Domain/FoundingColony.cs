@@ -26,7 +26,7 @@ namespace Superorganism.Domain
         public int TrailChoices { get; private set; }
         public int SugarReturns { get; private set; }
         public int MarkedReturns { get; private set; }
-        public SurfaceHabitat Habitat { get; } = new();
+        public SurfaceHabitat Habitat { get; }
         public IReadOnlyList<Brood> Brood => brood;
         public IReadOnlyList<ColonyAnt> Workers => workers;
         public int Tick { get; private set; }
@@ -56,6 +56,7 @@ namespace Superorganism.Domain
         {
             random = new Random(seed);
             heatExposure = new Random(seed ^ 0x513AB);
+            Habitat = new SurfaceHabitat(seed);
             Habitat.AdvanceDay(0.35);
             Nest = new FoundingNest(Habitat, brood);
         }
@@ -462,13 +463,19 @@ namespace Superorganism.Domain
                     }
                 }
             }
+            if (worker.LooksForCarrion(Tick) && TryScavenge(worker)) return;
             float stimulus = worker.Energy < 0.48 ? 1f : 0.62f;
             for (int i = 0; i < Habitat.Count; i++)
             {
                 if (Vector3.DistanceSquared(worker.Position, SurfaceHabitat.Position(i)) > stimulus * stimulus * 0.32f)
                     continue;
                 if (worker.Avoids(i)) continue;
-                if (ChooseFood(worker, i)) return;
+                // A worker at the foot cannot know the yield several centimetres above.
+                if (!worker.PreferGroundSearch && Habitat.Patch(i).Moisture > .025)
+                {
+                    worker.Visit(i, SurfaceFood.Nectar, (worker.Id + Tick / 170) % 2);
+                    return;
+                }
                 worker.AvoidEmptyPatch(i);
             }
             if (revisiting && !worker.Avoids(worker.Memory))
@@ -481,34 +488,37 @@ namespace Superorganism.Domain
             Move(worker, new Vector3(worker.SearchX, FoundingNest.Ground, 0.045f * (worker.Id % 4 - 1)));
         }
 
-        private bool ChooseFood(ColonyAnt worker, int patch)
+        private bool TryScavenge(ColonyAnt worker)
         {
-            SurfacePatch source = Habitat.Patch(patch);
-            // A worker at the foot cannot know the yield several centimetres above.
-            if (worker.Energy > .39 && source.Insect > .11 &&
-                (worker.SeekProtein || (worker.Id + Tick / 95) % 5 == 0))
+            const float reach = 10 * WorldScale.Millimetre;
+            float limit = reach * reach;
+            int bestPatch = -1, bestSite = -1;
+            for (int patch = 0; patch < Habitat.Count; patch++)
             {
-                int best = -1;
+                var source = Habitat.Patch(patch);
+                var local = worker.Position - SurfaceHabitat.Position(patch);
                 for (int site = 0; site < SurfacePatch.FallSites; site++)
                 {
                     var fly = source.Fly(site);
-                    if (!fly.Available || best >= 0 && fly.Tissue <= source.Fly(best).Tissue) continue;
+                    if (!fly.Available) continue;
+                    float distance = Vector3.DistanceSquared(local, fly.FeedingPoint);
+                    if (distance > limit) continue;
                     bool occupied = false;
                     foreach (var other in workers)
                         if (other.Food == SurfaceFood.Insect && other.FoodPatch == patch &&
                             other.FoodSite == site && !other.Descending)
+                        {
                             occupied = true;
-                    if (!occupied) best = site;
-                }
-                if (best >= 0)
-                {
-                    worker.Visit(patch, SurfaceFood.Insect, best);
-                    return true;
+                            break;
+                        }
+                    if (occupied) continue;
+                    bestSite = site;
+                    bestPatch = patch;
+                    limit = distance;
                 }
             }
-            if (source.Moisture > .025)
-                worker.Visit(patch, SurfaceFood.Nectar, (worker.Id + Tick / 170) % 2);
-            else return false;
+            if (bestPatch < 0) return false;
+            worker.Visit(bestPatch, SurfaceFood.Insect, bestSite);
             return true;
         }
 
@@ -534,14 +544,15 @@ namespace Superorganism.Domain
             }
             if (worker.Food == SurfaceFood.Insect)
             {
-                var remains = root + FallenFly.FeedingPoint(worker.FoodSite);
+                var fly = patch.Fly(worker.FoodSite);
+                var remains = root + fly.FeedingPoint;
                 // Stay on the near side of the stem and work at the edge with the mandibles.
-                var stance = remains - FallenFly.Axis(worker.FoodSite) * (.16f * worker.Size);
+                var stance = remains - fly.Axis * (.16f * worker.Size);
                 if (!Move(worker, stance)) worker.Act(AntAction.Explore);
                 else
                 {
                     worker.Face(remains);
-                    if (worker.Attend(0)) worker.LeaveSource(patch.Fly(worker.FoodSite).Take(capacity));
+                    if (worker.Attend(0)) worker.LeaveSource(fly.Take(capacity));
                 }
                 return;
             }

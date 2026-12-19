@@ -411,10 +411,25 @@ Spielwert einer großen Laus. Der relative nutzbare Anteil von 60 % ist
 eine Schätzung für schwer zugängliches Gewebe. Die Studien messen
 weder diesen Anteil noch den Eiweißertrag für Ameisen.
 
+[Lanan](https://pmc.ncbi.nlm.nih.gov/articles/PMC4267257/) beschreibt
+bei verschiedenen Ameisen verstreute und gehäufte Beute. Bei *L. niger*
+untersuchten [Portha et al.](https://doi.org/10.1016/j.anbehav.2003.10.016)
+Tropfen aus Eiweiß- oder Zuckerlösung. Die Anwesenheit von Brut änderte
+die anfängliche Trinkentscheidung in diesem Versuch nicht. Ob sich
+eine Sammlerin bei der Suche nach fester Beute vom Stängel abwendet,
+wurde damit nicht untersucht.
+
 Im Modell erreicht jede Pflanze alle sieben Oberflächentage ein
-Fallinsekt. Zwei getrennte Plätze halten je eine Hülle für 14 Tage.
-Jeweils eine Arbeiterin kann am selben Rest fressen. Sie vergleicht
-die verfügbaren Mengen, bleibt bei ihrem Fund und entnimmt höchstens
+Fallinsekt. Zwei getrennte Streifen halten je eine Hülle für 14 Tage.
+Je Fall ändern sich seitlicher Abstand zum Stängel (6,9–11,1 mm),
+Tiefe im Schnitt und Körperachse. Der Saatwert reproduziert die Lage.
+Eine suchende Arbeiterin wählt den nächsten freien Zugang zum Hinterleib
+innerhalb von 10 mm. Sie kann die Gewebemengen nicht vorab vergleichen.
+Bei zuvor an der Brut festgestelltem Eiweißbedarf kann sie den Aufstieg
+bis zum Ende der ersten 120 Ticks ihrer Erkundung aufschieben. Unter
+48 % Energie darf sie schon früher klettern. Mit höchstens 39 % hat
+die Zuckeraufnahme Vorrang. Diese Entfernungen, Zeit und Schwellen sind
+Spielannahmen. Jeweils eine Arbeiterin entnimmt am Fund höchstens
 ihre Traglast. Je Tag verbleiben 78 % des noch nutzbaren Gewebes.
 Die Hülle behält ihre Länge von 6 mm. Der Hinterleib fällt in sieben
 sichtbaren Stufen ein. Abstände, Verfall, Aufräumfrist und Verformung

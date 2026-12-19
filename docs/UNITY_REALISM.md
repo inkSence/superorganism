@@ -25,6 +25,15 @@ und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
 ## Beziehungen zwischen den Modellen
 
+**Brutbedarf und Suche am Boden.** Fliegen liefern Baustoffe für
+Eiablage und Larvenfütterung. Am Stängel kann eine gut versorgte
+Arbeiterin zunächst weiter am Boden suchen. Vergleichbar sind in der
+Ansicht `trail` die Abstände der Funde und in `fly` und `fly-remains`
+die Lage der Mundwerkzeuge vor und nach der Entnahme. Dieselbe
+Körperachse bestimmt die Ausrichtung der Fliege und den Anmarsch der
+Sammlerin. Die sichtbaren Flügel besitzen keine Kollisionsgeometrie.
+Die Verteilung bleibt auf zwei Bereiche pro Ackerbohne beschränkt.
+
 **Eigenversorgung unterwegs.** Unter **Blattläuse → Abstieg** stoppt
 die Beobachtung bei einer heimkehrenden Sammlerin mit weniger als 44 %
 Energie und mehr als 10 % Kropffüllung. Sechs Einzelschritte zeigen,

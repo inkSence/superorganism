@@ -836,7 +836,7 @@ internal sealed class LiveColonyView : IDisposable
 
     public bool CaptureRecovery(int limit)
     {
-        Reset(17);
+        Reset(73);
         pauseOnHaul = true;
         while (colony.Tick < limit && !StepToEvent()) { }
         int first = observedBrood.Id;

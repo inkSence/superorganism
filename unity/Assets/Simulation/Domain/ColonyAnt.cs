@@ -274,6 +274,9 @@ namespace Superorganism.Domain
         }
         public float SearchX { get; set; }
         public bool SeekProtein { get; set; }
+        // Briefly search beyond a stem for prey before accepting a sugar detour.
+        public bool PreferGroundSearch => SeekProtein && Energy >= .48 && ActionTicks <= 120;
+        public bool LooksForCarrion(int tick) => Energy > .39 && (SeekProtein || (Id + tick / 95) % 5 == 0);
         public double NursingThreshold => 0.26 + (Id % 5) * 0.10;
 
         public ColonyAnt(int id, Vector3 position, float size, double energy = 1)

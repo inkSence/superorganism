@@ -198,7 +198,7 @@ namespace Superorganism.Application
                             for (int patch = 0; patch < colony.Surface.PatchCount; patch++)
                             for (int site = 0; site < SurfaceExperiment.FallSites; site++)
                             {
-                                var delta = SurfaceExperiment.PatchPosition(patch) + SurfaceExperiment.FlyFeedingPoint(site) - worker.Position;
+                                var delta = SurfaceExperiment.PatchPosition(patch) + colony.Surface.FlyFeedingPoint(patch, site) - worker.Position;
                                 reaching |= colony.Surface.TissueFraction(patch, site) > 0 &&
                                     Math.Abs(delta.Length() - .16f * worker.Size) < .004f &&
                                     System.Numerics.Vector3.Dot(worker.Heading, delta) > .99f * delta.Length();
@@ -814,16 +814,29 @@ namespace Superorganism.Application
 
         private static void CheckLitter()
         {
+            var scout = new ColonyAnt(3, System.Numerics.Vector3.Zero, 1) { SeekProtein = true };
+            scout.Act(AntAction.Explore);
+            Require(scout.PreferGroundSearch && scout.LooksForCarrion(1), "Protein demand postpones the climb");
+            for (int i = 0; i < 121; i++) scout.Act(AntAction.Explore);
+            Require(!scout.PreferGroundSearch, "An unsuccessful search permits a sugar detour");
+            var hungry = new ColonyAnt(4, System.Numerics.Vector3.Zero, 1, .35) { SeekProtein = true };
+            Require(!hungry.PreferGroundSearch && !hungry.LooksForCarrion(1), "Energy shortage overrides prey search");
             var adult = new BlackBeanAphid(4, 0, 9);
             Require(FallenFly.Length > 2 * adult.Length && FallenFly.Initial > 6 * adult.Protein &&
                 FallenFly.Initial < 8 * adult.Protein, "Carrion size and yield relative to a whole aphid");
-            Require((FallenFly.Offset(0) - FallenFly.Offset(1)).Length() > FallenFly.Length,
-                "Separate bodies for overlapping generations of litter");
             var patch = new SurfacePatch(0, .45, .5, 0);
             patch.AdvanceDay(0, true);
             var first = patch.Fly(0);
+            var landing = first.Offset;
+            var repeat = new SurfacePatch(0, .45, .5, 0);
+            repeat.AdvanceDay(0, true);
+            Require(repeat.Fly(0).Offset == landing && repeat.Fly(0).Axis == first.Axis,
+                "The same seed reproduces the feeding pose");
             for (int i = 1; i <= 7; i++) patch.AdvanceDay(0, i == 7);
             var second = patch.Fly(1);
+            Require(first.Offset == landing && (first.Offset - second.Offset).Length() > FallenFly.Length &&
+                Math.Abs(second.Axis.Length() - 1) < 1e-6 && second.FeedingPoint.Length() > BroadBean.Radius,
+                "Stable, separate bodies with room for a scavenger");
             Require(Math.Abs(first.Tissue - FallenFly.Initial * Math.Pow(.78, 7)) < 1e-8 &&
                 second.Tissue == FallenFly.Initial && first.Available, "No growth from nearby carrion");
             double before = patch.Insect;
@@ -834,6 +847,9 @@ namespace Superorganism.Application
                 "No double collection");
             for (int i = 0; i < 7; i++) patch.AdvanceDay(0, false);
             Require(patch.Insect == 0 && !first.Present && second.Present, "Old litter cleared separately");
+            patch.AdvanceDay(0, true);
+            Require(first.Offset != landing && first.Tissue == FallenFly.Initial && patch.Insect == FallenFly.Initial,
+                "A later fall changes the pose without changing the amount");
         }
 
         private static bool CheckInterruptedTransport(int seed, bool skipFirst)
