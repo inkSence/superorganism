@@ -30,17 +30,24 @@ namespace Superorganism.Domain
         public double PresentedAt(int tick) => Honeydew * (.125 + .875 * ResponseAt(tick));
         public Vector3 Normal { get; }
         public float Tilt { get; }
-        public Vector3 Feet => Normal * BroadBean.Radius +
-            Vector3.UnitY * (BroadBean.ColonyBase + Site / 2 * .263f + Site % 2 * .072f + .036f * (float)Math.Sin(Id * 11));
+        public Vector3 Feet { get; }
+        public bool OnNearFace(Vector3 grip) => Vector3.Dot(grip, Normal) >= .24f;
         public Vector3 Drop => Feet + Normal * (Length * .32f)
             - Vector3.Transform(Vector3.UnitY, Quaternion.CreateFromAxisAngle(Normal, Tilt)) * (Length * .54f);
         private int dryDays;
 
-        public BlackBeanAphid(int id, int site, int age)
+        public BlackBeanAphid(int id, int site, int age, int plant = 0)
         {
             (Id, Site, this.age) = (id, site, age);
-            float angle = .47f * (float)Math.Sin(id * 41.6 + site * 2.2);
-            Normal = Vector3.Transform(BroadBean.Flank(site % 2), Quaternion.CreateFromAxisAngle(Vector3.UnitY, angle));
+            // Stagger neighbours around the stem so adults can feed side by side.
+            // A vacant feeding site retains its location across generations.
+            int flank = site % 2, rank = site / 2;
+            float cluster = 4.1f * plant + 2.5f * flank;
+            float angle = ((rank + flank + plant) % 2 == 0 ? -.44f : .44f)
+                + .12f * MathF.Sin(cluster + rank * 1.84f);
+            Normal = Vector3.Transform(BroadBean.Flank(flank), Quaternion.CreateFromAxisAngle(Vector3.UnitY, angle));
+            float height = .20f + .15f * MathF.Cos(cluster) + rank * .148f + .021f * MathF.Sin(rank * 2.23f + cluster);
+            Feet = Normal * BroadBean.Radius + Vector3.UnitY * (BroadBean.ColonyBase + height);
             Tilt = .39f * (float)Math.Sin(7.84 * id);
         }
 

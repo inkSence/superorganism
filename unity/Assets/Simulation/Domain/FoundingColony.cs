@@ -584,7 +584,7 @@ namespace Superorganism.Domain
             {
                 var aphid = patch.Plant.Resident(site);
                 if (aphid == null || aphid.Honeydew < .035 || aphid.Drop.Y < mouth - .03f ||
-                    aphid.Drop.Y > mouth + .22f) continue;
+                    aphid.Drop.Y > mouth + .22f || !aphid.OnNearFace(worker.SupportNormal.Value)) continue;
                 bool occupied = false;
                 foreach (var other in workers)
                     if (other != worker && other.FoodPatch == index && other.AttendedId == aphid.Id)

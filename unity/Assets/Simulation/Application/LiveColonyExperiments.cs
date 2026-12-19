@@ -822,6 +822,23 @@ namespace Superorganism.Application
 
         private static void CheckHost()
         {
+            for (int p = 0; p < 3; p++)
+            {
+                var colony = new BroadBean(p, .85, BroadBean.Sites);
+                for (int site = 0; site < BroadBean.Sites; site++)
+                {
+                    var settled = colony.Resident(site);
+                    var radial = settled.Feet - System.Numerics.Vector3.UnitY * settled.Feet.Y;
+                    Require(Math.Abs(radial.Length() - BroadBean.Radius) < .00001f &&
+                        settled.OnNearFace(settled.Normal) && !settled.OnNearFace(-settled.Normal),
+                        "A resident clings to one reachable face of the living stem");
+                    if (site < 2) continue;
+                    var previous = colony.Resident(site - 2);
+                    Require(previous.Drop.Y < settled.Drop.Y && settled.Drop.Y < BroadBean.ColonyTop &&
+                        System.Numerics.Vector3.Distance(previous.Feet, settled.Feet) > .14f,
+                        "Staggered feeding places leave space along an ascending visit");
+                }
+            }
             var first = new BlackBeanAphid(4, 0, 9);
             var second = new BlackBeanAphid(9, 2, 9);
             var juvenile = new BlackBeanAphid(19, 0, 0);

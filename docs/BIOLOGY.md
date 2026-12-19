@@ -5,6 +5,10 @@ Individuelle Wahrnehmung, Gedächtnis und physiologischer Zustand begrenzen
 seine Entscheidungen. Die Kolonie entwickelt sich aus den Handlungen ihrer
 Individuen und deren Wechselwirkungen mit der Umgebung.
 
+## Gruppenbildung auf der Ackerbohne (Unity)
+
+Die Saugplätze orientieren sich an Kolonien der Schwarzen Bohnenlaus auf [Fotos des PGRO, S. 69](https://www.pgro.org/downloads/PeaBeanCWG_WEB_2018-04-241.pdf#page=69) und am [Besuch von Lasius niger bei Aphis fabae, Abb. 2](https://stud.epsilon.slu.se/8627/1/danielsson_o_151013.pdf#page=11). Zwei Ortsschwerpunkte, ihre Abstände, der Wahrnehmungswinkel und ortsfeste Plätze sind Modellannahmen. Wanderungen zwischen Saugplätzen werden bisher nicht simuliert.
+
 ## Platz zum Vorbeigehen · Durchgang 42
 
 [Gravish et al.](https://pubs.rsc.org/en/content/articlelanding/2015/sm/c5sm00693g) beschreiben in engen Tunneln von *Solenopsis invicta* Verzögerungen durch körperliche Hindernisse und soziale Kontakte. Im Spiel bremst eine folgende Arbeiterin, weicht bei Gegenverkehr in der Tiefe aus und bevorzugt die freie Seite neben ruhenden Tieren. Körperbreite und freie Schicht begrenzen die Bewegung. Die Seitenwahl ist eine Näherung für *Lasius niger*.

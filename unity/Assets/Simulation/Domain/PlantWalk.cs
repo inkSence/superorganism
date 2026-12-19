@@ -23,7 +23,7 @@ namespace Superorganism.Domain
         {
             ant.Cling(normal);
             sweep = (float)(choices.NextDouble() * 2 - 1) * 2.5f;
-            // Occasionally follow a lateral instead of going directly to the aphid rows.
+            // Occasionally follow a lateral instead of going directly to the aphid clusters.
             if (ant.Load > 0 || ant.Energy < .55 || ant.Memory < 0 ||
                 choices.NextDouble() > (ant.Memory == ant.FoodPatch ? .08 : .22)) return;
             node = 0;

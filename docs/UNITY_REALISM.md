@@ -6,6 +6,12 @@ und Ernährung ist die laufende Kolonie maßgeblich. Godot bleibt von
 diesen Änderungen unberührt. Die [biologischen Quellen](BIOLOGY.md)
 und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
+## Blattlausgruppen am Stängel · Durchgang 46
+
+In der Nahaufnahme standen die Läuse in zwei fast durchgehenden Reihen. Jetzt unterscheiden sich Höhe und Winkel der Plätze je Pflanze und Flanke. Eine nachrückende Laus verändert die Nachbarschaft der übrigen Tiere nicht. Die lokale Wahrnehmung prüft zusätzlich zur Höhe das Skalarprodukt der beiden Stängelnormalen (≥ 0,24). Das lässt Annäherung von der Seite zu.
+
+Bei zehn erwachsenen Tieren pro Bohne sinkt die vertikale Spannweite der Körpermittelpunkte von 15,45 mm auf 11,46 / 11,22 / 8,36 mm, der mittlere Abstand zum nächsten Zentrum von 3,20 mm auf 2,62 / 2,75 / 2,54 mm. Messpunkt ist der Fußpunkt plus ein Viertel Körperlänge entlang der Normalen. Bei zwölf Seeds (17, 42, 73 und die übrigen von 40 bis 49) über 36.000 Ticks gab es 14.024 → 14.361 Beobachtungen im vierten Kontakttick. Die Summe der auf eine Dezimale gerundeten Zuckerrücklieferungen stieg um 0,6 %. Bilder `aphids` und `honeydew` zeigen die Verteilung und die Annäherung.
+
 ## Zwei Blickachsen für die lebende Bohne · Durchgang 45
 
 Die gesonderte Pflanzenansicht verwendet die lebenden Meshes, eine gemeinsame Drehung und eine Neigung von ±72°. Die Kameraführung berücksichtigt den gedrehten Zielpunkt und lässt manuellen Zoom oder Verschiebung bestehen. **Seitenansicht** setzt die Neigung zurück. Der größere Abstand zur Schnittebene schützt die geneigte Pfahlwurzel vor dem Abschneiden. Heller neutraler Hintergrund für die ganze Bohne und dunkles Grau für helle Wurzelhaare orientieren sich an [Empfehlungen für botanische Vergleichsbilder](https://academic.oup.com/aobpla/article/doi/10.1093/aobpla/plr004/147636).

@@ -47,7 +47,7 @@ namespace Superorganism.Domain
 
         private void Settle(int site, int age)
         {
-            residents[site] = new BlackBeanAphid(++nextId, site, age);
+            residents[site] = new BlackBeanAphid(++nextId, site, age, Id);
             AphidCount++;
         }
 

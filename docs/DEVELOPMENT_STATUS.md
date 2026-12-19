@@ -2,6 +2,10 @@
 
 ## Versuch · Unity 6 und URP
 
+### Blattlausgruppen am Stängel · Durchgang 46
+
+Die drei Bohnen tragen je zwei versetzte Gruppen mit stabilen Saugplätzen. Arbeiterinnen bemerken nur Tiere auf der erreichbaren Stängelseite. Über zwölf .NET-Läufe kam fast gleich viel Zucker zurück (342,8 → 344,9). Linux `--verify-colony`, 48 Aufnahmen und `--verify-niches` (182 versorgte Kokons bei zwölf Kolonien bis Tick 60.000) geprüft.
+
 ### Zwei Blickachsen für die lebende Bohne · Durchgang 45
 
 Unter **Wurzeln → Pflanze 3D** lassen sich Spross und Wurzel gemeinsam drehen und neigen. Der pausierte Blick auf die Spitze folgt beiden Reglern. Linux-Build, `--verify-colony` und 48 Aufnahmen erfolgreich.
