@@ -565,14 +565,14 @@ namespace Superorganism.Domain
                 return;
             }
             var normal = BroadBean.Flank(worker.FoodSite);
-            var foot = root + normal * BroadBean.Radius + Vector3.UnitY * FoundingNest.Ground;
             if (!worker.SupportNormal.HasValue)
             {
                 worker.Act(AntAction.Explore);
                 var radial = worker.Position - root;
                 radial.Y = 0;
                 if (radial.LengthSquared() > .00001f) normal = Vector3.Normalize(radial);
-                if (Move(worker, root + normal * BroadBean.Radius + Vector3.UnitY * FoundingNest.Ground))
+                float radius = patch.Plant.Canopy.Radius(FoundingNest.Ground, normal);
+                if (Move(worker, root + normal * radius + Vector3.UnitY * FoundingNest.Ground))
                     worker.PlantWalk.Mount(worker, normal, plantChoices);
                 return;
             }
@@ -593,7 +593,7 @@ namespace Superorganism.Domain
                         break;
                     }
                 if (occupied) continue;
-                var perch = root + Vector3.Normalize(new Vector3(aphid.Drop.X, 0, aphid.Drop.Z)) * BroadBean.Radius;
+                var perch = Vector3.Normalize(new Vector3(aphid.Drop.X, 0, aphid.Drop.Z));
                 bool ready = AtSource(worker, perch, aphid.Drop.Y - reach, aphid.Id);
                 if (worker.AttendedId == aphid.Id) aphid.Antennate(Tick, worker.ActionTicks);
                 if (ready)
@@ -624,17 +624,15 @@ namespace Superorganism.Domain
                         worker.LeaveSource(0);
                         return;
                     }
-            AtSource(worker, foot, BroadBean.Node - reach, 0);
+            AtSource(worker, normal, BroadBean.Node - reach, 0);
             worker.DrinkAt(patch.Plant);
         }
 
-        private bool AtSource(ColonyAnt worker, Vector3 foot, float height, int aphidId)
+        private bool AtSource(ColonyAnt worker, Vector3 direction, float height, int aphidId)
         {
             var root = SurfaceHabitat.Position(worker.FoodPatch);
-            Vector3 offset = foot - root;
-            offset.Y = 0;
             bool there = worker.PlantWalk.Climb(worker, root, Habitat.Patch(worker.FoodPatch).Plant.Canopy,
-                height, Vector3.Normalize(offset), workers);
+                height, direction, workers);
             if (there) return worker.Attend(aphidId);
             worker.Act(AntAction.Explore);
             return false;

@@ -370,7 +370,7 @@ namespace Superorganism.Application
                                 var plant = colony.Surface.Observe(ant.FoodPatch).Canopy;
                                 var offset = ant.Position - SurfaceExperiment.PatchPosition(ant.FoodPatch) -
                                     plant.Centre(ant.Position.Y);
-                                Require(Math.Abs(offset.Length() - plant.Radius(ant.Position.Y)) < .005f,
+                                Require(Math.Abs(offset.Length() - plant.Radius(ant.Position.Y, normal)) < .005f,
                                     "Follow the growing stem without crossing the axis");
                                 sectors.Add((int)((Math.PI + Math.Atan2(normal.Z, normal.X)) * 6 / Math.PI) % 12);
                             }
@@ -827,8 +827,16 @@ namespace Superorganism.Application
             var root = System.Numerics.Vector3.Zero;
             var grip = -System.Numerics.Vector3.UnitZ;
             var up = System.Numerics.Vector3.UnitY;
-            var lower = new ColonyAnt(4, grip * BroadBean.Radius + up, 1);
-            var upper = new ColonyAnt(5, grip * BroadBean.Radius + up * 2, 1);
+            for (int i = 0; i < 40; i++)
+            {
+                double angle = Math.PI * i / 20;
+                var face = new System.Numerics.Vector3((float)Math.Cos(angle), 0, (float)Math.Sin(angle));
+                double expected = BroadBean.Radius * (1 - .07 * Math.Cos(4 * angle));
+                Require(Math.Abs(canopy.Radius(1, face) - expected) < .000001 &&
+                    canopy.Radius(0, face) > expected, "The stem has four ridges and widens at the root collar");
+            }
+            var lower = new ColonyAnt(4, grip * canopy.Radius(1, grip) + up, 1);
+            var upper = new ColonyAnt(5, grip * canopy.Radius(2, grip) + up * 2, 1);
             var both = new[] { lower, upper };
             foreach (var ant in both)
             {
@@ -841,7 +849,8 @@ namespace Superorganism.Application
                 climbed |= lower.PlantWalk.Climb(lower, root, canopy, 2, grip, both);
                 returned |= upper.PlantWalk.Climb(upper, root, canopy, 1, grip, both);
                 foreach (var worker in both)
-                    Require(Math.Abs((worker.Position - worker.Position.Y * up).Length() - BroadBean.Radius) < .001,
+                    Require(Math.Abs((worker.Position - worker.Position.Y * up).Length() -
+                        canopy.Radius(worker.Position.Y, worker.SupportNormal.Value)) < .001,
                         "A detour must maintain contact with the stem");
                 Require((lower.Position - upper.Position).Length() > .076f, "Climbers separate before passing");
             }
@@ -857,7 +866,7 @@ namespace Superorganism.Application
                 {
                     var settled = colony.Resident(site);
                     var radial = settled.Feet - System.Numerics.Vector3.UnitY * settled.Feet.Y;
-                    Require(Math.Abs(radial.Length() - BroadBean.Radius) < .00001f &&
+                    Require(Math.Abs(radial.Length() - colony.Canopy.Radius(settled.Feet.Y, settled.Normal)) < .00001f &&
                         settled.OnNearFace(settled.Normal) && !settled.OnNearFace(-settled.Normal),
                         "A resident clings to one reachable face of the living stem");
                     if (site < 2) continue;

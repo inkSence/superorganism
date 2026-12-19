@@ -566,7 +566,6 @@ internal sealed class LiveColonyView : IDisposable
     private void BraceOnStem(LiveColonySession.AntView ant, Vector3 stem, Vector3 drop, float contact,
         ref Vector3 position, ref Vector3 normal, ref Vector3 heading)
     {
-        float radius = SurfaceExperiment.StemRadius + .075f * ant.Size;
         Vector3 axis = new(stem.x, position.y, stem.z);
         Vector3 across = Vector3.Cross(Vector3.up, normal);
         float side = 0;
@@ -584,6 +583,7 @@ internal sealed class LiveColonyView : IDisposable
         if (side == 0) return;
         float bend = Mathf.SmoothStep(0, 1, contact) * Mathf.Clamp(side * 2.5f, -1, 1);
         normal = Quaternion.AngleAxis(26f * bend, Vector3.up) * normal;
+        float radius = SurfaceExperiment.StemRadius * SurfaceExperiment.StemProfile(normal.x, normal.z) + .075f * ant.Size;
         position = axis + normal * radius + Vector3.up * (.022f * bend * bend);
         Vector3 lateral = Vector3.ProjectOnPlane(drop - position, normal);
         lateral.y = .164f * ant.Size - .022f * bend * bend;

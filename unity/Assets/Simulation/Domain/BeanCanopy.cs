@@ -49,7 +49,12 @@ namespace Superorganism.Domain
 
         public float Level(float y) => Math.Clamp((y - BroadBean.Node) / (height - BroadBean.Node), 0, 1);
         public Vector3 Centre(float y) => y <= BroadBean.Node ? Vector3.UnitY * y : Shoot(Level(y));
-        public float Radius(float y) => BroadBean.Radius - Level(y) * .10f;
+        // Four rounded ridges. x and z are the components of a unit radial vector.
+        public static float Profile(float x, float z) => .93f + .56f * x * x * z * z;
+        public static float LowerRadius(float y) =>
+            BroadBean.Radius * (1 + .07f * Math.Clamp((.39f - y) / .402f, 0, 1));
+        public float Radius(float y, Vector3 radial) =>
+            (LowerRadius(y) - Level(y) * .10f) * Profile(radial.X, radial.Z);
 
         internal readonly struct Petiole
         {
@@ -74,7 +79,7 @@ namespace Superorganism.Domain
                 for (int i = 0; i < 3; i++)
                 {
                     float y = start.Y + t * line.Y;
-                    t = (plant.Radius(y) + Vector3.Dot(plant.Centre(y) - start, radial)) / span;
+                    t = (plant.Radius(y, radial) + Vector3.Dot(plant.Centre(y) - start, radial)) / span;
                 }
                 return Math.Clamp(t, 0, 1);
             }

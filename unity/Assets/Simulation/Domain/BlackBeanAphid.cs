@@ -47,7 +47,8 @@ namespace Superorganism.Domain
                 + .12f * MathF.Sin(cluster + rank * 1.84f);
             Normal = Vector3.Transform(BroadBean.Flank(flank), Quaternion.CreateFromAxisAngle(Vector3.UnitY, angle));
             float height = .20f + .15f * MathF.Cos(cluster) + rank * .148f + .021f * MathF.Sin(rank * 2.23f + cluster);
-            Feet = Normal * BroadBean.Radius + Vector3.UnitY * (BroadBean.ColonyBase + height);
+            float y = BroadBean.ColonyBase + height;
+            Feet = Normal * (BeanCanopy.LowerRadius(y) * BeanCanopy.Profile(Normal.X, Normal.Z)) + Vector3.UnitY * y;
             Tilt = .39f * (float)Math.Sin(7.84 * id);
         }
 

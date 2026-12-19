@@ -2,6 +2,10 @@
 
 ## Versuch · Unity 6 und URP
 
+### Ein Stängelprofil für alle Bewohner · Durchgang 51
+
+Ameisen, Blattläuse und Blattstielansätze nutzen den kantigen Querschnitt. .NET und Linux `--verify-colony` bestanden, 51 Bilder. Nach der Aufnahme meldete `Dispose` eine bereits zerstörte Kamera. Korrektur im nächsten Durchgang.
+
 ### Halt am kantigen Stängel · Durchgang 50
 
 Die Beine der Arbeiterinnen greifen beim Klettern auf das Stängelnetz. Linux-Build, 51 Aufnahmen und `--verify-colony` erfolgreich.

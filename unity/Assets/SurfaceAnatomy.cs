@@ -47,8 +47,8 @@ internal sealed class SurfaceAnatomy
             {
                 float a = i * 2 * Mathf.PI / count;
                 float r = ring == 0 ? start : end;
-                if (stem) r *= 1 - .07f * Mathf.Cos(4*a);
                 Vector3 p = new(Mathf.Cos(a), 0, Mathf.Sin(a));
+                if (stem) r *= SurfaceExperiment.StemProfile(p.x, p.z);
                 Vertex((ring == 0 ? from : to) + rotation * p * r, color, 0, stem ? -2 : -1);
                 if (ring > 0) Quad(offset + i, offset + (i + 1) % count, count);
             }
@@ -217,7 +217,7 @@ internal sealed class SurfaceAnatomy
         Color stem = new(.37f,.55f,.216f,.64f);
         Color green = Color.Lerp(new(.482f,.414f,.121f),new(.147f,.405f,.251f),Mathf.Pow(vigour,.36f));
         float node = SurfaceExperiment.Node;
-        Rod(Vector3.down*.012f,Vector3.up*.39f,r*1.07f,r,stem,true);
+        Rod(Vector3.down*.012f,Vector3.up*.39f,SurfaceExperiment.BasalRadius(-.012f),r,stem,true);
         Rod(Vector3.up*.39f,Vector3.up*node,r,r,stem,true);
         Vector3 Shoot(float t) => Convert(canopy.Shoot(t));
         for (int k = 0; k < 10; k++)

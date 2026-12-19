@@ -6,6 +6,10 @@ und Ernährung ist die laufende Kolonie maßgeblich. Godot bleibt von
 diesen Änderungen unberührt. Die [biologischen Quellen](BIOLOGY.md)
 und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
+## Ein Stängelprofil für alle Bewohner · Durchgang 51
+
+Der Test vergleicht 40 Winkel mit der bisherigen Kontur. Im Vergleich zu Durchgang 48 ergaben zwölf .NET-Läufe bis Schritt 36.000 zusammen 2.269 statt 2.595 Paarbeobachtungen unter 0,04 Längeneinheiten auf demselben Stängel. Bezogen auf alle Abstände unter 0,30 sind es 0,191 % statt 0,196 %. Die Summe der je Lauf gerundeten Zuckermengen lag bei 343,6 statt 344,5 und die Endpopulation bei 901 statt 921 Arbeiterinnen. Der Vergleich zeigt keinen eindeutigen Vorteil für den Verkehr. Der messbare Gewinn ist die gemeinsame Oberfläche.
+
 ## Halt am kantigen Stängel · Durchgang 50
 
 Die Zielpunkte der Füße folgen den nächstgelegenen Dreiecken am Stängel. Beim Trinken bleiben die Vorderbeine auf dem Nebenblatt. Der Vergleich in `--capture-colony` misst die größte Abweichung der aufliegenden Füße zur Oberfläche im jeweiligen Einzelbild. Am Honigtau sank sie von 0,1142 auf 0,0000 mm, beim Nektar von 0,1342 auf 0,0000 mm. Das belegt den Kontakt an diesen beiden Zeitpunkten. Es ist keine Messung der Kräfte oder aller Schritte.

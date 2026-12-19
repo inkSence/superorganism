@@ -75,7 +75,7 @@ namespace Superorganism.Domain
             float slope = turn / Math.Max(Stride, range);
             if (range > .30f && !Scouting)
                 slope += sweep * MathF.Sin(MathF.PI * Math.Min(y / 2.3f, 1));
-            float radius = plant.Radius(y);
+            float radius = plant.Radius(y, normal);
             if (range > .09f && y < BroadBean.Node)
                 slope = Pass(ant, neighbours, slope, remaining, radius);
             float step = Stride / MathF.Sqrt(1 + radius * radius * slope * slope);
@@ -85,7 +85,7 @@ namespace Superorganism.Domain
             else if (range <= Stride) step = 0;
             float next = y + Math.Clamp(remaining, -step, step);
             var grip = new Vector3(MathF.Cos(angle + delta), 0, MathF.Sin(angle + delta));
-            Vector3 target = root + plant.Centre(next) + grip * plant.Radius(next);
+            Vector3 target = root + plant.Centre(next) + grip * plant.Radius(next, grip);
             bool arrived = ant.Move(target, Stride);
             var offset = ant.Position - root - plant.Centre(ant.Position.Y);
             ant.Cling(Vector3.Normalize(offset));
