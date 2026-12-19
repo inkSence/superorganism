@@ -97,14 +97,14 @@ namespace Superorganism.Domain
             return ant.Expansion.Mass;
         }
 
-        public FoundingColony(int seed)
+        public FoundingColony(int seed, ExcavationRules rules)
         {
             random = new ColonyRandom(seed);
             heatExposure = new ColonyRandom(seed ^ 0x513AB);
             plantChoices = new ColonyRandom(seed ^ 0xB3A7);
             Habitat = new SurfaceHabitat(seed);
             Habitat.AdvanceDay(0.35);
-            Nest = new FoundingNest(Habitat, brood);
+            Nest = new FoundingNest(Habitat, brood, rules);
         }
 
         public void Step(ThermalRegime temperature, double rain, bool newDay)

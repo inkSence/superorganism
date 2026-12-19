@@ -114,7 +114,7 @@ namespace Superorganism.Application
         public void Reset(int seed)
         {
             Seed = seed;
-            world = new FoundingColony(seed) { AphidPredation = world?.AphidPredation ?? false };
+            world = new FoundingColony(seed, ExcavationSettings.Workers) { AphidPredation = world?.AphidPredation ?? false };
             Surface = new SurfaceExperiment(world);
         }
 
@@ -128,6 +128,8 @@ namespace Superorganism.Application
             };
             world.Step(Temperature, rain, (Tick + 1) % TicksPerSurfaceDay == 0);
         }
+
+        internal void SetExcavationRules(ExcavationRules rules) => world.Nest.SetExcavationRules(rules);
 
         public void RemoveWorkers() => world.RemoveWorkers();
         public void RemoveCarrier(int broodId) => world.RemoveCarrier(broodId);

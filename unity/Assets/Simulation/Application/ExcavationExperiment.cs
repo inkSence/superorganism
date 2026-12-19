@@ -38,6 +38,15 @@ namespace Superorganism.Application
         public int PreparedTicks => candidate?.Tick ?? 0;
         public bool Failed { get; private set; }
         public int Elapsed => Session.Tick - baseline.Tick;
+        public int Trial { get; private set; } = ExcavationSettings.Control;
+        public bool CanChooseTrial => !Preparing && !Failed && Start == ExperimentStart.Excavation && Elapsed == 0;
+
+        public void ChooseTrial(int id)
+        {
+            if (!CanChooseTrial) throw new InvalidOperationException("Choose a rule at the Nestbau baseline");
+            Session.SetExcavationRules(ExcavationSettings.Rules(id));
+            Trial = id;
+        }
         public double Excavated => Volume(Session.RemovedSamples - baseline.RemovedSamples);
         public double NestVolume => Volume(Session.OpenSamples);
 
@@ -102,6 +111,7 @@ namespace Superorganism.Application
         {
             Cancel();
             Session = baseline.Fork();
+            Trial = ExcavationSettings.Control;
         }
     }
 }

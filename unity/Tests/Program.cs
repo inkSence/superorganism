@@ -9,6 +9,12 @@ static void Check(bool success, string message)
 {
     if (!success) throw new Exception(message);
 }
+if (args.Length > 0 && args[0] == "nest-study")
+{
+    NestStudy.Run(args);
+    return;
+}
+
 var section = new SectionViewModel();
 var point = new Vector3(1, -2, 3);
 section.Focus(point, 2);
@@ -91,7 +97,7 @@ Console.WriteLine("Rotating section passed");
 // A cocoon placed or released away from the original midplane must stay there.
 static FoundingNest ExcavateChamber(int seed)
 {
-    var chamber = new FoundingNest(new SurfaceHabitat(), Array.Empty<Brood>());
+    var chamber = new FoundingNest(new SurfaceHabitat(), Array.Empty<Brood>(), ExcavationSettings.Workers);
     chamber.ChooseSite(FoundingNest.Width / 2 - 80, seed);
     while (chamber.HasWork)
         if (chamber.Excavate()) chamber.Deposit();

@@ -534,7 +534,7 @@ namespace Superorganism.Application
 
         // Reconstruct local vertical spans in all directions. Only count
         // cavities separated from the nursery by a narrower stretch of air.
-        private static int SideChamberDiameter(LiveColonySession colony, out double alignment)
+        internal static int SideChamberDiameter(LiveColonySession colony, out double alignment)
         {
             int origin = FoundingNest.GalleryCell(colony.Chamber).X;
             int total = 0, axial = 0, radius = 0;
@@ -1461,7 +1461,7 @@ namespace Superorganism.Application
         // Repeated visits at fixed crowding isolate the effect of newly opened space.
         private static FoundingNest OpenNest()
         {
-            var nest = new FoundingNest(new SurfaceHabitat(), Array.Empty<Brood>());
+            var nest = new FoundingNest(new SurfaceHabitat(), Array.Empty<Brood>(), ExcavationSettings.Workers);
             // The initial cavity between plants isolates flank clearance and soil mechanics.
             nest.ChooseSite(FoundingNest.Width / 2 - 80);
             var grips = new HashSet<int>();

@@ -43,7 +43,8 @@ namespace Superorganism.Domain
             if (choice == 0 || random.NextDouble() < .32) choice = random.Next(1, int.MaxValue);
             bearing = random.NextDouble() * 2 * Math.PI;
             alongX = alongZ = lateral = sweeps = 0;
-            reach = Math.Min(56, (neighbours + 1) * 5);
+            // Remember the departure stimulus until the first visit to the nursery.
+            reach = neighbours + 1;
             radius = (int)Math.Ceiling(ant.Size * 0.058f / Spacing) + ant.Id % 2;
             confinedSteps = stepsToTurn = wall = 0;
             inclination = random.Next(-2, 3);
@@ -111,6 +112,7 @@ namespace Superorganism.Domain
 
             ant.Act(AntAction.Explore);
             if (!ant.Move(here.Centre, 0.046f)) return;
+            if (route.Count == 1) reach = Math.Min(56, nest.Rules.StepsPerContact * reach);
             if (--reach < 0) { returning = true; return; }
 
             if (wall != 0)
@@ -139,12 +141,23 @@ namespace Superorganism.Domain
             // Repeated visits to the same fork tend to take the same exit.
             int options = nest.Options(here);
             bool start = route.Count == 1;
-            bool branch = options > 0 && (start ? random.NextDouble() < .32 / Math.Pow(options, 4)
-                : options == 1 && route.Count > 23 && random.NextDouble() < .004);
+            var rules = nest.Rules;
+            // Additional local ways out reduce the urge to look for more space.
+            if (options > 1 && (reach -= rules.JunctionCost * (options - 1)) < 0)
+            {
+                returning = true;
+                return;
+            }
+            int span = nest.Clearance(here, -1) + nest.Clearance(here, 1) + 1;
+            // A bud needs a run of close walls. Avoid forking again immediately
+            // inside an existing chamber or at an occupied junction.
+            bool canBud = rules.LocalForks ? confinedSteps >= 3 && span <= NarrowSpan : route.Count > 23;
+            bool branch = options > 0 && (start ? random.NextDouble() < .32 / Math.Pow(options, rules.ForkPenalty)
+                : options == 1 && canBud && random.NextDouble() < rules.BudChance);
             Cell next;
             if (options > 0 && !branch)
             {
-                next = nest.Follow(here, choice);
+                next = nest.Follow(here, options == 1 ? choice : rules.Preference(choice, here));
                 alongX = next.X - here.X;
                 alongZ = next.Z - here.Z;
                 inclination = next.Layer - here.Layer;
@@ -156,12 +169,14 @@ namespace Superorganism.Domain
                 bearing += (random.NextDouble() - .5) * .55;
                 alongX = (int)Math.Round(4 * Math.Cos(bearing));
                 alongZ = (int)Math.Round(4 * Math.Sin(bearing));
-                inclination = Math.Clamp(inclination + random.Next(-1, 2), -2, 2);
+                int turn = random.Next(-1, 2);
+                // Bias an exploratory step downwards in dry soil.
+                if (rules.LocalForks && turn < 0 && nest.Soil.Water(here.Centre) < .42) turn = 0;
+                inclination = Math.Clamp(inclination + turn, -rules.PitchLimit, rules.PitchLimit);
                 next = new Cell(here.X + alongX, here.Layer + inclination, here.Z + alongZ);
             }
             if (route.Contains(next)) { returning = true; return; }
-            int span = nest.Clearance(here, -1) + nest.Clearance(here, 1) + 1;
-            if (TurnsAside(span, ant.Id, random))
+            if (TurnsAside(span, ant.Id, random, rules))
             {
                 wall = ChooseWall(nest, here, random);
                 // Near a tall recess, spread work across the flanks rather
@@ -183,14 +198,14 @@ namespace Superorganism.Domain
 
         // A transition from a tight passage to a recess encourages turning.
         // Prolonged confinement can also start a recess in an unworked wall.
-        private bool TurnsAside(int span, int id, Random random)
+        private bool TurnsAside(int span, int id, Random random, ExcavationRules rules)
         {
             if (stepsToTurn == 0 && span > 0 && span <= NarrowSpan) confinedSteps++;
             if ((confinedSteps >= 4 && span > NarrowSpan) ||
                 (confinedSteps >= 7 + id % 8 && random.NextDouble() < 0.28))
             {
                 // Scatter turns around the opening rather than eroding its lip.
-                if (random.NextDouble() < 0.84) stepsToTurn = random.Next(1, 5);
+                if (random.NextDouble() < rules.RecessResponse) stepsToTurn = random.Next(1, 5);
                 confinedSteps = 0;
             }
             if (span > NarrowSpan) confinedSteps = 0;
@@ -211,7 +226,9 @@ namespace Superorganism.Domain
         {
             if (nest.Clearance(here, wall) > WallReach) return false;
             if (lateral != 0 && sweeps-- <= 0) return false;
-            int rise = lateral == 0 ? 4 : random.Next(3, 6);
+            int rise = lateral == 0 ? 4 : nest.Rules.ShoulderRise + random.Next(-1, 2);
+            if (lateral != 0 && nest.Rules.LocalForks && sweeps < 2)
+                rise = Math.Max(1, rise - 2);
             var next = new Cell(here.X - lateral * alongZ, here.Layer + wall * rise, here.Z + lateral * alongX);
             if (SoilFace.Passage(nest, here, next, radius))
             {

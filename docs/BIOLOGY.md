@@ -804,6 +804,25 @@ tatsächlich gegangenen Weg zurücklaufen. Das dauerhaft verfügbare
 Weggedächtnis des Bodens ist eine Vereinfachung der lokalen Orientierung.
 Ein besonderes Grabpheromon wird nicht vorausgesetzt.
 
+**Experimentelle Grabregeln.** Im Einstieg Nestbau lassen sich vor dem
+ersten Abtrag [108 Varianten](NEST_STUDY.md) vergleichen. In der Kontrolle
+ist ein Abzweig im Gang erst bei mehr als 23 Wegpunkten möglich. Im
+Versuch genügen drei vorherige enge Schritte, eine weiterhin niedrige
+Öffnung und genau eine bekannte Fortsetzung. Dann kann die Arbeiterin
+seitlich ansetzen. An derselben Gabelung bevorzugt sie oft wieder denselben
+Weg. Die Präferenz ist an die Stelle und die Arbeiterin gebunden. In
+trockenem Boden entfällt beim Vorstoß die zufällige Korrektur nach oben.
+Die späteren seitlichen Griffe verlaufen flacher. In den Varianten ab 84
+verringern mehrere lokale Wegoptionen zusätzlich die verbleibende Suche.
+Angearbeitete Wege können dabei noch zu eng zum Durchlaufen sein.
+
+Das sind Hypothesen über individuelles Verhalten. Empirische Anhaltspunkte
+sind der Übergang zu verzweigten Formen bei Toffin und der Unterschied
+von Gang- und Kammerweiten bei García Ibarra. Die Studien kalibrieren
+weder die gewählten Wahrscheinlichkeiten noch die Suchweite, die Reaktion
+auf Bodenwasser oder die Hemmung an einer Gabelung. Auch in den Versuchen
+entsteht Hohlraum ausschließlich durch den vorhandenen Materialabtrag.
+
 **Vom Gang zur Kammer.** Nach längerer Enge können Arbeiterinnen eine
 Wand bearbeiten. Öffnet sich der Gang, biegen sie nach wenigen Schritten
 häufiger zur Wand ab. Sie arbeiten auch quer zur Laufrichtung und verteilen

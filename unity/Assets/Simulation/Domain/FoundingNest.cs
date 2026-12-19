@@ -34,9 +34,13 @@ namespace Superorganism.Domain
         public const int ChamberCentre = 220;
         public NestSoil Soil { get; private set; }
         private IReadOnlyList<Brood> brood;
-        public FoundingNest(SurfaceHabitat habitat, IReadOnlyList<Brood> brood)
+        public ExcavationRules Rules { get; private set; }
+        public void SetExcavationRules(ExcavationRules rules) => Rules = rules ?? throw new ArgumentNullException(nameof(rules));
+
+        public FoundingNest(SurfaceHabitat habitat, IReadOnlyList<Brood> brood, ExcavationRules rules)
         {
             Soil = new NestSoil(habitat);
+            SetExcavationRules(rules);
             this.brood = brood;
         }
         public float ExcavatedDepth { get; private set; }

@@ -41,6 +41,7 @@ internal static class ExperimentTests
 
     public static void Run()
     {
+        CheckExcavationTrials();
         var experiment = new ExcavationExperiment();
         experiment.Prepare(ExperimentStart.Growing, 17);
         experiment.Advance(300);
@@ -120,5 +121,42 @@ internal static class ExperimentTests
                 }
             }
         }
+    }
+
+    private static void CheckExcavationTrials()
+    {
+        var experiment = new ExcavationExperiment();
+        Check(!experiment.CanChooseTrial, "Founding uses normal rules");
+        experiment.Prepare(ExperimentStart.Excavation, 42);
+        experiment.Advance(60000);
+        Check(experiment.CanChooseTrial, "Choose before the first bite");
+        var initial = experiment.Session.Fork();
+        for (int id = -1; id <= ExcavationSettings.LastTrial; id++)
+            experiment.ChooseTrial(id);
+        Compare(experiment.Session, initial);
+        foreach (int id in new[] { 25, 56, 79 })
+        {
+            experiment.ChooseTrial(id);
+            var expected = initial.Fork();
+            expected.SetExcavationRules(ExcavationSettings.Rules(id));
+            for (int i = 0; i < 7500; i++)
+            {
+                experiment.Session.Step();
+                expected.Step();
+            }
+            Compare(experiment.Session, expected);
+            Check(!experiment.CanChooseTrial && experiment.Trial == id && experiment.Excavated > 0,
+                "Trial is fixed while workers excavate");
+            try
+            {
+                experiment.ChooseTrial(-1);
+                throw new Exception("Mid-run rule change accepted");
+            }
+            catch (InvalidOperationException) { }
+            experiment.Restore();
+            Check(experiment.Trial == -1, "Restore control");
+            Compare(experiment.Session, initial);
+        }
+        Console.WriteLine("Nestbau rule selection, replay and reset passed");
     }
 }

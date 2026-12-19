@@ -1,6 +1,16 @@
 # Entwicklungsstand
 
 ## Versuch · Unity 6 und URP
+### Nestbau · 108 experimentelle Grabregeln
+
+[Versuch, Literatur und Bedienung](NEST_STUDY.md) · [Formenatlas](nest-study/atlas.png) · [Vorher und nachher](nest-study/comparison.png) · [Rangliste](nest-study/ranking.csv)
+
+- **Experiment · Gründung → Nestbau → Vorbereiten**. Bei +0 Ticks die Regel **56** wählen, starten und mit **M** die Draufsicht öffnen. **Zum Ausgangszustand** stellt die Kontrolle wieder her. Auch 25 und 79 sind direkt anwählbar, das Zahlenfeld akzeptiert 0–107. Die normale Gründung bleibt bei der bisherigen Regel.
+- 327 Versuche mit 17, 42, 73 und 99 weitere mit neun anderen Saatwerten. Jeweils 30.000 Schritte ab der ersten Ausbauentscheidung. Regel 56 erzielte in elf von zwölf Paaren mehr Formpunkte als die Kontrolle. 79 lag bei den neun Zusatzkolonien im Mittel vorne. Die Kammerweite und die Regulation des Aushubs sind weiterhin offene Probleme. Keine einheitliche Überlegenheit im vollständigen Kolonietest.
+- .NET 10 Release mit `colony experiment` bestanden. Für 25, 56, 79 den gewählten Anwendungsfall nach 7.500 Schritten mit dem Messpfad verglichen. Sechs Läufe mit Saatwert 42 einschließlich Kontrolle ergaben bei erneuter Auswertung dieselben CSV-Werte. Zwei Python-Tests prüfen die Messung an künstlichen Hohlräumen und einer Gabelung.
+- Unity 6 Linux-Player gebaut. Der Kolonietest mit `--verify-colony` bestand für die Kontrolle. `--capture-experiment` bei 1440 × 810 bestand für alle vier späteren Einstiege. Auswahlzeile im Nestbau-Bild geprüft, Aufnahme nach dem Zurücksetzen bytegleich. Die Variantenwahl wurde im Anwendungstest ausgeführt. Die Formmessungen stammen aus dem .NET-Kern. Ergebnisse unter Mono können abweichen.
+- [36 weitere Läufe bis 700 mm³ Aushub](nest-study/volume-700.csv). 56 zeigte 3,92 lange Arme gegenüber 3,00 in der Kontrolle. 79 zeigte in 10/12 Nestern Seitenkammern gegenüber 6/12. Als Nächstes Kammerbildung und Abnahme der Grabaktivität bei mehreren gleichen Volumenstufen prüfen, bevor eine Regel für die normale Gründung übernommen wird.
+
 ### Reproduzierbare Startzustände für Grabversuche
 
 Im Linux-Player führt **Experiment · Gründung → Nestbau → Vorbereiten** mit Saatwert 42 bei Wechselwetter und gemäßigter Temperatur bis Tick 6593. Sechs Arbeiterinnen leben im geöffneten Nest. Der erste Ausbauversuch beginnt, die Wand ist noch unverändert. **Erste Generation** hält früher bei vier einsatzfähigen Tieren. [Bedienung der fünf Starts](../unity/README.md#grabregeln-unter-gleichen-bedingungen-testen)
@@ -9,7 +19,7 @@ Im Linux-Player führt **Experiment · Gründung → Nestbau → Vorbereiten** m
 - Lokal gemerkte Startbedingungen werden nach einem Neustart durch Vorlauf rekonstruiert. Tick, Arbeiterinnenzahl und freies Volumen dienen als Plausibilitätsprüfung. Ein dauerhafter vollständiger Spielstand oder identische Ergebnisse über Laufzeiten und Regeländerungen hinweg sind damit nicht garantiert. Beispiel für 50 Arbeiterinnen bei Saatwert 42 ist Tick 33921 in Unity und 33521 in .NET.
 - `dotnet run -c Release --project unity/Tests -- experiment` prüft alle fünf Starts mit 17, 42 und 73, Abbruch, abweichende und gültige Merkdaten sowie die Fortsetzung während der Erdarbeit. Nach Entfernen der Arbeiterinnen, Wetterwechsel, Zurücksetzen und 1200 Ticks stimmten alle 15 Läufe mit der durchlaufenden Kontrolle überein. Beim Nestbaustart mit Saatwert 42 stimmte der Vergleich alle 500 Ticks bis zum Ende nach 30.000 Ticks. Dann gab es 58 Arbeiterinnen, 1.048,3 mm³ Abtrag und vier geschätzte Seitenkammern. Auch die bestehenden Kolonietests in .NET (`colony`) und Unity (`--verify-colony`) bestanden.
 - Linux-Player mit `--capture-experiment build/unity/reference/exp2` bei 1920 × 1080 geprüft. Die vier Bildpaare vor und nach Reset waren pixelgleich. Der erneute Abtrag nach 1200 Ticks betrug jeweils 6,02, 11,48, 36,39 und 67,15 mm³ in der Reihenfolge der vier späteren Starts. Auch Kodierung und erneuter Vorlauf des Nestbau-Lesezeichens wurden im Player geprüft. Das Laden nach echtem Prozessneustart ist noch offen.
-- Als Nächstes Grabregelvarianten im selben Versuchszeitraum vergleichen. Die Seitenkammerzahl schätzt verbundene weite Innenräume und sollte zusammen mit Ansichten und Volumen bewertet werden.
+- Die Seitenkammerzahl schätzt verbundene weite Innenräume und sollte zusammen mit Ansichten und Volumen bewertet werden.
 
 ### Gänge und Seitenkammern im Unity-Live-Bau
 
