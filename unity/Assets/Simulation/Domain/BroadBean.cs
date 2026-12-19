@@ -57,7 +57,7 @@ namespace Superorganism.Domain
             return true;
         }
 
-        public void AdvanceDay(double availableWater)
+        public void AdvanceDay(double availableWater, ThermalRegime temperature = ThermalRegime.Temperate)
         {
             double hydration = Roots.Uptake(availableWater);
             Vigour = Math.Clamp(Vigour + hydration * .11 * (1 - Vigour)
@@ -70,20 +70,22 @@ namespace Superorganism.Domain
             // Both stipules share the plant's daily allocation, never the standing drops.
             for (int side = 0; side < nectar.Length; side++)
                 nectar[side] = Math.Min(.5, nectar[side] * .45 + sap * .42);
-            bool reproducing = false;
             for (int i = 0; i < Sites; i++)
             {
                 var aphid = residents[i];
                 if (aphid == null) continue;
-                if (!aphid.FeedForDay(sap))
+                if (!aphid.FeedForDay(sap, temperature))
                 {
                     RemoveAphid(aphid);
                 }
-                else if (aphid.Adult) reproducing = true;
             }
-            if (!reproducing || sap < .17 || AphidCount >= Sites) return;
-            for (int i = 0; i < Sites; i++)
-                if (residents[i] == null) { Settle(i, 0); break; }
+            if (sap < .17 || AphidCount >= Sites) return;
+            foreach (var mother in residents)
+                if (mother != null && mother.TryGiveBirth())
+                {
+                    Settle(Array.IndexOf(residents, null), 0);
+                    break;
+                }
         }
 
         public double DrinkNectar(int side, double capacity)

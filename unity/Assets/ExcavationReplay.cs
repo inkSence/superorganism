@@ -315,6 +315,8 @@ public sealed class ExcavationReplay : MonoBehaviour
             live.FocusFood(true);
             yield return SaveCapture(directory, "prey");
         }
+        live.CaptureAphidCohort();
+        yield return SaveCapture(directory, "nymphs");
         Debug.Log("Live colony captured from founding through worker excavation.");
         Application.Quit();
     }

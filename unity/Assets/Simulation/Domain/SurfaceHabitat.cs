@@ -54,11 +54,11 @@ namespace Superorganism.Domain
             return null;
         }
 
-        public void AdvanceDay(double rain)
+        public void AdvanceDay(double rain, ThermalRegime temperature = ThermalRegime.Temperate)
         {
             Day++;
             for (int i = 0; i < patches.Length; i++)
-                patches[i].AdvanceDay(rain, (Day + i * 2) % 7 == 0);
+                patches[i].AdvanceDay(rain, (Day + i * 2) % 7 == 0, temperature);
         }
     }
 }

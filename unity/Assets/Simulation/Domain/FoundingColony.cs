@@ -66,7 +66,7 @@ namespace Superorganism.Domain
             Tick++;
             if (newDay)
             {
-                Habitat.AdvanceDay(rain);
+                Habitat.AdvanceDay(rain, temperature);
                 Nest.Soil.Infiltrate();
             }
             if (QueenAlive)

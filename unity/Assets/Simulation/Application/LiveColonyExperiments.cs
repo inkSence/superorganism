@@ -44,6 +44,7 @@ namespace Superorganism.Application
         {
             CheckDevelopment();
             CheckLitter();
+            CheckAphidTemperature();
             CheckQueenCrop();
             CheckReturnCrop();
             CheckSharing();
@@ -828,6 +829,47 @@ namespace Superorganism.Application
             for (int i = 0; i < 1200; i++) hot.Step();
             Require(hot.HeatDeaths == losses, "Additional mortality ends when heat is switched off");
             summaries.Add($"{seed} hot hatch {first}, heat losses {losses}");
+        }
+
+        private static void CheckAphidTemperature()
+        {
+            foreach (var (temperature, maturity, lifespan, births) in new[]
+            {
+                (ThermalRegime.Cool, 12, 48, 36),
+                (ThermalRegime.Temperate, 7, 33, 26),
+                (ThermalRegime.Hot, 8, 20, 4)
+            })
+            {
+                var aphid = new BlackBeanAphid(3, 0, 0);
+                int day = 1, offspring = 0;
+                while (day <= 60 && aphid.FeedForDay(.9, temperature))
+                {
+                    Require(aphid.Adult == (day >= maturity), "Temperature-dependent aphid maturity");
+                    if (aphid.TryGiveBirth()) offspring++;
+                    Require(!aphid.TryGiveBirth(), "A mother cannot reuse one birth");
+                    day++;
+                }
+                Require(day == lifespan && offspring == births, "Adult longevity and potential births");
+            }
+            var switching = new BlackBeanAphid(1, 0, 0);
+            for (int day = 0; day < 6; day++) switching.FeedForDay(.9, ThermalRegime.Cool);
+            float previous = switching.Length;
+            for (int day = 0; day < 3; day++) switching.FeedForDay(.9);
+            Require(!switching.Adult && switching.Length > previous, "Maturation continues across a temperature change");
+            switching.FeedForDay(.9);
+            Require(switching.Adult, "Cool development was retained");
+
+            static SurfaceExperiment.PatchView Observe(ThermalRegime regime)
+            {
+                var session = new LiveColonySession { Temperature = regime };
+                session.Reset(42);
+                while (session.Surface.Day < 9 && session.Tick < 3000) session.Step();
+                return session.Surface.Observe(1);
+            }
+            var cool = Observe(ThermalRegime.Cool);
+            var normal = Observe(ThermalRegime.Temperate);
+            Require(cool.Aphids == normal.Aphids && cool.Nymphs > normal.Nymphs && cool.Honeydew < normal.Honeydew,
+                "Younger residents yield less honeydew on the same live host");
         }
 
         private static void CheckLitter()

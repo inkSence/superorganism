@@ -25,6 +25,16 @@ und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
 ## Beziehungen zwischen den Modellen
 
+**Temperatur und Zuckerangebot.** Kühle verzögert das Wachstum der
+Nymphen. Damit sinkt bei gleichem Saftangebot der Ertrag
+ihr möglicher Beutewert. Bei Hitze altern adulte Läuse schneller und
+sind seltener zur Geburt bereit. Im Versuch mit Seed 42 sitzen am
+neunten Pflanzenzyklus zehn Läuse am mittleren Stängel. Bei Kühle
+sind sieben davon Nymphen, bei temperierten Bedingungen fünf. Die
+Tropfen summieren sich auf 0,500 bzw. 0,633 Modelleinheiten. Unter
+**Blattläuse** lassen sich gezählte Nymphen und Wachsflecken vergleichen.
+Die Aufnahme `nymphs` zeigt den kühlen Versuch.
+
 **Brutbedarf und Suche am Boden.** Fliegen liefern Baustoffe für
 Eiablage und Larvenfütterung. Am Stängel kann eine gut versorgte
 Arbeiterin zunächst weiter am Boden suchen. Vergleichbar sind in der

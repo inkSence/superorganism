@@ -65,10 +65,10 @@ namespace Superorganism.Domain
             Plant = new BroadBean(id, vigour, founders);
         }
 
-        public void AdvanceDay(double rain, bool insectFallsHere)
+        public void AdvanceDay(double rain, bool insectFallsHere, ThermalRegime temperature = ThermalRegime.Temperate)
         {
             Moisture = Math.Clamp(Moisture + Math.Clamp(rain, 0, 1) * .62 - .11 - Plant.Vigour * Plant.Roots.Uptake(1) * .045, 0, 1);
-            Plant.AdvanceDay(Math.Max(0, 1 - Math.Abs(Moisture - .64) / .64));
+            Plant.AdvanceDay(Math.Max(0, 1 - Math.Abs(Moisture - .64) / .64), temperature);
             foreach (var fly in litter) fly.Weather();
             if (!insectFallsHere) return;
             if (litter[next].Present) return;

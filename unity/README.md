@@ -51,8 +51,12 @@ Kontakte mit tatsächlichem Transfer. Die Abgabe an die Königin zählt
 separat unter **Übergaben**.
 
 **Oberfläche** zeigt die drei jungen Ackerbohnen. **Blattläuse** vergrößert
-die Kolonie am mittleren Stängel. Die Läuse sind schon beim Start
-sichtbar. Lass bei Seed 42 zunächst die Arbeiterinnen schlüpfen.
+die Kolonie am mittleren Stängel. Unten links stehen die Anzahl der
+Nymphen und erwachsenen Tiere sowie ihr Honigtauvorrat. Die Nymphen
+tragen paarige weiße Flecken. Stell vor dem Start von **Temperiert**
+auf **Kühl**, um bei Tag 9 mehr Jungtiere zu sehen (`nymphs.png`).
+Der Tag zählt Wachstumszyklen der Pflanzen.
+Für die Nahrungssuche lass bei Seed 42 und **Temperiert** zunächst die Arbeiterinnen schlüpfen.
 Ab etwa Tick 5400 lohnt sich der Wechsel auf 1×. Die Arbeiterinnen
 klettern zu den Läusen und trinken die hellen Tropfen am Hinterleib.
 **Blattläuse → Stopp bei nächster Laus** hält bei einer Sammlerin an,

@@ -8,7 +8,8 @@ internal sealed class SurfaceEcologyView : IDisposable
     private readonly Transform root;
     private readonly Material anatomy, nectar, honeydew;
     private readonly Mesh[] flyMeshes = new Mesh[7];
-    public Mesh AphidMesh { get; }
+    private readonly Mesh juvenile, adult;
+    public Mesh AphidMesh(bool nymph) => nymph ? juvenile : adult;
     public Material Anatomy => anatomy;
     private readonly RootSection roots;
     private readonly PlantView[] plants;
@@ -25,7 +26,8 @@ internal sealed class SurfaceEcologyView : IDisposable
         root.SetParent(parent, false);
         root.position = surface;
         anatomy = new Material(Resources.Load<Shader>("Bean"));
-        AphidMesh = new SurfaceAnatomy().Aphid();
+        juvenile = new SurfaceAnatomy().Aphid(true);
+        adult = new SurfaceAnatomy().Aphid(false);
         for (int i = 0; i < flyMeshes.Length; i++)
             flyMeshes[i] = new SurfaceAnatomy().Fly(i / (flyMeshes.Length - 1f));
         nectar = Tint(template, new Color(0.95f, 0.59f, 0.16f));
@@ -105,7 +107,8 @@ internal sealed class SurfaceEcologyView : IDisposable
     {
         roots.Dispose();
         foreach (var plant in plants) plant.Release();
-        UnityEngine.Object.Destroy(AphidMesh);
+        UnityEngine.Object.Destroy(juvenile);
+        UnityEngine.Object.Destroy(adult);
         foreach (var fly in flyMeshes) UnityEngine.Object.Destroy(fly);
         if (root) UnityEngine.Object.Destroy(root.gameObject);
         foreach (Material material in new[] { anatomy, nectar, honeydew })
@@ -120,7 +123,8 @@ internal sealed class SurfaceEcologyView : IDisposable
         private readonly MeshFilter[] flies = new MeshFilter[SurfaceExperiment.FallSites];
         private readonly Mesh[] flyMeshes;
         private readonly MeshFilter bean;
-        private readonly Transform[] aphids = new Transform[SurfaceExperiment.Sites];
+        private readonly SurfaceEcologyView view;
+        private readonly MeshFilter[] aphids = new MeshFilter[SurfaceExperiment.Sites];
         private readonly Transform[] drops = new Transform[SurfaceExperiment.Sites];
         private float height, vigour;
         public Vector3 Position => origin.position;
@@ -128,6 +132,7 @@ internal sealed class SurfaceEcologyView : IDisposable
         public PlantView(SurfaceEcologyView view, Vector3 offset, int index)
         {
             this.index = index;
+            this.view = view;
             origin = new GameObject("Broad bean " + index).transform;
             origin.SetParent(view.root, false);
             origin.localPosition = offset;
@@ -137,9 +142,7 @@ internal sealed class SurfaceEcologyView : IDisposable
                     Convert(SurfaceExperiment.Nectary(side) + SurfaceExperiment.StemNormal(side)*.046f), Vector3.zero);
             for (int i = 0; i < aphids.Length; i++)
             {
-                var body = MeshPart("Black bean aphid", view.anatomy);
-                body.sharedMesh = view.AphidMesh;
-                aphids[i] = body.transform;
+                aphids[i] = MeshPart("Black bean aphid", view.anatomy);
                 drops[i] = Part(origin, "Honeydew", view.honeydew, Vector3.zero, Vector3.zero);
             }
             flyMeshes = view.flyMeshes;
@@ -181,10 +184,13 @@ internal sealed class SurfaceEcologyView : IDisposable
                     continue;
                 }
                 var aphid = current.Value;
-                aphids[i].localPosition = Convert(aphid.Feet);
-                aphids[i].localRotation = Quaternion.FromToRotation(Vector3.right, Convert(aphid.Normal))
+                var shape = view.AphidMesh(aphid.Nymph);
+                if (aphids[i].sharedMesh != shape) aphids[i].sharedMesh = shape;
+                var body = aphids[i].transform;
+                body.localPosition = Convert(aphid.Feet);
+                body.localRotation = Quaternion.FromToRotation(Vector3.right, Convert(aphid.Normal))
                     * Quaternion.AngleAxis(aphid.Tilt * Mathf.Rad2Deg, Vector3.right);
-                aphids[i].localScale = Vector3.one * aphid.Length;
+                body.localScale = Vector3.one * aphid.Length;
                 drops[i].localPosition = Convert(aphid.Drop);
                 UpdatePortion(drops[i], aphid.Honeydew, Vector3.one * .090f);
             }

@@ -2,6 +2,11 @@
 
 ## Versuch · Unity 6 und URP
 
+### Entwicklungsalter der Bohnenlaus · siebenundzwanzigster Prüfdurchgang
+
+- Temperatur verändert Reife, Alterung und Nachwuchs. Nymphen tragen drei Paar helle Wachsflecken. Bei Seed 42 im neunten Wachstumszyklus sind auf der mittleren Pflanze in Kühle 7 von 10 Läusen jung, temperiert 5 von 10. Das ergibt 0,500 gegenüber 0,633 Einheiten Honigtau. Die Obergrenze von zehn Sitzplätzen dämpft den Einfluss auf die Anzahl.
+- .NET und Linux `--verify-colony` einschließlich Wechselversuch und Reproduktionsbilanz, Linux `--verify-niches` (305 gestützte Kokons) erfolgreich. 35 Aufnahmen, darunter die Kontrolle `nymphs` mit deaktivierter Jagd. Die sichtbare Tropfenmenge reagiert bisher erst bei Entnahme auf den Besuch.
+
 ### Rückweg vom Fallinsekt · sechsundzwanzigster Prüfdurchgang
 
 - Sammlerinnen weichen nach dem Biss zurück und umgehen bei Bedarf auch weitere Hüllen. 3D-Fliege mit Fühlern, Beinen, Flügeladern, matteren Flanken und Augen nach Fotovorlage.

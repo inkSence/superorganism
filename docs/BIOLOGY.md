@@ -283,8 +283,8 @@ abhängigen Zufallsstrom. Beim Umschalten endet das Zusatzrisiko sofort.
 Aktive Transporte werden wie bei Energieverlust unterbrochen.
 
 Die Parameter zeigen den Zielkonflikt. Sie sind weder Celsiusstufen
-noch empirische Mortalitätsraten. Die Simulation überträgt keinen
-Effekt auf Königin oder Läuse und unterscheidet keine Stadt- und
+noch empirische Mortalitätsraten. Die Simulation überträgt diesen
+Effekt weder auf die Königin noch auf die Läuse. Sie unterscheidet keine Stadt- und
 Landpopulationen. Entwicklung, Pflanzenwachstum und Verhalten sind
 unterschiedlich stark zeitlich komprimiert.
 
@@ -304,9 +304,10 @@ Versuchspflanze etwa 34 Körperlängen, eine 2 mm lange Laus einer halben.
 und das [USDA-Pflanzenporträt](https://www.midwestcovercrops.org/wp-content/uploads/2020/07/NRCS_2020_Fava-Bean-Vicia-faba-Plant-Guide.pdf)
 dienen als Vorlagen für den kantigen Stängel, paarige Fiederblättchen
 und das dunkle extraflorale Nektarium am Nebenblatt. Die Läuse haben
-einen gewölbten, dunkeloliven Körper, sechs Beine, kurze Fühler,
-helle Wachsflecken und zwei dunkle Hinterleibsröhren
+sechs Beine, kurze Fühler und zwei dunkle Hinterleibsröhren.
+Adulte sind mattschwarz bis grünlich. Nymphen tragen drei Paar helle Wachsflecken
 ([INRAE](https://eng-encyclopedie-pucerons.hub.inrae.fr/species/aphids/aphis/a.-fabae)).
+Die rötlichere Färbung der Nymphen folgt [UC IPM](https://ipm.ucanr.edu/agriculture/dry-beans/aphids/).
 [Honigtau tritt am After aus](https://eng-encyclopedie-pucerons.hub.inrae.fr/aphids-and-their-environment/aphids-and-diptera-cleptotrophobiosis).
 Der Tropfen sitzt deshalb hinten zwischen den Röhren. Die Modelle
 sind eigene prozedurale Geometrie.
@@ -321,6 +322,23 @@ Nymphen wachsen von 0,85 mm auf 1,9–2,38 mm. Erwachsene können
 Jungtiere hervorbringen. Bei anhaltender Trockenheit fallen erst
 Sekretion und dann die Läuse selbst aus. Der angezeigte Gesamtvorrat
 ist die Summe der einzelnen Tropfen. Nektar stammt aus der Pflanze.
+
+**Temperatur und Nachwuchs.** An Ackerbohnen der Sorte Sevilla
+betrug die Zeit bis zur Reife bei konstanten 15, 20, 25 und 30 °C
+im Mittel 11,54, 7,70, 5,28 und 7,18 Tage. Die adulte Lebensdauer
+sank zwischen den Extremen von 35,6 auf 11,06 Tage. Bei 30 °C
+entstanden im Mittel nur 3,61 Nachkommen pro Weibchen
+([Demography and Population Projection of Aphis fabae, Tab. 1](https://pubmed.ncbi.nlm.nih.gov/26470285/)).
+
+Auf der Spielfläche zählt jeder Wachstumszyklus bei genügend Saft
+anteilig zur aktuellen Lebensstufe. Kühl und heiß orientieren sich
+an den Extremwerten, temperiert bleiben sieben Zyklen als Nymphe und
+im Mittel 26 als adulte Laus. Ein Wechsel erhält erreichten Fortschritt.
+Bei Hitze braucht eine Mutter drei statt eines Zyklus für ein Jungtier.
+Die Pflanze lässt höchstens eine Neuansiedlung je Zyklus zu. Pro Mutter
+kann nur eine Geburt ausstehen. Das begrenzt die Dichte für die Nahansicht.
+Eine erhöhte Nymphensterblichkeit bei Hitze und direkte Temperatureffekte
+auf den Saft fehlen. Die Temperaturen sind relative Versuchsbedingungen.
 
 [Fischer et al. (2005), Abb. 1](https://www.eje.cz/pdfs/eje/2005/02/06.pdf)
 ermittelten bei *Aphis fabae fabae* an der Ackerbohne rund 55 µg

@@ -234,6 +234,15 @@ internal sealed class LiveColonyView : IDisposable
         colony.AphidPredation = true;
     }
 
+    public void CaptureAphidCohort()
+    {
+        Reset(42);
+        colony.AphidPredation = false;
+        colony.Temperature = ThermalRegime.Cool;
+        AdvanceTo(3000, c => c.Surface.Day >= 9);
+        FocusAphids();
+    }
+
     public void CaptureAfterBite()
     {
         // Keep the frame fixed as the forager breaks contact and turns.
@@ -535,7 +544,7 @@ internal sealed class LiveColonyView : IDisposable
             ant.RecipientId != 0 && ant.ActionTicks >= 5 ? Mathf.Min(.028f, (float)ant.Load) : 0;
         Material cargo = ant.Soil ? soilLoad : ant.PreyLength > 0 ? ecology.Anatomy : foodMaterials[(int)ant.Food];
         model.Present(pose, pose, 0, position, 0.075f * ant.Size, external, cargo, 140f,
-            ant.PreyLength > 0 ? ecology.AphidMesh : null, ant.PreyLength,
+            ant.PreyLength > 0 ? ecology.AphidMesh(false) : null, ant.PreyLength,
             fragment: ant.Food == SurfaceFood.Insect && !ant.Soil && ant.PreyLength == 0 && ant.Load > 0,
             exchangePoint: exchangePoint);
     }
@@ -706,6 +715,13 @@ internal sealed class LiveColonyView : IDisposable
                 : $"Standorte geprüft {colony.SitesProbed}   ·   Tiefe {Mathf.Max(0, -colony.Queen().Position.Y) / SurfaceExperiment.Millimetre:F1} mm";
             GUI.Box(new Rect(8, Screen.height - 59, 420, 50), "Bodenfeuchte · Modellindex 0–1");
             GUI.Label(new Rect(20, Screen.height - 38, 405, 23), $"Oberfläche {colony.SoilWater(x, 0):F2}   ·   {below}");
+        }
+        if (watchingAphids && observedForager == 0 && observedRecipient == 0)
+        {
+            var plant = colony.Surface.Observe(1);
+            GUI.Box(new Rect(8, Screen.height - 59, 395, 50), $"Mittlere Ackerbohne · Tag {colony.Surface.Day}");
+            GUI.Label(new Rect(20, Screen.height - 38, 375, 23),
+                $"Nymphen {plant.Nymphs}   ·   Erwachsene {plant.Aphids - plant.Nymphs}   ·   Honigtau {plant.Honeydew:F3}");
         }
         if (watchingRoots)
         {

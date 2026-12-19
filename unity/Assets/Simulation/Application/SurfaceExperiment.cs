@@ -65,15 +65,16 @@ namespace Superorganism.Application
             public readonly Vector3 Feet, Normal, Drop;
             public readonly double Honeydew;
 
-            public AphidView(BlackBeanAphid aphid) => (Id, Length, Tilt, Feet, Normal, Drop, Honeydew) =
-                (aphid.Id, aphid.Length, aphid.Tilt, aphid.Feet, aphid.Normal, aphid.Drop, aphid.Honeydew);
+            public readonly bool Nymph;
+            public AphidView(BlackBeanAphid aphid) => (Id, Length, Tilt, Feet, Normal, Drop, Honeydew, Nymph) =
+                (aphid.Id, aphid.Length, aphid.Tilt, aphid.Feet, aphid.Normal, aphid.Drop, aphid.Honeydew, !aphid.Adult);
         }
 
         internal readonly struct PatchView
         {
             public readonly double Moisture, Vigour, LeftNectar, RightNectar, Honeydew, Insect;
             public double Nectar => LeftNectar + RightNectar;
-            public readonly int Aphids, RootBranches;
+            public readonly int Aphids, Nymphs, RootBranches;
             public readonly float Height, RootDepth;
             public PatchView(SurfacePatch patch)
             {
@@ -84,6 +85,9 @@ namespace Superorganism.Application
                 RootBranches = plant.Roots.Count;
                 Vigour = plant.Vigour;
                 Aphids = plant.AphidCount;
+                Nymphs = 0;
+                for (int site = 0; site < Sites; site++)
+                    if (plant.Resident(site)?.Adult == false) Nymphs++;
                 LeftNectar = plant.NectarAt(0);
                 RightNectar = plant.NectarAt(1);
                 Honeydew = plant.Honeydew;
