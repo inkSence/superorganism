@@ -6,6 +6,12 @@ und Ernährung ist die laufende Kolonie maßgeblich. Godot bleibt von
 diesen Änderungen unberührt. Die [biologischen Quellen](BIOLOGY.md)
 und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
+## Begegnungen in Seitengängen · Durchgang 42
+
+Gepaarter .NET-Vergleich gegen b3eb04d mit 17, 42, 73, 43, 49, 40, 41, 44–48. Alle 15 Takte von 24 000 bis 48 000 jedes Paar unterhalb von Kammerhöhe + 0,38 einmal zählen. Unter 0,09 Einheiten Abstand der Körperzentren gab es 40 453 statt 71 183 Paarbeobachtungen, unter 0,02 noch 4 794 statt 14 452. Für Erkundung und Ruhe sank die erste Zahl von 17 105 auf 3 924. Mehrfachbeobachtungen derselben Paare sind möglich. Auf dem Linux-Spiel prüft der Test alle 20 Takte separat, ob bei einer Begegnung (|Δx| ≤ 0,06 und |Δy| ≤ 0,07) der Tiefenabstand 0,09 übersteigt. Grenzen sind Prüfwerte für die gewählte Geometrie.
+
+Rückwege mit Kokons und die letzte Annäherung an die Brutmitte behalten ihre Bahn. Körper und Beine können sich in Engstellen weiter überschneiden.
+
 ## Gelernte Biegung an Wurzeln · Durchgang 41
 
 Jede Arbeiterin merkt sich eine blockierte Front und die zuletzt versuchte bzw. erfolgreiche Ausweichrichtung. Beim nächsten Anlauf innerhalb von 3 200 Takten prüft sie schon bis zu sechs Zellen davor die Seitenwand. Die Erinnerung verfällt nach dem Versuch. Bodenprüfung, Traglast und tatsächliche Grabhandlungen bleiben erforderlich. Die Bodenanzeige zählt solche erfolgreichen Sondierungen unter „Erinnert“.

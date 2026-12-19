@@ -37,6 +37,7 @@ namespace Superorganism.Domain
         {
             for (int i = corridor.Length - 1; i >= 0; i--) path.Push(corridor[i]);
             returning = Busy;
+            if (Busy) direction = Math.Sign(corridor[0].X - corridor[^1].X);
         }
 
         public void Interrupt(ColonyAnt ant, FoundingNest nest)
@@ -67,7 +68,7 @@ namespace Superorganism.Domain
                 // On an unsuccessful relocation, finish at the original
                 // clutch position instead of releasing at the nursery waypoint.
                 var target = path.Count == 1 && cocoon != null ? pickupPoint : here.Centre;
-                if (ant.Move(target, cocoon == null ? .038f : .026f))
+                if (Walk(ant, target, neighbours, .038f))
                 {
                     if (TryRetrieve(ant, nest, brood)) return;
                     path.Pop();
@@ -83,7 +84,7 @@ namespace Superorganism.Domain
             if (remaining > 0)
             {
                 ant.Act(cocoon == null ? AntAction.Explore : AntAction.CarryBrood);
-                if (!ant.Move(here.Centre, cocoon == null ? .034f : .026f)) return;
+                if (!Walk(ant, here.Centre, neighbours, .034f)) return;
                 if (TryRetrieve(ant, nest, brood)) return;
                 int above = nest.Clearance(here, -1), below = nest.Clearance(here, 1);
                 int radius = (int)Math.Ceiling(ant.Size * .058f / Spacing);
@@ -123,11 +124,44 @@ namespace Superorganism.Domain
                 return;
             }
 
-            if (!ant.Move(here.Centre, .027f)) return;
+            var restingSite = here.Centre + Vector3.UnitZ * (direction * Margin(ant));
+            if (!ant.Move(restingSite, .027f)) return;
             if (TryRetrieve(ant, nest, brood)) return;
-            ant.Face(here.Centre - direction * Vector3.UnitX);
+            ant.Face(restingSite - direction * Vector3.UnitX);
             ant.Act(AntAction.Rest);
             returning = ant.Age >= until || ant.Energy < .32;
+        }
+
+        private static float Margin(ColonyAnt ant) => Math.Max(0, SliceDepth * .5f - .058f * ant.Size);
+
+        // Stay inside the excavated slice. A resting body takes precedence
+        // over passing on opposite flanks in a head-on encounter.
+        private bool Walk(ColonyAnt ant, Vector3 target, IReadOnlyList<ColonyAnt> neighbours, float stride)
+        {
+            if (cocoon != null) return ant.Move(target, .026f);
+            if (path.Count == 1) return ant.Move(target, stride);
+            int heading = returning ? -direction : direction;
+            float flank = 0, nearest = .34f;
+            foreach (var other in neighbours)
+            {
+                if (other == ant) continue;
+                var gap = other.Position - ant.Position;
+                if (Math.Abs(gap.Y) > .12f || Math.Abs(gap.Z) > SliceDepth || Math.Abs(gap.X) > .34f) continue;
+                if (other.VisitChamber.Resting)
+                {
+                    if (Math.Abs(gap.X) >= nearest) continue;
+                    nearest = Math.Abs(gap.X);
+                    flank = other.Position.Z > 0 ? -1 : 1;
+                }
+                else if (heading * other.Heading.X < 0)
+                {
+                    if (flank == 0) flank = heading;
+                }
+                else if (gap.X * heading > 0 && gap.LengthSquared() < .021f)
+                    stride = Math.Min(stride, Math.Max(.016f, gap.X * heading * .18f));
+            }
+            target.Z = ant.Position.Z + Math.Clamp(flank * Margin(ant) - ant.Position.Z, -.014f, .014f);
+            return ant.Move(target, stride);
         }
 
         // Local contact works on both legs of a visit, including the resting site.

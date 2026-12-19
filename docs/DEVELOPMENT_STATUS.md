@@ -2,6 +2,10 @@
 
 ## Versuch · Unity 6 und URP
 
+### Begegnungen in Seitengängen · Durchgang 42
+
+Ruhende Arbeiterinnen liegen seitlich, laufende weichen aus und bremsen. Linux `--verify-colony` mit 2 016/2 915 räumlich getrennten Nahbegegnungen an Ruheplätzen, `--verify-niches` mit 197 abgestützten Kokons bis Takt 60 000. 46 Aufnahmen mit `gallery-traffic`.
+
 ### Gelernte Biegung an Wurzeln · Durchgang 41
 
 Arbeiterinnen erinnern sich an eine blockierte Wand. Linux `--verify-colony` mit 3/6/6 erfolgreichen Wiederannäherungen, 45 Aufnahmen und `--verify-niches` mit 173 abgestützten Kokons bis Tick 60 000.

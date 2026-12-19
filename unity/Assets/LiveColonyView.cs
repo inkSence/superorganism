@@ -1004,6 +1004,31 @@ internal sealed class LiveColonyView : IDisposable
         return stopped;
     }
 
+    public void CaptureGalleryTraffic()
+    {
+        while (colony.Tick < 48000)
+        {
+            colony.Step();
+            for (int i = 0; i < colony.WorkerCount; i++)
+            {
+                var a = colony.Worker(i);
+                if (!a.InPassage || a.Action != AntAction.Rest || Mathf.Abs(a.Position.X - colony.Chamber.X) < .64f) continue;
+                for (int j = 0; j < colony.WorkerCount; j++)
+                {
+                    var b = colony.Worker(j);
+                    if (!b.InPassage || b.Action != AntAction.Explore || !b.Moving) continue;
+                    var gap = a.Position - b.Position;
+                    if (Mathf.Abs(gap.Y) > .09f || Mathf.Abs(gap.Z) < .104f ||
+                        gap.X * b.Heading.X < .13f || Mathf.Abs(gap.X) > .22f) continue;
+                    Focus((a.Position + b.Position) * .5f, .34f);
+                    Present();
+                    return;
+                }
+            }
+        }
+        throw new InvalidOperationException("No gallery traffic near a resting worker");
+    }
+
     public void CapturePassing()
     {
         while (colony.Tick < 36000)

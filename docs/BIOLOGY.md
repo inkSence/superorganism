@@ -5,6 +5,10 @@ Individuelle Wahrnehmung, Gedächtnis und physiologischer Zustand begrenzen
 seine Entscheidungen. Die Kolonie entwickelt sich aus den Handlungen ihrer
 Individuen und deren Wechselwirkungen mit der Umgebung.
 
+## Platz zum Vorbeigehen · Durchgang 42
+
+[Gravish et al.](https://pubs.rsc.org/en/content/articlelanding/2015/sm/c5sm00693g) beschreiben in engen Tunneln von *Solenopsis invicta* Verzögerungen durch körperliche Hindernisse und soziale Kontakte. Im Spiel bremst eine folgende Arbeiterin, weicht bei Gegenverkehr in der Tiefe aus und bevorzugt die freie Seite neben ruhenden Tieren. Körperbreite und freie Schicht begrenzen die Bewegung. Die Seitenwahl ist eine Näherung für *Lasius niger*.
+
 ## Lokale Erinnerung im Bau · Durchgang 41
 
 [Czaczkes et al.](https://pubmed.ncbi.nlm.nih.gov/22972897/) untersuchten das Lernen von Wegen bei der Nahrungssuche von *Lasius niger*. Die Erinnerung an eine unpassierbare Grabfront ist eine Modellübertragung. Reichweite, Dauer und Vorziehen der Biegung sind Spielparameter. Es gibt keine Karte der unterirdischen Wurzeln für die Arbeiterinnen.
