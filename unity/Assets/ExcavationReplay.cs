@@ -365,6 +365,12 @@ public sealed class ExcavationReplay : MonoBehaviour
         yield return SaveCapture(directory, "passing");
         live.CaptureGalleryTraffic();
         yield return SaveCapture(directory, "gallery-traffic");
+        live.Reset(42);
+        if (live.AdvanceTo(18000, c => c.WorkerFeeds > 0))
+        {
+            live.FocusBrood();
+            yield return SaveCapture(directory, "worker-nursing");
+        }
         live.Reset(40);
         if (live.AdvanceTo(60000, c => c.QueenConserving))
         {

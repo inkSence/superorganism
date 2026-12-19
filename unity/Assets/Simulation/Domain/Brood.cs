@@ -19,6 +19,20 @@ namespace Superorganism.Domain
         // A curled larva presents its anterior end above the chamber floor.
         public Vector3 Mouth => Position - Vector3.UnitY * (.5f * FoundingNest.Spacing) +
             Length * new Vector3(.5f * MathF.Cos(Yaw), .518f, -.5f * MathF.Sin(Yaw));
+        // A single mouth can receive one visitor. An interrupted visit expires
+        // on its own, including when a nurse has left the colony.
+        private int nurseId, lastVisit = -2;
+        public int Visitor(int tick) => tick == lastVisit ? nurseId : 0;
+        public bool AccessibleTo(int antId, int tick) => tick - lastVisit > 1 || nurseId == antId;
+
+        public bool Approach(int antId, int tick)
+        {
+            if (!NeedsCare || !AccessibleTo(antId, tick)) return false;
+            nurseId = antId;
+            lastVisit = tick;
+            return true;
+        }
+
         public bool CanRelocate => Stage == BroodStage.Pupa && Progress < .42f &&
             carrier == null && passage == null;
 

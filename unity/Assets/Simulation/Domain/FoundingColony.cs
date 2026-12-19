@@ -14,6 +14,7 @@ namespace Superorganism.Domain
         private readonly List<ColonyAnt> workers = new();
         private int nextId = 2, nextEgg, nextQueenFeeding, carrier, opener;
         private bool chamberClosed;
+        private int watchedLarva, waitForNurse;
         private readonly FoundingSiteSearch search = new();
         public int SitesProbed => search.Samples;
         private double fat = 6.6, muscle = 2.25, protein = 0.62;
@@ -220,17 +221,31 @@ namespace Superorganism.Domain
         private void TendColony()
         {
             Support *= 0.994;
+            bool company = false;
             foreach (var worker in workers)
-                if (worker.Active && worker.Action == AntAction.Care &&
+                if (worker.Active &&
                     Vector3.DistanceSquared(worker.Position, Queen.Position) < 0.21f)
-                    Support = Math.Min(1, Support + 0.018);
+                {
+                    company = true;
+                    if (worker.NursingPoint.HasValue) Support = Math.Min(1, Support + 0.018);
+                }
 
             if (Queen.Partner != null) { Queen.Act(AntAction.Share); return; }
             if (Queen.NeedsRecovery(fat)) { Queen.Act(AntAction.Rest); return; }
-            Brood needy = HungryBrood(Queen);
+            // A pause after a meal lets a nearby worker take the next turn.
+            Brood needy = Tick < nextQueenFeeding ? null : HungryBrood(Queen);
+            if (needy != null && company && protein > .13 && !Queen.Tending(needy))
+            {
+                if (watchedLarva != needy.Id)
+                {
+                    watchedLarva = needy.Id;
+                    waitForNurse = Tick + 9;
+                }
+                if (Tick < waitForNurse) needy = null;
+            }
             if (needy != null && protein >= 0.035 && Queen.Energy > 0.08)
             {
-                if (Queen.Nurse(needy, Nest.Chamber) && Queen.ActionTicks >= 12 && Tick >= nextQueenFeeding)
+                if (Queen.Nurse(needy, Nest.Chamber, Tick) && Queen.ActionTicks >= 12)
                 {
                     // Smaller meals from mobilised reserves. Workers can add larger portions.
                     double dose = Math.Min(protein, .12);
@@ -238,7 +253,7 @@ namespace Superorganism.Domain
                     Queen.SpendEnergy(.013);
                     needy.Feed(dose);
                     QueenFeeds++;
-                    nextQueenFeeding = Tick + 12 + (int)(65 * Support);
+                    nextQueenFeeding = Tick + (company ? 12 : 1) + (int)(65 * Support);
                 }
                 return;
             }
@@ -286,7 +301,7 @@ namespace Superorganism.Domain
             float closest = 0.30f;
             foreach (var young in brood)
             {
-                if (!young.NeedsCare) continue;
+                if (!young.NeedsCare || !young.AccessibleTo(nurse.Id, Tick)) continue;
                 float distance = Vector3.DistanceSquared(nurse.Position, young.Position);
                 if (distance < .30f && nurse.Tending(young)) return young;
                 if (distance < closest) { result = young; closest = distance; }
@@ -348,7 +363,7 @@ namespace Superorganism.Domain
                 worker.SeekProtein = young != null && protein < 0.95;
                 if (young != null && protein > 0.13 && worker.Energy > worker.NursingThreshold)
                 {
-                    if (worker.Nurse(young, Nest.Chamber) &&
+                    if (worker.Nurse(young, Nest.Chamber, Tick) &&
                         worker.ActionTicks >= 9 && worker.ActionTicks % 9 == 0)
                     {
                         double dose = Math.Min(0.15, protein);

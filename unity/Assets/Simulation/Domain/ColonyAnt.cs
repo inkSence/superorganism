@@ -318,8 +318,9 @@ namespace Superorganism.Domain
 
         public void BeginStep() { Moving = false; Contact = null; }
 
-        public bool Nurse(Brood larva, Vector3 chamber)
+        public bool Nurse(Brood larva, Vector3 chamber, int tick)
         {
+            if (!larva.Approach(Id, tick)) return false;
             // Brace on the inward side of the clutch with the jaws at the raised tip.
             Vector3 mouth = larva.Mouth;
             Vector3 facing = new(mouth.X >= chamber.X ? .8f : -.8f, 0, mouth.Z < -.125f ? -.6f : .6f);

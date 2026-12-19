@@ -549,20 +549,23 @@ namespace Superorganism.Application
                 young.Develop(ThermalRegime.Temperate);
                 neighbour.Develop(ThermalRegime.Temperate);
             }
+            Require(young.Approach(4, 1) && young.Visitor(1) == 4 &&
+                !young.Approach(5, 1) && !young.Approach(5, 2), "One mouth, one nurse");
+            Require(young.Visitor(2) == 0 && young.Approach(5, 3), "Abandoned approach releases larva");
             foreach (var ant in new[] { new ColonyAnt(1, origin, 1.65f), new ColonyAnt(4, origin, .88f) })
             {
                 bool ready = false;
                 for (int i = 0; i < 22 && !ready; i++)
                 {
                     ant.BeginStep();
-                    ready = ant.Nurse(young, origin);
+                    ready = ant.Nurse(young, origin, ant.Id * 30 + i);
                     if (ant.Moving) Require(!ready && ant.NursingPoint == null, "No feeding while approaching");
                 }
                 var jaws = ant.Position + .164f * ant.Size * ant.Heading;
                 Require(ready && ant.NursingPoint == young.Mouth &&
                     System.Numerics.Vector3.Distance(jaws, young.Mouth) < .01f, "Jaws at larval mouth");
                 ant.BeginStep();
-                Require(!ant.Nurse(neighbour, origin), "New larva needs fresh contact");
+                Require(!ant.Nurse(neighbour, origin, ant.Id * 30 + 22), "New larva needs fresh contact");
                 ant.Act(AntAction.Rest);
                 Require(ant.NursingPoint == null, "Contact ends with nursing");
             }

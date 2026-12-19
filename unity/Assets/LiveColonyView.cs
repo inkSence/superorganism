@@ -376,8 +376,8 @@ internal sealed class LiveColonyView : IDisposable
             int rank = young.Id == interruptedBrood ? 7 :
                 young.CarrierId != 0 ? Mathf.Abs(young.Position.X - colony.Chamber.X) > .47f ? 6 : 5 :
                 Mathf.Abs(young.Position.X - colony.Chamber.X) > .47f
-                ? 4 : 1 + (int)young.Stage;
-            if (rank <= priority) continue;
+                ? 4 : young.Visitor > 1 ? 3 : young.Visitor == 1 ? 2 : (int)young.Stage + 1;
+            if (rank <= priority && !(rank == priority && young.Visitor != 0 && observedBrood.Visitor == 0)) continue;
             observedBrood = young;
             priority = rank;
         }
@@ -908,7 +908,9 @@ internal sealed class LiveColonyView : IDisposable
             };
             float mm = young.Length / SurfaceExperiment.Millimetre;
             string location = young.Displaced ? " · im Gang zurückgeblieben" :
-                young.CarrierId != 0 ? $" · bei Arbeiterin #{young.CarrierId}" : "";
+                young.CarrierId != 0 ? $" · bei Arbeiterin #{young.CarrierId}" :
+                young.Visitor == 1 ? " · Pflege durch Königin" :
+                young.Visitor > 1 ? $" · Pflege durch Arbeiterin #{young.Visitor}" : "";
             GUI.Box(new Rect(8, Screen.height - 59, 420, 50), $"{stage} #{young.Id}   ·   {mm:F2} mm{location}");
             GUI.Label(new Rect(20, Screen.height - 38, 405, 23), $"Fortschritt im Stadium {young.Progress:P0}   ·   {status}");
         }

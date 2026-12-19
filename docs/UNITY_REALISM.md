@@ -6,6 +6,10 @@ und Ernährung ist die laufende Kolonie maßgeblich. Godot bleibt von
 diesen Änderungen unberührt. Die [biologischen Quellen](BIOLOGY.md)
 und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
+## Wechsel am Larvenmund · Durchgang 57
+
+Der vorherige Ablauf ließ mehrere Tiere dieselbe Larve füttern. Jeder Besuch wird für die Dauer der Annäherung und des Kontakts erneuert und verfällt bei Abbruch von selbst. Arbeiterinnen können die nächste Larve betreuen, während die Königin pausiert. In zwölf .NET-Läufen über je 60.000 Schritte überlebten alle Königinnen. In den ersten 10.000 Schritten gingen 132 von 602 Fütterungen auf Arbeiterinnen zurück, in den letzten 10.000 waren es 701 von 1.246. Dazwischen lag der Anteil zeitweise höher. Die Entwicklung ist keine feste Alterskurve.
+
 ## Kontakt zur Larve · Durchgang 56
 
 Die bisherige Königin drehte sich aus der Ruheposition zur Körpermitte der Larve. Arbeiterinnen liefen an einen festen Versatz. `Brood` gibt nun Ausrichtung und angehobenes Kopfende vor. `ColonyAnt.Nurse` hält das lokale Ziel während der Annäherung fest. Die Kontaktzeit beginnt bei Zielwechsel und nach einem Schritt neu. Der Adapter führt den Kopf während des Kontakts zur Larve. Der Vergleich nutzt als Näherung die Körperposition plus 0,164 Modelllängen entlang der Blickrichtung, skaliert mit der individuellen Größe. Vorher lagen 308 von 325 beobachteten Versorgungszuwächsen über 0,5 mm Abstand. Bei der Nachmessung werden gleichzeitig gefütterte Larven einzeln zugeordnet. Die Anzahl ist vom veränderten Verlauf abhängig.

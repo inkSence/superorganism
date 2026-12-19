@@ -2,6 +2,10 @@
 
 ## Versuch · Unity 6 und URP
 
+### Wechsel am Larvenmund · Durchgang 57
+
+Eine Larve hat nur einen Pflegekontakt gleichzeitig. Unter **Brut folgen** erscheint die zugehörige Pflegerin. .NET, Saatwerte 17, 42 und 73, je 18.000 Schritte. Die Zahl der Larven mit parallelem Mundkontakt pro beobachtetem Kontaktschritt sank von 638/3.648 auf 0/3.442. Die Arbeiterinnen übernahmen 95 von 305 Gaben. .NET und Linux `--verify-colony` bestanden. Im Linux-Bild `worker-nursing` bei Schritt 6869 versorgen Königin und Arbeiterin 5 verschiedene Larven.
+
 ### Kontakt zur Larve · Durchgang 56
 
 Königin und Arbeiterinnen stellen sich vor der Fütterung an das Kopfende der Larve. Die Linux-Aufnahme `nursing` zeigt die erste Gabe bei Tick 4778. In der .NET-Stichprobe mit 17, 42 und 73 über je 18.000 Ticks lag bei allen 287 Zuwächsen der Larvenversorgung mindestens ein passender Mundpunkt innerhalb von 0,21 mm. .NET und Linux `--verify-colony` bestanden. Mehrfachkontakte bleiben zu prüfen.

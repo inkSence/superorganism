@@ -124,7 +124,7 @@ namespace Superorganism.Application
         {
             var young = world.Brood[index];
             return new BroodView(young.Id, young.Position, young.Stage, young.Length, young.CarrierId,
-                young.Progress, young.EmergenceEnergy, young.Displaced, young.Crosswise, young.Yaw);
+                young.Progress, young.EmergenceEnergy, young.Displaced, young.Crosswise, young.Yaw, young.Visitor(Tick));
         }
 
         private AntView ReadAnt(ColonyAnt ant) => new(ant.Id, ant.Position, ant.Heading, ant.Size,
@@ -165,7 +165,7 @@ namespace Superorganism.Application
 
         internal readonly struct BroodView
         {
-            public readonly int Id, CarrierId;
+            public readonly int Id, CarrierId, Visitor;
             public readonly Vector3 Position;
             public readonly BroodStage Stage;
             public readonly float Length, Progress;
@@ -173,9 +173,9 @@ namespace Superorganism.Application
             public readonly bool Displaced, Crosswise;
             public readonly float Yaw;
             public BroodView(int id, Vector3 position, BroodStage stage, float length, int carrierId,
-                float progress, double provisioning, bool displaced, bool crosswise, float yaw) =>
-                (Id, Position, Stage, Length, CarrierId, Progress, Provisioning, Displaced, Crosswise, Yaw) =
-                (id, position, stage, length, carrierId, progress, provisioning, displaced, crosswise, yaw);
+                float progress, double provisioning, bool displaced, bool crosswise, float yaw, int visitor) =>
+                (Id, Position, Stage, Length, CarrierId, Progress, Provisioning, Displaced, Crosswise, Yaw, Visitor) =
+                (id, position, stage, length, carrierId, progress, provisioning, displaced, crosswise, yaw, visitor);
         }
     }
 }

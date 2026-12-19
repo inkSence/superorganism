@@ -5,6 +5,10 @@ Individuelle Wahrnehmung, Gedächtnis und physiologischer Zustand begrenzen
 seine Entscheidungen. Die Kolonie entwickelt sich aus den Handlungen ihrer
 Individuen und deren Wechselwirkungen mit der Umgebung.
 
+### Wechsel am Larvenmund
+
+[Majidifar et al.](https://besjournals.onlinelibrary.wiley.com/doi/full/10.1111/1365-2435.14536) zeigen bei *Lasius niger* eine reversible Abnahme der Brutpflege der Königin bei sozialer Unterstützung. Die Simulation nutzt bei anwesenden Arbeiterinnen eine kurze Wartezeit von neun Schritten für eine neu angetroffene hungrige Larve, sofern Futter für eine Arbeiterinnengabe verfügbar ist. Tatsächlicher Kontakt verstärkt die Pause nach einer Gabe. Einzelzugang und Wartezeiten sind Näherungen für den Platz am Kopf und die Arbeitsteilung.
+
 ### Kontakt zur Larve
 
 [Die Untersuchung an Lasius niger](https://pmc.ncbi.nlm.nih.gov/articles/PMC6238135/) beschreibt Brutpflege bei Königinnen und Arbeiterinnen. [Cassill und Tschinkel](https://www.bio.fsu.edu/~tschink/publications/1996-3.pdf#page=9) beschreiben die Mundkontakte zur Larve bei Feuerameisen. Die ruhige Haltung am aufgerichteten Vorderende, Annäherungswinkel und Kontaktzeit sind Modellannahmen. Die tatsächlich übertragene Nahrung bleibt eine bilanzierte Mischportion.
