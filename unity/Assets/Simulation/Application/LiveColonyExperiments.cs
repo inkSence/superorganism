@@ -119,6 +119,7 @@ namespace Superorganism.Application
                 var contacts = new HashSet<int>();
                 int honeydewVisits = 0, additionalDrops = 0;
                 var partFilled = new HashSet<int>();
+                int nearSupports = 0, centreSupports = 0, maxDrop = 0;
                 double foundingReserve = colony.Reserves;
                 Require(colony.WorkerCount == 0 && colony.BroodCount == 0, "Start with queen alone");
                 for (int tick = 1; tick <= 8500; tick++)
@@ -127,6 +128,20 @@ namespace Superorganism.Application
                     colony.Step();
                     repeated.Step();
                     StepTrial(tick);
+                    if (tick % 10 == 0 && !colony.Opened)
+                    for (int i = 0; i < colony.BroodCount; i++)
+                    {
+                        var p = colony.Young(i).Position;
+                        int x = FoundingNest.Width / 2 + (int)Math.Round(p.X / FoundingNest.Spacing);
+                        int y = (int)Math.Floor(-p.Y / FoundingNest.Spacing);
+                        int z = FoundingNest.Slice + (int)Math.Round(p.Z / FoundingNest.SliceDepth);
+                        Require(colony.IsAir(x, y, z) && !colony.IsAir(x, y + 1, z), "Clutch on exposed soil");
+                        if (z == FoundingNest.Slice) { centreSupports++; continue; }
+                        nearSupports++;
+                        int drop = 0;
+                        while (colony.IsAir(x, y + drop + 1, FoundingNest.Slice)) drop++;
+                        maxDrop = Math.Max(maxDrop, drop);
+                    }
                     Require(colony.MaterialBalanced, "Soil mass");
                     var queen = colony.Queen();
                     Require(queen.Load + 1e-10 >= colony.DeliveredSugar - priorSugar,
@@ -187,6 +202,7 @@ namespace Superorganism.Application
                 }
 
                 Require(colony.HeatDeaths == 0, "No heat losses in the control");
+                summaries.Add($"{seed} near/centre brood samples {nearSupports}/{centreSupports}, relief {maxDrop} cells");
                 Require(honeydewVisits > 0 && additionalDrops > 0, "Foragers collect successive individual drops");
                 summaries.Add($"{seed} additional drops {additionalDrops} of {honeydewVisits}");
                 Require(sealedAt > 0 && hatchAt > sealedAt && openedAt >= hatchAt + 35 &&

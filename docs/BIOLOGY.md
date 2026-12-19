@@ -7,6 +7,13 @@ Individuen und deren Wechselwirkungen mit der Umgebung.
 
 ## Larvenwachstum und Reserven beim Schlupf in Unity
 
+Die Brut ruht auf dem jeweils freigelegten Kammerboden. Ein
+[Foto einer Kolonie von *Lasius niger*](https://commons.wikimedia.org/wiki/File:Lasius-niger-colony.jpg)
+dient als visueller Vergleich für die Nähe der Tiere zur Brut. Die
+Verteilung auf zwei Tiefen und die Größe der Lücken zwischen den
+Bruttieren sind Modellannahmen. Die Projektion im Querschnitt ändert
+weder Kontaktabstände für die Pflege noch die Lage des Geleges.
+
 [Jemielity und Keller, Tabelle 1](https://doi.org/10.1046/j.1365-294X.2003.01838.x)
 maßen bei *Lasius niger* Larven und Vorpuppen. Die Arbeiterinnenbrut
 der vierten Probe war im Mittel 3,04 ± 0,31 mm lang. Das ist eine

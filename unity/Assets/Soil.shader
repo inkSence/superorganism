@@ -150,6 +150,9 @@ Shader "Superorganism/Soil"
                 if (_SectionScale.w > 0)
                 {
                     light *= SectionLight(float2(i.world.x, depth), i.relief.x, grit);
+                    // Grazing light on the exposed shoulder falls off into the chamber floor.
+                    half rim = smoothstep(.05, 1, i.relief.z);
+                    light += rim * (.37 + .46 * grit + .27 * rim);
                     earth = lerp(earth, dot(earth, half3(0.3,0.6,0.1)) * half3(1.12,0.96,0.83),
                         0.52 * i.relief.x);
                 }

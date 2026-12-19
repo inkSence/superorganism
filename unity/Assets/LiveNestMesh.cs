@@ -14,6 +14,7 @@ internal sealed class LiveNestMesh
     private const float Depth = LiveColonySession.SliceDepth;
     private const int Width = LiveColonySession.SoilWidth, Rows = LiveColonySession.SoilLayers;
     private const int Slice = LiveColonySession.SoilDepth / 2;
+    private readonly int[] nearFloor = new int[Width];
     private readonly Texture2D openings = new(Width, Rows, TextureFormat.R8, true, true)
     {
         name = "Section openings", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear
@@ -99,6 +100,7 @@ internal sealed class LiveNestMesh
                 if (start < Width - 1) Strip(start, Width - 1, top, bottom, depth, recess);
             }
         }
+        ProjectNearFloor(session);
         // Continue the darkening soil beyond the playable section at overview zoom.
         const int margin = 2000;
         const float floor = -(Rows - 0.5f) * Step;
@@ -112,6 +114,33 @@ internal sealed class LiveNestMesh
         mesh.SetTriangles(triangles, 0);
         mesh.SetUVs(0, shading);
         mesh.RecalculateNormals();
+    }
+
+    // Project the cut-away shoulder behind the occupants so both depths remain readable.
+    // Only the relief is projected. Its crest follows the actual near-side floor.
+    private void ProjectNearFloor(LiveColonySession session)
+    {
+        System.Array.Clear(nearFloor, 0, Width);
+        for (int y = 0; y < Rows; y++)
+        {
+            int last = session.LastAir(y, Slice - 1);
+            for (int x = session.FirstAir(y, Slice - 1); x <= last; x++)
+                if (session.IsAir(x, y, Slice - 1)) nearFloor[x] = y + 1;
+        }
+        for (int x = 1; x < Width; x++)
+        {
+            int a = nearFloor[x - 1], b = nearFloor[x];
+            if (a == 0 || b == 0 || Mathf.Abs(a - b) > 5) continue;
+            float left = (x - 1 - Width / 2) * Step;
+            outline[0] = new Vector3(left, -a * Step, .45f * Depth);
+            outline[1] = new Vector3(left + Step, -b * Step, .45f * Depth);
+            var slope = new Vector3(0, -Step * 10, -.10f * Depth);
+            outline[2] = outline[1] + slope;
+            outline[3] = outline[0] + slope;
+            Polygon(4, .75f);
+            for (int i = 1; i <= 4; i++)
+                shading[shading.Count - i] = new Vector3(1, .75f, i <= 2 ? .01f : 1);
+        }
     }
 
     private void Strip(int from, int to, float top, float bottom, float z, float recess)

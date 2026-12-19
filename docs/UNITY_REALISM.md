@@ -25,6 +25,16 @@ und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
 ## Beziehungen zwischen den Modellen
 
+**Auflage der Brut.** Die Gründerin nutzt zwei Tiefen der Kammer. Der
+Schnitt blendet das vordere Erdreich weitgehend aus. Sein Boden lag
+in den Tests bis zu sechs Zellen (1 mm) höher als der mittlere.
+Die Ansicht zeichnet die tatsächliche vordere Bodenkante als beleuchtetes
+Relief hinter den Bewohnerinnen. Dadurch bleiben Eier auf beiden Ebenen
+sichtbar. Die Höhe kommt aus dem Aushub, die Schattierung und die Tiefe
+der Projektion sind Darstellungshilfen. Diese Projektion der untersten
+Kante eignet sich für die eine vordere Kammer des jetzigen Modells.
+Übereinanderliegende Vorderkammern bräuchten getrennte Profile.
+
 - **Wetter → Wirt → Läuse → Sammlerinnen → Brut.** Trockenheit begrenzt
   den Pflanzensaft, damit Wachstum und Zuckernachschub. Blattläuse konkurrieren
   mit der Pflanze um Ressourcen und liefern Honigtau. Jagd kann diese

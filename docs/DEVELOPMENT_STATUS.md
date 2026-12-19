@@ -2,6 +2,21 @@
 
 ## Versuch · Unity 6 und URP
 
+### Boden im Brutraum · sechzehnter Prüfdurchgang
+
+- Querschnitt und Bodenkontakt der Brut abgeglichen. In 759
+  Beobachtungen vor der Öffnung (jeder zehnte Tick, Saatwerte
+  17/42/73) lag die Brut auf festem Boden. 343 Beobachtungen
+  entfielen auf die im Schnitt bisher ausgeblendete Vorderseite.
+  Der Höhenunterschied betrug bis zu 5/6/6 Zellen. Die Kante folgt
+  nun dem Gelände. Die Darstellung lässt beide Tiefen sichtbar.
+- .NET und Linux `--verify-colony` bestanden. Linux `--verify-niches`
+  prüfte 436 abgestützte Kokons in zwölf Kolonien bis Tick 60000.
+  30 Ansichten unter `build/unity/reference/nursery/` geprüft,
+  insbesondere `brood`, `cocoon` und `queen-fed`. Keine Messung am iPhone.
+- Nächste Prüfung am Nebenblatt der Ackerbohne. Derzeit sammeln
+  Arbeiterinnen rechts auch an gut versorgten Pflanzen keinen Nektar.
+
 ### Zucker im Kropf der Königin · fünfzehnter Prüfdurchgang
 
 - Erneute Prüfung der zwölf Konzepte und 30 Spielansichten. Ein
