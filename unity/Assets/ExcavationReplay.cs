@@ -341,6 +341,8 @@ public sealed class ExcavationReplay : MonoBehaviour
         yield return SaveCapture(directory, "petiole");
         live.CaptureLeafWalk(true);
         yield return SaveCapture(directory, "underside");
+        live.CaptureStemTraffic();
+        yield return SaveCapture(directory, "stem-traffic");
         live.CaptureRootContact();
         yield return SaveCapture(directory, "root-contact");
         live.CapturePassing();

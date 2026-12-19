@@ -5,6 +5,10 @@ Individuelle Wahrnehmung, Gedächtnis und physiologischer Zustand begrenzen
 seine Entscheidungen. Die Kolonie entwickelt sich aus den Handlungen ihrer
 Individuen und deren Wechselwirkungen mit der Umgebung.
 
+## Begegnungen auf einem Stängel
+
+[Dussutour et al.](https://pubmed.ncbi.nlm.nih.gov/16043595/) untersuchten Gegenverkehr von *Lasius niger* auf Brücken. Das seitliche Ausweichen im kleinen Bereich vor dem Kopf auf einer gekrümmten Pflanzenoberfläche ist unsere Übertragung. Die stärkste lokale Behinderung lenkt die Bewegung tangential ab. Unmittelbar am Ziel nimmt die Ablenkung ab. Die Tiere haben keine festen Spuren oder bevorzugten Seiten.
+
 ## Erscheinungsbild von Aphis fabae (Unity)
 
 Das [Artenprofil des INRAE](https://eng-encyclopedie-pucerons.hub.inrae.fr/species/aphids/aphis/a.-fabae) beschreibt gedrungene, mattschwarze bis grünliche ungeflügelte Tiere und drei Paar Wachsflecken bei Nymphen. Die [Bestimmungshilfe](https://eng-encyclopedie-pucerons.hub.inrae.fr/species/aphids/aphis/a.-fabae/identification-file) zeigt die seitlichen Höcker. Das Netz nähert Form und Pigmentierung an. Die Darstellung fasst alle Nymphenstadien unter einer Zeichnung zusammen.

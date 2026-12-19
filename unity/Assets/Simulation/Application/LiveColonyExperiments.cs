@@ -53,6 +53,7 @@ namespace Superorganism.Application
             CheckOpeningInterruption(false);
             CheckOpeningInterruption(true);
             CheckHost();
+            CheckPassingOnStem();
             CheckRoots();
             CheckNestSoil();
             CheckPigmentation();
@@ -820,6 +821,33 @@ namespace Superorganism.Application
                 "Growing roots improve uptake without creating water");
         }
 
+        private static void CheckPassingOnStem()
+        {
+            var canopy = new BroadBean(0, .85, 0).Canopy;
+            var root = System.Numerics.Vector3.Zero;
+            var grip = -System.Numerics.Vector3.UnitZ;
+            var up = System.Numerics.Vector3.UnitY;
+            var lower = new ColonyAnt(4, grip * BroadBean.Radius + up, 1);
+            var upper = new ColonyAnt(5, grip * BroadBean.Radius + up * 2, 1);
+            var both = new[] { lower, upper };
+            foreach (var ant in both)
+            {
+                ant.Visit(0, SurfaceFood.Nectar, 0);
+                ant.Cling(grip);
+            }
+            bool climbed = false, returned = false;
+            for (int tick = 0; tick < 36 && !(climbed && returned); tick++)
+            {
+                climbed |= lower.PlantWalk.Climb(lower, root, canopy, 2, grip, both);
+                returned |= upper.PlantWalk.Climb(upper, root, canopy, 1, grip, both);
+                foreach (var worker in both)
+                    Require(Math.Abs((worker.Position - worker.Position.Y * up).Length() - BroadBean.Radius) < .001,
+                        "A detour must maintain contact with the stem");
+                Require((lower.Position - upper.Position).Length() > .076f, "Climbers separate before passing");
+            }
+            Require(climbed && returned, "Both ants resume their routes after a head-on encounter");
+        }
+
         private static void CheckHost()
         {
             for (int p = 0; p < 3; p++)
@@ -1144,7 +1172,8 @@ namespace Superorganism.Application
                     Require(colony.IsAir(x + dx, row, FoundingNest.Slice), "Dropped cocoon fits across gallery");
                     touching |= !colony.IsAir(x + dx, row + 1, FoundingNest.Slice);
                 }
-                Require(touching && young.Length <= FoundingNest.SliceDepth, "Transverse cocoon rests on soil");
+                Require(touching, $"Transverse cocoon rests on soil at {x},{y} tick {colony.Tick}");
+                Require(young.Length <= FoundingNest.SliceDepth, "Transverse cocoon fits within gallery depth");
                 return;
             }
             int half = (int)Math.Ceiling(young.Length / (2 * step));

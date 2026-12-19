@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 
 namespace Superorganism.Domain
@@ -34,7 +35,35 @@ namespace Superorganism.Domain
             reach = .58f + .34f * (float)choices.NextDouble();
         }
 
-        public bool Climb(ColonyAnt ant, Vector3 root, BeanCanopy plant, float height, Vector3 face)
+        // Deflect around the stem using only neighbours within antennal reach.
+        // Blend back into the approach before the last steps to a feeding site.
+        private static float Pass(ColonyAnt ant, IReadOnlyList<ColonyAnt> neighbours,
+            float slope, float remaining, float radius)
+        {
+            var grip = ant.SupportNormal.Value;
+            var tangent = new Vector3(-grip.Z, 0, grip.X);
+            float direction = Math.Sign(remaining);
+            float correction = 0;
+            for (int i = 0; i < neighbours.Count; i++)
+            {
+                var other = neighbours[i];
+                if (other == ant || other.FoodPatch != ant.FoodPatch || other.SupportNormal is not { } face ||
+                    other.PlantWalk.OnPetiole || Vector3.Dot(grip, face) < .55f) continue;
+                float size = (ant.Size + other.Size) * .5f;
+                float ahead = (other.Position.Y - ant.Position.Y) * direction;
+                if (ahead < -.015f || ahead > .32f * size) continue;
+                float side = Vector3.Dot(face, tangent) * (radius + .07f * size);
+                float weight = (1 - Math.Abs(side) / (.153f * size))
+                    * Math.Clamp((.32f * size - ahead) / (.16f * size), 0, 1);
+                if (weight <= Math.Abs(correction)) continue;
+                // Same track: break ties in opposite directions, even for co-travellers.
+                correction = weight * (Math.Abs(side) < .001f ? ant.Id < other.Id ? -1 : 1 : -Math.Sign(side));
+            }
+            return slope + correction * Math.Clamp((Math.Abs(remaining) - .09f) / .16f, 0, 1) * 1.24f / radius;
+        }
+
+        public bool Climb(ColonyAnt ant, Vector3 root, BeanCanopy plant, float height, Vector3 face,
+            IReadOnlyList<ColonyAnt> neighbours)
         {
             float y = ant.Position.Y;
             float remaining = height - y;
@@ -47,6 +76,8 @@ namespace Superorganism.Domain
             if (range > .30f && !Scouting)
                 slope += sweep * MathF.Sin(MathF.PI * Math.Min(y / 2.3f, 1));
             float radius = plant.Radius(y);
+            if (range > .09f && y < BroadBean.Node)
+                slope = Pass(ant, neighbours, slope, remaining, radius);
             float step = Stride / MathF.Sqrt(1 + radius * radius * slope * slope);
             float delta = range <= Stride ? Math.Clamp(turn, -Stride / radius, Stride / radius) : slope * step;
             if (range <= Stride && Math.Abs(turn) * radius <= Stride)
@@ -61,7 +92,8 @@ namespace Superorganism.Domain
             return arrived && Math.Abs(next - height) < .00001f && Math.Abs(turn - delta) < .0001f;
         }
 
-        public void Scout(ColonyAnt ant, Vector3 root, BeanCanopy plant, Random choices)
+        public void Scout(ColonyAnt ant, Vector3 root, BeanCanopy plant, Random choices,
+            IReadOnlyList<ColonyAnt> neighbours)
         {
             ant.Act(AntAction.Explore);
             var stalk = plant.At(node);
@@ -70,7 +102,7 @@ namespace Superorganism.Domain
             radial = Vector3.Normalize(radial);
             if (returning)
             {
-                if (Climb(ant, root, plant, FoundingNest.Ground, BroadBean.Flank(ant.FoodSite)))
+                if (Climb(ant, root, plant, FoundingNest.Ground, BroadBean.Flank(ant.FoodSite), neighbours))
                 {
                     node = -1;
                     ant.Dismount();
@@ -83,7 +115,7 @@ namespace Superorganism.Domain
             float junction = stalk.Junction(plant, radial, top);
             if (!lateral)
             {
-                if (!Climb(ant, root, plant, stalk.Contact(junction, top).Y, radial)) return;
+                if (!Climb(ant, root, plant, stalk.Contact(junction, top).Y, radial, neighbours)) return;
                 // Decide at each junction, with no knowledge of the yield above it.
                 if (node + 1 < plant.Count && plant.At(node + 1).Scale > .34f && choices.NextDouble() < .72)
                 {

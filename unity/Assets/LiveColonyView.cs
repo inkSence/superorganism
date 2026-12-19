@@ -1055,6 +1055,31 @@ internal sealed class LiveColonyView : IDisposable
         throw new InvalidOperationException("No gallery traffic near a resting worker");
     }
 
+    public void CaptureStemTraffic()
+    {
+        while (colony.Tick < 36000)
+        {
+            colony.Step();
+            for (int i = 0; i < colony.WorkerCount; i++)
+            {
+                var a = colony.Worker(i);
+                if (!a.Moving || a.Heading.Y < .75f || a.Position.Y < .6f || a.Position.Y > 2.2f ||
+                    a.SupportNormal is not { Z: < -.65f }) continue;
+                for (int j = 0; j < colony.WorkerCount; j++)
+                {
+                    var b = colony.Worker(j);
+                    if (!b.Moving || b.Heading.Y > -.75f || a.FoodPatch != b.FoodPatch ||
+                        b.SupportNormal is not { Z: < -.65f } || Mathf.Abs(a.Position.Y - b.Position.Y) > .05f ||
+                        Mathf.Abs(a.Position.X - b.Position.X) < .102f) continue;
+                    Focus((a.Position + b.Position) * .5f, .43f);
+                    Present();
+                    return;
+                }
+            }
+        }
+        throw new InvalidOperationException("No visible passing encounter on a stem");
+    }
+
     public void CapturePassing()
     {
         while (colony.Tick < 36000)

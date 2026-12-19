@@ -2,6 +2,10 @@
 
 ## Versuch · Unity 6 und URP
 
+### Begegnungen am Stängel · Durchgang 48
+
+Kletternde Arbeiterinnen weichen einander am Umfang der Bohne aus. Sehr enge Paarbeobachtungen gingen über zwölf .NET-Läufe von 35 457 auf 2 595 zurück. Ein quer gefallener Kokon sinkt nach, wenn eine laufende Grabung ihm die Auflage nimmt. Linux `--verify-colony` mit 21 Rückholungen nach 24 Unterbrechungen und 49 Aufnahmen erfolgreich. `--verify-niches` bestätigte 193 gestützte Kokons in zwölf Kolonien bis Tick 60 000.
+
 ### Körper der Schwarzen Bohnenlaus · Durchgang 47
 
 Neue gemeinsame 3D-Netze für erwachsene Tiere und Nymphen mit feinen Segmenten, seitlichen Höckern und mattem Rücken. Linux `--verify-colony` im Einzellauf bestanden. 48 Linux-Aufnahmen, darunter der direkte Vergleich bei der Honigtauabgabe.

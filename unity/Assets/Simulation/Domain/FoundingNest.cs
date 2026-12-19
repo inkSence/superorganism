@@ -112,6 +112,18 @@ namespace Superorganism.Domain
             // Sweep its circular cross-section down until the first contact.
             crosswise = !FitsAt(here, length, out var shelf);
             if (!crosswise) return shelf.Centre;
+            return SettleAcross(here, length);
+        }
+
+        public Vector3 SettleDropped(Vector3 bottom, float length)
+        {
+            var floor = GalleryCell(bottom);
+            int radius = (int)Math.Ceiling(.205f * length / Spacing);
+            return SettleAcross(new Cell(floor.X, floor.Layer - radius), length);
+        }
+
+        private Vector3 SettleAcross(Cell here, float length)
+        {
             int radius = (int)Math.Ceiling(.205f * length / Spacing);
             int layer = here.Layer;
             while (true)
@@ -316,6 +328,9 @@ namespace Superorganism.Domain
                 capacity <= 0 || section.Clear) throw new InvalidOperationException("No reserved soil face");
             if (Soil.RootBinding(section.Next.Centre) > .25) RootGrips++;
             int amount = Scrape(section, section.Grip(capacity, size));
+            // A dropped cocoon may rest on the edge of a cut already in progress.
+            foreach (var young in brood)
+                if (young.Crosswise) young.Settle(this);
             inTransit += amount;
             return amount;
         }

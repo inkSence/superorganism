@@ -532,14 +532,14 @@ namespace Superorganism.Domain
             var root = SurfaceHabitat.Position(index);
             if (worker.PlantWalk.Scouting)
             {
-                worker.PlantWalk.Scout(worker, root, patch.Plant.Canopy, plantChoices);
+                worker.PlantWalk.Scout(worker, root, patch.Plant.Canopy, plantChoices, workers);
                 return;
             }
             if (worker.Descending)
             {
                 worker.Act(AntAction.Return);
                 if (worker.PlantWalk.Climb(worker, root, patch.Plant.Canopy, FoundingNest.Ground,
-                    Vector3.Normalize(new Vector3(Nest.Mouth.X - root.X, 0, Nest.Mouth.Z - root.Z))))
+                    Vector3.Normalize(new Vector3(Nest.Mouth.X - root.X, 0, Nest.Mouth.Z - root.Z)), workers))
                 {
                     worker.Dismount();
                     if (worker.Sugary)
@@ -634,7 +634,7 @@ namespace Superorganism.Domain
             Vector3 offset = foot - root;
             offset.Y = 0;
             bool there = worker.PlantWalk.Climb(worker, root, Habitat.Patch(worker.FoodPatch).Plant.Canopy,
-                height, Vector3.Normalize(offset));
+                height, Vector3.Normalize(offset), workers);
             if (there) return worker.Attend(aphidId);
             worker.Act(AntAction.Explore);
             return false;

@@ -6,6 +6,10 @@ und Ernährung ist die laufende Kolonie maßgeblich. Godot bleibt von
 diesen Änderungen unberührt. Die [biologischen Quellen](BIOLOGY.md)
 und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
+## Begegnungen am Stängel · Durchgang 48
+
+Ein Paarversuch prüft Begegnung, Haftung und Ankunft am Ziel. In zwölf .NET-Kolonien (17, 42, 73 und 40–49 ohne doppelten Startwert, je 36 000 Ticks) betrug die Zahl der Beobachtungen zweier Körperzentren unter 0,53 mm Abstand 35 457 von 1 408 041 vor und 2 595 von 1 325 043 nach der Änderung. Nenner sind Paar-Ticks am selben Stängel mit Abstand unter 4 mm. Die Summe des je Lauf gerundeten Zuckereintrags lag bei 344,9 bzw. 344,5. Das sind Näherungen für Überlagerungen, keine Kollisionszählung. Bei enger Futterstelle ist weiterhin Kontakt möglich. `stem-traffic.png` zeigt die Passage. Beim Linux-Test fiel zusätzlich ein quer liegender Kokon ohne Bodenberührung auf. Nach jedem Biss prüft ein solcher Kokon erneut den ersten tragenden Kontakt.
+
 ## Körper der Schwarzen Bohnenlaus · Durchgang 47
 
 Die bisherigen drei Kugeln wirkten im Gegenlicht wie eine schwarze Silhouette. Der Hinterleib verjüngt sich jetzt zum Bruststück hin, die Segmentgrenzen modulieren seine Breite um bis zu 2,1 %. Seitliche Höcker, Siphonen und die kurze Cauda sind getrennte Formen. Die Wachszeichnung der Nymphen liegt in der Oberfläche. Beide Netze werden beim Start einmal erzeugt und von allen Läusen geteilt.

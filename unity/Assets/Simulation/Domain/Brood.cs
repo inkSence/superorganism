@@ -49,6 +49,11 @@ namespace Superorganism.Domain
             Displaced = true;
         }
 
+        public void Settle(FoundingNest nest)
+        {
+            if (Crosswise && Displaced) position = nest.SettleDropped(position, Length);
+        }
+
         public void SetDown(ColonyAnt ant, Vector3 floor, FoundingNest.Cell[] corridor)
         {
             if (carrier != ant) throw new InvalidOperationException("Wrong brood carrier");
