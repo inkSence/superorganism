@@ -2,6 +2,10 @@
 
 ## Versuch · Unity 6 und URP
 
+### Erkennbare Insektenreste · Durchgang 61
+
+Der Linux-Player zeigt den Proteinabriss an einer Fliege mit zusammenhängendem Hinterleib. Die Ansicht von Kopf, Brust und Beinen bleibt beim Entleeren stabil. Kontrollpaar `fly` und `fly-remains` im Lauf `proof61`.
+
 ### Pflegerinnen am Gelege · Durchgang 60
 
 Junge Pflegerinnen können nach einer Mahlzeit bei der Larve bleiben. Die Brutansicht unterscheidet Anwesenheit von Fütterung. Der Test für ruhende Tiere deckte einen veralteten Zustand beim Aufbruch auf. Die Bewegung in den Gang beendet nun die Ruhe bereits beim Start.

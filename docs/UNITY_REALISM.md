@@ -6,6 +6,10 @@ und Ernährung ist die laufende Kolonie maßgeblich. Godot bleibt von
 diesen Änderungen unberührt. Die [biologischen Quellen](BIOLOGY.md)
 und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
+## Erkennbare Insektenreste · Durchgang 61
+
+Der Hinterleib sah wie eine Kette gleich großer Perlen aus. Ein durchgehender Mantel mit eingezogenen Segmenträndern fällt mit dem Anteil essbaren Gewebes zusammen. Die sieben vorhandenen, gemeinsam genutzten Meshstufen genügen. Thoraxzeichnung, Augen, Borsten und geknickte Füße gehören zur festen Hülle. Der Fresspunkt und die Bilanz bleiben in der Domäne.
+
 ## Pflegerinnen am Gelege · Durchgang 60
 
 In den letzten 10.000 von 60.000 Schritten waren Königinnen zuvor nur bei 24 ihrer 605 Fütterungen ohne aktive Arbeiterin in der Nähe. Bei 88 reichte der Vorrat für die Königin, lag aber unter der Zugangsschwelle der Arbeiterinnen. Beide können nun ab 0,035 Einheiten füttern. Solange Futter und Energie reichen, bleibt eine junge Arbeiterin nach dem Füttern kurz für eine weitere Gabe verfügbar. In zwölf Läufen stieg der Anteil der Arbeiterinnen im letzten Abschnitt von 430/1.035 auf 590/1.199. Am Ende lebten 908 statt 821 Arbeiterinnen. Zugleich stiegen die gesamten Brutverluste von 279 auf 301. Aufnahme `nurse-stays` zeigt eine Pflegepause.

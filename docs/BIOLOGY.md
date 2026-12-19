@@ -5,6 +5,10 @@ Individuelle Wahrnehmung, Gedächtnis und physiologischer Zustand begrenzen
 seine Entscheidungen. Die Kolonie entwickelt sich aus den Handlungen ihrer
 Individuen und deren Wechselwirkungen mit der Umgebung.
 
+### Erkennbare Insektenreste
+
+Merkmale der [Stubenfliege bei LSU AgCenter](https://www.lsuagcenter.com/articles/page1669656019180) und das [Bild von Virginia Tech](https://vtechworks.lib.vt.edu/server/api/core/bitstreams/c1947862-f280-49ae-8ae0-862dce6eedc6/content#page=1) dienen als Vorlage für rotbraune Augen, Borsten, vier dunkle Rückenstreifen und die Zeichnung des Hinterleibs. Die Verformung bei Gewebeverlust ist eine visuelle Annäherung. Der feste Brustpanzer bleibt erhalten.
+
 ### Pflegerinnen am Gelege
 
 [Toffin et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC2982035/) beschreiben die altersbezogene Arbeitsteilung von *Lasius niger*. Der Verbleib an einer Larve ist eine lokale Näherung. Die Wartebereitschaft nach einer Gabe nimmt mit dem Alter ab, andere Aufgaben und Mangel können sie abbrechen. Auch ältere Tiere können füttern. Die Höchstdauer von 76 Schritten ist am Verdauungsintervall des Spiels orientiert.

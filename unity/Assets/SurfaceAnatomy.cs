@@ -71,42 +71,76 @@ internal sealed class SurfaceAnatomy
         }
     }
 
+    // Tergites share a continuous shell. Drying and feeding flatten the
+    // soft abdomen against the ground without moving the feeding end.
+    private void FlyAbdomen(float fullness, Color silver, Color band)
+    {
+        const int sides = 26;
+        for (int j = 0; j <= 50; j++)
+        {
+            int offset = vertices.Count;
+            float t = j/50f;
+            float seam = j % 10 == 0 ? 1f : j % 10 == 9 ? .42f : 0;
+            float profile = Mathf.Sqrt(4*t*(1-t))*(1.16f-.48f*t)*(1f-.085f*seam);
+            float rise = .142f*profile*Mathf.Lerp(.16f,1,fullness);
+            float width = .156f*profile*Mathf.Lerp(.67f,1,fullness);
+            float centre = Mathf.Lerp(.137f,.022f,t) + .062f*profile;
+            centre = Mathf.Lerp(.026f + .032f*(1-t),centre,fullness);
+            for (int i = 0; i < sides; i++)
+            {
+                float angle = 2*Mathf.PI*i/sides;
+                float y = Mathf.Sin(angle), z = Mathf.Cos(angle);
+                float dorsal = Mathf.Clamp01((-y-.91f)*17);
+                Color plate = Color.Lerp(new(.55f,.42f,.236f), silver,t*t);
+                float tint = (.28f+.72f*fullness)*(1-.7f*seam)*(1-.84f*dorsal);
+                Vertex(new(-.012f+.53f*t,centre+rise*y,width*z),Color.Lerp(band,plate,tint));
+                if (j>0) Quad(offset+i,offset+(i+1)%sides,sides);
+            }
+        }
+    }
+
     // Supine housefly, long axis from the head towards the feeding point.
     internal Mesh Fly(float tissue)
     {
         Color silver = new(.40f,.39f,.35f), band = new(.094f,.083f,.074f);
         Color vein = new(.22f,.207f,.17f), wing = new(.58f,.584f,.534f,.14f);
-        Oval(new(-.36f,.162f,0), new(.14f,.145f,.172f), silver);
-        Oval(new(-.11f,.175f,0), new(.18f,.175f,.169f), silver);
-        for (int stripe = -3; stripe <= 3; stripe += 2)
+        Oval(new(-.361f,.158f,0), new(.139f,.136f,.157f), silver, 20);
+        int thorax = vertices.Count;
+        Oval(new(-.116f,.156f,0), new(.212f,.153f,.169f), silver, 36);
+        for (int i = thorax; i < vertices.Count; i++)
         {
-            float z = stripe * .043f;
-            Vector3 Dorsum(float x) => new(-.11f + x, .175f * (1 - Mathf.Sqrt(
-                1 - x*x/(.18f*.18f) - z*z/(.169f*.169f))), z);
-            for (int n = -3; n < 3; n++)
-                Rod(Dorsum(n*.036f), Dorsum((n+1)*.036f), .012f,.012f,band);
+            Vector3 p = vertices[i];
+            float flank = Mathf.Abs(p.z);
+            float stripe = Mathf.Min(Mathf.Abs(flank-.04f), Mathf.Abs(flank-.116f));
+            float back = Mathf.Clamp01((.165f-p.y)*11f);
+            float pleura = Mathf.Clamp01((p.y-.117f)*6f);
+            float suture = Mathf.Clamp01(1f-Mathf.Abs(p.x+.073f+.25f*flank)*55f);
+            colors[i] = Color.Lerp(silver, band, .24f + .38f*pleura +
+                back*.53f*Mathf.Clamp01((.029f-stripe)*51f)+.23f*suture);
         }
-        // The soft abdomen collapses between the harder segment plates.
-        float fullness = Mathf.Sqrt(tissue);
-        for (int i = 0; i < 5; i++)
-        {
-            float radius = .14f - .005f * i * i;
-            float rise = radius * Mathf.Lerp(.25f, 1, fullness);
-            float width = radius * Mathf.Lerp(.65f, 1, fullness);
-            Vector3 point = new(.10f + i*.082f, rise + .005f + .001f*i*i, 0);
-            Color side = Color.Lerp(new(.51f,.418f,.271f), silver, i*.25f);
-            Oval(point, new(.092f,rise,width*.94f), Color.Lerp(band, side, .18f + .82f*fullness));
-            Oval(point + Vector3.right*.034f, new(.019f,rise*1.02f,width*.97f), Color.Lerp(band, silver, .33f));
-        }
+        FlyAbdomen(Mathf.Sqrt(tissue), silver, band);
         for (int s = -1; s <= 1; s += 2)
         {
             int eye = vertices.Count;
-            Oval(new(-.38f,.154f,s*.122f), new(.112f,.121f,.069f), band, 20);
+            Oval(new(-.38f,.143f,s*.112f), new(.113f,.112f,.06f), band, 26);
             for (int i = eye; i < vertices.Count; i++)
             {
                 var p = vertices[i];
-                float light = Mathf.Clamp01((p.y - .48f * p.x - .22f)*3.9f);
-                colors[i] = Color.Lerp(new(.174f,.028f,.022f), new(.52f,.107f,.065f), light);
+                float height = (p.y-.143f)/.112f;
+                p.x += .019f*height + .008f*height*height;
+                p.z -= s*.023f*height*height;
+                vertices[i] = p;
+                float light = Mathf.Clamp01(.43f + .32f*height - (p.x+.38f)*1.6f);
+                colors[i] = Color.Lerp(new(.116f,.035f,.023f), new(.52f,.176f,.105f), light);
+            }
+            // Marginal bristles along the cheek and the side of the thorax.
+            for (int k = 0; k < 9; k++)
+            {
+                float t = (k-4)*.25f;
+                Vector3 cheek = new(-.354f+.092f*t,.246f-.037f*t*t,s*.067f);
+                Rod(cheek,cheek+new Vector3(.009f,.035f,s*.023f),.0025f,.0003f,band);
+                Vector3 side = new(-.116f+.164f*t,.13f,s*(.16f-.066f*t*t));
+                Rod(side,side+new Vector3(.047f,.012f,s*.029f),.003f,.0003f,band);
             }
             // Short flagellum with a tapered arista and paired pads on the proboscis.
             Vector3 feeler = new(-.518f,.124f,s*.044f);
@@ -132,12 +166,14 @@ internal sealed class SurfaceAnatomy
             Rod(bend, tip, .003f,.002f,vein);
             for (int k = 0; k < 3; k++)
             {
-                Vector3 hip = new(-.2f+.098f*k,.26f,s*.084f);
-                Vector3 knee = hip + new Vector3((k-1)*.146f,.158f-.026f*k,s*(.064f+.042f*k));
-                var foot = knee + new Vector3((1-k)*.084f+.03f*s,.049f+.019f*s,-s*(.10f+.056f*k));
+                Vector3 hip = new(-.2f+.098f*k,.231f,s*.084f);
+                Vector3 knee = hip + new Vector3((k-1)*.146f,.159f-.031f*k+.026f*s,s*(.064f+.042f*k));
+                var foot = knee + new Vector3((1-k)*.084f+.03f*s,.039f+.029f*s-.019f*k,-s*(.10f+.056f*k));
                 Rod(hip,knee,.017f,.012f,band);
                 Rod(knee,foot,.012f,.008f,band);
-                Rod(foot,foot + new Vector3(-.045f+.032f*k,-.067f,-s*.046f),.008f,.003f,band);
+                var ankle = foot + new Vector3(-.045f+.032f*k,-.067f,-s*.046f);
+                Rod(foot,ankle,.008f,.005f,band);
+                Rod(ankle,ankle+new Vector3(.02f,-.044f,.019f*s),.005f,.002f,band);
                 for (int n = 1; n <= 3; n++)
                 {
                     var joint = Vector3.Lerp(knee, foot, .21f*n);
