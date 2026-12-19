@@ -44,7 +44,8 @@ internal sealed class SurfaceEcologyView : IDisposable
         tissue.SetFloat("_SectionFront", surface.z - LiveColonySession.SliceDepth * .5f);
         specimen = new GameObject("Live botanical specimen").transform;
         specimen.SetParent(root, false);
-        specimen.localPosition = new Vector3(SpecimenX, 0, 10);
+        // Keep even the tilted, fully grown taproot behind the section clip plane.
+        specimen.localPosition = new Vector3(SpecimenX, 0, 19);
         specimenShoot = SpecimenPart("Shoot", anatomy);
         specimenRoots = SpecimenPart("Roots", tissue);
         specimenHairs = SpecimenPart("Root hairs", tissue);
@@ -74,10 +75,10 @@ internal sealed class SurfaceEcologyView : IDisposable
         if (specimenHairs.sharedMesh != detail) specimenHairs.sharedMesh = detail;
     }
 
-    public void RotatePlant(int index, float degrees)
+    public void RotatePlant(int index, Quaternion orientation)
     {
         specimenIndex = index;
-        specimen.localRotation = Quaternion.Euler(0, degrees, 0);
+        specimen.localRotation = orientation;
         specimenShoot.sharedMesh = plants[index].Shoot;
         specimenRoots.sharedMesh = roots.At(index);
     }
@@ -120,7 +121,7 @@ internal sealed class SurfaceEcologyView : IDisposable
             moisture[i] = (float)patch.Moisture;
         }
         if (specimenShoot.sharedMesh != plants[specimenIndex].Shoot)
-            RotatePlant(specimenIndex, specimen.localEulerAngles.y);
+            RotatePlant(specimenIndex, specimen.localRotation);
         centres.w = plants.Length;
         soil.SetVector("_WetCentres", centres);
         soil.SetVector("_Moisture", moisture);

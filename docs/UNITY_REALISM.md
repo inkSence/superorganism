@@ -6,6 +6,12 @@ und Ernährung ist die laufende Kolonie maßgeblich. Godot bleibt von
 diesen Änderungen unberührt. Die [biologischen Quellen](BIOLOGY.md)
 und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
+## Zwei Blickachsen für die lebende Bohne · Durchgang 45
+
+Die gesonderte Pflanzenansicht verwendet die lebenden Meshes, eine gemeinsame Drehung und eine Neigung von ±72°. Die Kameraführung berücksichtigt den gedrehten Zielpunkt und lässt manuellen Zoom oder Verschiebung bestehen. **Seitenansicht** setzt die Neigung zurück. Der größere Abstand zur Schnittebene schützt die geneigte Pfahlwurzel vor dem Abschneiden. Heller neutraler Hintergrund für die ganze Bohne und dunkles Grau für helle Wurzelhaare orientieren sich an [Empfehlungen für botanische Vergleichsbilder](https://academic.oup.com/aobpla/article/doi/10.1093/aobpla/plr004/147636).
+
+Die Aufnahmesequenz dreht bei Pause die ganze Pflanze auf 128°/−56° und die Spitze auf 204°/40°. Sichtprüfung beider Ansichten und der Rückkehr zur Königin. Im Königinnenprofil und beim Gangverkehr kein Pixel mit mehr als zwei Stufen mittlerer absoluter RGB-Abweichung zu Durchgang 44.
+
 ## Erdkontur an der Grabfront · Durchgang 44
 
 Die bisherigen Mittelpunkte der Marching-Squares-Kanten erzeugten auch an sanften Hängen scharfe Treppen. Aus den Nachbarproben jeder Schicht bestimmt der Adapter je Eckpunkt eine Stützung mit Gewichten 4/2/1 für Mitte, Achsen und Diagonalen. Die Belegung gibt das Vorzeichen vor. Mindestbetrag drei sichert auch isolierte Körner und einzelne freie Zellen. Die lineare Interpolation folgt dem [Prinzip der Isokonturen](https://scikit-image.org/docs/stable/auto_examples/edges/plot_contours.html). Wand und Vorderfläche nutzen denselben Schnittpunkt. Beide Fälle mit diagonalen Öffnungen bleiben getrennt.

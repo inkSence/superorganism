@@ -46,14 +46,16 @@ internal sealed class LiveColonyView : IDisposable
     private bool watchingBean;
     private bool tipView;
     private int beanIndex = 1;
-    private float rotation;
-    public float PanelHeight => watchingRoots || watchingBean || watchingBrood || watchingAphids || watchingQueen ? 266 : 240;
+    private float rotation, tilt;
+    private readonly Color sky;
+    public float PanelHeight => watchingBean ? 292 : watchingRoots || watchingBrood || watchingAphids || watchingQueen ? 266 : 240;
     public const float PanelWidth = 504;
 
     public LiveColonyView(Transform parent, Camera camera, Vector3 origin,
         Material shell, Material joints, Material load, Material soilMaterial, Material sectionMaterial)
     {
         this.camera = camera;
+        sky = camera.backgroundColor;
         this.joints = joints;
         soilLoad = load;
         root = new GameObject("Live colony").transform;
@@ -203,24 +205,40 @@ internal sealed class LiveColonyView : IDisposable
         trackedZoom = camera.orthographicSize;
     }
 
-    public void FocusBean(int index, float degrees, bool tip = false)
+    public void FocusBean(int index, float degrees, bool tip = false, float elevation = 0)
     {
         beanIndex = index;
         rotation = degrees;
+        tilt = elevation;
+        var orientation = Quaternion.Euler(tilt, degrees, 0);
         tipView = tip;
         var plant = colony.Surface.Observe(index);
         if (tip)
         {
             var sample = colony.Surface.RootSample(index, 0, colony.Surface.RootBranch(index, 0).extent);
-            var local = Quaternion.Euler(0, degrees, 0) * Convert(sample.point);
-            Focus(new System.Numerics.Vector3(SurfaceEcologyView.SpecimenX + local.x, local.y + .31f, 0), .58f);
+            var local = orientation * (Convert(sample.point) + Vector3.up * .39f);
+            Focus(new System.Numerics.Vector3(SurfaceEcologyView.SpecimenX + local.x, local.y - .08f, 0), .58f);
         }
         else Focus(new System.Numerics.Vector3(SurfaceEcologyView.SpecimenX,
-            (plant.Height - plant.RootDepth) * .5f, 0), (plant.Height + plant.RootDepth) * .55f + .5f);
+            (plant.Height - plant.RootDepth) * .5f * Mathf.Cos(tilt * Mathf.Deg2Rad), 0),
+            (plant.Height + plant.RootDepth) * .55f + .5f);
         watchingBean = true;
+        camera.backgroundColor = tip ? new Color(.22f, .26f, .27f) : new Color(.88f, .88f, .85f);
         trackedFrame = camera.transform.position;
         trackedZoom = camera.orthographicSize;
-        ecology.RotatePlant(index, degrees);
+        ecology.RotatePlant(index, orientation);
+    }
+
+    public void TurnBean(float degrees, float elevation)
+    {
+        if (camera.transform.position == trackedFrame && camera.orthographicSize == trackedZoom)
+            FocusBean(beanIndex, degrees, tipView, elevation);
+        else
+        {
+            rotation = degrees;
+            tilt = elevation;
+            ecology.RotatePlant(beanIndex, Quaternion.Euler(tilt, rotation, 0));
+        }
     }
 
     public void FocusAphids()
@@ -385,6 +403,7 @@ internal sealed class LiveColonyView : IDisposable
     private void Focus(System.Numerics.Vector3 point, float zoom, bool allRootDepths = false)
     {
         ecology.ShowAllRootDepths(allRootDepths);
+        camera.backgroundColor = sky;
         observingDescent = false;
         observedLeaf = 0;
         observedDonor = observedRecipient = observedForager = 0;
@@ -403,7 +422,7 @@ internal sealed class LiveColonyView : IDisposable
         if (camera.transform.position == trackedFrame && camera.orthographicSize == trackedZoom)
         {
             if (watchingRoots) FocusRoots();
-            if (watchingBean) FocusBean(beanIndex, rotation, tipView);
+            if (watchingBean) FocusBean(beanIndex, rotation, tipView, tilt);
             if (watchingQueen) FocusQueen();
             if (watchingBrood) FocusBrood();
             if (watchingGalleries && (revision != colony.SoilRevision || (!colony.Opened && !colony.Sealed))) FocusGalleries();
@@ -879,12 +898,15 @@ internal sealed class LiveColonyView : IDisposable
             else
             {
                 if (Button(16, 233, 108, $"Bohne {beanIndex + 1} von 3"))
-                    FocusBean((beanIndex + 1) % colony.Surface.PatchCount, rotation, tipView);
+                    FocusBean((beanIndex + 1) % colony.Surface.PatchCount, rotation, tipView, tilt);
                 if (Button(352, Screen.height - 48, 132, tipView ? "Ganze Pflanze" : "Wurzelspitze"))
-                    FocusBean(beanIndex, rotation, !tipView);
-                rotation = GUI.HorizontalSlider(new Rect(137, 241, 238, 20), rotation, 0, 360);
-                ecology.RotatePlant(beanIndex, rotation);
+                    FocusBean(beanIndex, rotation, !tipView, tilt);
+                float degrees = GUI.HorizontalSlider(new Rect(137, 241, 238, 20), rotation, 0, 360);
+                float elevation = GUI.HorizontalSlider(new Rect(137, 267, 238, 20), tilt, -72, 72);
+                if (Button(16, 259, 108, "Seitenansicht")) elevation = 0;
+                if (rotation != degrees || tilt != elevation) TurnBean(degrees, elevation);
                 GUI.Label(new Rect(384, 233, 100, 23), $"Drehen {rotation:F0}°");
+                GUI.Label(new Rect(384, 259, 100, 23), $"Neigen {tilt:F0}°");
             }
             int index = watchingBean ? beanIndex : 1;
             var plant = colony.Surface.Observe(index);
@@ -944,6 +966,7 @@ internal sealed class LiveColonyView : IDisposable
 
     public void Dispose()
     {
+        camera.backgroundColor = sky;
         ecology.Dispose();
         soil.Release();
         UnityEngine.Object.Destroy(root.gameObject);

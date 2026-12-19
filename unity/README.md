@@ -96,8 +96,9 @@ zoomst oder verschiebst. Ein erneuter Klick auf **Wurzeln** stellt die
 Übersicht wieder her. Vergleiche bei gleichem Saatwert **Wechselwetter**
 und **Trockenheit** nach 14 Wachstumszyklen (Tick 3360).
 Über **Wurzeln → Pflanze 3D** kannst du jede Ackerbohne einzeln drehen.
-**Bohne … von 3** wechselt das Exemplar. Der Regler dreht Spross und
-Wurzel gemeinsam. Zoom und Verschieben funktionieren wie im Nest.
+**Bohne … von 3** wechselt das Exemplar. **Drehen** und **Neigen** bewegen
+Spross und Wurzel gemeinsam, auch bei Pause. **Seitenansicht** setzt die
+Neigung zurück. Zoom und Verschieben funktionieren wie im Nest.
 **Wurzelspitze** folgt der wachsenden Pfahlwurzel, bis du selbst die Kamera
 bewegst. In der Nahansicht siehst du die feinen Wurzelhaare hinter der
 Spitze der Pfahlwurzel. Der Maßstab oben rechts folgt dem Zoom der

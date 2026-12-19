@@ -2,6 +2,10 @@
 
 ## Versuch · Unity 6 und URP
 
+### Zwei Blickachsen für die lebende Bohne · Durchgang 45
+
+Unter **Wurzeln → Pflanze 3D** lassen sich Spross und Wurzel gemeinsam drehen und neigen. Der pausierte Blick auf die Spitze folgt beiden Reglern. Linux-Build, `--verify-colony` und 48 Aufnahmen erfolgreich.
+
 ### Erdkontur an der Grabfront · Durchgang 44
 
 Das Schnittmodell interpoliert die Grenzen der tatsächlich geöffneten Zellen. Rechnerischer Test aller 65 536 lokalen Masken, Linux-Build, `--verify-colony` und 46 Aufnahmen erfolgreich.
