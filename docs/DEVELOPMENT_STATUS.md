@@ -1,6 +1,10 @@
 # Entwicklungsstand
 
 ## Versuch · Unity 6 und URP
+### Frei beweglicher Querschnitt
+
+[Zielbild, Arbeitsplan und Abnahmen](UNITY_SECTION.md) sind festgehalten. Ausgangspunkt 88fc63a. Nächster Schritt ist das engine-neutrale Sichtmodell.
+
 
 ### Platz am Schachtausgang · Durchgang 63
 
