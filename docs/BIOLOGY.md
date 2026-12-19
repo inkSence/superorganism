@@ -139,8 +139,12 @@ In Unity folgen auf vier Ticks Kontakt im Schacht bis zu vier Schlucke.
 Zusammen betragen sie höchstens 46 % der ursprünglichen Zuckerladung.
 Jeder Schluck wechselt zwischen den beiden Sozialmägen. Ein voller
 Kropf fasst 0,34 Einheiten mal individueller Größenskala. Die Empfängerin
-deckt bei Kontaktende oder Abbruch den eigenen Bedarf bis zum Energiewert
-0,73. Pro verbrauchter Zuckereinheit gewinnt sie 0,8 Energieeinheiten.
+deckt nach Kontaktende oder Abbruch den eigenen Bedarf bis zum Energiewert
+0,73. Dazu verwertet sie pro Stoffwechselschritt höchstens 0,0035 Einheiten
+mit 80 % Wirkungsgrad, wie eine Sammlerin beim Abstieg. Lehnt die Königin
+die Abgabe ab, zieht sich die Arbeiterin mit der Restladung zurück und
+kann ihren eigenen Vorrat bis 0,82 Energie ergänzen. Ein leerer Kropf
+beendet diese Eigenversorgung auch bei noch bestehendem Bedarf.
 Übriger Zucker behält seine Herkunft und kann auf dem Weg zur Königin
 erneut weitergereicht werden. Bereits bezahlte Eigenversorgung steht
 für die nächste Übergabe nicht mehr zur Verfügung.
@@ -149,8 +153,9 @@ Im Versuch mit *L. niger* gaben auch Tiere im Nest ohne eigenen
 Sammelgang Nahrung weiter. [Kropffüllung und lokale Regulation](https://elifesciences.org/articles/31730)
 motivieren den Kapazitätsbezug über Artgrenzen hinweg. Die Umrechnung,
 der Schwellenwert und die Pausen sind Spielannahmen. Die Geberin wartet
-90 Ticks ab Kontaktbeginn. Die Empfängerin kann nach vier weiteren
-Ticks selbst anbieten, sofern ihre frühere Geberpause abgelaufen ist.
+90 Ticks ab Kontaktbeginn. Die Empfängerin kann frühestens nach vier
+weiteren Ticks selbst anbieten, sobald der eigene Bedarf gedeckt und
+ihre frühere Geberpause abgelaufen ist.
 Empfangen können bisher nur hungrige, unbeladene Arbeiterinnen auf
 dem Weg hinaus. Die Abgabe an die Königin zählt separat.
 
@@ -545,8 +550,8 @@ Die Gründung bleibt im Spiel bis zur Öffnung ohne externe Nahrung.
 [Tragust et al.](https://elifesciences.org/articles/60287) verfolgten
 bei Arbeiterinnen von *Camponotus floridanus* mit Markern die zeitliche
 Passage aus dem Kropf in den Mitteldarm. Wir übertragen die Trennung
-von Speicherung und Verwertung auf die Königin und heimkehrende
-Sammlerinnen. Die Raten und Energieschwellen sind Spielwerte.
+von Speicherung und Verwertung auf Königin, Sammlerinnen und die
+Empfängerinnen im Nest. Die Raten und Energieschwellen sind Spielwerte.
 
 Beim Abstieg und auf dem Rückweg zieht die Sammlerin bei weniger als
 46 % Energie vor den Bewegungskosten höchstens 0,0035 Einheiten Zucker

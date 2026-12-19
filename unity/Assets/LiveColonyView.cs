@@ -22,6 +22,7 @@ internal sealed class LiveColonyView : IDisposable
     private int observedForager, observedAphid;
     private int interruptedBrood;
     private int observedDonor, observedRecipient, observedAt;
+    private float receivedAtEnergy;
     private readonly SurfaceEcologyView ecology;
     private readonly LiveNestMesh soil;
     private readonly LiveColonySession colony = new();
@@ -250,6 +251,7 @@ internal sealed class LiveColonyView : IDisposable
             Focus(ExchangeAxis(ant, partner), .42f);
             observedDonor = ant.Id;
             observedRecipient = ant.RecipientId;
+            receivedAtEnergy = partner.Energy;
             observedAt = colony.Tick;
             break;
         }
@@ -586,7 +588,8 @@ internal sealed class LiveColonyView : IDisposable
         if (Button(393, 60, 95, temperature))
             colony.Temperature = (ThermalRegime)(((int)colony.Temperature + 1) % 3);
 
-        if ((observedRecipient != 0 || observedForager != 0) && colony.Tick - observedAt < (observingDescent ? 9 : 5))
+        if ((observedRecipient != 0 || observedForager != 0) &&
+            colony.Tick - observedAt < (observingDescent || observedRecipient != 0 ? 9 : 5))
         {
             for (int i = 0; i < colony.WorkerCount; i++)
             {
@@ -608,7 +611,14 @@ internal sealed class LiveColonyView : IDisposable
                 string source = collecting && observedAphid > 0 ? $"Laus #{observedAphid}" :
                     ant.Food == SurfaceFood.Honeydew ? "Honigtau" : "Nektar";
                 GUI.Box(new Rect(8, y, 335, 49), GUIContent.none);
-                GUI.Label(new Rect(20, y, 220, 21), $"{role} #{ant.Id}   ·   Energie {ant.Energy:P0}");
+                GUI.Label(new Rect(20, y, 224, 21), $"{role} #{ant.Id}   ·   Energie {ant.Energy:P1}");
+                if (ant.Id == observedRecipient)
+                {
+                    string change = ant.Energy > receivedAtEnergy
+                        ? $"Energie seit erstem Schluck   {receivedAtEnergy:P1}   →   {ant.Energy:P1}"
+                        : "Zucker gelangt in den Sozialmagen";
+                    GUI.Box(new Rect(8, y - 81, 335, 28), change);
+                }
                 GUI.Label(new Rect(20, y + 20, 200, 21), $"Sozialmagen {ant.CropFraction:P1}");
                 Color prior = GUI.color;
                 GUI.color = ant.Food == SurfaceFood.Honeydew ? new Color(.64f,.95f,.95f) : new Color(1,.74f,.35f);

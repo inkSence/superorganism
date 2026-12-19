@@ -415,8 +415,8 @@ namespace Superorganism.Domain
             if (worker.Sugary)
             {
                 if (QueenAlive && worker.OfferToQueen(Queen)) return;
-                worker.Sip(.82);
-                if (worker.Load > 0) worker.SeekRest(Nest, random);
+                worker.KeepDeclinedSugar();
+                worker.SeekRest(Nest, random);
                 return;
             }
             worker.Act(AntAction.Donate);

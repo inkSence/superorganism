@@ -40,8 +40,8 @@ Energie und mehr als 10 % Kropffüllung. Sechs Einzelschritte zeigen,
 wie Energie aus dem Zucker gewonnen wird. Die Werte links gehören zum
 Beginn der Beobachtung. Die Prozentangaben beziehen sich auf verschiedene
 Kapazitäten. Der Test bilanziert daher die absoluten Mengen einschließlich
-der Bewegungskosten. Nach einer Übergabe unter Arbeiterinnen und bei einer
-abgewiesenen Gabe an die Königin ist die Eigenversorgung noch sprunghaft.
+der Bewegungskosten. Dasselbe Tempo gilt nach einer Übergabe unter
+Arbeiterinnen und bei einer abgewiesenen Gabe an die Königin.
 
 **Zuckerübergabe im Schacht.** Mit **Stopp beim Teilen** hält die Kamera
 beim ersten Schluck zwischen zwei Arbeiterinnen an. Beide beugen ihre
@@ -49,8 +49,10 @@ Köpfe zur Schachtwand. Die Mundwerkzeuge treffen sich näher am kleineren
 Tier. Der Abstand der Körper bestimmt, wie stark beide die Köpfe senken.
 Die Simulation liefert das wirkliche Paar, die Ansicht berechnet die
 Haltung. Die Aufnahme `exchange` prüft die Mundpositionen am animierten
-Modell. Der Test erfasst den ersten Schluck dieser Begegnung. Andere
-Arbeiterinnen können den Kontakt weiterhin verdecken.
+Modell. In `after-exchange` ist sechs Schritte später die Energie der
+Empfängerin mit dem Wert beim ersten Schluck vergleichbar. Die
+Kropffüllung wächst während des Austauschs und nimmt bei der eigenen
+Verwertung wieder ab. Andere Arbeiterinnen können den Kontakt verdecken.
 
 **Fütterung der Königin.** Unter **Königin → Stopp bei Zuckerübergabe**
 hält der Lauf nach dem ersten Schluck an. Die obere Anzeige gehört

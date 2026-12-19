@@ -2,6 +2,12 @@
 
 ## Versuch · Unity 6 und URP
 
+### Energie nach dem Teilen · fünfundzwanzigster Prüfdurchgang
+
+- Empfängerinnen verwerten Zucker auch bei Abbruch und abgewiesener Abgabe schrittweise. Neue Prüfungen bilanzieren beide Kröpfe und Energie. **Stopp beim Teilen** zeigt sechs Einzelschritte später für Nr. 5 in der Linux-Aufnahme 71,8 → 72,6 % Energie.
+- .NET, Startwerte 17/42/73. Bis Tick 36.000 Weitergaben nach Empfang 12/21/24 → 29/28/16, lebende Arbeiterinnen 82/76/85 → 59/59/77. Bis Tick 46.000 Bestand 91/99/93 → 94/94/95. Die Umstellung verschiebt den Verlauf. Drei Läufe belegen keinen langfristigen Vorteil.
+- .NET und Linux `--verify-colony`, Linux `--verify-niches` (312 gestützte Kokons in zwölf Kolonien bis Tick 60.000), 34 Aufnahmen einschließlich `after-exchange` erfolgreich. Im Gründungsraum überlagern sich nach dem Austausch teils die Tiere. In der Außenansicht fallen die sehr gleichförmigen Fliegenkörper auf.
+
 ### Fundorte und Eiweißsuche · vierundzwanzigster Prüfdurchgang
 
 - Fliegenreste liegen je nach Startwert anders. Eine Arbeiterin sucht bei Eiweißbedarf zunächst kurz am Boden und prüft freie, nahe Fraßstellen. Blickrichtung, Zugriff und 3D-Körper verwenden denselben Kontaktpunkt. Der Suchradius von 10 mm ist eine Spielannahme. 8 mm ohne Bodensuche ließen in einem Kontrolllauf den Bruttransporttest scheitern.

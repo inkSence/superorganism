@@ -553,7 +553,7 @@ namespace Superorganism.Application
                     "Only one debit per step, even when both partners act");
                 Require(Math.Abs((recipient.Energy - prior) / .8 + recipient.Load - transferred) < 1e-10 &&
                     Math.Abs(donor.Load + transferred - .25) < 1e-10, "Each sip balances");
-                if (i < 8) Require(recipient.Energy == prior, "Store before assimilation");
+                Require(recipient.Energy == prior, "Releasing contact cannot digest a meal");
             }
             Require(starts == 1 && Math.Abs(transferred - .25 * .46) < 1e-10 &&
                 donor.Partner == null && recipient.Partner == null, "One exchange, four sips");
@@ -565,8 +565,12 @@ namespace Superorganism.Application
             Require(recipient.OfferTo(third), "Recipient can become a donor");
             double stored = recipient.Load, hungry = third.Energy;
             for (int i = 0; i < 8; i++) { recipient.Metabolize(); recipient.Share(out _); }
-            Require(third.Energy > hungry && Math.Abs((third.Energy - hungry) / .8 + recipient.Load - stored) < 1e-10,
-                "Onward transfer spends only the retained crop");
+            Require(third.Energy == hungry && third.Sugary, "The second receiver stores the ration");
+            double ration = third.Load;
+            third.Metabolize();
+            Require(Math.Abs(ration - third.Load - .0035) < 1e-10 &&
+                Math.Abs((third.Energy - hungry + .000064) / .8 + third.Load + recipient.Load - stored) < 1e-10,
+                "The two crops and metabolic costs balance after one step");
             recipient.Give(recipient.Load);
             recipient.PayForDigging(4);
             recipient.Act(AntAction.Explore);
@@ -574,6 +578,14 @@ namespace Superorganism.Application
             double remaining = donor.Load;
             for (int i = 0; i < 5; i++) { donor.Metabolize(); donor.Share(out _); }
             recipient.EndExchange();
+            double partial = recipient.Load;
+            Require(Math.Abs(partial + donor.Load - remaining) < 1e-10, "No sudden uptake on interruption");
+            recipient.Metabolize();
+            Require(Math.Abs(partial - recipient.Load - .0035) < 1e-10, "Partial meals pass gradually");
+            recipient.KeepDeclinedSugar();
+            Require(Math.Abs(partial - recipient.Load - .0035) < 1e-10, "Refusal cannot digest a meal");
+            recipient.Metabolize();
+            Require(Math.Abs(partial - recipient.Load - .007) < 1e-10, "Declined sugar passes gradually");
             donor.Metabolize();
             Require(donor.Load < remaining && donor.Load > remaining * .54 &&
                 donor.Share(out _) == 0 && donor.Partner == null, "Interruption preserves partial flow");

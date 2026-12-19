@@ -25,12 +25,14 @@ namespace Superorganism.Domain
         private const double Satisfied = .73;
         private const double ReturnEnergy = .46;
         private const double GutPassagePerTick = .0035;
+        private double energyTarget = ReturnEnergy;
         public double Capacity => .34 * Size;
         public double AvailableFor(SurfaceFood kind) => Load > 0 && Food != kind ? 0 : Capacity - Load;
         public double CropFraction => Sugary ? Load / Capacity : 0;
         public bool Donating => Partner != null && sipVolume > 0;
         public bool Sugary => Load > 0 && Food != SurfaceFood.Insect;
-        public bool CanOffer => Sugary && Load > .065 && Energy > .30 && Age >= nextOffer;
+        public bool CanOffer => Sugary && Load > .065 && Energy > .30 && Age >= nextOffer &&
+            energyTarget == ReturnEnergy;
 
         public bool OfferTo(ColonyAnt hungry)
         {
@@ -48,7 +50,8 @@ namespace Superorganism.Domain
 
         public bool OfferToQueen(ColonyAnt queen)
         {
-            if (Id == 1 || queen.Id != 1 || !Sugary || Partner != null || queen.Partner != null || queen.Action != AntAction.Rest ||
+            if (Id == 1 || queen.Id != 1 || !Sugary || energyTarget != ReturnEnergy ||
+                Partner != null || queen.Partner != null || queen.Action != AntAction.Rest ||
                 queen.AvailableFor(Food) < Math.Min(Load, .034)) return false;
             float reach = .164f * (Size + queen.Size);
             if (Math.Abs(Vector3.Distance(Position, queen.Position) - reach) > .025f) return false;
@@ -93,7 +96,7 @@ namespace Superorganism.Domain
             if (Partner == null) return;
             // Both partners may break contact. Only the receiver draws on the new ration.
             var receiver = Donating ? Partner : this;
-            if (receiver.Id != 1) receiver.Sip(Satisfied);
+            if (receiver.Id != 1 && receiver.Sugary) receiver.energyTarget = Satisfied;
             receiver.nextOffer = Math.Max(receiver.nextOffer, receiver.Age + ContactTicks);
             sipVolume = Partner.sipVolume = 0;
             Partner.Partner = null;
@@ -125,7 +128,7 @@ namespace Superorganism.Domain
             if (!(availableFat >= 0)) throw new ArgumentOutOfRangeException(nameof(availableFat));
             SpendEnergy(sheltered ? .00055 : .00105);
             // Draw slowly on stored liquid before mobilising tissue.
-            Sip(.90, GutPassagePerTick);
+            Sip(.90);
             double release = Math.Min(Math.Min(availableFat, .0028), Math.Max(0, .60 - Energy));
             Energy += release;
             return release;
@@ -319,7 +322,7 @@ namespace Superorganism.Domain
             Age++;
             // Draw on the crop as the forager travels. Leave a contact ration intact.
             if (Sugary && Partner == null && (Descending || FoodPatch < 0))
-                Sip(ReturnEnergy, GutPassagePerTick);
+                Sip(energyTarget);
             double cost = Action == AntAction.Rest || Action == AntAction.Harden ? .000032 :
                 Moving ? .000112 : .000064;
             SpendEnergy(cost);
@@ -335,18 +338,24 @@ namespace Superorganism.Domain
         {
             double amount = Math.Min(Load, Math.Max(0, capacity));
             Load -= amount;
-            if (Load == 0) PreyLength = 0;
+            if (Load == 0)
+            {
+                PreyLength = 0;
+                energyTarget = ReturnEnergy;
+            }
             return amount;
         }
-        public void Sip(double target) => Sip(target, double.PositiveInfinity);
-        private void Sip(double target, double limit)
+        public void KeepDeclinedSugar()
         {
-            if (!(target >= 0 && target <= 1)) throw new ArgumentOutOfRangeException(nameof(target));
-            if (Food == SurfaceFood.Insect || Load <= 0) return;
-            double amount = Math.Min(Load, Math.Min(limit, Math.Max(0, (target - Energy) / 0.8)));
-            Energy += amount * 0.8;
-            Load -= amount;
-            if (Load == 0) PreyLength = 0;
+            if (Sugary && Partner == null && Energy < .82) energyTarget = .82;
+        }
+
+        private void Sip(double target)
+        {
+            if (!Sugary) return;
+            double demand = Math.Max(0, (target - Energy) / .8);
+            Energy += Give(Math.Min(GutPassagePerTick, demand)) * .8;
+            if (demand <= GutPassagePerTick) energyTarget = ReturnEnergy;
         }
     }
 }

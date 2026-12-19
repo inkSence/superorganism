@@ -264,6 +264,8 @@ public sealed class ExcavationReplay : MonoBehaviour
         if (live.CaptureNextExchange(18000))
         {
             yield return SaveCapture(directory, "exchange");
+            for (int tick = 0; tick < 6; tick++) live.StepOnce();
+            yield return SaveCapture(directory, "after-exchange");
         }
         if (!live.AdvanceTo(42000, colony => colony.ExpansionCuts >= 60))
         {

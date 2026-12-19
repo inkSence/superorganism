@@ -40,8 +40,10 @@ aktuelle Rekrutierungsspur auf der Erdoberfläche ein.
 **Stopp beim Teilen** pausiert beim ersten Schluck des nächsten
 Zuckeraustauschs zwischen zwei Arbeiterinnen und zeigt den Kontakt
 in Nahaufnahme. Links unten stehen beide Sozialmägen und die jeweilige
-Energie. Mit **Einzeltick** lassen sich die restlichen Schlucke
-beobachten. Beim Rückweg zeigt der gedehnte Hinterleib die Füllung.
+Energie. Drücke dreimal **Einzeltick** für die restlichen Schlucke
+und dreimal weiter für die Verwertung. Beobachte, wie der Kropf
+der Empfängerin sich erst füllt und anschließend ihre Energie steigt.
+Beim Rückweg zeigt der gedehnte Hinterleib die Füllung.
 Der kleine farbige Tropfen ist beim Trinken und Teilen sichtbar.
 **Start** setzt den Lauf fort. Für den nächsten Halt den
 Schalter erneut aktivieren. Die Zahl in Klammern zählt die bisherigen
