@@ -118,6 +118,7 @@ namespace Superorganism.Application
                 int sealedAt = 0, hatchAt = 0, openedAt = 0, deliveryAt = 0;
                 var contacts = new HashSet<int>();
                 int honeydewVisits = 0, additionalDrops = 0;
+                int[] nectarPickups = new int[2];
                 var partFilled = new HashSet<int>();
                 int nearSupports = 0, centreSupports = 0, maxDrop = 0;
                 double foundingReserve = colony.Reserves;
@@ -169,6 +170,14 @@ namespace Superorganism.Application
                             Require(reaching, "Insect at the mandibles, clear of the body");
                             flyVisits++;
                         }
+                        if (worker.Action == AntAction.Collect && worker.Food == SurfaceFood.Nectar &&
+                            worker.Load > 0 && worker.SupportNormal.HasValue)
+                        {
+                            int side = worker.SupportNormal.Value.X < 0 ? 0 : 1;
+                            Require(worker.ActionTicks == 8 && Math.Abs(worker.Position.Y + .164f * worker.Size -
+                                SurfaceExperiment.Nectary(side).Y) < .004f, "Nectar only after contact at the node");
+                            nectarPickups[side]++;
+                        }
                         if (worker.AttendedId > 0)
                         {
                             Require(worker.SupportNormal.HasValue && worker.Action == AntAction.Collect,
@@ -205,6 +214,8 @@ namespace Superorganism.Application
                 summaries.Add($"{seed} near/centre brood samples {nearSupports}/{centreSupports}, relief {maxDrop} cells");
                 Require(honeydewVisits > 0 && additionalDrops > 0, "Foragers collect successive individual drops");
                 summaries.Add($"{seed} additional drops {additionalDrops} of {honeydewVisits}");
+                Require(nectarPickups[0] > 0 && nectarPickups[1] > 0, "Forage at both stipules");
+                summaries.Add($"{seed} left/right nectar {nectarPickups[0]}/{nectarPickups[1]}");
                 Require(sealedAt > 0 && hatchAt > sealedAt && openedAt >= hatchAt + 35 &&
                     deliveryAt > openedAt, "Founding milestones in order");
                 Require(colony.Reserves < foundingReserve && colony.QueenAlive &&
@@ -634,6 +645,11 @@ namespace Superorganism.Application
             surface.AdvanceDay(.38);
             Require(clean.Nectar > 0 && clean.AphidCount == 0 && clean.Honeydew == 0,
                 "No honeydew without aphids");
+            double budget = clean.Nectar;
+            Require(clean.DrinkNectar(1, -1) == 0 && clean.DrinkNectar(1, double.NaN) == 0 &&
+                clean.DrinkNectar(1, 1) == budget / 2 && clean.DrinkNectar(1, 1) == 0 &&
+                clean.NectarAt(0) == budget / 2 && clean.NectarAt(1) == 0 && clean.Nectar == budget / 2,
+                "Independent stipules with one secretion budget");
             var aphid = host.Resident(0);
             double available = aphid.Honeydew, total = host.Honeydew, nectar = host.Nectar;
             Require(available > 0 && aphid.Drink(-1) == 0 && aphid.Drink(double.NaN) == 0 &&

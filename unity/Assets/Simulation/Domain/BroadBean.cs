@@ -11,12 +11,15 @@ namespace Superorganism.Domain
         public const float ColonyTop = ColonyBase + 1.15f;
         public const int Sites = 10;
         public static Vector3 Flank(int side) => new(side == 0 ? -.8f : .8f, 0, -.6f);
-        public static Vector3 Nectary => Flank(0) * (Radius + .04f) + Vector3.UnitY * (56 * Millimetre);
+        public const float Node = 56 * Millimetre;
+        public static Vector3 Nectary(int side) => Flank(side) * (Radius + .04f) + Vector3.UnitY * Node;
         public int Id { get; }
         public double Vigour { get; private set; }
         public BeanRootSystem Roots { get; }
         public float Height { get; private set; }
-        public double Nectar { get; private set; }
+        private readonly double[] nectar = new double[2];
+        public double Nectar => nectar[0] + nectar[1];
+        public double NectarAt(int side) => nectar[side];
         public int AphidCount { get; private set; }
         private readonly BlackBeanAphid[] residents = new BlackBeanAphid[Sites];
         private int nextId;
@@ -64,7 +67,9 @@ namespace Superorganism.Domain
             // Growth is apical. Established lower feeding sites stay on the stem.
             float potential = (135 + (Id - 1) * 13) * Millimetre;
             Height += (potential - Height) * (float)sap * .19f;
-            Nectar = Math.Min(1, Nectar * .45 + sap * .84);
+            // Both stipules share the plant's daily allocation, never the standing drops.
+            for (int side = 0; side < nectar.Length; side++)
+                nectar[side] = Math.Min(.5, nectar[side] * .45 + sap * .42);
             bool reproducing = false;
             for (int i = 0; i < Sites; i++)
             {
@@ -81,11 +86,11 @@ namespace Superorganism.Domain
                 if (residents[i] == null) { Settle(i, 0); break; }
         }
 
-        public double DrinkNectar(double capacity)
+        public double DrinkNectar(int side, double capacity)
         {
             if (!(capacity > 0) || double.IsInfinity(capacity)) return 0;
-            double taken = Math.Min(capacity, Nectar);
-            Nectar -= taken;
+            double taken = Math.Min(capacity, nectar[side]);
+            nectar[side] -= taken;
             return taken;
         }
     }

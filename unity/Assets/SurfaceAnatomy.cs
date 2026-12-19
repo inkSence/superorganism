@@ -168,7 +168,7 @@ internal sealed class SurfaceAnatomy
         float r = SurfaceExperiment.StemRadius;
         Color stem = new(.37f,.55f,.216f,.64f);
         Color green = Color.Lerp(new(.482f,.414f,.121f),new(.147f,.405f,.251f),Mathf.Pow(vigour,.36f));
-        float node = SurfaceExperiment.Nectary.Y;
+        float node = SurfaceExperiment.Node;
         Rod(Vector3.down*.012f,Vector3.up*.39f,r*1.07f,r,stem,true);
         Rod(Vector3.up*.39f,Vector3.up*node,r,r,stem,true);
         Vector3 Shoot(float t) => new((index-1)*.86f*t*t+.086f*Mathf.Sin(t*5+index)*t,
@@ -204,9 +204,9 @@ internal sealed class SurfaceAnatomy
         {
             Leaf(Shoot(.91f),new Vector3(.41f*s,1,.21f*s),1.01f,.245f,stem,.84f*s);
             Leaf(Vector3.up*(node-.22f), new Vector3(.74f*s,1,-.54f),.65f,.208f,stem,.87f*s);
+            var spot = SurfaceExperiment.Nectary(s < 0 ? 0 : 1);
+            Oval(new Vector3(spot.X,spot.Y,spot.Z),new(.074f,.094f,.036f),new Color(.063f,.009f,.021f));
         }
-        var spot = SurfaceExperiment.Nectary;
-        Oval(new Vector3(spot.X,spot.Y,spot.Z),new(.081f,.094f,.043f),new Color(.063f,.009f,.021f));
         return Finish("Vicia faba");
     }
 

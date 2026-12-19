@@ -16,7 +16,9 @@ namespace Superorganism.Application
         public const int Sites = BroadBean.Sites;
         public const float StemRadius = BroadBean.Radius, Millimetre = WorldScale.Millimetre;
         public static Vector3 PatchPosition(int index) => SurfaceHabitat.Position(index);
-        public static Vector3 Nectary => BroadBean.Nectary;
+        public const float Node = BroadBean.Node;
+        public static Vector3 Nectary(int side) => BroadBean.Nectary(side);
+        public static Vector3 StemNormal(int side) => BroadBean.Flank(side);
         public const int FallSites = SurfacePatch.FallSites;
         public const float FlyLength = FallenFly.Length;
         public static Vector3 FlyOffset(int site) => FallenFly.Offset(site);
@@ -69,7 +71,8 @@ namespace Superorganism.Application
 
         internal readonly struct PatchView
         {
-            public readonly double Moisture, Vigour, Nectar, Honeydew, Insect;
+            public readonly double Moisture, Vigour, LeftNectar, RightNectar, Honeydew, Insect;
+            public double Nectar => LeftNectar + RightNectar;
             public readonly int Aphids, RootBranches;
             public readonly float Height, RootDepth;
             public PatchView(SurfacePatch patch)
@@ -81,7 +84,8 @@ namespace Superorganism.Application
                 RootBranches = plant.Roots.Count;
                 Vigour = plant.Vigour;
                 Aphids = plant.AphidCount;
-                Nectar = plant.Nectar;
+                LeftNectar = plant.NectarAt(0);
+                RightNectar = plant.NectarAt(1);
                 Honeydew = plant.Honeydew;
                 Insect = patch.Insect;
             }

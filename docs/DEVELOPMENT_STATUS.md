@@ -2,6 +2,18 @@
 
 ## Versuch · Unity 6 und URP
 
+### Nektar an beiden Nebenblättern · siebzehnter Prüfdurchgang
+
+- Zwei einzeln trinkbare Drüsen teilen das Angebot. Der Stopp bei Nektar
+  zeigt die Aufnahme. Im Bild verdeckt ein Blatt einen Teil des Kopfes.
+- .NET, Startwerte 17/42/73 bis Tick 36.000, jeweils ohne Eingriffe.
+  Rechts nach acht Kontaktticks mit Ladung zuvor 0/0/0, jetzt 150/151/110.
+  Links zuvor 181/170/177, jetzt 163/163/88. Schlupfzahlen von 75/69/73
+  auf 76/78/54. Ein genereller Wachstumsvorteil ist daraus nicht abzuleiten.
+- .NET und Linux `--verify-colony` bestanden. Im Linux-Langtest 480 gestützte
+  Kokons in zwölf Kolonien bis Tick 60.000. 31 Bilder erzeugt, Nektar und
+  Honigtau verglichen. Als Nächstes Sicht auf den Kontakt am Stängel prüfen.
+
 ### Boden im Brutraum · sechzehnter Prüfdurchgang
 
 - Querschnitt und Bodenkontakt der Brut abgeglichen. In 759

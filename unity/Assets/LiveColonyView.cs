@@ -16,7 +16,7 @@ internal sealed class LiveColonyView : IDisposable
         BroodAnatomy.Build(BroodStage.Larva), BroodAnatomy.Build(BroodStage.Pupa) };
     private bool showTrail;
     private bool pauseOnSharing, pauseOnHaul, pauseOnHoneydew, watchingAphids;
-    private bool pauseOnSugar, watchingQueen;
+    private bool pauseOnSugar, pauseOnNectar, watchingQueen;
     private int observedForager, observedAphid;
     private int interruptedBrood;
     private int observedDonor, observedRecipient, observedAt;
@@ -108,15 +108,18 @@ internal sealed class LiveColonyView : IDisposable
             FocusBrood();
             return true;
         }
-        if (pauseOnHoneydew)
+        if (pauseOnHoneydew || pauseOnNectar)
         {
             for (int i = 0; i < colony.WorkerCount; i++)
             {
                 var ant = colony.Worker(i);
-                if (ant.AttendedId <= 0 || ant.CropFraction <= 0 || ant.ActionTicks != 4) continue;
-                pauseOnHoneydew = running = false;
+                bool nectar = ant.Action == AntAction.Collect && ant.SupportNormal.HasValue &&
+                    ant.Food == SurfaceFood.Nectar && ant.ActionTicks == 8;
+                bool milking = ant.AttendedId > 0 && ant.ActionTicks == 4;
+                if (ant.CropFraction <= 0 || !(pauseOnNectar && nectar || pauseOnHoneydew && milking)) continue;
+                pauseOnNectar = pauseOnHoneydew = running = false;
                 ticks = 0;
-                Focus(ant.Position + System.Numerics.Vector3.UnitY * .04f, .38f);
+                Focus(ant.Position + System.Numerics.Vector3.UnitY * .04f, nectar ? .46f : .38f);
                 observedForager = ant.Id;
                 observedAphid = ant.AttendedId;
                 observedAt = colony.Tick;
@@ -133,7 +136,7 @@ internal sealed class LiveColonyView : IDisposable
     public void Reset(int seed)
     {
         colony.Reset(seed);
-        pauseOnHaul = pauseOnSharing = pauseOnHoneydew = pauseOnSugar = false;
+        pauseOnHaul = pauseOnSharing = pauseOnHoneydew = pauseOnSugar = pauseOnNectar = false;
         interruptedBrood = 0;
         running = false;
         ticks = 0;
@@ -456,7 +459,7 @@ internal sealed class LiveColonyView : IDisposable
             {
                 AntAction.Dig or AntAction.Open => "cut",
                 AntAction.Care or AntAction.Donate or AntAction.Share => "feed",
-                AntAction.Collect => ant.AttendedId > 0 ? "feed" : "load",
+                AntAction.Collect => ant.SupportNormal.HasValue ? "feed" : "load",
                 AntAction.CarrySoil or AntAction.Return => "haul",
                 AntAction.CarryBrood => "load",
                 AntAction.Harden => "harden",
@@ -540,7 +543,7 @@ internal sealed class LiveColonyView : IDisposable
                 if (!collecting && !donor && ant.Id != observedRecipient) continue;
                 float y = Screen.height - (donor ? 110 : 59);
                 string role = collecting ? "Sammlerin" : donor ? "Geberin" : "Empfängerin";
-                string source = collecting ? $"Laus #{observedAphid}" :
+                string source = collecting && observedAphid > 0 ? $"Laus #{observedAphid}" :
                     ant.Food == SurfaceFood.Honeydew ? "Honigtau" : "Nektar";
                 GUI.Box(new Rect(8, y, 335, 49), GUIContent.none);
                 GUI.Label(new Rect(20, y, 220, 21), $"{role} #{ant.Id}   ·   Energie {ant.Energy:P0}");
@@ -571,7 +574,15 @@ internal sealed class LiveColonyView : IDisposable
             GUI.color = prior;
         }
         if (watchingAphids && Button(16, 233, 196, pauseOnHoneydew ? "Honigtaustopp · an" : "Stopp bei nächster Laus"))
+        {
             pauseOnHoneydew = !pauseOnHoneydew;
+            pauseOnNectar = false;
+        }
+        if (watchingAphids && Button(320, 233, 168, pauseOnNectar ? "Nektarstopp · an" : "Stopp bei Nektar"))
+        {
+            pauseOnNectar = !pauseOnNectar;
+            pauseOnHoneydew = false;
+        }
         if (watchingBrood)
         {
             if (Button(16, 233, 196, pauseOnHaul ? "Transportstopp · an" : "Stopp beim Transport"))
@@ -685,12 +696,13 @@ internal sealed class LiveColonyView : IDisposable
         return stopped;
     }
 
-    public bool CaptureNextHoneydew(int limit)
+    public bool CaptureNextPlantVisit(int limit, bool nectar)
     {
-        pauseOnHoneydew = true;
+        pauseOnNectar = nectar;
+        pauseOnHoneydew = !nectar;
         while (colony.Tick < limit && !StepToEvent()) { }
-        bool stopped = !pauseOnHoneydew;
-        pauseOnHoneydew = false;
+        bool stopped = !pauseOnHoneydew && !pauseOnNectar;
+        pauseOnNectar = pauseOnHoneydew = false;
         Present();
         return stopped;
     }
@@ -715,7 +727,7 @@ internal sealed class LiveColonyView : IDisposable
 
     public bool CaptureRecovery(int limit)
     {
-        Reset(45);
+        Reset(42);
         pauseOnHaul = true;
         while (colony.Tick < limit && !StepToEvent()) { }
         Present();

@@ -58,7 +58,10 @@ die auf derselben Tour schon getrunken hat. Unten links siehst du die
 Nummern der beiden Tiere und die Kropffüllung. Drücke viermal
 **Einzeltick**, um die nächste Aufnahme zu verfolgen. Die Aufnahme
 `honeydew.png` zeigt den Moment vor dem Nachtrinken.
-Der orangefarbene Tropfen weiter oben am Nebenblatt ist Nektar.
+**Blattläuse → Stopp bei Nektar** hält bei der nächsten erfolgreichen
+Aufnahme am Nebenblatt. Beide dunklen Drüsen können getrennt
+orangefarbene Tropfen tragen. Mit **Einzeltick** kannst du den Abstieg
+verfolgen. Die Aufnahme `nectar.png` zeigt den gefüllten Kropf.
 [Maßstab und Biologie](../docs/BIOLOGY.md#ackerbohne-und-schwarze-bohnenlaus-in-unity)
 
 Für den Vergleich **Läuse als Beute** einschalten und **Neustart**

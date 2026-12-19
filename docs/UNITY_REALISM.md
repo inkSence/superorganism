@@ -25,6 +25,13 @@ und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
 ## Beziehungen zwischen den Modellen
 
+**Kletterseite und Nektar.** Auf der rechten Seite führte der gleiche
+Weg wie links früher zu einer leeren Stelle. Nun erreicht jede Seite eine
+eigene Drüse. Besetzte Trinkplätze lösen ein Umkehren aus. Die Zahl der
+Quellen verdoppelt sich, das Zuckerangebot pro Pflanze bleibt gleich.
+**Blattläuse → Stopp bei Nektar** zeigt die Sammlerin nach dem Trinken.
+Orange kennzeichnet Nektar, Hellblau Honigtau von Läusen.
+
 **Auflage der Brut.** Die Gründerin nutzt zwei Tiefen der Kammer. Der
 Schnitt blendet das vordere Erdreich weitgehend aus. Sein Boden lag
 in den Tests bis zu sechs Zellen (1 mm) höher als der mittlere.

@@ -570,9 +570,18 @@ namespace Superorganism.Domain
                 worker.FinishHoneydewVisit();
                 return;
             }
-            // Extrafloral nectar is on the left stipule. Descend an empty shoot too.
-            if (!AtSource(worker, foot, BroadBean.Nectary.Y - reach, 0)) return;
-            worker.LeaveSource(worker.FoodSite == 0 ? patch.Plant.DrinkNectar(capacity) : 0);
+            // Only the gland on the current flank is within reach. Yield to a drinking ant.
+            if (BroadBean.Node - mouth <= .22f)
+                foreach (var other in workers)
+                    if (other != worker && other.FoodPatch == index && other.FoodSite == worker.FoodSite &&
+                        other.Action == AntAction.Collect && other.Food == SurfaceFood.Nectar &&
+                        other.AttendedId == 0 && !other.Descending)
+                    {
+                        worker.LeaveSource(0);
+                        return;
+                    }
+            if (!AtSource(worker, foot, BroadBean.Node - reach, 0)) return;
+            worker.LeaveSource(patch.Plant.DrinkNectar(worker.FoodSite, capacity));
         }
 
         private bool AtSource(ColonyAnt worker, Vector3 foot, float height, int aphidId)

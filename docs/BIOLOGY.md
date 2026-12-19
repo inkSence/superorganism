@@ -300,8 +300,18 @@ Sättigung oder am Ende der besiedelten Zone kehren sie um. Nur
 ohne Honigtau kommt der Nektar des Nebenblatts noch infrage.
 Insektenreste bleiben eine eigene Eiweißquelle am Boden.
 
+**Nektardrüsen der Ackerbohne.** Am Ansatz eines zusammengesetzten
+Blatts stehen zwei Nebenblätter mit bis zu zwei dunklen extrafloralen
+Nektarien auf der Unterseite. [Versuch an Vicia faba, Abb. 1](https://doi.org/10.1007/s10682-016-9875-y)
+beschreibt die Lage und misst Nektar nach drei Tagen an blühenden Pflanzen.
+Das liefert keine Tagesrate für unsere Jungpflanzen. Wir zeigen ein aktives
+Paar. Ein voller Tropfen misst im Bild rund 1,07 mm, als Kugel etwa
+0,64 µl. Der Durchmesser ist eine Größenordnung für die Darstellung.
+Die beiden Drüsen teilen sich den bisherigen pflanzlichen Nachschub
+hälftig. Jede kann unabhängig geleert werden.
+
 **Spielannahmen.** Wachstums- und Sekretionsraten, Haltbarkeit, zehn
-mögliche Saugstellen, ein zugängliches Nektarium und die zwei
+mögliche Saugstellen, ein aktives Nebenblattpaar und die zwei
 Kletterseiten sind Vereinfachungen. Ein sichtbarer Tropfen fasst
 mehrere Ausscheidungen zusammen. Sein Vorrat ist bei guter Versorgung
 auf 0,16 × (Länge in mm / 2,38)² begrenzt. Das sind bei der größten
