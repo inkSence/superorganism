@@ -24,6 +24,7 @@ namespace Superorganism.Domain
         public Vector3 RootContact { get; private set; }
         public int RootGrips { get; private set; }
         private const int Neck = ChamberCentre - 26;
+        public const float ShaftBottom = -(Neck + 9) * Spacing;
         private readonly bool[,,] air = new bool[Width, Layers, Depth];
         // Conservative bounds keep cross-section reads local, even after resealing.
         private readonly int[,] first = new int[Layers, Depth], last = new int[Layers, Depth];
@@ -334,6 +335,15 @@ namespace Superorganism.Domain
             dropped.Add((position, mass));
         }
 
+
+        public float ShaftOffset(float y, float size, float flank)
+        {
+            if (flank == 0) return 0;
+            int row = Math.Clamp((int)(-y / Spacing), 0, Layers - 1);
+            int cells = flank < 0 ? Entrance - FirstAir(row, Slice) : LastAir(row, Slice) - Entrance;
+            float margin = (cells + .5f) * Spacing - .058f * size;
+            return flank * Math.Clamp(margin, 0, .068f);
+        }
 
         public Vector3 NextLeg(Vector3 from, Vector3 target)
         {

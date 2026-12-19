@@ -986,6 +986,29 @@ internal sealed class LiveColonyView : IDisposable
         return stopped;
     }
 
+    public void CapturePassing()
+    {
+        while (colony.Tick < 36000)
+        {
+            colony.Step();
+            for (int i = 0; i < colony.WorkerCount; i++)
+            {
+                var a = colony.Worker(i);
+                if (!a.Moving || a.Heading.Y < .95f || a.Position.Y > -.55f || a.Position.Y < -2) continue;
+                for (int j = 0; j < colony.WorkerCount; j++)
+                {
+                    var b = colony.Worker(j);
+                    if (!b.Moving || b.Heading.Y > -.95f || Mathf.Abs(a.Position.Y - b.Position.Y) > .066f ||
+                        Mathf.Abs(a.Position.X - b.Position.X) < .108f) continue;
+                    Focus((a.Position + b.Position) * .5f, .43f);
+                    Present();
+                    return;
+                }
+            }
+        }
+        throw new InvalidOperationException("No passing encounter in the shaft");
+    }
+
     public void CaptureRootContact()
     {
         Reset(42);

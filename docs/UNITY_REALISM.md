@@ -6,6 +6,10 @@ und Ernährung ist die laufende Kolonie maßgeblich. Godot bleibt von
 diesen Änderungen unberührt. Die [biologischen Quellen](BIOLOGY.md)
 und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
+## Begegnungen im Gründungsschacht · Durchgang 39
+
+Bei Saat 17/42/73 alle fünf Ticks von 20 000 bis 36 000 im mittleren Schacht beobachtet (.NET). Bei entgegengesetzter Orientierung und Höhenabstand unter 0,09 Einheiten lag der räumliche Abstand vorher in 6.477 von 6.477 Paarproben ebenfalls darunter. Nachher waren es 280 von 6.718. Mehrfachbeobachtungen desselben Paars sind möglich. Der Wert dient als Regressionsmaß, er erfasst keine Beinüberschneidungen. Ein erster Bremsversuch kostete bei Saat 17 die Versorgung der Königin. Die Begrenzung auf die eigene Spur und eine Mindestschrittlänge ließen alle zwölf Königinnen im 60 000-Tick-Test überleben. Unter Linux prüft die integrierte Kontrolle alle 20 Ticks ab 18 000 zusätzlich die offene Schachtmitte. 703/755, 678/711 und 355/372 Proben waren getrennt.
+
 ## Wurzeln in der Schnittebene · Durchgang 38
 
 Bei Saat 42 lagen beim ersten Ausweichen im .NET-Lauf alle 93 entlang der Wurzeln in Schritten von 0,25 mm abgetasteten Punkte über offener Gangfläche außerhalb der Schicht. Bei Tick 36 000 lagen 213 von 251 außerhalb. Die frühere Gesamtprojektion wirkte dort wie abgeschnittenes Gewebe. Die Reliefprojektion prüft jetzt die interpolierte Achsentiefe einschließlich Radius gegen die halbe Schichtdicke von etwa 1,67 mm. An den Grenzen klingt die Sichtbarkeit aus. Das ist eine Näherung für schräge Zylinder. Der Ansichtswechsel ändert keine Grabregeln. In `root-contact` fehlt die scheinbar durchtrennte Seitenwurzel vor der Arbeiterin, die Pfahlwurzel bleibt sichtbar. Die Rundumansicht `bean-side` und die Wurzelübersicht wurden gegengeprüft.

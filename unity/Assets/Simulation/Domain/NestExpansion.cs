@@ -34,7 +34,7 @@ namespace Superorganism.Domain
             route.Push(nest.Nursery);
         }
 
-        public void Step(ColonyAnt ant, FoundingNest nest, Random random)
+        public void Step(ColonyAnt ant, FoundingNest nest, Random random, IReadOnlyList<ColonyAnt> traffic = null)
         {
             if (returning)
             {
@@ -46,8 +46,7 @@ namespace Superorganism.Domain
                 }
                 if (Carrying)
                 {
-                    if (!ant.Move(nest.NextLeg(ant.Position, nest.Spoil), 0.031f) ||
-                        Vector3.DistanceSquared(ant.Position, nest.Spoil) > 0.00001f) return;
+                    if (!ant.Walk(nest, nest.Spoil, .031f, traffic)) return;
                     nest.UnloadPortion(Mass);
                     Mass = 0;
                 }

@@ -5,6 +5,10 @@ Individuelle Wahrnehmung, Gedächtnis und physiologischer Zustand begrenzen
 seine Entscheidungen. Die Kolonie entwickelt sich aus den Handlungen ihrer
 Individuen und deren Wechselwirkungen mit der Umgebung.
 
+## Verkehr im Gründungsschacht (Unity)
+
+[Dussutour et al.](https://pubmed.ncbi.nlm.nih.gov/16043595/) beobachteten an schmalen Brücken bei *Lasius niger* wechselnde Gruppen beider Richtungen. Wir übertragen nur die lokale Reaktion auf Verkehr. Beim Annähern scheren Arbeiterinnen abhängig vom verfügbaren Querschnitt seitlich und in die Tiefe aus und bremsen hinter einer Nachbarin. Auch Erdträgerinnen benutzen diese Regel. Die bevorzugte Seite, Abstände und zeitliche Glättung sind Annahmen für den senkrechten Schacht. Ein enger Kontakt zur Nahrungsübergabe hat Vorrang. Die lokale Regel ist keine vollständige Kollisionsphysik.
+
 ### Wurzelgewebe im Bild
 
 Eine [Untersuchung an Vicia faba](https://bp.ueb.cas.cz/artkey/bpl-196606-0003_Position-and-extent-of-the-elongation-zone-in-the-root-tip-of-the-broad-beanVicia-faba-L.php) verortet die Streckungszone etwa 1–2 bis 7–8 mm hinter den Initialen. Der Helligkeitsverlauf in den ersten acht Millimetern ab der Spitze ist daran angelehnt. Die Farben, Längsstruktur, Rundung und die Übertragung auf Seitenwurzeln sind gestalterische Annahmen. Daraus folgt keine zusätzliche Wasseraufnahme.

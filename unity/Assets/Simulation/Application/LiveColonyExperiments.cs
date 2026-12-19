@@ -300,6 +300,7 @@ namespace Superorganism.Application
                 int returns = 0, stalkSamples = 0;
                 var carried = new HashSet<int>();
                 var placed = new HashSet<int>();
+                int passing = 0, separated = 0;
                 for (int tick = 18001; tick <= 36000; tick++)
                 {
                     colony.Step();
@@ -331,6 +332,21 @@ namespace Superorganism.Application
                     for (int i = 0; i < colony.WorkerCount; i++)
                     {
                         var ant = colony.Worker(i);
+                        if (ant.Position.Y < -.32f && ant.Position.Y > -2.35f)
+                        {
+                            int column = FoundingNest.Width / 2 + (int)Math.Round(ant.Position.X / FoundingNest.Spacing);
+                            int row = (int)(-ant.Position.Y / FoundingNest.Spacing);
+                            Require(colony.IsAir(column, row, FoundingNest.Slice) &&
+                                Math.Abs(ant.Position.Z) < FoundingNest.SliceDepth * .5f, "Stay in the open shaft");
+                            for (int j = 0; j < i; j++)
+                            {
+                                var other = colony.Worker(j);
+                                if (ant.Heading.Y * other.Heading.Y >= 0 ||
+                                    Math.Abs(other.Position.Y - ant.Position.Y) >= .09f) continue;
+                                passing++;
+                                if ((ant.Position - other.Position).Length() >= .09f) separated++;
+                            }
+                        }
                         if (ant.SupportNormal is { } normal)
                         {
                             Require(Math.Abs(normal.Length() - 1) < .001f, "Unit plant support");
@@ -388,6 +404,8 @@ namespace Superorganism.Application
                 summaries.Add($"{seed} petiole contacts {stalkSamples}");
                 summaries.Add($"{seed} stem sectors {sectors.Count}, leaflets {blades.Count}, upper/lower {upper.Count}/{lower.Count}, observed returns {returns}");
                 Require(resting > 0 && colony.QueenAlive, "Occupied side passages and surviving queen");
+                Require(separated * 2 > passing, "Opposing workers usually pass on separate flanks");
+                summaries.Add($"{seed} separated shaft samples {separated}/{passing}");
                 Require(colony.MarkedReturns > 0 && colony.MarkedReturns < colony.SugarReturns,
                     "Both silent and recruiting sugar returns");
                 Require(colony.WorkerExchanges > 0 && colony.SharedSugar > 0 && colony.TrailChoices > 0,

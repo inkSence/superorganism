@@ -339,6 +339,8 @@ public sealed class ExcavationReplay : MonoBehaviour
         yield return SaveCapture(directory, "underside");
         live.CaptureRootContact();
         yield return SaveCapture(directory, "root-contact");
+        live.CapturePassing();
+        yield return SaveCapture(directory, "passing");
         Debug.Log("Live colony captured from founding through worker excavation.");
         Application.Quit();
     }

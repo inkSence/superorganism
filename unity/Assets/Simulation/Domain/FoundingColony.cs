@@ -335,7 +335,7 @@ namespace Superorganism.Domain
                 return;
             }
             if (worker.VisitChamber.Busy) { worker.VisitChamber.Step(worker, Nest, workers, brood); return; }
-            if (worker.Expansion.Busy) { worker.Expansion.Step(worker, Nest, random); return; }
+            if (worker.Expansion.Busy) { worker.Expansion.Step(worker, Nest, random, workers); return; }
             if (worker.FoodPatch >= 0) { Collect(worker); return; }
             if (worker.Load > 0) { Deliver(worker); return; }
 
@@ -642,9 +642,7 @@ namespace Superorganism.Domain
 
         private bool Move(ColonyAnt ant, Vector3 target)
         {
-            Vector3 leg = Nest.NextLeg(ant.Position, target);
-            ant.Move(leg, ant.Id == Queen.Id ? 0.048f : 0.046f);
-            return Vector3.DistanceSquared(ant.Position, target) < 0.00001f;
+            return ant.Walk(Nest, target, ant.Id == Queen.Id ? 0.048f : 0.046f, workers);
         }
     }
 }

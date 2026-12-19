@@ -2,6 +2,10 @@
 
 ## Versuch · Unity 6 und URP
 
+### Begegnungen im Gründungsschacht · Durchgang 39
+
+Arbeiterinnen weichen im offenen Schacht räumlich aus. Linux `--verify-colony` mit 1.736/1.838 getrennten Gegenverkehrsproben, `--verify-niches` mit 177 abgestützten Kokons in zwölf Kolonien bis Tick 60 000. 45 Aufnahmen einschließlich `passing`.
+
 ### Wurzeln in der Schnittebene · Durchgang 38
 
 Der Nestquerschnitt zeigt die Wurzeln, die seine Schicht treffen. „Wurzeln“ zeigt weiter alle Tiefen. Linux-Build, 44 Aufnahmen und `--verify-colony` erfolgreich.

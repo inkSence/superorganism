@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 
 namespace Superorganism.Domain
@@ -346,6 +347,47 @@ namespace Superorganism.Domain
             if (action != AntAction.Collect) AttendedId = 0;
             ActionTicks = Action == action ? ActionTicks + 1 : 0;
             Action = action;
+        }
+
+        // Feel nearby traffic within the founding shaft. A passing pair keeps
+        // to opposite flanks while its bodies overlap along the shaft axis.
+        public bool Walk(FoundingNest nest, Vector3 target, float stride, IReadOnlyList<ColonyAnt> traffic)
+        {
+            if (Id != 1 && nest.OpenedByWorker && traffic != null &&
+                Position.Y < -stride && Position.Y > FoundingNest.ShaftBottom && Math.Abs(Position.X - nest.X) < .1f &&
+                (target.Y >= 0 || target.Y < FoundingNest.ShaftBottom))
+            {
+                int direction = target.Y >= 0 ? 1 : -1;
+                float contact = 0;
+                foreach (var other in traffic)
+                {
+                    if (other == this) continue;
+                    var gap = other.Position - Position;
+                    float ahead = gap.Y * direction;
+                    if (ahead < -.32f || ahead > .48f || gap.LengthSquared() > .245f) continue;
+                    if (other.Partner != null || other.Heading.Y * direction < 0)
+                    {
+                        contact = Math.Max(contact, Math.Clamp((.46f - Math.Abs(ahead)) / .22f, 0, 1));
+                        continue;
+                    }
+                    if (ahead > 0 && ahead < .145f * (Size + other.Size) &&
+                        gap.X * gap.X + gap.Z * gap.Z < .009f)
+                        stride = Math.Min(stride, Math.Max(.022f, ahead * .20f));
+                }
+                float y = Position.Y + direction * stride;
+                contact *= Math.Clamp(Math.Min(-y, y - FoundingNest.ShaftBottom) / .24f, 0, 1);
+                float flank = direction * contact;
+                float x = nest.ShaftOffset(y, Size, flank);
+                var aim = new Vector3(nest.X + x, y, flank * .05f);
+                // Limit the transverse step so forward progress survives dense traffic.
+                var delta = aim - Position;
+                delta.X = Math.Clamp(delta.X, -stride * .38f, stride * .38f);
+                delta.Z = Math.Clamp(delta.Z, -stride * .32f, stride * .32f);
+                Move(Position + delta, stride);
+                return false;
+            }
+            Move(nest.NextLeg(Position, target), stride);
+            return Vector3.DistanceSquared(Position, target) < .00001f;
         }
 
         public bool Move(Vector3 target, float distance)
