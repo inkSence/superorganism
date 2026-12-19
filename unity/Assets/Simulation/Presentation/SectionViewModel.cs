@@ -20,6 +20,18 @@ namespace Superorganism.Presentation
         public float Aspect { get; set; } = 16f / 9;
         public bool Tracking { get; private set; }
 
+        public void FaceFront()
+        {
+            Yaw = 0;
+            Forward = Vector3.UnitZ;
+        }
+
+        public void Reset()
+        {
+            FaceFront();
+            Thickness = InitialThickness * Mm;
+        }
+
         public void Focus(Vector3 center, float zoom)
         {
             Center = center;

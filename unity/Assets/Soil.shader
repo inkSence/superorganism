@@ -52,12 +52,14 @@ Shader "Superorganism/Soil"
                 float3 world : TEXCOORD0;
                 half3 relief : TEXCOORD1;
                 half3 normal : TEXCOORD2;
+                float localX : TEXCOORD3;
             };
 
             Varyings Vert(float3 position : POSITION, float3 normal : NORMAL, float3 relief : TEXCOORD0)
             {
                 Varyings o;
                 o.world = TransformObjectToWorld(position);
+                o.localX = position.x;
                 // Break the turf line within one sample, leaving the gallery contours intact.
                 if (_SectionScale.w > 0 && position.y == 0)
                 {
@@ -91,29 +93,56 @@ Shader "Superorganism/Soil"
                 half lip = saturate(above + below);
                 half edge = 1 + (above - below) * 0.47 + lip * (grain - 0.5) * 0.36;
                 half inside = (0.17 + 0.42 * opening) * (0.53 + 0.47 * above);
-                float border = max(abs(uv.x - 0.5) * 2, uv.y);
+                float border = uv.y;
                 return lerp(edge, inside, gallery) * lerp(1, 0.41, smoothstep(0.95, 1.15, border));
             }
 
-            half4 Frag(Varyings i) : SV_Target
+            void SampleSoil(float2 p, out half3 color, out half3 normal, out half grit, out float2 warp)
             {
-                float depth = _SurfaceY - i.world.y;
-                float2 p = i.world.xy + i.world.z * float2(0.61, 0.37);
                 // Bend the bedding and blend two scales so no repeat lines follow the grid.
-                float2 warp = float2(Grain(p * 0.051), Grain(p * 0.073 + 0.45)) - 0.5;
+                warp = float2(Grain(p * 0.051), Grain(p * 0.073 + 0.45)) - 0.5;
                 float2 uv = p + 0.064 * warp + 0.08 * sin(p.yx * 2.6);
                 float2 coarse = uv * float2(0.37, 0.47);
                 float2 fine = uv * 0.91 + 0.27;
                 half blend = smoothstep(0.27, 0.78, Grain(p * 0.096));
                 half3 a = SAMPLE_TEXTURE2D(_Loam, sampler_Loam, coarse).rgb;
                 half3 b = SAMPLE_TEXTURE2D(_Loam, sampler_Loam, fine).rgb;
-                half3 color = lerp(a, b, 0.18 + 0.59 * blend);
+                color = lerp(a, b, 0.18 + 0.59 * blend);
                 half3 n1 = UnpackNormal(SAMPLE_TEXTURE2D(_LoamNormal, sampler_LoamNormal, coarse));
                 half3 n2 = UnpackNormal(SAMPLE_TEXTURE2D(_LoamNormal, sampler_LoamNormal, fine));
-                half3 normal = normalize(lerp(n1, n2, 0.24 + 0.5 * blend));
+                normal = normalize(lerp(n1, n2, 0.24 + 0.5 * blend));
+                grit = Grain(uv * 0.87);
+            }
+
+            half4 Frag(Varyings i) : SV_Target
+            {
+                float depth = _SurfaceY - i.world.y;
+                float2 p = i.world.xy + i.world.z * float2(0.61, 0.37);
+                // Blend orthogonal projections before either becomes edge-on.
+                // A single oblique projection collapses into stripes around 59 degrees.
+                float across = 0;
+                if (_SectionScale.w > 0)
+                {
+                    p = i.world.xy;
+                    across = smoothstep(.49, .85, abs(TransformObjectToWorldDir(float3(0,0,1)).x));
+                }
+                half3 color, normal;
+                half grit;
+                float2 warp;
+                SampleSoil(p, color, normal, grit, warp);
+                if (across > 0)
+                {
+                    half3 sideColor, sideNormal;
+                    half sideGrit;
+                    float2 sideWarp;
+                    SampleSoil(i.world.zy, sideColor, sideNormal, sideGrit, sideWarp);
+                    color = lerp(color, sideColor, across);
+                    normal = normalize(lerp(normal, sideNormal, across));
+                    grit = lerp(grit, sideGrit, across);
+                    warp = lerp(warp, sideWarp, across);
+                }
                 half light = 0.49 + 0.81 * saturate(dot(normal, half3(-0.49, 0.66, 0.57)));
 
-                half grit = Grain(uv * 0.87);
                 float horizon = depth + 0.15 * sin(p.x * 2.7) + 0.22 * warp.x + 0.054 * (grit - 0.5);
                 half organic = 1 - smoothstep(0.11, 0.68, horizon);
                 half clay = smoothstep(0.72, 1.93, horizon + 0.42 * warp.y);
@@ -130,11 +159,12 @@ Shader "Superorganism/Soil"
                     * (1 - smoothstep(0.04, 0.79, depth + 0.12 * warp.x));
                 if (_SectionScale.w > 0)
                 {
-                    float2 at = float2(.5,0) + float2(i.world.x,depth) * _SectionScale.xy;
+                    float2 at = float2(.5,0) + float2(i.localX,depth) * _SectionScale.xy;
                     wet = .66 * SAMPLE_TEXTURE2D(_PoreWater, sampler_PoreWater, at).r;
                 }
                 earth *= lerp(half3(1,1,1), half3(0.57,0.65,0.74), wet);
                 float2 rootUV = (i.world.xy - _RootOrigin.xy) * float2(1,-1) * _RootOrigin.z + float2(.5,0);
+                if (_SectionScale.w > 0) rootUV.x = .5 + i.localX * _RootOrigin.z;
                 half3 tissue = 0;
                 if (all(rootUV >= 0) && all(rootUV <= 1) && i.relief.x < .5 && _RootOrigin.z > 0)
                 {
@@ -149,7 +179,7 @@ Shader "Superorganism/Soil"
 
                 if (_SectionScale.w > 0)
                 {
-                    light *= SectionLight(float2(i.world.x, depth), i.relief.x, grit);
+                    light *= SectionLight(float2(i.localX, depth), i.relief.x, grit);
                     // Grazing light on the exposed shoulder falls off into the chamber floor.
                     half rim = smoothstep(.05, 1, i.relief.z);
                     light += rim * (.37 + .46 * grit + .27 * rim);

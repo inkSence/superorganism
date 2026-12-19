@@ -43,7 +43,7 @@ internal sealed class SurfaceEcologyView : IDisposable
         nectar.SetFloat("_Smoothness", .87f);
         roots = new RootSection(experiment.PatchCount, surface, soil, section);
         tissue = new Material(Resources.Load<Shader>("RootTissue"));
-        tissue.SetFloat("_SectionFront", surface.z - LiveColonySession.SliceDepth * .5f);
+        tissue.SetVector("_SectionFront", new Vector4(0, 0, 1, -surface.z + LiveColonySession.SliceDepth * .5f));
         specimen = new GameObject("Live botanical specimen").transform;
         specimen.SetParent(root, false);
         // Keep even the tilted, fully grown taproot behind the section clip plane.
@@ -68,6 +68,25 @@ internal sealed class SurfaceEcologyView : IDisposable
         part.transform.SetParent(specimen, false);
         part.AddComponent<MeshRenderer>().sharedMaterial = material;
         return part.AddComponent<MeshFilter>();
+    }
+
+    public void SetSection(Vector3 origin, Quaternion rotation, float thickness)
+    {
+        Vector3 normal = rotation * Vector3.forward;
+        float offset = .5f * thickness - Vector3.Dot(root.position + origin, normal);
+        tissue.SetVector("_SectionFront", new Vector4(normal.x, normal.y, normal.z, offset));
+        tissue.SetFloat("_SectionWidth", thickness);
+        roots.SetSection(origin, rotation, thickness);
+    }
+
+    public void ShowSpecimen(bool show)
+    {
+        specimen.gameObject.SetActive(show);
+        if (show)
+        {
+            tissue.SetVector("_SectionFront", new Vector4(0, 0, 0, 1));
+            tissue.SetFloat("_SectionWidth", 0);
+        }
     }
 
     public void ShowAllRootDepths(bool overview) => roots.ShowAllDepths(overview);

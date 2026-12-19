@@ -8,7 +8,7 @@ namespace Superorganism.Application
     internal sealed class LiveColonySession
     {
         public const int TicksPerSecond = 20;
-        public const int SoilWidth = FoundingNest.Width, SoilLayers = FoundingNest.Layers, SoilDepth = 1, Stroke = FoundingNest.Stroke;
+        public const int SoilWidth = FoundingNest.Width, SoilLayers = FoundingNest.Layers, Stroke = FoundingNest.Stroke;
         public const float SoilSpacing = FoundingNest.Spacing, SliceDepth = FoundingNest.SliceDepth;
         internal const int TicksPerSurfaceDay = 240;
         private FoundingColony world;
@@ -103,8 +103,6 @@ namespace Superorganism.Application
         public void RemoveWorkers() => world.RemoveWorkers();
         public void RemoveCarrier(int broodId) => world.RemoveCarrier(broodId);
         public System.Collections.Generic.IEnumerable<(int x, int row, int first, int last)> AirRuns() => world.Nest.AirRuns();
-        public int FirstAir(int row, int z) => world.Nest.FirstAir(row, z);
-        public int LastAir(int row, int z) => world.Nest.LastAir(row, z);
         public bool IsAir(int x, int layer, int z) => world.Nest.IsOpen(new FoundingNest.Cell(x, layer, z));
 
         public AntView Queen() => ReadAnt(world.Queen);

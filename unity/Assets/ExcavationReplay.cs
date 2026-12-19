@@ -134,6 +134,14 @@ public sealed class ExcavationReplay : MonoBehaviour
             StartCoroutine(Capture(args[capture + 1]));
             return;
         }
+        int captureSection = Array.IndexOf(args, "--capture-section");
+        if (captureSection >= 0 && captureSection + 1 < args.Length)
+        {
+            Application.runInBackground = true;
+            StartLive();
+            StartCoroutine(CaptureSection(args[captureSection + 1]));
+            return;
+        }
         int captureColony = Array.IndexOf(args, "--capture-colony");
         if (captureColony >= 0 && captureColony + 1 < args.Length)
         {
@@ -187,6 +195,52 @@ public sealed class ExcavationReplay : MonoBehaviour
     }
 
 #if UNITY_STANDALONE_LINUX
+    private IEnumerator CaptureSection(string directory)
+    {
+        Directory.CreateDirectory(directory);
+        while (!SplashScreen.isFinished) yield return null;
+        live.AdvanceTo(36000, c => false);
+        live.ToggleMap();
+        live.FocusGalleries();
+        yield return SaveCapture(directory, "front");
+        live.Navigate(1, 0, 0, 1);
+        yield return SaveCapture(directory, "diagonal");
+        live.Navigate(1, 0, 0, 1f / 3);
+        yield return SaveCapture(directory, "oblique");
+        live.Navigate(1, 0, 0, 2f / 3);
+        yield return SaveCapture(directory, "across");
+        live.Navigate(0, 1, 0, 1);
+        yield return SaveCapture(directory, "advance");
+        live.Navigate(0, 1, 0, 8);
+        yield return SaveCapture(directory, "outside");
+        live.FocusChamber();
+        live.Navigate(0, 0, -1, 1);
+        yield return SaveCapture(directory, "thin");
+        live.Navigate(0, 0, 1, 1.8f);
+        live.Navigate(1, 0, 0, 2);
+        yield return SaveCapture(directory, "reverse");
+        live.Navigate(1, 0, 0, 4);
+        live.Navigate(0, 0, -1, 1);
+        live.FocusGalleries();
+        yield return SaveCapture(directory, "return");
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        for (int i = 0; i < 48; i++)
+        {
+            live.Navigate(1, 0, 0, 1f / 6);
+            live.Present();
+        }
+        Debug.Log($"Section CPU time with map, excluding GUI and frame presentation: {watch.Elapsed.TotalMilliseconds / 48:F2} ms/update");
+        live.FocusQueen();
+        yield return SaveCapture(directory, "queen");
+        live.FocusRoots();
+        yield return SaveCapture(directory, "roots");
+        live.Navigate(1, 0, 0, 1);
+        yield return SaveCapture(directory, "oblique-roots");
+        if (live.Tick != 36000) { Application.Quit(1); yield break; }
+        Debug.Log("Verified paused section at tick 36000");
+        Application.Quit();
+    }
+
     private IEnumerator CaptureColony(string directory)
     {
         Directory.CreateDirectory(directory);
@@ -645,6 +699,7 @@ public sealed class ExcavationReplay : MonoBehaviour
         Vector2 point = pointer.position.ReadValue();
         float panelWidth = live != null ? LiveColonyView.PanelWidth : 542;
         float panelHeight = live != null ? live.PanelHeight : showSurface ? 169 : 74;
+        if (drag == null && live != null && live.OverMap(point)) return;
         if (drag == null && point.x < panelWidth && point.y > Screen.height - panelHeight) return;
         if (drag is Vector2 previous)
         {

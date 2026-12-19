@@ -3,8 +3,11 @@
 ## Versuch · Unity 6 und URP
 ### Frei beweglicher Querschnitt
 
-[Zielbild, Arbeitsplan und Abnahmen](UNITY_SECTION.md) · Etappe 5 · Räumliche Nahrungssuche, Duftmarken und Bodenwasser integriert. Tests für Fund, Rückkehr, Verfall und Erneuerung sowie drei Kolonien bestanden.
+[Zielbild, Arbeitsplan und Abnahmen](UNITY_SECTION.md) · Alle sechs Etappen abgeschlossen.
 
+Der Live-Bau wächst horizontal in beide Raumrichtungen. Pfeile drehen und verschieben den Schnitt auch bei Pause, Bild auf und ab ändern die Dicke, M zeigt die Draufsicht. [Bedienung](../unity/README.md) · [ADR 0008](adr/0008-unity-observation-section.md)
+
+.NET und Linux-Player bestanden die Kolonieprüfungen. Drei Saatwerte erschlossen beide Tiefenrichtungen. Zwölf Kolonien bis Schritt 60.000 ergaben 255 abgestützte Kokons. Zwölf Schnittansichten und 61 Aufnahmen zum Kolonieverlauf erzeugt. Bei dicken Schnitten können Öffnungen optisch überlappen. Nächste Messung am großen Nest und auf mobiler Hardware vornehmen. Die Projektion kostete im lokalen Drehversuch im Mittel 32,37 ms pro Aktualisierung ohne GUI und Bildausgabe.
 
 ### Platz am Schachtausgang · Durchgang 63
 

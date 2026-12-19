@@ -18,7 +18,8 @@ Shader "Superorganism/RootTissue"
                 half3 normal : TEXCOORD1;
                 float4 tissue : TEXCOORD2;
             };
-            float _SectionFront;
+            float4 _SectionFront;
+            float _SectionWidth;
             Varyings Vert(float3 p : POSITION, float3 n : NORMAL, float4 uv : TEXCOORD0)
             {
                 Varyings o;
@@ -30,7 +31,9 @@ Shader "Superorganism/RootTissue"
             }
             half4 Frag(Varyings i) : SV_Target
             {
-                clip(i.world.z - _SectionFront);
+                float depth = dot(float4(i.world, 1), _SectionFront);
+                clip(depth);
+                if (_SectionWidth > 0) clip(_SectionWidth - depth);
                 if (i.tissue.y < 0)
                     return half4(half3(.98,.89,.67) * (.58 + .25 * i.tissue.x - .14 * i.normal.z), 1);
                 return half4(RootColour(i.normal, i.tissue), 1);

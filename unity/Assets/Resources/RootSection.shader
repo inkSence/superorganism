@@ -20,7 +20,7 @@ Shader "Superorganism/RootSection"
                 float3 section : TEXCOORD2;
             };
 
-            Varyings Vert(float3 p : POSITION, float3 n : NORMAL, float4 uv : TEXCOORD0, float2 axis : TEXCOORD1)
+            Varyings Vert(float3 p : POSITION, float3 n : NORMAL, float4 uv : TEXCOORD0, float3 axis : TEXCOORD1)
             {
                 Varyings o;
                 p = TransformObjectToWorld(p);
@@ -32,10 +32,10 @@ Shader "Superorganism/RootSection"
                 #if UNITY_UV_STARTS_AT_TOP
                     o.position.y *= -1;
                 #endif
-                o.normal = n;
+                o.normal = TransformObjectToWorldNormal(n);
                 o.tissue = uv;
-                o.section = float3(p.z, TransformObjectToWorld(float3(0, 0, axis.x)).z,
-                                   axis.y * GetObjectToWorldMatrix()._m22);
+                o.section = float3(p.z, TransformObjectToWorld(float3(axis.x, 0, axis.y)).z,
+                                   axis.z * length(TransformObjectToWorldDir(float3(1,0,0), false)));
                 return o;
             }
 

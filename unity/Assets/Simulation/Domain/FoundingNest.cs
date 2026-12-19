@@ -29,8 +29,8 @@ namespace Superorganism.Domain
         public const float ShaftBottom = -(Neck + 9) * Spacing;
         private readonly SoilVolume air = new();
         public IEnumerable<(int x, int row, int first, int last)> AirRuns() => air.Runs();
-        public int FirstAir(int row, int z) => Bound(row, z, -1);
-        public int LastAir(int row, int z) => Bound(row, z, 1);
+        private int FirstAir(int row, int z) => Bound(row, z, -1);
+        private int LastAir(int row, int z) => Bound(row, z, 1);
         private int Bound(int row, int z, int sign)
         {
             int x = Entrance;
@@ -97,8 +97,8 @@ namespace Superorganism.Domain
             // waypoints and up to half a body length on either side.
             for (int dx = 0; dx <= 8; dx++)
             {
-                if (FitsAt(new Cell(here.X + dx, here.Layer), length, out shelf) ||
-                    (dx > 0 && FitsAt(new Cell(here.X - dx, here.Layer), length, out shelf)))
+                if (FitsAt(new Cell(here.X + dx, here.Layer, here.Z), length, out shelf) ||
+                    (dx > 0 && FitsAt(new Cell(here.X - dx, here.Layer, here.Z), length, out shelf)))
                     return true;
             }
             shelf = default;
@@ -135,7 +135,7 @@ namespace Superorganism.Domain
         {
             var floor = GalleryCell(bottom);
             int radius = (int)Math.Ceiling(.205f * length / Spacing);
-            return SettleAcross(new Cell(floor.X, floor.Layer - radius), length);
+            return SettleAcross(new Cell(floor.X, floor.Layer - radius, floor.Z), length);
         }
 
         private Vector3 SettleAcross(Cell here, float length)
@@ -144,11 +144,11 @@ namespace Superorganism.Domain
             int layer = here.Layer;
             while (true)
             {
-                var below = new Cell(here.X, layer + 1);
+                var below = new Cell(here.X, layer + 1, here.Z);
                 if (!SoilFace.Passage(this, below, below, radius)) break;
                 layer++;
             }
-            return new Cell(here.X, layer + radius).Centre;
+            return new Cell(here.X, layer + radius, here.Z).Centre;
         }
 
         private bool FitsAt(Cell here, float length, out Cell shelf)
@@ -159,13 +159,13 @@ namespace Superorganism.Domain
             int roof = Clearance(here, -1);
             for (int dx = 1; dx <= half; dx++)
             {
-                var left = new Cell(here.X - dx, here.Layer);
-                var right = new Cell(here.X + dx, here.Layer);
+                var left = new Cell(here.X - dx, here.Layer, here.Z);
+                var right = new Cell(here.X + dx, here.Layer, here.Z);
                 floor = Math.Min(floor, Math.Min(Clearance(left, 1), Clearance(right, 1)));
                 roof = Math.Min(roof, Math.Min(Clearance(left, -1), Clearance(right, -1)));
                 if (floor < 0 || roof < 0) break;
             }
-            shelf = new Cell(here.X, here.Layer + floor);
+            shelf = new Cell(here.X, here.Layer + floor, here.Z);
             if (floor < 0 || roof < 0 || floor + roof < height) return false;
             foreach (var work in workplaces.Values)
                 if (work.Soil.Undercuts(shelf, half)) return false;
@@ -173,8 +173,8 @@ namespace Superorganism.Domain
             // would leave the cocoon balanced over a void.
             // Clearance is capped by the antenna range. Reaching that
             // range says nothing about whether a solid floor exists there.
-            bool Supported(int x) => !IsOpen(new Cell(x, here.Layer + floor + 1)) ||
-                !IsOpen(new Cell(x, here.Layer + floor + 2));
+            bool Supported(int x) => !IsOpen(new Cell(x, here.Layer + floor + 1, here.Z)) ||
+                !IsOpen(new Cell(x, here.Layer + floor + 2, here.Z));
             bool supportedLeft = false, supportedRight = false;
             for (int dx = 1; dx <= half * 2 / 3; dx++)
             {

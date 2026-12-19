@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using Superorganism.Application;
+using Superorganism.Domain;
 using Superorganism.Presentation;
 
 static void Check(bool success, string message)
@@ -60,3 +61,43 @@ trail.Mark(Vector3.UnitZ, 340, 0);
 trail.Mark(Vector3.Zero, 640, 0);
 Check(trail.Sample(Vector3.UnitZ, 640) > 0 && trail.Sample(Vector3.UnitZ, 940) == 0, "Refreshed trail survives older marks");
 Console.WriteLine("Spatial trail passed");
+
+var slab = new SectionProjection();
+var camera = new SectionViewModel();
+var offsets = new[] { (LiveColonySession.SoilWidth / 2 + 60, 35, -10, 9) };
+int mid = SectionProjection.Width / 2;
+slab.Project(camera, default, offsets);
+Check(slab.IsAir(mid + 60, 35) && !slab.IsAir(mid, 35), "Frontal section");
+var headOn = new SectionViewModel();
+headOn.Navigate(1, 0, 0, .001f);
+slab.Project(headOn, default, offsets);
+Check(slab.IsAir(mid + 60, 35, -1) && slab.IsAir(mid + 60, 35, 1), "Relief beside frontal view");
+camera.Navigate(1, 0, 0, 2);
+slab.Project(camera, default, offsets);
+Check(slab.LastAir(35) < 0, "Outside slab");
+camera.Navigate(0, 1, 0, 1);
+slab.Project(camera, camera.Center, offsets);
+Check(slab.IsAir(mid - 9, 35) && slab.IsAir(mid + 10, 35), "Depth run after rotation");
+for (int i = 0; i < 360; i++)
+{
+    camera.Navigate(1, 0, 0, 1f / 45);
+    slab.Project(camera, camera.Center, offsets);
+    Check(slab.IsAir(mid, 35), "No hole at pivot");
+}
+Console.WriteLine("Rotating section passed");
+
+// A cocoon placed or released away from the original midplane must stay there.
+var nest = new FoundingNest(new SurfaceHabitat(), Array.Empty<Brood>());
+nest.ChooseSite(FoundingNest.Width / 2 - 80);
+while (nest.HasWork)
+    if (nest.Excavate()) nest.Deposit();
+foreach (int z in new[] { -4, 4 })
+{
+    var chamber = new FoundingNest.Cell(nest.Entrance, FoundingNest.ChamberCentre, z);
+    Check(nest.IsOpen(chamber), "Off-centre chamber");
+    Check(nest.FindShelf(chamber, .16f, out var shelf) && shelf.Z == z, "Shelf retains depth");
+    var landing = nest.Landing(chamber.Centre, .16f, out _);
+    Check(landing.Z == chamber.Centre.Z, "Landing retains depth");
+    Check(nest.SettleDropped(landing, .16f).Z == landing.Z, "Settling retains depth");
+}
+Console.WriteLine("Off-centre brood placement passed");

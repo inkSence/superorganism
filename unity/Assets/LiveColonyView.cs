@@ -19,7 +19,12 @@ internal sealed class LiveColonyView : IDisposable
     private readonly Material[] foodMaterials;
     private readonly Mesh[] broodShapes = { BroodAnatomy.Build(BroodStage.Egg),
         BroodAnatomy.Build(BroodStage.Larva), BroodAnatomy.Build(BroodStage.Pupa) };
-    private bool showTrail;
+    private bool showTrail, frameChanged;
+    private readonly SectionMap map = new();
+    public void ToggleMap() => map.Visible = !map.Visible;
+    public int Tick => colony.Tick;
+    private Vector3 soilOrigin, soilNormal;
+    private float soilThickness = -1;
     private bool pauseOnSharing, pauseOnHaul, pauseOnHoneydew, watchingAphids;
     private bool pauseOnSugar, pauseOnNectar, pauseOnLeaf, watchingQueen;
     private bool seekUnderside;
@@ -94,6 +99,7 @@ internal sealed class LiveColonyView : IDisposable
         var keys = Keyboard.current;
         if (keys != null && !watchingBean)
         {
+            if (keys.mKey.wasPressedThisFrame) ToggleMap();
             int Axis(bool positive, bool negative) => (positive ? 1 : 0) - (negative ? 1 : 0);
             Navigate(Axis(keys.rightArrowKey.isPressed, keys.leftArrowKey.isPressed),
                 Axis(keys.upArrowKey.isPressed, keys.downArrowKey.isPressed),
@@ -101,10 +107,18 @@ internal sealed class LiveColonyView : IDisposable
         }
         ecology.MagnifyRoot(Mathf.Abs(camera.transform.position.x - root.position.x -
             SurfaceEcologyView.SpecimenX) < 10 && camera.orthographicSize < 1.6f);
-        if (!running) return;
+        if (!running)
+        {
+            if (frameChanged) Present();
+            return;
+        }
         ticks += delta * speed * LiveColonySession.TicksPerSecond;
         int budget = Mathf.Min((int)ticks, 48);
-        if (budget == 0) return;
+        if (budget == 0)
+        {
+            if (frameChanged) Present();
+            return;
+        }
         for (int i = 0; i < budget; i++)
         {
             if (StepToEvent()) break;
@@ -208,6 +222,8 @@ internal sealed class LiveColonyView : IDisposable
     public void Reset(int seed)
     {
         colony.Reset(seed);
+        map.Invalidate();
+        section.Reset();
         pauseOnRoot = pauseOnLeaf = pauseOnHaul = pauseOnSharing = pauseOnHoneydew = pauseOnSugar = pauseOnNectar = pauseOnDescent = false;
         interruptedBrood = 0;
         running = false;
@@ -217,8 +233,8 @@ internal sealed class LiveColonyView : IDisposable
         ants.Clear();
         foreach (var young in brood.Values) UnityEngine.Object.Destroy(young.gameObject);
         brood.Clear();
-        Present();
         FocusNest();
+        Present();
     }
 
     public void FocusPlants() => Focus(System.Numerics.Vector3.UnitY * 5.2f, 6.35f);
@@ -242,6 +258,7 @@ internal sealed class LiveColonyView : IDisposable
     {
         beanIndex = index;
         rotation = degrees;
+        section.FaceFront();
         tilt = elevation;
         var orientation = Quaternion.Euler(tilt, degrees, 0);
         beanFocus = focus;
@@ -446,7 +463,6 @@ internal sealed class LiveColonyView : IDisposable
     public void FocusGalleries()
     {
         const float spacing = LiveColonySession.SoilSpacing;
-        const int slice = LiveColonySession.SoilDepth / 2;
         if (!colony.Opened && !colony.Sealed)
         {
             var face = colony.FoundingFocus;
@@ -456,24 +472,23 @@ internal sealed class LiveColonyView : IDisposable
             trackedZoom = camera.orthographicSize;
             return;
         }
-        float centre = colony.Chamber.X;
-        float left = centre - .55f, right = centre + .55f;
-        float bottom = colony.Chamber.Y - .1f, top = colony.Chamber.Y + .56f;
-        for (int row = 0; row < LiveColonySession.SoilLayers; row++)
+        var pivot = colony.Chamber;
+        float left = -.55f, right = .55f;
+        float bottom = pivot.Y - .1f, top = pivot.Y + .56f;
+        foreach (var run in colony.AirRuns())
         {
-            int first = colony.FirstAir(row, slice), last = colony.LastAir(row, slice);
-            if (first > last) continue;
-            float x0 = (first - LiveColonySession.SoilWidth / 2) * spacing;
-            float x1 = (last - LiveColonySession.SoilWidth / 2) * spacing;
-            // Keep the access shaft out of the side-gallery framing.
-            if (x0 >= centre - .18f && x1 <= centre + .18f) continue;
-            left = Mathf.Min(left, x0);
-            right = Mathf.Max(right, x1);
-            top = Mathf.Max(top, -row * spacing);
-            bottom = Mathf.Min(bottom, -(row + 1) * spacing);
+            float dx = (run.x - LiveColonySession.SoilWidth / 2) * spacing - pivot.X;
+            if (Mathf.Abs(dx) <= .18f && run.first >= -10 && run.last <= 9) continue;
+            float a = dx * section.Right.X + run.first * spacing * section.Right.Z;
+            float b = dx * section.Right.X + run.last * spacing * section.Right.Z;
+            left = Mathf.Min(left, Mathf.Min(a, b));
+            right = Mathf.Max(right, Mathf.Max(a, b));
+            top = Mathf.Max(top, -run.row * spacing);
+            bottom = Mathf.Min(bottom, -(run.row + 1) * spacing);
         }
         float zoom = Mathf.Max((right - left + .45f) / (2 * camera.aspect), (top - bottom) * .75f + .18f);
-        Focus(new System.Numerics.Vector3((left + right) * .5f, (top + bottom) * .5f, 0), zoom);
+        pivot.Y = (top + bottom) * .5f;
+        Focus(pivot + section.Right * ((left + right) * .5f), zoom);
         watchingGalleries = true;
         trackedFrame = camera.transform.position;
         trackedZoom = camera.orthographicSize;
@@ -499,14 +514,17 @@ internal sealed class LiveColonyView : IDisposable
 
     }
 
+    public bool OverMap(Vector2 screenPoint) => !watchingBean && map.Contains(screenPoint);
+
     private void ApplySection()
     {
+        frameChanged = true;
         var direction = Convert(section.Forward);
         var orientation = Quaternion.LookRotation(direction);
         var center = root.position + Convert(section.Center);
         camera.transform.SetPositionAndRotation(center - 35 * direction, orientation);
         camera.orthographicSize = section.Zoom;
-        var skyPoint = center + direction * 12;
+        var skyPoint = center + direction * 22;
         skyPoint.y = meadowHome.y;
         meadow.SetPositionAndRotation(skyPoint, orientation);
     }
@@ -516,11 +534,11 @@ internal sealed class LiveColonyView : IDisposable
         if (turn == 0 && travel == 0 && widen == 0) return;
         section.Navigate(turn, travel, widen, seconds);
         ApplySection();
-        Present();
     }
 
     public void Pan(float x, float y)
     {
+        if (x == 0 && y == 0) return;
         section.Pan(x, y);
         ApplySection();
     }
@@ -550,18 +568,17 @@ internal sealed class LiveColonyView : IDisposable
             if (watchingRoots) ecology.ShowAllRootDepths(false);
             watchingRoots = watchingGalleries = watchingBrood = watchingAphids = watchingQueen = false;
         }
+        frameChanged = false;
         ecology.ReturnVisitors();
         ecology.Observe(colony.Surface);
-        if (waterDay != colony.Surface.Day)
+        ecology.ShowSpecimen(watchingBean);
+        soil.Show(!watchingBean);
+        meadow.gameObject.SetActive(!watchingBean);
+        if (watchingBean)
         {
-            waterDay = colony.Surface.Day;
-            soil.UpdateWater(colony);
+            soilThickness = -1;
         }
-        if (revision != colony.SoilRevision)
-        {
-            soil.Rebuild(colony);
-            revision = colony.SoilRevision;
-        }
+        else UpdateSection();
 
         PresentSpoil();
         visible.Clear();
@@ -606,6 +623,7 @@ internal sealed class LiveColonyView : IDisposable
                 body = ReplayAnt.Part(root, "Brood " + young.Id, broodMaterial);
                 brood.Add(young.Id, body);
             }
+            body.gameObject.SetActive(section.Includes(young.Position));
             float length = young.Length;
             body.GetComponent<MeshFilter>().sharedMesh = broodShapes[(int)young.Stage];
             if (young.CarrierId != 0)
@@ -623,6 +641,40 @@ internal sealed class LiveColonyView : IDisposable
         foreach (int id in expired) { UnityEngine.Object.Destroy(brood[id].gameObject); brood.Remove(id); }
     }
 
+    private void UpdateSection()
+    {
+        var right = Convert(section.Right);
+        var normal = Convert(section.Forward);
+        var center = Convert(section.Center);
+        // Keep the sampled plane still while panning along it. Recenter
+        // the mesh only after travelling several centimetres sideways.
+        float lateral = Mathf.Round(Vector3.Dot(center, right) / 4) * 4;
+        var origin = normal * Vector3.Dot(center, normal) + right * lateral;
+        bool moved = normal != soilNormal || origin != soilOrigin || section.Thickness != soilThickness;
+        var orientation = Quaternion.LookRotation(normal);
+        if (moved)
+        {
+            soilNormal = normal;
+            soilOrigin = origin;
+            soilThickness = section.Thickness;
+            ecology.SetSection(origin, orientation, soilThickness);
+            for (int i = 0; i < presentedPile + presentedDrops; i++) CullPellet(spoil[i]);
+        }
+        if (moved || waterDay != colony.Surface.Day)
+        {
+            waterDay = colony.Surface.Day;
+            soil.UpdateWater(colony, origin, right);
+        }
+        if (moved || revision != colony.SoilRevision)
+        {
+            soil.Rebuild(colony, section, origin, orientation);
+            revision = colony.SoilRevision;
+        }
+    }
+
+    private void CullPellet(Transform lump) =>
+        lump.gameObject.SetActive(Mathf.Abs(Vector3.Dot(lump.localPosition - soilOrigin, soilNormal)) <= soilThickness * .5f);
+
     private void PresentSpoil()
     {
         // The queen can reclaim part of the first load to seal the chamber.
@@ -638,12 +690,13 @@ internal sealed class LiveColonyView : IDisposable
         {
             if (i == spoil.Count) spoil.Add(ReplayAnt.SoilPellet(root, soilLoad));
             Transform lump = spoil[i];
-            lump.gameObject.SetActive(true);
+
             lump.localScale = new Vector3(0.066f, 0.046f, 0.057f) * Mathf.Pow(colony.SoilMass(i) / (140f * LiveColonySession.Stroke), 1f / 3);
             lump.localRotation = Quaternion.Euler(12 * Mathf.Sin(i), 137 * i, 19 * Mathf.Cos(i * 5));
             lump.localPosition = i < presentedPile
                 ? new Vector3(colony.PilePosition.X, 0, colony.PilePosition.Z) + StackPellet(i, lump.localScale.y)
                 : Convert(colony.DroppedPosition(i - presentedPile));
+            CullPellet(lump);
         }
         for (int i = portions; i < spoil.Count; i++) spoil[i].gameObject.SetActive(false);
     }
@@ -712,6 +765,7 @@ internal sealed class LiveColonyView : IDisposable
             model = new ReplayAnt(root, body, soilLoad, ant.Id == 1);
             ants.Add(ant.Id, model);
         }
+        model.Root.SetActive(watchingBean || section.Includes(ant.Position));
         model.SetCuticle(body);
         Vector3 heading = Convert(ant.Heading);
         bool vertical = Mathf.Abs(heading.y) > 0.83f;
@@ -830,6 +884,7 @@ internal sealed class LiveColonyView : IDisposable
     public void DrawControls(Action returnToReplay)
     {
         if (Event.current.type == EventType.Repaint) DrawScale();
+        if (!watchingBean) map.Draw(section, colony);
         if (showTrail && Event.current.type == EventType.Repaint)
         {
             Color prior = GUI.color;
@@ -1118,7 +1173,12 @@ internal sealed class LiveColonyView : IDisposable
 
     public void Dispose()
     {
-        if (meadow) meadow.SetPositionAndRotation(meadowHome, Quaternion.identity);
+        map.Dispose();
+        if (meadow)
+        {
+            meadow.gameObject.SetActive(true);
+            meadow.SetPositionAndRotation(meadowHome, Quaternion.identity);
+        }
         if (camera) camera.backgroundColor = sky;
         ecology.Dispose();
         soil.Release();
@@ -1405,8 +1465,8 @@ internal sealed class LiveColonyView : IDisposable
     public bool AdvanceTo(int tick, System.Func<LiveColonySession, bool> condition)
     {
         while (colony.Tick < tick && !condition(colony)) colony.Step();
-        Present();
         FocusNest();
+        Present();
         return condition(colony);
     }
 }

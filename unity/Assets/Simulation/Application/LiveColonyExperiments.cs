@@ -517,7 +517,7 @@ namespace Superorganism.Application
         {
             int origin = LiveColonySession.SoilWidth / 2 +
                 (int)Math.Round(colony.Chamber.X / LiveColonySession.SoilSpacing);
-            const int z = LiveColonySession.SoilDepth / 2;
+            const int z = FoundingNest.Slice;
             int neck = 0, diameter = 0;
             for (int x = origin + side * 34; x >= 0 && x < LiveColonySession.SoilWidth; x += side)
             {
