@@ -38,7 +38,7 @@ namespace Superorganism.Application
         public int PreparedTicks => candidate?.Tick ?? 0;
         public bool Failed { get; private set; }
         public int Elapsed => Session.Tick - baseline.Tick;
-        public int Trial { get; private set; } = ExcavationSettings.Control;
+        public int Trial { get; private set; }
         public bool CanChooseTrial => !Preparing && !Failed && Start == ExperimentStart.Excavation && Elapsed == 0;
 
         public void ChooseTrial(int id)
@@ -122,7 +122,7 @@ namespace Superorganism.Application
         {
             Cancel();
             Session = baseline.Fork();
-            Trial = ExcavationSettings.Control;
+            Trial = ExcavationSettings.DefaultTrial;
         }
     }
 }

@@ -10,8 +10,8 @@
 **Neu** drücken. Das wählt Regel 108 und zeigt die acht Schalter. Ein Klick
 wechselt die jeweilige Stufe und aktualisiert die Regelnummer. Alternativ
 eine Nummer eintippen und **Setzen** drücken. Mit **Start** beginnen, mit
-**M** die Draufsicht öffnen. **Zum Ausgangszustand** setzt alle Reaktionen
-auf die ursprüngliche Kontrolle zurück. Die Regel kann nur vor dem ersten
+**M** die Draufsicht öffnen. **Zum Ausgangszustand** stellt Regel 79 wieder
+her. **Kontrolle** wählt die ursprüngliche Regel −1. Die Regel kann nur vor dem ersten
 Schritt gewählt werden. Ein Lesezeichen merkt den Start ohne Versuchsregel.
 
 **Seitlich** zählt das Volumen, das durch die neue Reaktion auf seitliche
@@ -112,7 +112,7 @@ erfordert die normale Freigabe der Grabstelle und verfügbare Erde.
 
 ## Versuchsaufbau
 
-Die Matrix umfasst 256 Kombinationen, die normale Regel −1 und die
+Die Matrix umfasst 256 Kombinationen, die Kontrollregel −1 und die
 Ausgangsregel 79. Mit jedem der fünf Saatwerte 17, 42, 73, 40 und 41
 beginnen alle Varianten mit einer isolierten Kopie derselben Kolonie
 aus dem Einstieg **Nestbau**. Die erste Arbeiterin ist bereits unterwegs.

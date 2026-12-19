@@ -45,7 +45,7 @@ internal sealed class LiveColonyView : IDisposable
     private ExperimentBookmark? saved = ExperimentPreferences.Read();
     private string bookmarkStatus = "";
     private string seedText = "42";
-    private string trialText = "79";
+    private string trialText = ExcavationSettings.DefaultTrial.ToString();
     private static readonly string[] Responses = { "Breite", "Treue", "Kontakt", "Geradeaus",
         "Frische", "Spurdauer", "Weiten", "Toleranz" };
     private bool EditingRule => !running && experiment.CanChooseTrial;
@@ -282,6 +282,7 @@ internal sealed class LiveColonyView : IDisposable
 
     private void ShowStart()
     {
+        trialText = experiment.Trial.ToString();
         selecting = false;
         surveyedRevision = -1;
         map.Invalidate();

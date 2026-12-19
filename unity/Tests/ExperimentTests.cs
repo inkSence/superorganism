@@ -164,11 +164,21 @@ internal static class ExperimentTests
     private static void CheckExcavationTrials()
     {
         var experiment = new ExcavationExperiment();
-        Check(!experiment.CanChooseTrial, "Founding uses normal rules");
+        Check(!experiment.CanChooseTrial && experiment.Trial == 79, "Founding starts with rule 79");
         experiment.Prepare(ExperimentStart.Excavation, 42);
         experiment.Advance(60000);
-        Check(experiment.CanChooseTrial, "Choose before the first bite");
+        Check(experiment.CanChooseTrial && experiment.Trial == 79, "Nestbau starts with rule 79");
         var initial = experiment.Session.Fork();
+        var explicitDefault = initial.Fork();
+        explicitDefault.SetExcavationRules(ExcavationSettings.Rules(79));
+        Check(!ExcavationSettings.Rules(ExcavationSettings.Control).LocalForks, "Keep the original control");
+        for (int i = 0; i < 7500; i++)
+        {
+            experiment.Session.Step();
+            explicitDefault.Step();
+        }
+        Compare(experiment.Session, explicitDefault);
+        experiment.Restore();
         for (int id = -1; id <= ExcavationSettings.LastTrial; id++)
             experiment.ChooseTrial(id);
         Compare(experiment.Session, initial);
@@ -178,7 +188,7 @@ internal static class ExperimentTests
             Check(!experiment.HighResponse(bit) && experiment.Trial == 363 - (1 << bit), "Toggle exactly one response");
             experiment.ToggleResponse(bit);
         }
-        foreach (int id in new[] { 25, 56, 79, 108, 363 })
+        foreach (int id in new[] { -1, 25, 56, 79, 108, 363 })
         {
             experiment.ChooseTrial(id);
             var expected = initial.Fork();
@@ -212,7 +222,7 @@ internal static class ExperimentTests
             }
             catch (InvalidOperationException) { }
             experiment.Restore();
-            Check(experiment.Trial == -1 && experiment.Widened == 0 && experiment.Session.ExcavationEffort == default, "Restore control");
+            Check(experiment.Trial == 79 && experiment.Widened == 0 && experiment.Session.ExcavationEffort == default, "Restore rule 79");
             Compare(experiment.Session, initial);
         }
         Console.WriteLine("Nestbau rule selection, replay and reset passed");

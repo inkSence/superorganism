@@ -7,12 +7,14 @@ namespace Superorganism.Application
     internal static class ExcavationSettings
     {
         internal const int Control = -1, FirstPassageTrial = 108, LastTrial = FirstPassageTrial + 255;
-        internal static readonly ExcavationRules Workers = new(4, .004, 2, 5, .84, 4, false);
+        internal const int DefaultTrial = 79;
+        private static readonly ExcavationRules OriginalRules = new(4, .004, 2, 5, .84, 4, false);
+        internal static readonly ExcavationRules Workers = Rules(DefaultTrial);
 
         // One control, then a complete two-level factorial design.
         internal static ExcavationRules Rules(int id)
         {
-            if (id == Control) return Workers;
+            if (id == Control) return OriginalRules;
             // Eight independent local responses on the same substrate as trial 79.
             if (id is >= FirstPassageTrial and <= LastTrial)
             {

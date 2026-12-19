@@ -9,8 +9,9 @@ Die [zweite Versuchsreihe](PASSAGE_STUDY.md) ergänzt 256 Varianten mit lokaler 
 **Experiment · Gründung → Nestbau → Vorbereiten** mit Saatwert 42.
 Im pausierten Start bei +0 Ticks unten **56** wählen, **Start** drücken und
 mit **M** die Draufsicht öffnen. Bis 32× beschleunigen. Für den direkten
-Vergleich **Zum Ausgangszustand** drücken. Das stellt auch die bisherige
-Regel wieder her. Über das Zahlenfeld und **Setzen** sind alle IDs von
+Vergleich **Zum Ausgangszustand** drücken. Das stellt Regel **79**
+wieder her. **Kontrolle** wählt die ursprüngliche Regel −1.
+Über das Zahlenfeld und **Setzen** sind alle IDs von
 0 bis 107 erreichbar. Die zusätzlichen IDs 108 bis 363 gehören zur zweiten Reihe. Lesezeichen merken den Ausgangszustand. Die
 Versuchsregel wird danach neu gewählt. Ein Wechsel während des laufenden
 Versuchs würde die Aussage über die entstandene Form verfälschen.
@@ -167,7 +168,7 @@ berichteten CT-Mittelwerte. Der Vergleich benutzt unterschiedliche
 Messverfahren. Auch mit gleichem Saatwert können Unity Mono und .NET
 über lange Zeit auseinanderlaufen.
 
-**Warum die normale Gründung ihre bisherige Regel behält** · Für die
+**Stand der ursprünglichen Versuchsreihe** · Für die
 bestbewerteten Varianten stehen noch biologische oder technische
 Gegenbefunde im Weg. Im vollständigen Raster fand der Kugeltest bei 25
 und Saatwert 17 an Tick 36.000 keine ausreichend abgesetzte Kammer.
@@ -179,6 +180,11 @@ festem Kontaktangebot nicht durchgängig ab. Bei 101 fehlte in einem
 Transporttest der erwartete Bruttransport. Diese Prüfungen wurden nicht
 gelockert. Die Regeln bleiben im Experiment zugänglich. Die Rangliste
 bewertet die Form und ersetzt keine vollständige Kolonieprüfung.
+
+Nach dem [morphologischen Vergleich](NEST_MORPHOLOGY.md) wurde 79 als
+Standard gewählt. Die historischen Kontrollmessungen beziehen sich
+weiterhin auf −1. Die offenen Prüfbefunde stehen im
+[Entwicklungsstand](DEVELOPMENT_STATUS.md).
 
 ### Gegenprobe bei gleichem Aushub
 

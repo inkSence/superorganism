@@ -1,6 +1,13 @@
 # Entwicklungsstand
 
 ## Versuch · Unity 6 und URP
+### Grabregel 79 als Standard
+
+- Die [Konfiguration](../unity/Assets/Simulation/Application/Config/ExcavationSettings.cs) setzt `DefaultTrial` auf 79. Neue Gründungen, vorbereitete Starts und **Zum Ausgangszustand** verwenden die Regel. Im pausierten **Nestbau** bleibt die alte Regel −1 über **Kontrolle** verfügbar.
+- .NET 10 Release mit `experiment` bestanden. Der Standard reproduziert die explizite Wahl von 79 über 7.500 Ticks. Bei Saatwert 42 nach 30.000 weiteren Ticks ab Nestbau wurden 65 Arbeiterinnen, 1.294,3 mm³ Abtrag und vier geschätzte Seitenkammern gemessen.
+- Für 42 stimmten sieben Volumenabzüge der Regeln −1 und 79 mit der bisherigen Serie überein. Linux-Player neu gebaut. Im grafischen Test waren die Start- und Rücksetzbilder für erste Generation, Nestbau und kleine Kolonie jeweils bytegleich. Bei der wachsenden Kolonie lief der Grafiktest in das Zeitlimit von 300 Sekunden. Die gebaute Player-Assembly erreichte unter Unity Mono ohne Grafik bei Tick 32.128 die 50 Arbeiterinnen mit Regel 79 und wiederholte 1.200 Ticks nach dem Zurücksetzen mit gleichem Nestvolumen und ausgeglichener Erdbilanz.
+- **Offen** · Der vollständige .NET-Test `colony` scheitert an `Space and contact feedback`. Ein Diagnoselauf ergab bei konstanter Kontaktzahl für die ersten und letzten 60 Besuche 45 → 47 abgeladene Erdportionen bei Saatwert 17, 46 → 44 bei 42 und 44 → 47 bei 73. Über alle zwölf vorhandenen `GallerySeeds` zusammen sank die Zahl von 563 auf 508, ohne Kontakte war sie jeweils null. Regel und Prüfkriterium blieben unverändert. Als Nächstes die Streuung der Reaktion auf Freiraum untersuchen.
+
 ### Nestbau · Morphologischer Vergleich
 
 - [Formabstand und Zeitverlauf](NEST_MORPHOLOGY.md) für 1.816 Nester einschließlich 50 neuer Läufe. Regel 105 mit Saatwert 17 führt im Einzellauf, Regel 79 unter elf Varianten mit zehn weiteren Starts. Die Spielregeln bleiben unverändert.

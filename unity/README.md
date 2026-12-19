@@ -8,6 +8,11 @@ die Kamera frei.
 
 ### Grabregeln unter gleichen Bedingungen testen
 
+Die Arbeiterinnen verwenden ab der Gründung **Grabregel 79**. Auch
+**Neustart** und **Zum Ausgangszustand** stellen 79 ein. Für einen Vergleich
+mit der früheren Regel wähle im pausierten Versuch **Nestbau** bei +0 Ticks
+**Kontrolle**. Die Auswahl gilt für diesen Durchlauf.
+
 1. Öffne links **Experiment · Gründung**, wähle **Nestbau**, lass den
    Saatwert auf **42** und drücke **Vorbereiten**. Der Vorlauf endet pausiert
    mit Blick in den Bau. Die separate Kamerataste **Nestbau** ändert nur die Ansicht.
