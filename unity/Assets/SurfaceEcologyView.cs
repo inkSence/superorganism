@@ -120,6 +120,7 @@ internal sealed class SurfaceEcologyView : IDisposable
     }
 
     public Vector3 NectarContact(int patch, int side) => plants[patch].NectarContact(side);
+    public FoliageContact Foliage(int patch) => plants[patch].Contact;
 
     // The side camera looks down +Z. Test the actual triangles only when a
     // requested observation stop has a candidate, without adding colliders.
@@ -165,6 +166,7 @@ internal sealed class SurfaceEcologyView : IDisposable
         private readonly Mesh[] flyMeshes;
         private readonly MeshFilter bean;
         public Mesh Shoot => bean.sharedMesh;
+        public FoliageContact Contact;
         private readonly SurfaceEcologyView view;
         private readonly MeshFilter[] aphids = new MeshFilter[SurfaceExperiment.Sites];
         private readonly Transform[] drops = new Transform[SurfaceExperiment.Sites];
@@ -241,7 +243,7 @@ internal sealed class SurfaceEcologyView : IDisposable
                 Release();
                 height = patch.Height;
                 vigour = (float)patch.Vigour;
-                bean.sharedMesh = new SurfaceAnatomy().Bean(patch.Canopy, vigour);
+                bean.sharedMesh = new SurfaceAnatomy().Bean(patch.Canopy, vigour, origin, out Contact);
             }
             for (int i = 0; i < aphids.Length; i++)
             {

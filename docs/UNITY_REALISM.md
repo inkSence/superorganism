@@ -6,6 +6,12 @@ und Ernährung ist die laufende Kolonie maßgeblich. Godot bleibt von
 diesen Änderungen unberührt. Die [biologischen Quellen](BIOLOGY.md)
 und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
+## Fußkontakt an Blatt und Stiel · Durchgang 34
+
+Im Wachstumszustand der aktuellen Ackerbohne merkt sich die Ansicht die Dreiecke jedes Blattpaares, des zugehörigen Stiels und der Sprossachse. Die sechs Beine suchen auf dem gewählten Zweig und am Stängel den nächsten Kontakt. Umgebende Blätter können die Tarsen nicht anziehen. Eine Begrenzungsbox je Dreiecksstreifen überspringt entfernte Flächen. In der Schwungphase bleibt der Fuß abgehoben.
+
+Bei jedem Testbild vergleicht die Aufnahme die vorherige ebene Haltung mit dem Abstand der gerenderten Tarsenspitzen am selben Tier. Die zwei Einzelbilder belegen Kontakt zum Netz. Sie prüfen weder Gleiten über viele Schritte noch Kräfte oder Kollisionen des gesamten Beins. Die Annahme der aktiven Haftung orientiert sich an [Beobachtungen an Weberameisen](https://www.sciencedirect.com/science/article/pii/S1467803903001361). Für *Lasius niger* auf *Vicia faba* wurde keine Haftkraft abgeleitet.
+
 ## 3D-Ackerbohne und Wurzelkontakt · Durchgang 33
 
 Ein gemeinsamer Wurzelhals verbindet die Blatt- und Wurzelgeometrie. Die drehbare Einzelansicht isoliert die Pflanze ohne Tiere. In der Erdansicht liefert dasselbe Wurzelnetz Relief auf der Schnittfläche und räumliche Verdeckung in offenen Gängen. Im Bau sind die drei Achsen des Bodens berücksichtigt. Die seitliche Ausweichbewegung bleibt in der Arbeitsebene.

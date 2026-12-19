@@ -639,7 +639,10 @@ internal sealed class LiveColonyView : IDisposable
             fragment: ant.Food == SurfaceFood.Insect && !ant.Soil && ant.PreyLength == 0 && ant.Load > 0,
             exchangePoint: exchangePoint, tending: stem.HasValue && exchangePoint.HasValue,
             stem: ant.Position.Y > SurfaceExperiment.Node ? null : stem,
-            stemRadius: SurfaceExperiment.StemRadius, stipule: stipule);
+            stemRadius: SurfaceExperiment.StemRadius, stipule: stipule,
+            foliage: ant.OnPetiole || stem.HasValue && ant.Position.Y > SurfaceExperiment.Node
+                ? ecology.Foliage(ant.FoodPatch) : null,
+            leaf: ant.OnPetiole ? ant.Leaf : FoliageContact.Stem);
     }
 
     public void DrawControls(Action returnToReplay)
@@ -974,6 +977,48 @@ internal sealed class LiveColonyView : IDisposable
         while (colony.Tick < 36000 && !StepToEvent()) { }
         if (pauseOnLeaf) throw new InvalidOperationException("No scout on a leaflet");
         Present();
+        VerifyFoliage();
+    }
+
+    public void CapturePetiole()
+    {
+        while (colony.Tick < 36000)
+        {
+            colony.Step();
+            for (int i = 0; i < colony.WorkerCount; i++)
+            {
+                var ant = colony.Worker(i);
+                if (!ant.OnPetiole || ant.BladeProgress > 0 || ant.SupportNormal is not { Y: > .45f }) continue;
+                var offset = ant.Position - SurfaceExperiment.PatchPosition(ant.FoodPatch);
+                if (offset.X * offset.X + offset.Z * offset.Z < .36f || Mathf.Abs(ant.Heading.Z) > .6f) continue;
+                ecology.Observe(colony.Surface);
+                if (!ecology.ClearView(Convert(ant.Position + ant.SupportNormal.Value * (.075f * ant.Size)),
+                    Convert(ant.Heading) * (.145f * ant.Size))) continue;
+                Focus(ant.Position, .42f);
+                Present();
+                VerifyFoliage();
+                return;
+            }
+        }
+        throw new InvalidOperationException("No visible scout on a petiole");
+    }
+
+    private void VerifyFoliage()
+    {
+        float flat = 0, actual = 0;
+        int count = 0;
+        for (int i = 0; i < colony.WorkerCount; i++)
+        {
+            var ant = colony.Worker(i);
+            if (!ant.OnPetiole) continue;
+            var model = ants[ant.Id];
+            flat = Mathf.Max(flat, model.FlatGap);
+            actual = Mathf.Max(actual, model.MaxLeafGap(ecology.Foliage(ant.FoodPatch), ant.Leaf));
+            count++;
+        }
+        Debug.Log($"Foliage stance {count} scouts, flat {flat / SurfaceExperiment.Millimetre:F4} mm, mesh {actual / SurfaceExperiment.Millimetre:F4} mm");
+        if (count == 0 || !(actual < .002f * SurfaceExperiment.Millimetre))
+            throw new InvalidOperationException("Scout foot missed plant");
     }
 
     public void CaptureDescent()

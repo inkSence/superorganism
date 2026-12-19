@@ -74,11 +74,14 @@ internal sealed class ReplayAnt
         return Quaternion.LookRotation(heading, up);
     }
 
+    public float FlatGap { get; private set; }
+    private int stance;
+
     public void Present(ExcavationReplay.Worker state, ExcavationReplay.Worker next,
         float fraction, Vector3 position, float supportDistance, float foodLoad = 0, Material foodMaterial = null,
         float soilUnit = 1f, Mesh prey = null, float preyLength = 0, bool fragment = false,
         Vector3? exchangePoint = null, bool tending = false, Vector3? stem = null, float stemRadius = 0,
-        int stipule = -1)
+        int stipule = -1, FoliageContact foliage = null, int leaf = -1)
     {
         var body = Root.transform;
         var rotation = Quaternion.Slerp(Orientation(state), Orientation(next), fraction);
@@ -92,6 +95,8 @@ internal sealed class ReplayAnt
         float carried = state.soil_load > 0 ? 1f : 0f;
         float stepDistance = StrideLength * size;
         float cycle = Mathf.Repeat(travel, stepDistance) / stepDistance;
+        stance = 0;
+        FlatGap = 0;
         bool planted = IsPlanted(state);
         float gait = Mathf.Lerp(planted ? 0f : 1f, IsPlanted(next) ? 0f : 1f, fraction);
         float pitch = state.activity switch
@@ -139,7 +144,19 @@ internal sealed class ReplayAnt
                 Vector3 foot = new(sign * reach, FootHeight + lift, fore * 3.55f + stroke);
                 if (pair == 0 && (state.activity == "brace" || state.activity == "cut"))
                     foot.z = 0.154f + swing * 0.012f;
-                if (stem.HasValue)
+                if (foliage != null)
+                {
+                    foot.y = FootHeight;
+                    var target = body.TransformPoint(foot);
+                    var grip = foliage.Grip(leaf, target);
+                    if (lift <= 0)
+                    {
+                        FlatGap = Mathf.Max(FlatGap, Vector3.Distance(target, grip));
+                        stance |= 1 << (side * 3 + pair);
+                    }
+                    foot = body.InverseTransformPoint(grip) + Vector3.up * lift;
+                }
+                else if (stem.HasValue)
                 {
                     // Wrap the stance around the stem. Lift the swinging foot radially.
                     foot.y = FootHeight;
@@ -266,6 +283,19 @@ internal sealed class ReplayAnt
 
     private static Vector3 Forefoot(int stipule, int legSide) =>
         SurfaceAnatomy.StipulePoint(stipule, 8, legSide == stipule ? -4 : 4);
+
+    public float MaxLeafGap(FoliageContact surface, int leaf)
+    {
+        float error = 0;
+        if (stance == 0) return float.PositiveInfinity;
+        for (int i = 0; i < 6; i++)
+        {
+            if ((stance & (1 << i)) == 0) continue;
+            var toe = legs[3 * i + 2].TransformPoint(Vector3.forward * (1.013f / 1.026f));
+            error = Mathf.Max(error, Vector3.Distance(toe, surface.Grip(leaf, toe)));
+        }
+        return error;
+    }
 
     public float MaxFootGap(Vector3 stem, float radius, int stipule = -1)
     {

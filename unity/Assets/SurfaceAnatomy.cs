@@ -187,8 +187,9 @@ internal sealed class SurfaceAnatomy
 
     private static Vector3 Convert(System.Numerics.Vector3 p) => new(p.X, p.Y, p.Z);
 
-    internal Mesh Bean(BeanCanopy canopy, float vigour)
+    internal Mesh Bean(BeanCanopy canopy, float vigour, Transform origin, out FoliageContact surface)
     {
+        surface = new FoliageContact(origin, vertices, indices);
         float r = SurfaceExperiment.StemRadius;
         Color stem = new(.37f,.55f,.216f,.64f);
         Color green = Color.Lerp(new(.482f,.414f,.121f),new(.147f,.405f,.251f),Mathf.Pow(vigour,.36f));
@@ -198,6 +199,7 @@ internal sealed class SurfaceAnatomy
         Vector3 Shoot(float t) => Convert(canopy.Shoot(t));
         for (int k = 0; k < 10; k++)
             Rod(Shoot(k*.1f),Shoot((k+1)*.1f),r-k*.01f,r-(k+1)*.01f,stem,true);
+        surface.Include(FoliageContact.Stem, 0);
         for (int i = 0; i < canopy.Count; i++)
         {
             var branch = canopy.At(i);
@@ -205,12 +207,17 @@ internal sealed class SurfaceAnatomy
             int side = branch.Side;
             if (i != 1)
                 Leaf(new BeanCanopy.Blade(branch.Base, new(side*.62f,1,-.38f),.61f*size,.19f*size,side*.73f),stem);
+            int petiole = indices.Count;
             Rod(Convert(branch.Base),Convert(branch.Joint),.058f*size,.036f*size,stem);
+            surface.Include(i * 2, petiole);
+            surface.Include(i * 2 + 1, petiole);
             for (int s = -1; s <= 1; s += 2)
             {
                 var blade = s < 0 ? branch.Near : branch.Far;
+                int start = indices.Count;
                 Rod(Convert(branch.Joint),Convert(blade.Root),.037f*size,.026f*size,stem);
                 Leaf(blade,Color.Lerp(green,stem,i*i*.019f) * (.81f+.081f*i));
+                surface.Include(i * 2 + (s < 0 ? 0 : 1), start);
             }
         }
         for (int s = -1; s <= 1; s += 2)

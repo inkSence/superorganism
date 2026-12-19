@@ -2,6 +2,12 @@
 
 ## Versuch · Unity 6 und URP
 
+### Fußkontakt an Blatt und Stiel · Durchgang 34
+
+- Der kombinierte Start endete nach der Bilderstellung mit Status 143. `--verify-colony` bestand separat im Linux-Spiel.
+
+- In den Unity-Aufnahmen `leaf-walk` und `petiole` sank der größte gemessene Abstand der Standfüße von 0,1844 bzw. 1,2698 mm auf jeweils unter 0,002 mm. 42 Bilder bei Startwert 42. Das betrifft die Darstellung. Die Laufwege sind unverändert.
+
 ### 3D-Ackerbohne und Wurzelkontakt · Durchgang 33
 
 - Unity Linux bestand `--verify-colony` (16/14/14 direkte Ausweichgrabungen) und `--verify-niches` (176 gestützte Kokons in zwölf Kolonien, zuvor 305). 41 Aufnahmen mit `--capture-colony`. Die Verläufe von Unity und .NET unterscheiden sich bei 42 in der Anzahl der Ansätze.
