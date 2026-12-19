@@ -6,13 +6,24 @@ namespace Superorganism.Application
     // Stable trial numbers for the Nestbau comparison in docs/NEST_STUDY.md.
     internal static class ExcavationSettings
     {
-        internal const int Control = -1, LastTrial = 107;
+        internal const int Control = -1, FirstPassageTrial = 108, LastTrial = FirstPassageTrial + 255;
         internal static readonly ExcavationRules Workers = new(4, .004, 2, 5, .84, 4, false);
 
         // One control, then a complete two-level factorial design.
         internal static ExcavationRules Rules(int id)
         {
             if (id == Control) return Workers;
+            // Eight independent local responses on the same substrate as trial 79.
+            if (id is >= FirstPassageTrial and <= LastTrial)
+            {
+                int bits = id - FirstPassageTrial;
+                bool High(int bit) => (bits & (1 << bit)) != 0;
+                return new(4, .018, 2, 7, .96, 5, passage: new PassageResponse(
+                    widthInBodies: High(0) ? 2.5 : 1.65, fidelity: High(1) ? .90 : .48,
+                    contactGain: High(2) ? 1.2 : .35, angularSpread: High(3) ? .30 : .85,
+                    freshnessGain: High(4) ? .85 : .20, halfLife: High(5) ? 1200 : 240,
+                    wideningChance: High(6) ? .65 : .16, crowdLimit: High(7) ? 4 : 2));
+            }
             // Contrast four levels of local inhibition, then refine between 3 and 6.
             if (id is >= 84 and <= 107)
             {

@@ -1,6 +1,12 @@
 # Entwicklungsstand
 
 ## Versuch · Unity 6 und URP
+### Nestbau · Begegnungsräume
+
+- Der pausierte Versuch **Nestbau → Neu** bietet acht umschaltbare Reaktionen (108–363). Nach dem Start zeigt die Ansicht den zusätzlichen seitlichen Abtrag und die Zahl der Umkehraktionen wegen Gedränge. Die Standardgründung und die bisherigen IDs bleiben erhalten.
+- .NET 10, Release, `experiment colony` bestanden. Geprüft sind u. a. alle 256 Kombinationen, Kontaktabklingen, räumliche Wahrnehmung, echte seitliche Griffe, Fortsetzung einer Kopie und Rücksetzen. Der Referenzlauf 42 endet nach weiteren 30.000 Ticks weiterhin mit 58 Arbeiterinnen und 1.048,3 mm³ Aushub.
+- Die neue Versuchsreihe vergleicht dieselben Starts bei gleicher Zeit und gleichem Aushub. Auswertung und Gegenprobe mit weiteren Saatwerten folgen.
+
 ### Nestbau · 108 experimentelle Grabregeln
 
 [Versuch, Literatur und Bedienung](NEST_STUDY.md) · [Formenatlas](nest-study/atlas.png) · [Vorher und nachher](nest-study/comparison.png) · [Rangliste](nest-study/ranking.csv)

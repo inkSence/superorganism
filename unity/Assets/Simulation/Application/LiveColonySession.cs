@@ -75,6 +75,8 @@ namespace Superorganism.Application
         public Vector3 DroppedPosition(int index) => world.Nest.Dropped[index].Position;
         public int SoilMass(int index) => index < SoilPile ? world.Nest.PortionMass(index)
             : world.Nest.Dropped[index - SoilPile].Mass;
+        internal (double energy, double haul, int widened, int yields) ExcavationEffort =>
+            (world.Nest.DiggingEnergy, world.Nest.LoadedDistance, world.Nest.WidenedSamples, world.Nest.TrafficYields);
         public int ExpansionCuts => world.Nest.ExpansionCuts;
         public int SoilPile => world.Nest.Pile;
         public Vector3 PilePosition => world.Nest.Spoil;

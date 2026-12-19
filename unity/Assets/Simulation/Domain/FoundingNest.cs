@@ -17,6 +17,7 @@ namespace Superorganism.Domain
             copy.dropped = new(dropped);
             copy.plug = new(new Stack<Cell>(plug));
             copy.excavation = excavation?.Copy(copy.Soil);
+            copy.freshSoil = new(freshSoil);
             copy.tracks = new();
             foreach (var item in tracks) copy.tracks.Add(item.Key, new(item.Value));
             copy.workplaces = new();
@@ -344,10 +345,44 @@ namespace Superorganism.Domain
         private int inTransit;
         private List<(Vector3 Position, int Mass)> dropped = new();
         public IReadOnlyList<(Vector3 Position, int Mass)> Dropped => dropped;
+        public double DiggingEnergy { get; private set; }
+        public double LoadedDistance { get; private set; }
+        public int WidenedSamples { get; private set; }
+        public int TrafficYields { get; private set; }
+        internal void RecordYield() => TrafficYields++;
+        internal void RecordHaul(float distance) => LoadedDistance += distance;
+        internal void RecordEffort(double energy, int flankSamples)
+        {
+            DiggingEnergy += energy;
+            WidenedSamples += flankSamples;
+        }
+
         public int ExpansionCuts { get; private set; }
         // Adjacent footholds worn into a route. A partly cleared step is a
         // local notch, never permission to enter without checking clearance.
         private Dictionary<Cell, List<Cell>> tracks = new();
+        // A fresh edge can only be sensed at its adjacent foothold. Permanent
+        // tracks remain navigable after the transient disturbance has faded.
+        private Dictionary<Cell, (Cell Target, int Tick)> freshSoil = new();
+        public void MarkDisturbance(Cell here, Cell target, int tick) => freshSoil[here] = (target, tick);
+        public double Disturbance(Cell here, int tick, out Cell target)
+        {
+            target = default;
+            if (Rules.Passage == null || !freshSoil.TryGetValue(here, out var edge)) return 0;
+            target = edge.Target;
+            return Rules.Passage.Attraction(tick - edge.Tick);
+        }
+
+        // Sample perpendicular to the horizontal travel direction, in soil units.
+        internal int SideSpace(Cell here, int dx, int dz, int side)
+        {
+            double scale = side / Math.Sqrt(dx * dx + dz * dz);
+            for (int i = 1; i <= 25; i++)
+                if (!IsOpen(new Cell(here.X - (int)Math.Round(dz * i * scale),
+                    here.Layer, here.Z + (int)Math.Round(dx * i * scale)))) return i - 1;
+            return 25;
+        }
+
         public void Trace(Cell here, Cell next)
         {
             if (!tracks.TryGetValue(here, out var choices)) tracks.Add(here, choices = new());

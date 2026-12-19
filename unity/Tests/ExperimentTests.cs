@@ -41,6 +41,7 @@ internal static class ExperimentTests
 
     public static void Run()
     {
+        CheckPassageResponses();
         CheckExcavationTrials();
         var experiment = new ExcavationExperiment();
         experiment.Prepare(ExperimentStart.Growing, 17);
@@ -123,6 +124,43 @@ internal static class ExperimentTests
         }
     }
 
+    private static void CheckPassageResponses()
+    {
+        var behaviour = new NestExpansion();
+        Check(behaviour.ObserveContact(0, true) == 1, "First encounter");
+        Check(behaviour.ObserveContact(160, true) == .5, "Continuous contact decays without reactivation");
+        behaviour.ObserveContact(161, false);
+        Check(behaviour.ObserveContact(162, true) > 1, "New encounter");
+        behaviour.ObserveContact(163, false);
+        Check(behaviour.ObserveContact(164, true) < 1.5, "Debounce brief interruptions");
+        Check(behaviour.ObserveContact(1764, false) < .002, "Activation dissipates");
+
+        var trials = Enumerable.Range(108, 256).Select(i => ExcavationSettings.Rules(i).Passage).ToList();
+        Check(trials.Select(p => (p.WidthInBodies, p.Fidelity, p.ContactGain, p.AngularSpread,
+            p.FreshnessGain, p.HalfLife, p.WideningChance, p.CrowdLimit)).Distinct().Count() == 256,
+            "Full factorial passage study");
+        Check(Enumerable.Range(-1, 109).All(i => ExcavationSettings.Rules(i).Passage == null),
+            "Original controls remain isolated");
+        var response = trials.Last();
+        Check(response.Widening(12, 5, 0, 0) == 0 && response.Widening(40, 5, 2, .8) == 0 &&
+            response.Widening(15, 5, 1, 0) > response.Widening(15, 4, 1, 0) &&
+            response.Widening(15, 5, 1, 0) < response.Widening(15, 5, 1, .2),
+            "Local congestion, body width and fresh soil");
+        var nest = new FoundingNest(new SurfaceHabitat(), Array.Empty<Brood>(), ExcavationSettings.Rules(363));
+        nest.ChooseSite(190, 42);
+        while (nest.HasWork)
+            if (nest.Excavate()) nest.Deposit();
+        var here = new FoundingNest.Cell(190, 30, 7);
+        var target = new FoundingNest.Cell(190, 30, 10);
+        Check(nest.SideSpace(here, 4, 0, 1) == 2 && nest.SideSpace(here, -4, 0, -1) == 2 &&
+            nest.SideSpace(here, 0, 4, 1) > 5, "Side space relative to heading");
+        nest.MarkDisturbance(here, target, 25);
+        Check(nest.Disturbance(here, 25 + response.HalfLife, out var sensed) == .5 * response.FreshnessGain &&
+            sensed.Equals(target) && nest.Disturbance(target, 25, out _) == 0 && nest.Options(here) == 0,
+            "A local cue fades without making a passage");
+        Console.WriteLine("Local contacts, fresh soil, clearance and 256 parameter combinations passed");
+    }
+
     private static void CheckExcavationTrials()
     {
         var experiment = new ExcavationExperiment();
@@ -134,7 +172,13 @@ internal static class ExperimentTests
         for (int id = -1; id <= ExcavationSettings.LastTrial; id++)
             experiment.ChooseTrial(id);
         Compare(experiment.Session, initial);
-        foreach (int id in new[] { 25, 56, 79 })
+        for (int bit = 0; bit < 8; bit++)
+        {
+            experiment.ToggleResponse(bit);
+            Check(!experiment.HighResponse(bit) && experiment.Trial == 363 - (1 << bit), "Toggle exactly one response");
+            experiment.ToggleResponse(bit);
+        }
+        foreach (int id in new[] { 25, 56, 79, 108, 363 })
         {
             experiment.ChooseTrial(id);
             var expected = initial.Fork();
@@ -145,6 +189,20 @@ internal static class ExperimentTests
                 expected.Step();
             }
             Compare(experiment.Session, expected);
+            if (experiment.PassageTrial)
+            {
+                var effort = experiment.Session.ExcavationEffort;
+                Check(effort == expected.ExcavationEffort && effort.energy > 0 && effort.haul > 0 &&
+                    experiment.Widened > 0 && experiment.Widened <= experiment.Excavated, "Real flank cuts and loaded return");
+                var fork = experiment.Session.Fork();
+                for (int i = 0; i < 1000; i++)
+                {
+                    experiment.Session.Step();
+                    fork.Step();
+                }
+                Compare(experiment.Session, fork);
+                Check(fork.ExcavationEffort == experiment.Session.ExcavationEffort, "Forked effort diverged");
+            }
             Check(!experiment.CanChooseTrial && experiment.Trial == id && experiment.Excavated > 0,
                 "Trial is fixed while workers excavate");
             try
@@ -154,7 +212,7 @@ internal static class ExperimentTests
             }
             catch (InvalidOperationException) { }
             experiment.Restore();
-            Check(experiment.Trial == -1, "Restore control");
+            Check(experiment.Trial == -1 && experiment.Widened == 0 && experiment.Session.ExcavationEffort == default, "Restore control");
             Compare(experiment.Session, initial);
         }
         Console.WriteLine("Nestbau rule selection, replay and reset passed");

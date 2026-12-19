@@ -421,7 +421,7 @@ namespace Superorganism.Domain
                 return;
             }
             if (worker.VisitChamber.Busy) { worker.VisitChamber.Step(worker, Nest, workers, brood); return; }
-            if (worker.Expansion.Busy) { worker.Expansion.Step(worker, Nest, random, workers); return; }
+            if (worker.Expansion.Busy) { worker.Expansion.Step(worker, Nest, random, workers, Tick); return; }
             if (worker.FoodPatch >= 0) { Collect(worker); return; }
             if (worker.Load > 0) { Deliver(worker); return; }
 
@@ -452,10 +452,17 @@ namespace Superorganism.Domain
                 if (!worker.SeekProtein && worker.Age % 3 == 0)
                 {
                     int neighbours = 0;
+                    bool contact = false;
                     foreach (var other in workers)
-                        if (other != worker && Vector3.DistanceSquared(worker.Position, other.Position) < 0.20f)
+                        if (other != worker && Vector3.DistanceSquared(worker.Position, other.Position) < 0.20f &&
+                            (Nest.Rules.Passage == null || SoilFace.Passage(Nest, FoundingNest.GalleryCell(worker.Position),
+                                FoundingNest.GalleryCell(other.Position), 0)))
+                        {
                             neighbours++;
-                    worker.Expansion.Consider(worker, Nest, neighbours, random);
+                            if (Nest.Rules.Passage != null && Vector3.DistanceSquared(worker.Position, other.Position) <= .0225f)
+                                contact = true;
+                        }
+                    worker.Expansion.Consider(worker, Nest, neighbours, random, contact);
                     if (worker.Expansion.Busy) return;
                 }
                 if (worker.WaitForForagers(workers, Nest, Queen)) return;

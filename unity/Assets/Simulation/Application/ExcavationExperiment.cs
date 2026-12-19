@@ -47,6 +47,17 @@ namespace Superorganism.Application
             Session.SetExcavationRules(ExcavationSettings.Rules(id));
             Trial = id;
         }
+        public bool PassageTrial => Trial >= ExcavationSettings.FirstPassageTrial;
+        public bool HighResponse(int bit) => PassageTrial && ((Trial - ExcavationSettings.FirstPassageTrial) & (1 << bit)) != 0;
+
+        public void ToggleResponse(int bit)
+        {
+            if (!PassageTrial || bit is < 0 or > 7) throw new ArgumentOutOfRangeException(nameof(bit));
+            int flags = Trial - ExcavationSettings.FirstPassageTrial;
+            ChooseTrial(ExcavationSettings.FirstPassageTrial + (flags ^ (1 << bit)));
+        }
+
+        public double Widened => Volume(Session.ExcavationEffort.widened);
         public double Excavated => Volume(Session.RemovedSamples - baseline.RemovedSamples);
         public double NestVolume => Volume(Session.OpenSamples);
 

@@ -46,6 +46,9 @@ internal sealed class LiveColonyView : IDisposable
     private string bookmarkStatus = "";
     private string seedText = "42";
     private string trialText = "79";
+    private static readonly string[] Responses = { "Breite", "Treue", "Kontakt", "Geradeaus",
+        "Frische", "Spurdauer", "Weiten", "Toleranz" };
+    private bool EditingRule => !running && experiment.CanChooseTrial;
     private ExperimentStart selection;
     private int surveyedRevision = -1, surveyedTick, chambers;
     public bool Preparing => experiment.Preparing;
@@ -72,7 +75,7 @@ internal sealed class LiveColonyView : IDisposable
     private int beanIndex = 1;
     private float rotation, tilt;
     private readonly Color sky;
-    public float PanelHeight => ControlsHeight + (selecting ? 176 : experiment.Start == ExperimentStart.Excavation ? 90 : 61);
+    public float PanelHeight => ControlsHeight + (selecting ? 176 : experiment.Start == ExperimentStart.Excavation ? (EditingRule && experiment.PassageTrial ? 144 : 90) : 61);
     private int ControlsHeight => watchingBean ? 292 : watchingGalleries || watchingRoots || watchingBrood || watchingAphids || watchingQueen ? 266 : 240;
     public const float PanelWidth = 504;
 
@@ -1028,19 +1031,35 @@ internal sealed class LiveColonyView : IDisposable
             int row = y + 53;
             string rule = experiment.Trial == ExcavationSettings.Control ? "Kontrolle" : experiment.Trial.ToString();
             GUI.Label(new Rect(16, row, 134, 23), $"Grabregel · {rule}");
-            if (experiment.CanChooseTrial && !running)
+            if (EditingRule)
             {
                 if (Button(152, row, 78, "Kontrolle")) experiment.ChooseTrial(ExcavationSettings.Control);
-                if (Button(234, row, 45, "25")) experiment.ChooseTrial(25);
-                if (Button(283, row, 45, "56")) experiment.ChooseTrial(56);
-                if (Button(332, row, 45, "79")) experiment.ChooseTrial(79);
+                if (Button(234, row, 39, "Neu"))
+                {
+                    experiment.ChooseTrial(ExcavationSettings.FirstPassageTrial);
+                    trialText = experiment.Trial.ToString();
+                }
+                if (Button(276, row, 32, "25")) experiment.ChooseTrial(25);
+                if (Button(311, row, 32, "56")) experiment.ChooseTrial(56);
+                if (Button(346, row, 32, "79")) experiment.ChooseTrial(79);
                 trialText = GUI.TextField(new Rect(381, row, 42, 23), trialText, 3);
                 if (int.TryParse(trialText, out int id) && id >= 0 && id <= ExcavationSettings.LastTrial)
                 {
                     if (Button(427, row, 61, "Setzen")) experiment.ChooseTrial(id);
                 }
                 else GUI.Label(new Rect(427, row, 61, 23), $"0–{ExcavationSettings.LastTrial}");
+                if (experiment.PassageTrial)
+                    for (int bit = 0; bit < Responses.Length; bit++)
+                    {
+                        string level = experiment.HighResponse(bit) ? "hoch" : "gering";
+                        if (!Button(16 + bit % 4 * 119, row + 27 + bit / 4 * 27, 115, $"{Responses[bit]} · {level}")) continue;
+                        experiment.ToggleResponse(bit);
+                        trialText = experiment.Trial.ToString();
+                    }
             }
+            else if (experiment.PassageTrial)
+                GUI.Label(new Rect(152, row, 336, 23),
+                    $"Seitlich {experiment.Widened:F1} mm³  ·  Ausgewichen {colony.ExcavationEffort.yields}×");
             else GUI.Label(new Rect(152, row, 336, 23), "Regelwechsel am Ausgangszustand");
         }
         if (Event.current.type != EventType.Repaint) return;

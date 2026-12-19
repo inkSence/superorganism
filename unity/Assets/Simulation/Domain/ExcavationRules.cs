@@ -1,15 +1,47 @@
 namespace Superorganism.Domain
 {
+    // Alternative local responses for the passing-space experiment.
+    internal sealed class PassageResponse
+    {
+        public readonly double WidthInBodies, Fidelity, ContactGain, AngularSpread;
+        public readonly double FreshnessGain, WideningChance;
+        public readonly int HalfLife, CrowdLimit;
+
+        public PassageResponse(double widthInBodies, double fidelity, double contactGain, double angularSpread,
+            double freshnessGain, int halfLife, double wideningChance, int crowdLimit)
+        {
+            WidthInBodies = widthInBodies;
+            Fidelity = fidelity;
+            ContactGain = contactGain;
+            AngularSpread = angularSpread;
+            FreshnessGain = freshnessGain;
+            HalfLife = halfLife;
+            WideningChance = wideningChance;
+            CrowdLimit = crowdLimit;
+        }
+
+        public double Attraction(int elapsed) => FreshnessGain * System.Math.Pow(.5, (double)elapsed / HalfLife);
+
+        public double Widening(int width, int radius, double activation, double freshness)
+        {
+            double tightness = 1 - width / (WidthInBodies * (2 * radius + 1));
+            return System.Math.Clamp(tightness * WideningChance * (activation * ContactGain + freshness), 0, 1);
+        }
+    }
+
     // Local worker responses. No nest-wide measurement enters these decisions.
     internal sealed class ExcavationRules
     {
         public readonly double ForkPenalty, BudChance, RecessResponse;
         public readonly int PitchLimit, StepsPerContact, ShoulderRise, JunctionCost;
         public readonly bool LocalForks;
+        public readonly PassageResponse Passage;
 
         public ExcavationRules(double forkPenalty, double budChance, int pitchLimit, int stepsPerContact,
-            double recessResponse, int shoulderRise, bool localForks = true, int junctionCost = 0)
+            double recessResponse, int shoulderRise, bool localForks = true, int junctionCost = 0,
+            PassageResponse passage = null)
         {
+            Passage = passage;
             ForkPenalty = forkPenalty;
             BudChance = budChance;
             PitchLimit = pitchLimit;

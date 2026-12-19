@@ -805,14 +805,15 @@ Weggedächtnis des Bodens ist eine Vereinfachung der lokalen Orientierung.
 Ein besonderes Grabpheromon wird nicht vorausgesetzt.
 
 **Experimentelle Grabregeln.** Im Einstieg Nestbau lassen sich vor dem
-ersten Abtrag [108 Varianten](NEST_STUDY.md) vergleichen. In der Kontrolle
+ersten Abtrag die [ersten 108 Varianten](NEST_STUDY.md) und die
+[256 Varianten für Begegnungsräume](PASSAGE_STUDY.md) vergleichen. In der Kontrolle
 ist ein Abzweig im Gang erst bei mehr als 23 Wegpunkten möglich. Im
 Versuch genügen drei vorherige enge Schritte, eine weiterhin niedrige
 Öffnung und genau eine bekannte Fortsetzung. Dann kann die Arbeiterin
 seitlich ansetzen. An derselben Gabelung bevorzugt sie oft wieder denselben
 Weg. Die Präferenz ist an die Stelle und die Arbeiterin gebunden. In
 trockenem Boden entfällt beim Vorstoß die zufällige Korrektur nach oben.
-Die späteren seitlichen Griffe verlaufen flacher. In den Varianten ab 84
+Die späteren seitlichen Griffe verlaufen flacher. In den Varianten 84 bis 107
 verringern mehrere lokale Wegoptionen zusätzlich die verbleibende Suche.
 Angearbeitete Wege können dabei noch zu eng zum Durchlaufen sein.
 
@@ -822,6 +823,38 @@ von Gang- und Kammerweiten bei García Ibarra. Die Studien kalibrieren
 weder die gewählten Wahrscheinlichkeiten noch die Suchweite, die Reaktion
 auf Bodenwasser oder die Hemmung an einer Gabelung. Auch in den Versuchen
 entsteht Hohlraum ausschließlich durch den vorhandenen Materialabtrag.
+
+**Begegnungsräume im Versuch.** In den Regeln 108 bis 363 prüft die
+Arbeiterin bei der Aufgabenwahl, ob die Verbindung zu nahen
+Nestgenossinnen frei ist. Enger Kontakt erhöht vorübergehend die
+Aktivierung. Die erste Beobachtung einer Kontaktphase zählt einmal,
+auch wenn mehrere Tiere vorbeikommen. Nach einer kontaktfreien Beobachtung
+kann ein neuer Kontakt frühestens 20 Ticks nach dem letzten Impuls zählen.
+Die Aktivierung ist auf zwei Impulse begrenzt und halbiert sich alle
+160 Ticks. Beobachtet wird bei der Aufgabenwahl und an Wegpunkten auf
+dem Hinweg. Dies ist eine grobe Annäherung an Berührungen.
+[Avinery et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC10189599/)
+untersuchten Feuerameisen in einer flachen Arena. Die Übertragung
+des Kontaktmodells auf *Lasius niger* und seine Kopplung an die
+seitliche Erweiterung sind Hypothesen.
+
+Auf dem Hinweg tastet die Arbeiterin zusätzlich horizontal quer zur
+Laufrichtung beide Seiten ab. In einem niedrigen Gang mit zu vielen
+Nachbarinnen kehrt sie um. Sonst kann sie bei seitlicher Enge an der
+näheren Wand ansetzen. Größere Tiere empfinden dieselbe Breite als enger.
+Mit zunehmendem Raum schwindet dieser Anreiz. Ein seitlicher Griff
+reserviert eine reale Arbeitsstelle, kostet Energie, respektiert Wurzeln
+und Brut und führt mit seiner Ladung zurück. Er markiert keinen neuen
+Durchgang. Ein erfolgreicher Transport begünstigt dieselbe individuelle
+Wegpräferenz beim nächsten Ausflug. Das garantiert keine Rückkehr.
+
+Nach einem Griff bleibt am genauen Standpunkt eine zeitlich abklingende
+Spur des zuletzt bearbeiteten Randes. Sie kann eine erneute Erweiterung
+oder an einer Gabelung die Wahl dieses bekannten Ausgangs begünstigen.
+Sie steht für lokal verändertes Erdreich. Die Rückkopplung erfordert
+keinen besonderen Botenstoff. Die Dauer und die Gewichtungen sind
+Versuchsparameter. Die Messung von Gangachsen und Kammern beeinflusst
+keine einzige Grabentscheidung.
 
 **Vom Gang zur Kammer.** Nach längerer Enge können Arbeiterinnen eine
 Wand bearbeiten. Öffnet sich der Gang, biegen sie nach wenigen Schritten
