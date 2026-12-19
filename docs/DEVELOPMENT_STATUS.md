@@ -2,6 +2,11 @@
 
 ## Versuch · Unity 6 und URP
 
+### Beide Blattseiten · Durchgang 35
+
+- **Blattläuse → Stopp Blatt** einmal für oben, zweimal für unten. Bei 17/42/73 waren 11/11/12 Oberseiten und 12/12/12 Unterseiten in der Stichprobe vertreten. Unity Linux `--verify-colony`, 43 Aufnahmen und .NET bestanden.
+- Eine zusätzliche Messung fand im mittleren Stielabschnitt Laufpunkte bis zu 0,57 mm innerhalb des Stiels. Das betrifft die Bahn der Tiere trotz passender Fußkontakte.
+
 ### Fußkontakt an Blatt und Stiel · Durchgang 34
 
 - Der kombinierte Start endete nach der Bilderstellung mit Status 143. `--verify-colony` bestand separat im Linux-Spiel.

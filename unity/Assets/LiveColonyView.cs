@@ -17,6 +17,8 @@ internal sealed class LiveColonyView : IDisposable
     private bool showTrail;
     private bool pauseOnSharing, pauseOnHaul, pauseOnHoneydew, watchingAphids;
     private bool pauseOnSugar, pauseOnNectar, pauseOnLeaf, watchingQueen;
+    private bool seekUnderside;
+    private int observedLeaf;
     private bool pauseOnDescent, observingDescent;
     private float departureEnergy, departureCrop;
     private int observedForager, observedAphid;
@@ -119,7 +121,7 @@ internal sealed class LiveColonyView : IDisposable
             for (int i = 0; i < colony.WorkerCount; i++)
             {
                 var ant = colony.Worker(i);
-                if (pauseOnLeaf && ant.BladeProgress > .24f && ant.BladeProgress < .74f &&
+                if (pauseOnLeaf && ant.Underside == seekUnderside && ant.BladeProgress > .24f && ant.BladeProgress < .74f &&
                     ant.SupportNormal is { Z: < -.46f } && Mathf.Abs(ant.Heading.Z) < .7f)
                 {
                     ecology.Observe(colony.Surface);
@@ -127,7 +129,8 @@ internal sealed class LiveColonyView : IDisposable
                         Convert(ant.Heading) * (.145f * ant.Size))) continue;
                     pauseOnLeaf = running = false;
                     ticks = 0;
-                    Focus(ant.Position, .68f);
+                    Focus(ant.Position - System.Numerics.Vector3.UnitY * (seekUnderside ? .16f : 0f), .55f);
+                    observedLeaf = ant.Id;
                     return true;
                 }
                 if (pauseOnDescent && ant.Action == AntAction.Return && ant.SupportNormal.HasValue &&
@@ -372,6 +375,7 @@ internal sealed class LiveColonyView : IDisposable
     private void Focus(System.Numerics.Vector3 point, float zoom)
     {
         observingDescent = false;
+        observedLeaf = 0;
         observedDonor = observedRecipient = observedForager = 0;
         watchingBean = watchingRoots = watchingGalleries = watchingBrood = watchingAphids = watchingQueen = false;
         Vector3 position = root.position + Convert(point);
@@ -383,7 +387,7 @@ internal sealed class LiveColonyView : IDisposable
 
     public void Present()
     {
-        if (running) observedDonor = observedRecipient = observedForager = 0;
+        if (running) observedLeaf = observedDonor = observedRecipient = observedForager = 0;
         // Preserve manual pans and wheel/pinch zoom while the scene grows.
         if (camera.transform.position == trackedFrame && camera.orthographicSize == trackedZoom)
         {
@@ -779,11 +783,16 @@ internal sealed class LiveColonyView : IDisposable
             pauseOnNectar = !pauseOnNectar;
             pauseOnLeaf = pauseOnHoneydew = pauseOnDescent = false;
         }
-        if (watchingAphids && Button(370, 233, 118, pauseOnLeaf ? "Blatt · an" : "Stopp Blatt"))
+        if (watchingAphids && Button(370, 233, 118, !pauseOnLeaf ? "Stopp Blatt" :
+            seekUnderside ? "Unten · an" : "Oben · an"))
         {
-            pauseOnLeaf = !pauseOnLeaf;
+            seekUnderside = pauseOnLeaf && !seekUnderside;
+            pauseOnLeaf = !pauseOnLeaf || seekUnderside;
             pauseOnHoneydew = pauseOnNectar = pauseOnDescent = false;
         }
+        if (observedLeaf != 0)
+            GUI.Box(new Rect(8, Screen.height - 41, 360, 32),
+                $"Erkunderin #{observedLeaf}   ·   {(seekUnderside ? "Blattunterseite" : "Blattoberseite")}");
         if (watchingBrood)
         {
             if (Button(16, 233, 196, pauseOnHaul ? "Transportstopp · an" : "Stopp beim Transport"))
@@ -970,9 +979,10 @@ internal sealed class LiveColonyView : IDisposable
         Present();
     }
 
-    public void CaptureLeafWalk()
+    public void CaptureLeafWalk(bool underside = false)
     {
         Reset(42);
+        seekUnderside = underside;
         pauseOnLeaf = true;
         while (colony.Tick < 36000 && !StepToEvent()) { }
         if (pauseOnLeaf) throw new InvalidOperationException("No scout on a leaflet");

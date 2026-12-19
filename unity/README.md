@@ -59,9 +59,11 @@ Der Tag zählt Wachstumszyklen der Pflanzen.
 Für die Nahrungssuche lass bei Seed 42 und **Temperiert** zunächst die Arbeiterinnen schlüpfen.
 Ab etwa Tick 5400 lohnt sich der Wechsel auf 1×. Die Arbeiterinnen
 klettern zu den Läusen und trinken die hellen Tropfen am Hinterleib.
-**Blattläuse → Stopp Blatt** hält bei einer Erkundung auf einem
-Fiederblatt. Lass die Zeit bis zum Halt laufen und beobachte bei 1×
-den Rückweg über den Blattstiel. Das Vergleichsbild heißt `leaf-walk.png`.
+**Blattläuse → Stopp Blatt** wählt mit einem Klick die Oberseite,
+mit dem zweiten die Unterseite und mit dem dritten schaltet man den
+Halt wieder aus. Lass die Zeit bis zum Halt laufen und beobachte bei 1×
+den Rückweg über den Blattstiel. Die Vergleichsbilder heißen
+`leaf-walk.png` und `underside.png`.
 **Blattläuse → Stopp Laus** hält bei einer Sammlerin an,
 die auf derselben Tour schon getrunken hat. Unten links siehst du die
 Nummern der beiden Tiere, das Angebot der Laus und die Kropffüllung.

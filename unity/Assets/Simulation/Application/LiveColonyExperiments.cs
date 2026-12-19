@@ -294,6 +294,8 @@ namespace Superorganism.Application
                 int resting = 0;
                 var sectors = new HashSet<int>();
                 var blades = new HashSet<int>();
+                var lower = new HashSet<int>();
+                var upper = new HashSet<int>();
                 var scouts = new HashSet<int>();
                 int returns = 0;
                 var carried = new HashSet<int>();
@@ -347,6 +349,7 @@ namespace Superorganism.Application
                                     ant.Action == AntAction.Explore, "Scout returns without invented sugar");
                                 scouts.Add(ant.Id);
                                 blades.Add(ant.Leaf);
+                                (ant.Underside ? lower : upper).Add(ant.Leaf);
                             }
                         }
                         else if (scouts.Remove(ant.Id)) returns++;
@@ -366,7 +369,8 @@ namespace Superorganism.Application
                 }
                 CheckBalance(colony);
                 Require(sectors.Count == 12 && blades.Count >= 8 && returns > 0, "Explore around the stem and return from leaves");
-                summaries.Add($"{seed} stem sectors {sectors.Count}, leaflets {blades.Count}, observed returns {returns}");
+                Require(lower.Count >= 4 && upper.Count >= 4, "Both leaflet faces are explored");
+                summaries.Add($"{seed} stem sectors {sectors.Count}, leaflets {blades.Count}, upper/lower {upper.Count}/{lower.Count}, observed returns {returns}");
                 Require(resting > 0 && colony.QueenAlive, "Occupied side passages and surviving queen");
                 Require(colony.MarkedReturns > 0 && colony.MarkedReturns < colony.SugarReturns,
                     "Both silent and recruiting sugar returns");

@@ -13,6 +13,9 @@ namespace Superorganism.Domain
         public bool Scouting => node >= 0;
         public bool OnPetiole => lateral;
         public bool OnBlade => phase >= 2 && phase <= 3;
+        // Climbers that take a lateral use the sign of their original turn
+        // to choose a face. Keep that choice until the scout rejoins the stem.
+        public bool Underside => lateral && sweep < 0;
         public int Leaf => Scouting ? 2 * node + (far ? 1 : 0) : -1;
         public float BladeProgress => OnBlade ? phase - 2 : 0;
 
@@ -90,6 +93,7 @@ namespace Superorganism.Domain
             var basePoint = stalk.Base + radial * plant.Radius(stalk.Base.Y);
             var axis = Vector3.Normalize(stalk.Joint - stalk.Base);
             var top = Vector3.Normalize(Vector3.UnitY - axis * axis.Y);
+            if (Underside) top = -top;
             var fork = stalk.Joint + top * (.036f * stalk.Scale);
             float dt = phase < 1 || phase >= 4 ? .04f : OnBlade ? .006f : .10f;
             float next = Math.Min(MathF.Floor(phase) + 1, phase + dt / stalk.Scale);
@@ -100,7 +104,7 @@ namespace Superorganism.Domain
                 float t = Math.Max(0, MathF.Sin(arc)) * reach;
                 float x = spread * MathF.Sin(arc * 2);
                 point = blade.Point(t, x);
-                normal = blade.Normal(t, x);
+                normal = blade.Normal(t, x) * (Underside ? -1 : 1);
             }
             else
             {
@@ -113,7 +117,8 @@ namespace Superorganism.Domain
                 else
                 {
                     point = Vector3.Lerp(fork, blade.Root, t - 1);
-                    normal = Vector3.Normalize(Vector3.Lerp(top, blade.Normal(0, 0), t - 1));
+                    var face = blade.Normal(0, 0) * (Underside ? -1 : 1);
+                    normal = Vector3.Normalize(Vector3.Lerp(top, face, t - 1));
                 }
             }
             if (!ant.Move(root + point, Stride)) return;

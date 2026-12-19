@@ -36,6 +36,8 @@ Shader "Superorganism/Bean"
             {
                 half3 n = normalize(i.normal);
                 half3 v = normalize(-GetViewForwardDir());
+                // Blade rows wind across the leaf and then back towards its root.
+                bool abaxial = dot(v,n) > 0;
                 n *= dot(v,n) < 0 ? -1 : 1;
                 half3 l = GetMainLight().direction;
                 half3 base = i.pigment.rgb;
@@ -56,6 +58,11 @@ Shader "Superorganism/Bean"
                     base += half3(.012,.029,.026) * (1-d);
                     base *= .83 + .22*i.uv.y + .023*cos(i.local.x*17 + i.local.z*7);
                     base += half3(.12,.18,.065)*saturate(-dot(l,n))*(1-.38*veins);
+                    if (abaxial && !stipule)
+                    {
+                        base = lerp(base, half3(.43,.58,.41), .22);
+                        base += half3(.10,.12,.064) * (veins + main);
+                    }
                     if (stipule)
                     {
                         float2 q = float2(i.uv.x * 2.45, (i.uv.y - .4) * 6.7);

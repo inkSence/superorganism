@@ -6,6 +6,12 @@ und Ernährung ist die laufende Kolonie maßgeblich. Godot bleibt von
 diesen Änderungen unberührt. Die [biologischen Quellen](BIOLOGY.md)
 und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
+## Beide Blattseiten · Durchgang 35
+
+Erkunderinnen wählen am Abzweig eine Seite und folgen dem Stiel zur zugehörigen Blattfläche. Die Standfläche bleibt dieselbe, die Normale wechselt mit der Wegwahl ihr Vorzeichen. Die Unterseite hat hellere Seitenadern. Der Halt wartet auf ein von der Kamera aus sichtbares Tier, die Simulation sucht unabhängig von der Kamera.
+
+In `underside` hängt die Arbeiterin unter dem Fiederblatt. In der Aufnahme wurden zwei Erkunderinnen auf Zweigen erfasst. Der maximale Standfußabstand beider Tiere lag unter 0,002 mm. Die Stichproben alle 20 Ticks zählen die zwölf Blattpositionen über alle drei Pflanzen zusammen.
+
 ## Fußkontakt an Blatt und Stiel · Durchgang 34
 
 Im Wachstumszustand der aktuellen Ackerbohne merkt sich die Ansicht die Dreiecke jedes Blattpaares, des zugehörigen Stiels und der Sprossachse. Die sechs Beine suchen auf dem gewählten Zweig und am Stängel den nächsten Kontakt. Umgebende Blätter können die Tarsen nicht anziehen. Eine Begrenzungsbox je Dreiecksstreifen überspringt entfernte Flächen. In der Schwungphase bleibt der Fuß abgehoben.

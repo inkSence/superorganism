@@ -5,6 +5,10 @@ Individuelle Wahrnehmung, Gedächtnis und physiologischer Zustand begrenzen
 seine Entscheidungen. Die Kolonie entwickelt sich aus den Handlungen ihrer
 Individuen und deren Wechselwirkungen mit der Umgebung.
 
+## Erkundung der Blattunterseite
+
+Beim [Klettern auf Pflanzen](https://www.mdpi.com/2223-7747/15/18/2751) beeinflusst die Oberflächenstruktur die Haftung von *Lasius niger*. Der [Versuch zum kopfüber Laufen](https://www.sciencedirect.com/science/article/pii/S1467803903001361) betrifft *Oecophylla smaragdina*. Im Spiel sind beide Seiten begehbar. Die Drehtendenz beim Aufstieg entscheidet über die Seite. Das ist eine unkalibrierte Wegwahl. Ein Wechsel über den Rand, Abrutschen und eine Rechnung mit Kontaktkräften fehlen. Die deutlicheren Seitenadern unten orientieren sich an der [Beschreibung von Vicia faba](https://www.insidecotton.com/sites/default/files/article-files/Plant_and_weed_ID.pdf#page=104).
+
 ## Wurzelkontakt beim Nestbau in Unity
 
 [Toffin et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC2982035/) untersuchen den Einfluss des Substrats auf die Ausgrabung bei *Lasius niger*. [Minter et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC3262427/) untersuchen Schichtgrenzen bei *Lasius flavus*. Wie eine Schwarze Wegameise auf eine Ackerbohnenwurzel reagiert, bleibt hier eine Modellannahme.
