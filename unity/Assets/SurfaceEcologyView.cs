@@ -72,9 +72,11 @@ internal sealed class SurfaceEcologyView : IDisposable
 
     public void ShowAllRootDepths(bool overview) => roots.ShowAllDepths(overview);
 
+    public Vector3 RootFocus { get; set; }
+
     public void MagnifyRoot(bool enabled)
     {
-        var detail = enabled ? roots.TapHairs(specimenIndex, experiment.RootBranch(specimenIndex, 0).extent) : null;
+        var detail = enabled ? roots.RootHairs(specimenIndex, RootFocus) : null;
         if (specimenHairs.sharedMesh != detail) specimenHairs.sharedMesh = detail;
     }
 

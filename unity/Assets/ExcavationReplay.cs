@@ -207,6 +207,10 @@ public sealed class ExcavationReplay : MonoBehaviour
         yield return SaveCapture(directory, "root-tip");
         live.TurnBean(204, 40);
         yield return SaveCapture(directory, "tip-tilt");
+        live.FocusBean(1, 25, LiveColonyView.BeanFocus.Lateral);
+        yield return SaveCapture(directory, "lateral-tip");
+        live.TurnBean(105, -28);
+        yield return SaveCapture(directory, "lateral-side");
         live.FocusQueen();
         yield return SaveCapture(directory, "queen-profile");
         if (live.AdvanceTo(150, c => c.SitesProbed == 1))

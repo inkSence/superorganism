@@ -104,8 +104,9 @@ auch die Tiere auf der Rückseite zu sehen. Bei Pause bleiben Honigtau,
 Läuse und Sammlerinnen an derselben Stelle der Bohne. **Ganze Pflanze**
 führt zurück zum Überblick.
 **Wurzelspitze** folgt der wachsenden Pfahlwurzel, bis du selbst die Kamera
-bewegst. In der Nahansicht siehst du die feinen Wurzelhaare hinter der
-Spitze der Pfahlwurzel. Der Maßstab oben rechts folgt dem Zoom der
+bewegst. **Seitenwurzel** führt zur ersten großen Verzweigung und folgt
+ihrer Spitze. Die Lupe zeigt die feinen Wurzelhaare hinter den Spitzen
+der Haupt- und Seitenwurzeln. Der Maßstab oben rechts folgt dem Zoom der
 Livekamera. **Ganze Pflanze** zeigt das Exemplar wieder in voller Länge.
 **Wurzeln** zeigt die Übersicht aller Tiefen. Bei manueller Kamerabewegung
 oder Wechsel zur Nestansicht zeigt die Schnittfläche wieder nur Wurzeln

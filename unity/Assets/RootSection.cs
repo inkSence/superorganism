@@ -8,7 +8,9 @@ internal sealed class RootSection : System.IDisposable
 {
     private const float Span = 16;
     private const int TapSides = 14;
-    private readonly Mesh hairs = new() { name = "Taproot differentiation zone" };
+    private readonly Mesh hairs = new() { name = "Root differentiation zones" };
+    private readonly List<(int first, int sides, float extent, int branch)>[] tubes;
+    private Vector3 hairyFocus;
     private int hairyPlant = -1;
     private readonly Mesh[] meshes;
     public Mesh At(int plant) => meshes[plant];
@@ -25,6 +27,8 @@ internal sealed class RootSection : System.IDisposable
     public RootSection(int count, Vector3 surface, params Material[] materials)
     {
         depths = new float[count];
+        tubes = new List<(int, int, float, int)>[count];
+        for (int i = 0; i < count; i++) tubes[i] = new();
         meshes = new Mesh[count];
         for (int i = 0; i < count; i++) meshes[i] = new Mesh { name = $"Bean {i} roots" };
         int resolution = Application.isMobilePlatform || Application.platform == RuntimePlatform.WebGLPlayer ? 1024 : 2048;
@@ -58,6 +62,7 @@ internal sealed class RootSection : System.IDisposable
             normals.Clear();
             shades.Clear();
             sections.Clear();
+            tubes[i].Clear();
             triangles.Clear();
             int count = habitat.Observe(i).RootBranches;
             for (int j = 0; j < count; j++)
@@ -104,6 +109,7 @@ internal sealed class RootSection : System.IDisposable
     private void Tube(SurfaceExperiment habitat, int plant, int branch, int order, float extent)
     {
         int sides = order == 0 ? TapSides : order == 1 ? 8 : 5;
+        tubes[plant].Add((vertices.Count, sides, extent, branch));
         int samples = Mathf.CeilToInt(extent);
         var across = Vector3.right;
         Vector3 Point(float d, out float radius)
@@ -157,27 +163,43 @@ internal sealed class RootSection : System.IDisposable
         }
     }
 
-    // Sample the actual triangles of the first tube, including its surface ripple.
+    // Sample the actual triangles of each growing axis near the focal point.
     // Only the magnified specimen needs these sub-millimetre structures.
-    public Mesh TapHairs(int plant, float extent)
+    public Mesh RootHairs(int plant, Vector3 focus)
     {
-        if (plant == hairyPlant) return hairs;
+        if (plant == hairyPlant && focus == hairyFocus) return hairs;
         hairyPlant = plant;
-        const int stride = TapSides + 1;
-        const float mm = SurfaceExperiment.Millimetre;
+        hairyFocus = focus;
         var skin = new List<Vector3>();
         meshes[plant].GetVertices(skin);
         vertices.Clear();
         normals.Clear();
         shades.Clear();
         triangles.Clear();
+        foreach (var t in tubes[plant])
+            HairZone(skin, plant, t.first, t.sides, t.extent, t.branch, focus);
+        hairs.Clear();
+        hairs.indexFormat = vertices.Count > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16;
+        hairs.SetVertices(vertices);
+        hairs.SetNormals(normals);
+        hairs.SetUVs(0, shades);
+        hairs.SetTriangles(triangles, 0);
+        return hairs;
+    }
+
+    private void HairZone(List<Vector3> skin, int plant, int first, int sides, float extent,
+        int branch, Vector3 focus)
+    {
+        const float mm = SurfaceExperiment.Millimetre;
+        int stride = sides + 1;
         for (int d = Mathf.Max(0, Mathf.FloorToInt(extent - 22)); d < extent - 5; d++)
         {
-            var random = new System.Random(plant * 7919 + d);
+            if ((skin[first + d * stride] - focus).sqrMagnitude > 400 * mm * mm) continue;
+            var random = new System.Random(plant * 7919 + d + branch * 104729);
             float Sample() => (float)random.NextDouble();
-            for (int k = 0; k < TapSides; k++)
+            for (int k = 0; k < sides; k++)
             {
-                int j = d * stride + k;
+                int j = first + d * stride + k;
                 var axis = (skin[j + stride] - skin[j]).normalized;
                 for (int face = 0; face < 2; face++)
                 {
@@ -203,12 +225,6 @@ internal sealed class RootSection : System.IDisposable
                 }
             }
         }
-        hairs.Clear();
-        hairs.SetVertices(vertices);
-        hairs.SetNormals(normals);
-        hairs.SetUVs(0, shades);
-        hairs.SetTriangles(triangles, 0);
-        return hairs;
     }
 
     private void Hair(Vector3 point, Vector3 n, Vector3 axis, Vector3 side, Vector3 bend, float length)

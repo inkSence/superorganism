@@ -2,6 +2,10 @@
 
 ## Versuch · Unity 6 und URP
 
+### Haare der Seitenwurzeln · Durchgang 54
+
+**Wurzeln → Pflanze 3D → Seitenwurzel** zeigt die erste große Seitenwurzel mit ihren Feinwurzeln. Der Linux-Test `--verify-colony` bestand. 55 Bilder, davon zwei neue Ansichten derselben Seitenwurzel.
+
 ### Energie sparen · Durchgang 53
 
 Die Königin kann bei erschöpften Fettreserven in der geschlossenen Kammer ruhen, bis sie einen Futteranteil erhält. .NET und Linux bestanden `--verify-colony`. In der Linux-Langzeitprüfung lebten alle zwölf Königinnen nach 60.000 Schritten, darunter Startwert 40. 222 abgestützte Kokons, 53 Linux-Aufnahmen einschließlich `queen-fasting`.

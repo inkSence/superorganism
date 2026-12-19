@@ -5,6 +5,10 @@ Individuelle Wahrnehmung, Gedächtnis und physiologischer Zustand begrenzen
 seine Entscheidungen. Die Kolonie entwickelt sich aus den Handlungen ihrer
 Individuen und deren Wechselwirkungen mit der Umgebung.
 
+### Verzweigung und Wurzelhaare der Ackerbohne
+
+Die [3D-Untersuchung an Vicia faba](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0193669) motiviert die Unterscheidung der Verzweigungsordnungen. Die Lupe übernimmt die Größenordnung aus dem [Feldversuch, S. 17](https://www.12-isrr-2024.de/assets/isrr2024----book-of-abstracts-2024-06-13.pdf#page=17) mit 0,545 mm Haarlänge und 26,9 Haaren je mm². Gleiche Kenngrößen und dieselbe Reifezone an allen Wurzelordnungen sind eine grafische Annäherung.
+
 ### Ruhende Königin in Versorgungslücken
 
 [Vergleich des Stoffwechsels bei *Lasius niger*](https://pubmed.ncbi.nlm.nih.gov/41070840/) motiviert einen niedrigen Ruhebedarf der Königin relativ zur Körpergröße. Das Spiel skaliert den Ruheverbrauch einer Arbeiterin mit dem Körpervolumen. Schwelle, Unterbrechung der Pflege und Verbrauch pro Schritt sind Modellannahmen. Ein leerer Kropf erzeugt keine Energie.
