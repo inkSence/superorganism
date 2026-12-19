@@ -6,6 +6,12 @@ und Ernährung ist die laufende Kolonie maßgeblich. Godot bleibt von
 diesen Änderungen unberührt. Die [biologischen Quellen](BIOLOGY.md)
 und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
+## Erdkontur an der Grabfront · Durchgang 44
+
+Die bisherigen Mittelpunkte der Marching-Squares-Kanten erzeugten auch an sanften Hängen scharfe Treppen. Aus den Nachbarproben jeder Schicht bestimmt der Adapter je Eckpunkt eine Stützung mit Gewichten 4/2/1 für Mitte, Achsen und Diagonalen. Die Belegung gibt das Vorzeichen vor. Mindestbetrag drei sichert auch isolierte Körner und einzelne freie Zellen. Die lineare Interpolation folgt dem [Prinzip der Isokonturen](https://scikit-image.org/docs/stable/auto_examples/edges/plot_contours.html). Wand und Vorderfläche nutzen denselben Schnittpunkt. Beide Fälle mit diagonalen Öffnungen bleiben getrennt.
+
+Separater Rechentest der Vorschrift über sämtliche 4×4-Binärfelder. Bei 32 768 Übergängen pro Kantenrichtung lagen die Schnittpunkte bei 20–80 % der Strecke. Beide Laufrichtungen ergaben denselben Ort. Die maximale Abweichung vom Mittelpunkt beträgt 0,05 mm. Im Linux-Bild `gallery-traffic` änderten sich 4 939 Pixel gegenüber Durchgang 43 bei mehr als zwei Stufen mittlerer absoluter RGB-Differenz. Simulation und Materialbilanz unverändert.
+
 ## Kontaktschatten auf Bohnen · Durchgang 43
 
 Der Darstellungsadapter übergibt je Pflanze bis zu acht sichtbare Körperachsen im lokalen Raum. Entlang der Achse nimmt die Breite vom Hinterleib zum Kopf ab. Die Blattunterseite reagiert schwächer. Die Näherung berücksichtigt die räumliche Distanz auch zwischen im Bild überlagerten Blättern. Sie berechnet weder einzelne Beinschatten noch gerichteten Lichtwurf. Zur Tiefenwirkung siehe [GPU Gems 3, Kap. 12](https://developer.nvidia.com/gpugems/gpugems3/part-ii-light-and-shadows/chapter-12-high-quality-ambient-occlusion).

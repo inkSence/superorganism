@@ -9,6 +9,8 @@ internal sealed class LiveNestMesh
     private readonly List<Vector3> shading = new();
     private readonly List<int> triangles = new();
     private readonly Vector3[] corners = new Vector3[4];
+    private readonly Vector3[] crossings = new Vector3[4];
+    private readonly float[] support = new float[4];
     private readonly Vector3[] outline = new Vector3[8];
     private const float Step = LiveColonySession.SoilSpacing;
     private const float Depth = LiveColonySession.SliceDepth;
@@ -92,9 +94,14 @@ internal sealed class LiveNestMesh
                     if (mask == 15) continue;
                     float left = (x - Width / 2) * Step;
                     corners[0] = new Vector3(left, top, depth);
-                    corners[1] = new Vector3(left + Step, top, depth);
-                    corners[2] = new Vector3(left + Step, bottom, depth);
+                    float right = (x + 1 - Width / 2) * Step;
+                    corners[1] = new Vector3(right, top, depth);
+                    corners[2] = new Vector3(right, bottom, depth);
                     corners[3] = new Vector3(left, bottom, depth);
+                    support[0] = Support(session, x, a, z, (mask & 1) != 0);
+                    support[1] = Support(session, x + 1, a, z, (mask & 2) != 0);
+                    support[2] = Support(session, x + 1, b, z, (mask & 4) != 0);
+                    support[3] = Support(session, x, b, z, (mask & 8) != 0);
                     Boundary(mask, recess);
                 }
                 if (start < Width - 1) Strip(start, Width - 1, top, bottom, depth, recess);
@@ -158,6 +165,21 @@ internal sealed class LiveNestMesh
         Polygon(4, recess);
     }
 
+    // Smooth only the magnitude of the signed air/soil samples. Keep their signs
+    // even on isolated grains or one-cell passages so no connectivity changes.
+    private static float Support(LiveColonySession session, int x, int y, int z, bool air)
+    {
+        int value = 4;
+        for (int dy = -1; dy <= 1; dy++)
+        for (int dx = -1; dx <= 1; dx++)
+        {
+            if (dx == 0 && dy == 0) continue;
+            int weight = dx == 0 || dy == 0 ? 2 : 1;
+            value += session.IsAir(x + dx, Mathf.Max(0, y + dy), z) == air ? weight : -weight;
+        }
+        return Mathf.Max(3, value);
+    }
+
     private void Boundary(int air, float recess)
     {
         int count = 0;
@@ -169,17 +191,18 @@ internal sealed class LiveNestMesh
             bool solid = (air & (1 << i)) == 0;
             if (solid) outline[count++] = corners[i];
             if (solid == ((air & (1 << next)) == 0)) continue;
-            var midpoint = (corners[i] + corners[next]) * 0.5f;
-            outline[count++] = midpoint;
-            if (solid) enter = midpoint;
-            else leave = midpoint;
+            // Use identical arithmetic on both sides of each shared edge.
+            int a = solid ? i : next, b = solid ? next : i;
+            var crossing = Vector3.Lerp(corners[a], corners[b], support[a] / (support[a] + support[b]));
+            outline[count++] = crossings[i] = crossing;
+            if (solid) enter = crossing;
+            else leave = crossing;
         }
         Polygon(count, recess);
         if (air == 5 || air == 10)
         {
             for (int i = air == 5 ? 0 : 1; i < 4; i += 2)
-                Wall((corners[i] + corners[(i + 1) % 4]) * 0.5f,
-                    (corners[i] + corners[(i + 3) % 4]) * 0.5f);
+                Wall(crossings[i], crossings[(i + 3) % 4]);
         }
         else Wall(leave, enter);
     }

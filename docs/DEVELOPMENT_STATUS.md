@@ -2,6 +2,10 @@
 
 ## Versuch · Unity 6 und URP
 
+### Erdkontur an der Grabfront · Durchgang 44
+
+Das Schnittmodell interpoliert die Grenzen der tatsächlich geöffneten Zellen. Rechnerischer Test aller 65 536 lokalen Masken, Linux-Build, `--verify-colony` und 46 Aufnahmen erfolgreich.
+
 ### Kontaktschatten auf Bohnen · Durchgang 43
 
 Die Arbeiterinnen schatten ihre direkte Umgebung an der lebenden Bohne ab. Linux-Build, 46 Aufnahmen und `--verify-colony` erfolgreich. Die Aufnahmen von Wurzelspitze und Kammern blieben im Vergleich zu Durchgang 42 unverändert.
