@@ -2,6 +2,10 @@
 
 ## Versuch · Unity 6 und URP
 
+### Wurzelhauben · Durchgang 55
+
+Die Wurzeln verjüngen sich bis zu einer gerundeten, hellen Haube. .NET und Linux `--verify-colony` bestanden. Im Linux-Lauf mit Saatwert 42 tastete Arbeiterin 27 bei Schritt 17.608 die Wurzel ab und wich bei 17.611 nach oben aus. 55 Ansichten aus dem laufenden Spiel. Linux `--verify-niches` bestand mit zwölf lebenden Königinnen bis Schritt 60.000 und 222 abgestützten Kokons.
+
 ### Haare der Seitenwurzeln · Durchgang 54
 
 **Wurzeln → Pflanze 3D → Seitenwurzel** zeigt die erste große Seitenwurzel mit ihren Feinwurzeln. Der Linux-Test `--verify-colony` bestand. 55 Bilder, davon zwei neue Ansichten derselben Seitenwurzel.

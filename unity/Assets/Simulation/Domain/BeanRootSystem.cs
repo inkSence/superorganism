@@ -103,7 +103,9 @@ namespace Superorganism.Domain
             {
                 float taper = Order == 0 ? .26f + .74f * MathF.Exp(-distance / 36) : 1 - .65f * distance / limit;
                 float tip = Math.Clamp((Extent - distance) / (Order == 0 ? 14 : 6), 0, 1);
-                return radius * taper * (.14f + .86f * MathF.Sqrt(tip));
+                // Retain a fleshy apex behind the cap, even on fine laterals.
+                float maturity = tip * tip * (3 - 2 * tip);
+                return radius * taper * (.58f + .42f * maturity);
             }
 
             public Vector3 Offset(float distance)

@@ -822,6 +822,9 @@ namespace Superorganism.Application
                     active[order]++;
                     var start = wet.RootSample(i, j, 0);
                     var tip = wet.RootSample(i, j, extent);
+                    var collar = wet.RootSample(i, j, Math.Max(0, extent - 1));
+                    Require(tip.radius >= .45f * collar.radius && tip.radius <= collar.radius,
+                        "Root tips narrow over the final millimetre without pinching into a needle");
                     Require(start.point.Y > tip.point.Y && tip.point.Y >= -plant.RootDepth - .0001f &&
                         tip.radius > 0 && tip.radius < start.radius &&
                         tip == repeat.RootSample(i, j, extent), "Tapered, repeatable underground roots");

@@ -6,6 +6,12 @@ und Ernährung ist die laufende Kolonie maßgeblich. Godot bleibt von
 diesen Änderungen unberührt. Die [biologischen Quellen](BIOLOGY.md)
 und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
+## Wurzelhauben · Durchgang 55
+
+Das bisherige Profil schrumpfte am Ende auf 14 % des lokalen Radius. Die Achse bleibt jetzt bis zur Haube dicker und verjüngt sich glatt. Drei zusätzliche Ringe schließen jede Spitze ab. Die letzten Millimeter bleiben haarfrei. `--verify-colony` prüft auch den Radius im letzten Millimeter jeder aktiven Achse. Bei gleicher Kameraposition lassen sich `lateral-side` aus Durchgang 54 und 55 vergleichen.
+
+Die separate .NET-Stichprobe nach 36.000 Schritten zählte in der mittleren Schnittebene innerhalb der drei Pfahlwurzeln 0/0/0 geöffnete Rasterpunkte bei den Saatwerten 17/42/73. Vor Einführung des Wurzelschutzes waren es 382/510/622. Die letzte Version verzeichnete 14/16/9 unmittelbar begonnene Ausweichgrabungen bei 220/261/313 abgewiesenen Ansätzen. Diese Ansätze können sich an derselben Wurzel wiederholen. Die Haube ist eine grafische Rundung außerhalb des letzten Achsenpunkts. Die Sperrkarte erfasst die kräftigen Achsen bei Gründung, spätere feine Zuwächse bleiben nachgiebig.
+
 ## Haare der Seitenwurzeln · Durchgang 54
 
 Die Lupe verteilt Haare auf den echten Dreiecksflächen aller Wurzelachsen in 20 mm Umgebung des Fokus. Dieselbe Stelle trägt aus beiden Blickwinkeln dasselbe Haarmuster. Das Haar-Netz wird bei Wachstum oder Fokuswechsel erneuert. Die Lupe ändert weder Wasseraufnahme noch Grabwiderstand. Aufnahmen `lateral-tip` und `lateral-side`. Die erste Sparphase der Königin im Bild des vorherigen Durchgangs wurde auf Schritt 7.046 korrigiert.

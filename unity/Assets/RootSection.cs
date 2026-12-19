@@ -137,7 +137,7 @@ internal sealed class RootSection : System.IDisposable
                 Vector3 n = across * Mathf.Cos(a) + normal * Mathf.Sin(a);
                 float ripple = 1 + .026f * Mathf.Sin(.71f * d + 3 * a) + .041f * Mathf.Cos(.43f * d + a);
                 vertices.Add(here + n * (radius * ripple));
-                normals.Add((n + tangent * (.35f * youth)).normalized);
+                normals.Add((n + tangent * (.1f * youth)).normalized);
                 shades.Add(new Vector4(youth, order, d, k / (float)sides));
                 sections.Add(new Vector2(here.z, radius));
                 if (i == 0 || k == 0) continue;
@@ -147,6 +147,27 @@ internal sealed class RootSection : System.IDisposable
             }
             if (i == samples)
             {
+                // Round the cap from the final tissue ring, keeping its seam
+                // and surface variation continuous into the terminal pole.
+                int rim = start;
+                for (int ring = 1; ring <= 3; ring++)
+                {
+                    float angle = ring * Mathf.PI / 8;
+                    int band = vertices.Count;
+                    for (int k = 0; k <= sides; k++)
+                    {
+                        Vector3 radial = vertices[start + k] - here;
+                        Vector3 axial = tangent * Mathf.Sin(angle);
+                        vertices.Add(here + radial * Mathf.Cos(angle) + axial * radius);
+                        normals.Add((radial.normalized * Mathf.Cos(angle) + axial).normalized);
+                        shades.Add(shades[start + k]);
+                        sections.Add(new Vector2(here.z, radius * Mathf.Cos(angle)));
+                        if (k == 0) continue;
+                        triangles.Add(rim + k - 1); triangles.Add(band + k - 1); triangles.Add(band + k);
+                        triangles.Add(rim + k - 1); triangles.Add(band + k); triangles.Add(rim + k);
+                    }
+                    rim = band;
+                }
                 int cap = vertices.Count;
                 vertices.Add(here + tangent * radius);
                 normals.Add(tangent);
@@ -154,7 +175,7 @@ internal sealed class RootSection : System.IDisposable
                 sections.Add(new Vector2(here.z, radius));
                 for (int k = 0; k < sides; k++)
                 {
-                    triangles.Add(start + k); triangles.Add(cap); triangles.Add(start + k + 1);
+                    triangles.Add(rim + k); triangles.Add(cap); triangles.Add(rim + k + 1);
                 }
             }
             prev = here;
