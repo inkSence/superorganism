@@ -1,6 +1,11 @@
 # Entwicklungsstand
 
 ## Versuch · Unity 6 und URP
+### Nestbau · Morphologischer Vergleich
+
+- [Formabstand und Zeitverlauf](NEST_MORPHOLOGY.md) für 1.816 Nester einschließlich 50 neuer Läufe. Regel 105 mit Saatwert 17 führt im Einzellauf, Regel 79 unter elf Varianten mit zehn weiteren Starts. Die Spielregeln bleiben unverändert.
+- Elf Python-Tests bestanden. Alle vier Ergebnistabellen aus den gespeicherten Messprofilen bytegleich reproduziert. Als Nächstes den frühen Umriss häufiger messen und den Übergang zu Seitengängen je Nest bestimmen.
+
 ### Nestbau · Begegnungsräume
 
 - Der pausierte Versuch **Nestbau → Neu** bietet acht umschaltbare Reaktionen (108–363). Nach dem Start zeigt die Ansicht den zusätzlichen seitlichen Abtrag und die Zahl der Umkehraktionen wegen Gedränge. Die Standardgründung und die bisherigen IDs bleiben erhalten.
