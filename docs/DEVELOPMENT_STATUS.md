@@ -2,6 +2,10 @@
 
 ## Versuch · Unity 6 und URP
 
+### Pflegerinnen am Gelege · Durchgang 60
+
+Junge Pflegerinnen können nach einer Mahlzeit bei der Larve bleiben. Die Brutansicht unterscheidet Anwesenheit von Fütterung. Der Test für ruhende Tiere deckte einen veralteten Zustand beim Aufbruch auf. Die Bewegung in den Gang beendet nun die Ruhe bereits beim Start.
+
 ### Sättigung zwischen Larvenmahlzeiten · Durchgang 59
 
 Die Brutansicht trennt kurzfristige Sättigung von der bereits aufgenommenen Nahrung. Der Vergleich über zwölf Saatwerte bis Schritt 20.000 erfasst bei 289 Verpuppungen keinen Fall mit weniger als 60 Schritten von erster bis letzter Fütterung. Vorher waren es 134 von 317.

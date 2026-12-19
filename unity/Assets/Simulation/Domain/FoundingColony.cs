@@ -219,7 +219,7 @@ namespace Superorganism.Domain
             nextEgg = Tick + 16;
         }
 
-        private const double EggCost = .13, MaternalMeal = .12;
+        private const double EggCost = .13, MaternalMeal = .12, MinimumMeal = .035;
         public double FoodStock => protein;
         public bool DeferringEgg { get; private set; }
 
@@ -252,7 +252,7 @@ namespace Superorganism.Domain
             if (Queen.NeedsRecovery(fat)) { Queen.Act(AntAction.Rest); return; }
             // A pause after a meal lets a nearby worker take the next turn.
             Brood needy = Tick < nextQueenFeeding ? null : HungryBrood(Queen);
-            if (needy != null && company && protein > .13 && !Queen.Tending(needy))
+            if (needy != null && company && protein >= MinimumMeal && !Queen.Tending(needy))
             {
                 if (watchedLarva != needy.Id)
                 {
@@ -261,7 +261,7 @@ namespace Superorganism.Domain
                 }
                 if (Tick < waitForNurse) needy = null;
             }
-            if (needy != null && protein >= 0.035 && Queen.Energy > 0.08)
+            if (needy != null && protein >= MinimumMeal && Queen.Energy > 0.08)
             {
                 if (Queen.Nurse(needy, Nest.Chamber, Tick) && Queen.ActionTicks >= 12)
                 {
@@ -387,7 +387,7 @@ namespace Superorganism.Domain
                 var young = HungryBrood(worker);
                 // Contacts drive task choice. Nurses use the chamber's limited supplies.
                 worker.SeekProtein = young != null && protein < 0.95;
-                if (young != null && protein > 0.13 && worker.Energy > worker.NursingThreshold)
+                if (young != null && protein >= MinimumMeal && worker.Energy > worker.NursingThreshold)
                 {
                     if (worker.Nurse(young, Nest.Chamber, Tick) &&
                         worker.ActionTicks >= 9 && worker.ActionTicks % 9 == 0)
@@ -395,11 +395,13 @@ namespace Superorganism.Domain
                         double dose = Math.Min(0.15, protein);
                         protein -= dose;
                         young.Feed(dose);
+                        worker.RememberFeeding(young);
                         WorkerFeeds++;
                     }
                     return;
                 }
 
+                if (young == null && worker.RemainWithBrood(protein >= MinimumMeal)) return;
                 if (young == null && worker.VisitChamber.KnowsNiche && worker.Energy > .46)
                     foreach (var cocoon in brood)
                         if (worker.VisitChamber.Relocate(worker, Nest, cocoon)) return;

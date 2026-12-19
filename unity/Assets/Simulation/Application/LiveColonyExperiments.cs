@@ -608,6 +608,14 @@ namespace Superorganism.Application
             }
             Require(warmMeal.NeedsCare && !coolMeal.NeedsCare && warmMeal.Nutrition == coolMeal.Nutrition,
                 "Hunger returns faster in warmth without losing accumulated nutrition");
+            carrier.RememberFeeding(coolMeal);
+            Require(carrier.RemainWithBrood(true) && carrier.RestingBy == coolMeal.Id &&
+                carrier.NursingPoint == null, "A young attendant stays without simulating another meal");
+            Require(!carrier.RemainWithBrood(false) && carrier.RestingBy == 0,
+                "Empty supplies release the attendant");
+            carrier.RememberFeeding(coolMeal);
+            for (int i = 0; i < 80; i++) carrier.Metabolize();
+            Require(!carrier.RemainWithBrood(true), "Nursing attendance expires");
             Require(!young.PickUp(carrier), "No larval relocation");
             young.Feed(.36);
             wellFed.Feed(.45);

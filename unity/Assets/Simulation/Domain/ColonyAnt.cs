@@ -313,6 +313,30 @@ namespace Superorganism.Domain
         public int Age { get; private set; }
         public bool Moving { get; private set; }
         private Brood nursing;
+        private Brood attended;
+        public int RestingBy => Action == AntAction.Rest ? attended?.Id ?? 0 : 0;
+        private int attendingUntil;
+        public void RememberFeeding(Brood larva)
+        {
+            attended = larva;
+            attendingUntil = Age + Math.Max(0, 76 - Age / 32);
+        }
+
+        public bool RemainWithBrood(bool foodAvailable)
+        {
+            if (attended == null) return false;
+            if (Age >= attendingUntil || !foodAvailable || Energy <= NursingThreshold ||
+                attended.FoodDeficit == 0 || attended.Lost ||
+                Vector3.DistanceSquared(attended.Position, Position) > .3f)
+            {
+                attended = null;
+                return false;
+            }
+            Act(AntAction.Rest);
+            Face(attended.Mouth);
+            return true;
+        }
+
         public bool Tending(Brood larva) => nursing == larva;
         public Vector3? NursingPoint => Action == AntAction.Care && !Moving ? nursing?.Mouth : null;
 
@@ -375,6 +399,7 @@ namespace Superorganism.Domain
         public void Act(AntAction action)
         {
             if (action != AntAction.Care) nursing = null;
+            if (action != AntAction.Rest) attended = null;
             if (action != AntAction.Collect) AttendedId = 0;
             ActionTicks = Action == action ? ActionTicks + 1 : 0;
             Action = action;

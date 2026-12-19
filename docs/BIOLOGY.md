@@ -5,6 +5,10 @@ Individuelle Wahrnehmung, Gedächtnis und physiologischer Zustand begrenzen
 seine Entscheidungen. Die Kolonie entwickelt sich aus den Handlungen ihrer
 Individuen und deren Wechselwirkungen mit der Umgebung.
 
+### Pflegerinnen am Gelege
+
+[Toffin et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC2982035/) beschreiben die altersbezogene Arbeitsteilung von *Lasius niger*. Der Verbleib an einer Larve ist eine lokale Näherung. Die Wartebereitschaft nach einer Gabe nimmt mit dem Alter ab, andere Aufgaben und Mangel können sie abbrechen. Auch ältere Tiere können füttern. Die Höchstdauer von 76 Schritten ist am Verdauungsintervall des Spiels orientiert.
+
 ### Sättigung zwischen Larvenmahlzeiten
 
 [Cassill und Tschinkel](https://www.sciencedirect.com/science/article/abs/pii/0003347295801405) beobachteten bei *Solenopsis invicta* individuelle Fütterungsraten abhängig von Größe und Hunger. Als Übertragung auf *Lasius niger* erhält eine frisch geschlüpfte Larve bei normaler Wärme nach einer vollen Mahlzeit bis zu 58 Schritte Ruhe. Bei größerer Larve und in Wärme kehrt der Bedarf schneller zurück. Während der Sättigung läuft die Hungerfrist nicht weiter. Die Zeitwerte und die zusammengefasste Mischkost sind Annahmen.

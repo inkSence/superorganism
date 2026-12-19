@@ -376,6 +376,16 @@ public sealed class ExcavationReplay : MonoBehaviour
             live.FocusBrood();
             yield return SaveCapture(directory, "worker-nursing");
         }
+        if (live.AdvanceTo(18000, c =>
+        {
+            for (int i = 0; i < c.BroodCount; i++)
+                if (c.AttendantOf(c.Young(i).Id) > 0) return true;
+            return false;
+        }))
+        {
+            live.FocusBrood();
+            yield return SaveCapture(directory, "nurse-stays");
+        }
         live.Reset(42);
         if (live.AdvanceTo(18000, c => c.DeferringEgg && c.WorkerCount > 0))
         {

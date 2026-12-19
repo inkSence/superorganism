@@ -34,6 +34,7 @@ namespace Superorganism.Domain
             radius = (int)Math.Ceiling(ant.Size * 0.058f / Spacing) + ant.Id % 2;
             confinedSteps = stepsToTurn = wall = 0;
             inclination = random.Next(-2, 3);
+            if (ant.Action == AntAction.Rest) ant.Act(AntAction.Explore);
             route.Push(nest.Nursery);
         }
 

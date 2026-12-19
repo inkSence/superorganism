@@ -122,6 +122,13 @@ namespace Superorganism.Application
             return true;
         }
 
+        public int AttendantOf(int broodId)
+        {
+            foreach (var ant in world.Workers)
+                if (ant.RestingBy == broodId) return ant.Id;
+            return 0;
+        }
+
         public BroodView Young(int index)
         {
             var young = world.Brood[index];

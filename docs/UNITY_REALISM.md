@@ -6,6 +6,10 @@ und Ernährung ist die laufende Kolonie maßgeblich. Godot bleibt von
 diesen Änderungen unberührt. Die [biologischen Quellen](BIOLOGY.md)
 und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
+## Pflegerinnen am Gelege · Durchgang 60
+
+In den letzten 10.000 von 60.000 Schritten waren Königinnen zuvor nur bei 24 ihrer 605 Fütterungen ohne aktive Arbeiterin in der Nähe. Bei 88 reichte der Vorrat für die Königin, lag aber unter der Zugangsschwelle der Arbeiterinnen. Beide können nun ab 0,035 Einheiten füttern. Solange Futter und Energie reichen, bleibt eine junge Arbeiterin nach dem Füttern kurz für eine weitere Gabe verfügbar. In zwölf Läufen stieg der Anteil der Arbeiterinnen im letzten Abschnitt von 430/1.035 auf 590/1.199. Am Ende lebten 908 statt 821 Arbeiterinnen. Zugleich stiegen die gesamten Brutverluste von 279 auf 301. Aufnahme `nurse-stays` zeigt eine Pflegepause.
+
 ## Sättigung zwischen Larvenmahlzeiten · Durchgang 59
 
 Die Larve fordert nach einer Mahlzeit vorübergehend kein Futter an. Die Königin berücksichtigt den verbleibenden Bedarf trotzdem bei der Eiablage. In denselben zwölf gemäßigten Läufen wie in Durchgang 58 beträgt die mittlere Zeit zwischen erster und letzter Gabe bis zur Verpuppung 279 statt 147 Schritte. Die mittlere Zahl der Gaben änderte sich von 3,33 auf 3,37. Die Zahl der Brutverluste bis Schritt 20.000 stieg leicht von 80 auf 84. Bis Schritt 60.000 sank sie von 322 auf 279, bei 821 statt 899 lebenden Arbeiterinnen. Alle zwölf Königinnen überlebten. `digestion` zeigt die getrennten Werte.

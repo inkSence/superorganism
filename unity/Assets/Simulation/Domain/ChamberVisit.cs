@@ -55,6 +55,7 @@ namespace Superorganism.Domain
             direction = random.Next(2) == 0 ? 1 : -1;
             remaining = random.Next(15, 44);
             until = ant.Age + random.Next(150, 500);
+            if (ant.Action == AntAction.Rest) ant.Act(AntAction.Explore);
             path.Push(nest.Nursery);
         }
 
