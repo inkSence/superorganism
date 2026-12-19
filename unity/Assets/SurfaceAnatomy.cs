@@ -93,14 +93,26 @@ internal sealed class SurfaceAnatomy
             float rise = radius * Mathf.Lerp(.25f, 1, fullness);
             float width = radius * Mathf.Lerp(.65f, 1, fullness);
             Vector3 point = new(.10f + i*.082f, rise + .005f + .001f*i*i, 0);
-            Color side = Color.Lerp(new(.58f,.377f,.14f), silver, i*.25f);
+            Color side = Color.Lerp(new(.51f,.418f,.271f), silver, i*.25f);
             Oval(point, new(.092f,rise,width*.94f), Color.Lerp(band, side, .18f + .82f*fullness));
-            Oval(point + Vector3.right*.028f, new(.048f,rise*1.03f,width), band);
+            Oval(point + Vector3.right*.034f, new(.019f,rise*1.02f,width*.97f), Color.Lerp(band, silver, .33f));
         }
         for (int s = -1; s <= 1; s += 2)
         {
-            Oval(new(-.38f,.154f,s*.122f), new(.11f,.115f,.069f), new Color(.54f,.037f,.014f));
-            Oval(new(-.412f,.205f,s*.181f), new(.024f,.014f,.007f), new Color(.84f,.456f,.204f),8);
+            int eye = vertices.Count;
+            Oval(new(-.38f,.154f,s*.122f), new(.112f,.121f,.069f), band, 20);
+            for (int i = eye; i < vertices.Count; i++)
+            {
+                var p = vertices[i];
+                float light = Mathf.Clamp01((p.y - .48f * p.x - .22f)*3.9f);
+                colors[i] = Color.Lerp(new(.174f,.028f,.022f), new(.52f,.107f,.065f), light);
+            }
+            // Short flagellum with a tapered arista and paired pads on the proboscis.
+            Vector3 feeler = new(-.518f,.124f,s*.044f);
+            Rod(new(-.48f,.135f,s*.028f), feeler,.015f,.011f,band);
+            Rod(feeler,feeler + new Vector3(-.052f,-.046f,s*.035f),.004f,.001f,band);
+            Rod(new(-.437f,.238f,0), new(-.483f,.296f,s*.009f),.025f,.015f,band);
+            Oval(new(-.483f,.296f,s*.014f), new(.03f,.017f,.015f), band, 8);
             Vector3 hinge = new(-.07f,.066f,s*.13f);
             Vector3 tip = new(.54f,.033f,s*.38f);
             var mid = (hinge + tip)*.5f;
@@ -114,14 +126,22 @@ internal sealed class SurfaceAnatomy
             Rod(hinge,fork,.006f,.003f,vein);
             Rod(fork,tip,.004f,.002f,vein);
             Rod(fork,mid,.003f,.002f,vein);
+            var bend = Vector3.Lerp(mid, tip, .61f) - Vector3.forward * (s*.075f);
+            Rod(mid, bend, .005f,.003f,vein);
+            Rod(bend, tip, .003f,.002f,vein);
             for (int k = 0; k < 3; k++)
             {
                 Vector3 hip = new(-.2f+.098f*k,.26f,s*.084f);
-                Vector3 knee = hip + new Vector3((k-1)*.109f,.131f,s*.085f);
-                var foot = knee + new Vector3(.048f,.061f,-s*.134f);
+                Vector3 knee = hip + new Vector3((k-1)*.146f,.158f-.026f*k,s*(.064f+.042f*k));
+                var foot = knee + new Vector3((1-k)*.084f+.03f*s,.049f+.019f*s,-s*(.10f+.056f*k));
                 Rod(hip,knee,.017f,.012f,band);
                 Rod(knee,foot,.012f,.008f,band);
-                Rod(foot,foot + new Vector3(-.06f,-.044f,0),.008f,.003f,band);
+                Rod(foot,foot + new Vector3(-.045f+.032f*k,-.067f,-s*.046f),.008f,.003f,band);
+                for (int n = 1; n <= 3; n++)
+                {
+                    var joint = Vector3.Lerp(knee, foot, .21f*n);
+                    Rod(joint, joint + new Vector3(.022f,.036f,-s*.016f),.004f,.0007f,band);
+                }
             }
         }
         return Finish("Housefly");

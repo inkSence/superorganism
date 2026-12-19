@@ -31,7 +31,12 @@ Arbeiterin zunächst weiter am Boden suchen. Vergleichbar sind in der
 Ansicht `trail` die Abstände der Funde und in `fly` und `fly-remains`
 die Lage der Mundwerkzeuge vor und nach der Entnahme. Dieselbe
 Körperachse bestimmt die Ausrichtung der Fliege und den Anmarsch der
-Sammlerin. Die sichtbaren Flügel besitzen keine Kollisionsgeometrie.
+Sammlerin. Nach der Entnahme setzt sie drei Schritte zurück. Auf dem
+Heimweg kann sie auch trockene Fliegen umgehen. Ein Test vergleicht
+die Abreise mit dem Eingang vor oder hinter der Fliege und prüft
+Last, Abstand und Ende des Ausweichens. Die Umgehung gilt für beladene
+Rückwege am Boden. Sie schützt weder den Anmarsch noch einen direkt
+überdeckten Schachteingang. Die sichtbaren Flügel besitzen keine Kollisionsgeometrie.
 Die Verteilung bleibt auf zwei Bereiche pro Ackerbohne beschränkt.
 
 **Eigenversorgung unterwegs.** Unter **Blattläuse → Abstieg** stoppt

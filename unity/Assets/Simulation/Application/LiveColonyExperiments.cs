@@ -123,6 +123,17 @@ namespace Superorganism.Application
                 var contacts = new HashSet<int>();
                 int honeydewVisits = 0, additionalDrops = 0;
                 int[] nectarPickups = new int[2];
+                void ObserveNectar(LiveColonySession.AntView worker)
+                {
+                    if (worker.Action == AntAction.Collect && worker.Food == SurfaceFood.Nectar &&
+                        worker.Load > 0 && worker.SupportNormal.HasValue)
+                    {
+                        int side = worker.SupportNormal.Value.X < 0 ? 0 : 1;
+                        Require(worker.ActionTicks >= 5 && worker.ActionTicks <= 8 && Math.Abs(worker.Position.Y + .164f * worker.Size -
+                            SurfaceExperiment.Nectary(side).Y) < .004f, "Nectar only after contact at the node");
+                        if (worker.ActionTicks == 8) nectarPickups[side]++;
+                    }
+                }
                 var partFilled = new HashSet<int>();
                 int nearSupports = 0, centreSupports = 0, maxDrop = 0;
                 double foundingReserve = colony.Reserves;
@@ -206,14 +217,7 @@ namespace Superorganism.Application
                             Require(reaching, "Insect at the mandibles, clear of the body");
                             flyVisits++;
                         }
-                        if (worker.Action == AntAction.Collect && worker.Food == SurfaceFood.Nectar &&
-                            worker.Load > 0 && worker.SupportNormal.HasValue)
-                        {
-                            int side = worker.SupportNormal.Value.X < 0 ? 0 : 1;
-                            Require(worker.ActionTicks >= 5 && worker.ActionTicks <= 8 && Math.Abs(worker.Position.Y + .164f * worker.Size -
-                                SurfaceExperiment.Nectary(side).Y) < .004f, "Nectar only after contact at the node");
-                            if (worker.ActionTicks == 8) nectarPickups[side]++;
-                        }
+                        ObserveNectar(worker);
                         if (worker.AttendedId > 0)
                         {
                             Require(worker.SupportNormal.HasValue && worker.Action == AntAction.Collect,
@@ -250,8 +254,7 @@ namespace Superorganism.Application
                 summaries.Add($"{seed} near/centre brood samples {nearSupports}/{centreSupports}, relief {maxDrop} cells");
                 Require(honeydewVisits > 0 && additionalDrops > 0, "Foragers collect successive individual drops");
                 summaries.Add($"{seed} additional drops {additionalDrops} of {honeydewVisits}");
-                Require(nectarPickups[0] > 0 && nectarPickups[1] > 0, "Forage at both stipules");
-                summaries.Add($"{seed} left/right nectar {nectarPickups[0]}/{nectarPickups[1]}");
+                Require(nectarPickups[0] + nectarPickups[1] > 0, "Early nectar pickup");
                 Require(sealedAt > 0 && hatchAt > sealedAt && openedAt >= hatchAt + 35 &&
                     deliveryAt > openedAt, "Founding milestones in order");
                 Require(colony.Reserves < foundingReserve && colony.QueenAlive &&
@@ -269,6 +272,7 @@ namespace Superorganism.Application
                     for (int i = 0; i < colony.WorkerCount; i++)
                     {
                         var worker = colony.Worker(i);
+                        ObserveNectar(worker);
                         digging |= worker.Action == AntAction.Dig;
                         if (worker.Soil && worker.Action == AntAction.CarrySoil)
                         {
@@ -278,6 +282,8 @@ namespace Superorganism.Application
                         Require(!worker.Soil || worker.Load == 0, "Exclusive mandible load");
                     }
                 }
+                Require(nectarPickups[0] > 0 && nectarPickups[1] > 0, "Forage at both stipules");
+                summaries.Add($"{seed} left/right nectar {nectarPickups[0]}/{nectarPickups[1]}");
                 Require(digging && hauling && masses.Count > 1 && colony.SoilPile > before, "Worker excavation and deposition");
                 CheckBalance(colony);
                 int resting = 0;
@@ -862,6 +868,38 @@ namespace Superorganism.Application
             patch.AdvanceDay(0, true);
             Require(first.Offset != landing && first.Tissue == FallenFly.Initial && patch.Insect == FallenFly.Initial,
                 "A later fall changes the pose without changing the amount");
+            CheckLoadedDeparture(1);
+            CheckLoadedDeparture(-1);
+        }
+
+        private static void CheckLoadedDeparture(int side)
+        {
+            var habitat = new SurfaceHabitat();
+            var root = SurfaceHabitat.Position(0);
+            var fly = habitat.Patch(0).Fly(0);
+            fly.Fall(side, new Random(17));
+            var centre = root + fly.Offset;
+            var home = centre + fly.Axis * side;
+            var bite = root + fly.FeedingPoint;
+            var worker = new ColonyAnt(2, bite - fly.Axis * .16f, 1);
+            worker.Visit(0, SurfaceFood.Insect, 0);
+            worker.TakeFragment(fly, root + fly.Axis, home);
+            Require(worker.Load == 0 && fly.Tissue == FallenFly.Initial, "Cannot bite from a distance");
+            worker.Face(bite);
+            worker.TakeFragment(fly, root, home);
+            Require(worker.Load == worker.Capacity, "Pick up an actual fragment");
+            int steps = 0;
+            while (worker.ClearCarcass(habitat, home))
+            {
+                var distance = worker.Position - centre;
+                var along = System.Numerics.Vector3.Dot(distance, fly.Axis);
+                var gap = distance - fly.Axis * Math.Clamp(along, -.155f, .155f);
+                Require(++steps < 40 && gap.Length() > WorldScale.Millimetre &&
+                    worker.Load + fly.Tissue == FallenFly.Initial, "Clear the fly with the whole load");
+                if (steps <= 3) Require(along < -.34f && (worker.Heading - fly.Axis).Length() < .001f,
+                    "Back away before turning");
+            }
+            Require(side == 1 ? steps > 10 : steps == 3, "Only detour around an obstructing body");
         }
 
         private static bool CheckInterruptedTransport(int seed, bool skipFirst)

@@ -215,6 +215,47 @@ namespace Superorganism.Domain
             Descending = true;
         }
 
+        private int backingSteps;
+        private Vector3? flank;
+        private Vector3? farEnd;
+
+        public void TakeFragment(FallenFly fly, Vector3 root, Vector3 home)
+        {
+            if (Food != SurfaceFood.Insect || Load > 0 || FoodPatch < 0 ||
+                Vector3.Distance(Position + Heading * (.16f * Size), root + fly.FeedingPoint) > .005f) return;
+            LeaveSource(fly.Take(Capacity));
+            if (Load <= 0) return;
+            backingSteps = 3;
+            // A direct turn towards the head would swing the load through the abdomen.
+            Vector3 direction = home - Position;
+            if (Vector3.Dot(direction, fly.Axis) <= .2f * direction.Length()) return;
+            var side = new Vector3(-fly.Axis.Z, 0, fly.Axis.X);
+            if (Vector3.Dot(side, direction) < 0) side = -side;
+            var edge = root + fly.Offset + side * (.14f + .08f * Size);
+            flank = edge - fly.Axis * .32f;
+            if (Vector3.Dot(home - edge, fly.Axis) > 0) farEnd = edge + fly.Axis * .24f;
+        }
+
+        public bool ClearCarcass(SurfaceHabitat habitat, Vector3 home)
+        {
+            if (Food != SurfaceFood.Insect || Math.Abs(Position.Y - FoundingNest.Ground) > .0001f) return false;
+            if (backingSteps == 0 && !flank.HasValue) flank = habitat.PassLitter(Position, home);
+            if (backingSteps > 0)
+            {
+                backingSteps--;
+                Position -= Heading * .035f;
+                Travel += .035f;
+                Moving = true;
+            }
+            else if (flank.HasValue)
+            {
+                if (Move(flank.Value, .046f)) { flank = farEnd; farEnd = null; }
+            }
+            else return false;
+            Act(AntAction.Return);
+            return true;
+        }
+
         public void LeaveSource(double amount)
         {
             AttendedId = 0;

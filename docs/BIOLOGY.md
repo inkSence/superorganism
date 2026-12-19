@@ -440,6 +440,20 @@ Die Hülle behält ihre Länge von 6 mm. Der Hinterleib fällt in sieben
 sichtbaren Stufen ein. Abstände, Verfall, Aufräumfrist und Verformung
 sind Modellannahmen. Einheiten des Eiweißbudgets sind keine Milligramm.
 
+Die [Abbildungen der Oregon State University, insbesondere Abb. 18](https://extension.oregonstate.edu/pub/pnw-770)
+ergänzen die Vorlage für *Musca domestica*. Das umgedrehte Tier zeigt
+kurze Fühler mit Borste, rötliche Augen, einen Rüssel mit zwei Polstern,
+gebogene Flügelader und unterschiedlich gefaltete Beine. Die Faltung
+und der Farbverlauf sind zeichnerische Annäherungen.
+
+[Versuche mit *L. niger* auf komplexen Wegen](https://pmc.ncbi.nlm.nih.gov/articles/PMC4784821/)
+behandeln Orientierung und Lernen. Für die Bewegung mit einem abgetrennten
+Stück Fliege liefern sie keine Schrittfolge. Im Spiel weicht die Sammlerin
+nach der Entnahme um 1,4 mm zurück. Beim Wenden in Richtung Fliegenkopf
+passiert sie eine Flanke. Auf dem Heimweg berücksichtigt sie auch weitere
+Hüllen bis rund 7,3 mm Entfernung. Das sind geometrische Näherungen für
+den Platzbedarf von Körper und Last. Es gibt keine feste Umgehungsseite.
+
 ### Wurzelsystem der Ackerbohne in Unity
 
 **Beobachtung.** [Belachew et al. (2018), Abb. 2–3 und Tab. 5](https://pmc.ncbi.nlm.nih.gov/articles/PMC5826991/)

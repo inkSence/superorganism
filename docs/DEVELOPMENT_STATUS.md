@@ -2,6 +2,12 @@
 
 ## Versuch · Unity 6 und URP
 
+### Rückweg vom Fallinsekt · sechsundzwanzigster Prüfdurchgang
+
+- Sammlerinnen weichen nach dem Biss zurück und umgehen bei Bedarf auch weitere Hüllen. 3D-Fliege mit Fühlern, Beinen, Flügeladern, matteren Flanken und Augen nach Fotovorlage.
+- .NET, 17/42/73 bis Tick 36.000. Körpermitte innerhalb einer Kapsel um die Fliegenachse (Halbachse 0,155 Welteinheiten, Radius 1 mm) bei 2.904/14.942 → 52/19.537 Rückwegschritten am Boden, Lastpunkt 2.703 → 524. Längster Oberflächenabschnitt mit Fliegenstück 90 Ticks. Am Schacht bleiben Überschneidungen möglich.
+- Bei Startwert 42 fand bis Tick 8.500 erst ein Nektarbesuch statt. Der Test verlangt weiterhin frühe Aufnahme und prüft die beidseitige Nutzung jetzt bis Tick 18.000 (32/29, 16/18, 25/24). .NET und Linux `--verify-colony`, Linux `--verify-niches` mit 305 gestützten Kokons sowie 34 Aufnahmen erfolgreich. Verglichen wurden `fly` und `fly-remains`. Nächste Lücke ist der Temperatureinfluss auf Läuse.
+
 ### Energie nach dem Teilen · fünfundzwanzigster Prüfdurchgang
 
 - Empfängerinnen verwerten Zucker auch bei Abbruch und abgewiesener Abgabe schrittweise. Neue Prüfungen bilanzieren beide Kröpfe und Energie. **Stopp beim Teilen** zeigt sechs Einzelschritte später für Nr. 5 in der Linux-Aufnahme 71,8 → 72,6 % Energie.

@@ -391,6 +391,7 @@ namespace Superorganism.Domain
 
         private void Deliver(ColonyAnt worker)
         {
+            if (worker.ClearCarcass(Habitat, Nest.Mouth)) return;
             if (worker.CanOffer && worker.Position.Y < -.12f && worker.Position.Y > Nest.Nursery.Centre.Y + .25f)
                 foreach (var other in workers)
                     if (worker.OfferTo(other)) return;
@@ -527,7 +528,6 @@ namespace Superorganism.Domain
             int index = worker.FoodPatch;
             var patch = Habitat.Patch(index);
             var root = SurfaceHabitat.Position(index);
-            double capacity = worker.Capacity;
             if (worker.Descending)
             {
                 worker.Act(AntAction.Return);
@@ -552,7 +552,7 @@ namespace Superorganism.Domain
                 else
                 {
                     worker.Face(remains);
-                    if (worker.Attend(0)) worker.LeaveSource(fly.Take(capacity));
+                    if (worker.Attend(0)) worker.TakeFragment(fly, root, Nest.Mouth);
                 }
                 return;
             }
