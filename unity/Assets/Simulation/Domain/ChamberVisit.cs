@@ -69,6 +69,7 @@ namespace Superorganism.Domain
                 var target = path.Count == 1 && cocoon != null ? pickupPoint : here.Centre;
                 if (ant.Move(target, cocoon == null ? .038f : .026f))
                 {
+                    if (TryRetrieve(ant, nest, brood)) return;
                     path.Pop();
                     if (!Busy && cocoon != null)
                     {
@@ -83,20 +84,7 @@ namespace Superorganism.Domain
             {
                 ant.Act(cocoon == null ? AntAction.Explore : AntAction.CarryBrood);
                 if (!ant.Move(here.Centre, cocoon == null ? .034f : .026f)) return;
-                // A visitor can take displaced brood back along her own route.
-                if (cocoon == null && path.Count > 1)
-                {
-                    foreach (var young in brood)
-                    {
-                        if (!young.Retrieve(ant, nest)) continue;
-                        cocoon = young;
-                        pickupPoint = nest.Landing(nest.Nursery.Centre, young.Length, out _);
-                        lifting = 5;
-                        returning = true;
-                        ant.Act(AntAction.CarryBrood);
-                        return;
-                    }
-                }
+                if (TryRetrieve(ant, nest, brood)) return;
                 int above = nest.Clearance(here, -1), below = nest.Clearance(here, 1);
                 int radius = (int)Math.Ceiling(ant.Size * .058f / Spacing);
                 if (cocoon != null) radius = Math.Max(5, radius);
@@ -136,9 +124,27 @@ namespace Superorganism.Domain
             }
 
             if (!ant.Move(here.Centre, .027f)) return;
+            if (TryRetrieve(ant, nest, brood)) return;
             ant.Face(here.Centre - direction * Vector3.UnitX);
             ant.Act(AntAction.Rest);
             returning = ant.Age >= until || ant.Energy < .32;
+        }
+
+        // Local contact works on both legs of a visit, including the resting site.
+        private bool TryRetrieve(ColonyAnt ant, FoundingNest nest, IReadOnlyList<Brood> brood)
+        {
+            if (cocoon != null || path.Count <= 1) return false;
+            foreach (var young in brood)
+            {
+                if (!young.Retrieve(ant, nest)) continue;
+                cocoon = young;
+                pickupPoint = nest.Landing(nest.Nursery.Centre, young.Length, out _);
+                lifting = 5;
+                returning = true;
+                ant.Act(AntAction.CarryBrood);
+                return true;
+            }
+            return false;
         }
 
         private static bool Occupied(Cell here, ColonyAnt self, IReadOnlyList<ColonyAnt> neighbours, IReadOnlyList<Brood> brood)

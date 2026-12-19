@@ -16,6 +16,7 @@ internal sealed class LiveColonyView : IDisposable
         BroodAnatomy.Build(BroodStage.Larva), BroodAnatomy.Build(BroodStage.Pupa) };
     private bool showTrail;
     private bool pauseOnSharing, pauseOnHaul, pauseOnHoneydew, watchingAphids;
+    private bool pauseOnSugar, watchingQueen;
     private int observedForager, observedAphid;
     private int interruptedBrood;
     private int observedDonor, observedRecipient, observedAt;
@@ -37,7 +38,7 @@ internal sealed class LiveColonyView : IDisposable
     private int waterDay;
     private Vector3 trackedFrame;
     private float trackedZoom;
-    public float PanelHeight => watchingBrood || watchingAphids ? 266 : 240;
+    public float PanelHeight => watchingBrood || watchingAphids || watchingQueen ? 266 : 240;
     public const float PanelWidth = 504;
 
     public LiveColonyView(Transform parent, Camera camera, Vector3 origin,
@@ -90,7 +91,15 @@ internal sealed class LiveColonyView : IDisposable
     private bool StepToEvent()
     {
         int exchanges = colony.WorkerExchanges;
+        double sugar = colony.DeliveredSugar;
         colony.Step();
+        if (pauseOnSugar && colony.DeliveredSugar > sugar)
+        {
+            pauseOnSugar = running = false;
+            ticks = 0;
+            FocusQueen();
+            return true;
+        }
         if (pauseOnHaul && HasSidePupa(colony, true))
         {
             pauseOnHaul = running = false;
@@ -124,7 +133,7 @@ internal sealed class LiveColonyView : IDisposable
     public void Reset(int seed)
     {
         colony.Reset(seed);
-        pauseOnHaul = pauseOnSharing = pauseOnHoneydew = false;
+        pauseOnHaul = pauseOnSharing = pauseOnHoneydew = pauseOnSugar = false;
         interruptedBrood = 0;
         running = false;
         ticks = 0;
@@ -163,7 +172,13 @@ internal sealed class LiveColonyView : IDisposable
     }
 
     public void FocusFirstWorker() => Focus(colony.Worker(0).Position, .32f);
-    public void FocusQueen() => Focus(colony.Queen().Position, 0.48f);
+    public void FocusQueen()
+    {
+        Focus(colony.Queen().Position, .48f);
+        watchingQueen = true;
+        trackedFrame = camera.transform.position;
+        trackedZoom = camera.orthographicSize;
+    }
     public void FocusTrail()
     {
         showTrail = true;
@@ -299,7 +314,7 @@ internal sealed class LiveColonyView : IDisposable
     private void Focus(System.Numerics.Vector3 point, float zoom)
     {
         observedDonor = observedRecipient = observedForager = 0;
-        watchingRoots = watchingGalleries = watchingBrood = watchingAphids = false;
+        watchingRoots = watchingGalleries = watchingBrood = watchingAphids = watchingQueen = false;
         Vector3 position = root.position + Convert(point);
         camera.transform.position = new Vector3(position.x, position.y + 0.08f, root.position.z - 35);
         camera.orthographicSize = zoom;
@@ -314,10 +329,11 @@ internal sealed class LiveColonyView : IDisposable
         if (camera.transform.position == trackedFrame && camera.orthographicSize == trackedZoom)
         {
             if (watchingRoots) FocusRoots();
+            if (watchingQueen) FocusQueen();
             if (watchingBrood) FocusBrood();
             if (watchingGalleries && (revision != colony.SoilRevision || (!colony.Opened && !colony.Sealed))) FocusGalleries();
         }
-        else watchingRoots = watchingGalleries = watchingBrood = watchingAphids = false;
+        else watchingRoots = watchingGalleries = watchingBrood = watchingAphids = watchingQueen = false;
         ecology.Observe(colony.Surface);
         if (waterDay != colony.Surface.Day)
         {
@@ -536,6 +552,24 @@ internal sealed class LiveColonyView : IDisposable
                 GUI.color = prior;
             }
         }
+        if (watchingQueen && colony.QueenAlive)
+        {
+            if (Button(16, 233, 210, pauseOnSugar ? "Zuckerstopp · an" : "Stopp bei Zuckerübergabe"))
+                pauseOnSugar = !pauseOnSugar;
+            var ant = colony.Queen();
+            bool dew = ant.Food == SurfaceFood.Honeydew;
+            string source = ant.CropFraction == 0 ? "" : dew ? " · Honigtau" : " · Nektar";
+            float y = Screen.height - 65;
+            GUI.Box(new Rect(8, y, 381, 55), GUIContent.none);
+            GUI.Label(new Rect(20, y + 4, 225, 21), $"Königin · Energie {ant.Energy:P1}");
+            GUI.Label(new Rect(20, y + 26, 225, 21), $"Kropf {ant.CropFraction:P1}{source}");
+            Color prior = GUI.color;
+            GUI.color = new Color(.8f, .93f, .63f);
+            GUI.DrawTexture(new Rect(240, y + 12, 132 * ant.Energy, 6), Texture2D.whiteTexture);
+            GUI.color = dew ? new Color(.64f,.95f,.95f) : new Color(1,.74f,.35f);
+            GUI.DrawTexture(new Rect(240, y + 34, 132 * ant.CropFraction, 6), Texture2D.whiteTexture);
+            GUI.color = prior;
+        }
         if (watchingAphids && Button(16, 233, 196, pauseOnHoneydew ? "Honigtaustopp · an" : "Stopp bei nächster Laus"))
             pauseOnHoneydew = !pauseOnHoneydew;
         if (watchingBrood)
@@ -641,6 +675,16 @@ internal sealed class LiveColonyView : IDisposable
         UnityEngine.Object.Destroy(broodMaterial);
     }
 
+    public bool CaptureNextSugar(int limit)
+    {
+        pauseOnSugar = true;
+        while (colony.Tick < limit && !StepToEvent()) { }
+        bool stopped = !pauseOnSugar;
+        pauseOnSugar = false;
+        Present();
+        return stopped;
+    }
+
     public bool CaptureNextHoneydew(int limit)
     {
         pauseOnHoneydew = true;
@@ -671,7 +715,7 @@ internal sealed class LiveColonyView : IDisposable
 
     public bool CaptureRecovery(int limit)
     {
-        Reset(73);
+        Reset(45);
         pauseOnHaul = true;
         while (colony.Tick < limit && !StepToEvent()) { }
         Present();

@@ -461,6 +461,28 @@ Die Gründungskammer entsteht aus einzelnen Erdportionen nach einem kleinen
 räumlichen Grabmuster. Arbeiterinnen öffnen den Pfropf und nutzen lokale
 Wegpunkte. Die Duftspur beeinflusst die erste Richtung an der Oberfläche.
 
+### Zuckeraufnahme der Königin in Unity
+
+[Zusatzfütterung bei *Lasius niger*](https://academic.oup.com/biolinnean/article/142/4/397/7342048)
+belegt einen Zusammenhang zwischen Versorgung und Brutproduktion.
+Die Gründung bleibt im Spiel bis zur Öffnung ohne externe Nahrung.
+[Tragust et al.](https://elifesciences.org/articles/60287) verfolgten
+bei Arbeiterinnen von *Camponotus floridanus* mit Markern die zeitliche
+Passage aus dem Kropf in den Mitteldarm. Wir übertragen die Trennung
+von Speicherung und Verwertung auf die Königin. Messwerte für die
+Aufnahmerate einer Königin von *L. niger* fehlen uns.
+
+Die Königin beginnt mit 0,62 Energie. Der Kropf nutzt wie bei den
+Arbeiterinnen 0,34 × Körperfaktor, bei der Königin also 0,561 Einheiten.
+Er enthält jeweils Nektar oder Honigtau. Pro Tick liefert er nach dem
+Grundumsatz höchstens 0,0035 Einheiten Flüssigkeit mit Faktor 0,8
+bis zu einem Energiewert von 0,90. Darunter kann bei weniger als 0,60
+Energie zusätzlich Fett verbraucht werden. Eiablage, Pflege und Graben
+belasten dasselbe Energiekonto. Mit vollem Kropf entspricht der Vorrat
+0,90 + 0,561 × 0,8 = 1,3488 Energieeinheiten. Damit bleibt die Größenordnung
+des bisherigen gemeinsamen Maximums von 1,35 erhalten. Die Werte und die
+schwächere sichtbare Dehnung bei der Königin sind Modellannahmen.
+
 ### Körperform von Lasius niger in Unity
 
 [Seiferts Bestimmungsschlüssel](https://bwars.com/sites/default/files/diary_downloads/2561_Seifert%20Lasius%201992.pdf)

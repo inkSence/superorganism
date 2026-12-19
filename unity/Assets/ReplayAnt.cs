@@ -19,9 +19,9 @@ internal sealed class ReplayAnt
     private float fullness;
     public void ShowCrop(float amount)
     {
-        if (fullness == amount || queen) return;
+        if (fullness == amount) return;
         fullness = amount;
-        crop.SetFloat("_Crop", amount);
+        crop.SetFloat("_Crop", queen ? .55f * amount : amount);
         trunk.SetPropertyBlock(crop);
     }
 

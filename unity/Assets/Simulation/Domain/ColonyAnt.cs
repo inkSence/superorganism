@@ -24,6 +24,7 @@ namespace Superorganism.Domain
         private const int ContactTicks = 4, Sips = 4;
         private const double Satisfied = .73;
         public double Capacity => .34 * Size;
+        public double AvailableFor(SurfaceFood kind) => Load > 0 && Food != kind ? 0 : Capacity - Load;
         public double CropFraction => Sugary ? Load / Capacity : 0;
         public bool Donating => Partner != null && sipVolume > 0;
         public bool Sugary => Load > 0 && Food != SurfaceFood.Insect;
@@ -57,7 +58,7 @@ namespace Superorganism.Domain
             Act(AntAction.Share);
             // Only the donor advances flow. Never debit twice for the same tick.
             if (!Donating || Age <= lastExchange + ContactTicks || lastSip == Age) return 0;
-            double dose = Give(Math.Min(sipVolume, Partner.Capacity - Partner.Load));
+            double dose = Give(Math.Min(sipVolume, Partner.AvailableFor(Food)));
             started = dose > 0 && lastSip == lastExchange;
             lastSip = Age;
             Partner.Receive(Food, dose);
@@ -90,7 +91,24 @@ namespace Superorganism.Domain
                 Vector3.Normalize(Vector3.Lerp(Heading, aim, 0.35f)) : aim;
         }
 
-        public void PayForDigging(double fraction) => Energy = Math.Max(0, Energy - 0.025 * Size * fraction);
+        public void PayForDigging(double fraction) => SpendEnergy(0.025 * Size * fraction);
+
+        public void SpendEnergy(double amount)
+        {
+            if (!(amount >= 0) || double.IsInfinity(amount)) throw new ArgumentOutOfRangeException(nameof(amount));
+            Energy = Math.Max(0, Energy - amount);
+        }
+
+        public double MetabolizeQueen(bool sheltered, double availableFat)
+        {
+            if (!(availableFat >= 0)) throw new ArgumentOutOfRangeException(nameof(availableFat));
+            SpendEnergy(sheltered ? .00055 : .00105);
+            // Draw slowly on stored liquid before mobilising tissue.
+            Sip(.90, .0035);
+            double release = Math.Min(Math.Min(availableFat, .0028), Math.Max(0, .60 - Energy));
+            Energy += release;
+            return release;
+        }
         public float Size { get; }
         public Vector3 Position { get; private set; }
         public Vector3 Heading { get; private set; } = Vector3.UnitX;
@@ -250,7 +268,7 @@ namespace Superorganism.Domain
             Age++;
             double cost = Action == AntAction.Rest || Action == AntAction.Harden ? .000032 :
                 Moving ? .000112 : .000064;
-            Energy = Math.Max(0, Energy - cost);
+            SpendEnergy(cost);
         }
         public void Receive(SurfaceFood kind, double amount)
         {
@@ -266,10 +284,12 @@ namespace Superorganism.Domain
             if (Load == 0) PreyLength = 0;
             return amount;
         }
-        public void Sip(double target)
+        public void Sip(double target) => Sip(target, double.PositiveInfinity);
+        private void Sip(double target, double limit)
         {
+            if (!(target >= 0 && target <= 1)) throw new ArgumentOutOfRangeException(nameof(target));
             if (Food == SurfaceFood.Insect || Load <= 0) return;
-            double amount = Math.Min(Load, Math.Max(0, (target - Energy) / 0.8));
+            double amount = Math.Min(Load, Math.Min(limit, Math.Max(0, (target - Energy) / 0.8)));
             Energy += amount * 0.8;
             Load -= amount;
             if (Load == 0) PreyLength = 0;

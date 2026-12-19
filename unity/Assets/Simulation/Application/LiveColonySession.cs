@@ -49,7 +49,7 @@ namespace Superorganism.Application
         public double DeliveredSugar => world.DeliveredSugar;
         public double DeliveredProtein => world.DeliveredProtein;
         public double Reserves => world.Reserves;
-        public double Energy => world.QueenEnergy;
+        public double Energy => world.Queen.Energy;
         public double Hydration => world.Hydration;
         public double QueenSupport => world.Support;
         public bool QueenAlive => world.QueenAlive;

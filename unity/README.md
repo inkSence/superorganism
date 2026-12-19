@@ -6,6 +6,12 @@ Tempo bis 32× steuern denselben festen Takt. **Königin**, **Kammer** und
 **Oberfläche** setzen den Kameraausschnitt. Ziehen und Mausrad bewegen
 die Kamera frei.
 
+**Königin** folgt dem Tier und zeigt unten links verfügbare Energie
+und Flüssigkeit im Kropf getrennt an. Wähle **Stopp bei Zuckerübergabe**
+und **Start** für die nächste Übergabe an die Königin. Bei Saatwert 42
+kommt im Wechselwetter zuerst Insektennahrung, danach Zucker.
+Mit **Einzeltick** kannst du die langsame Verwertung verfolgen.
+
 **Nestbau** zeigt zuerst die Standortsuche, dann Schacht und Kammern.
 Unten stehen der Bodenfeuchteindex (0–1) am Eingang und in der Kammer
 sowie die Zahl der Arbeiterinnengriffe nahe Pfahlwurzeln. Vor der

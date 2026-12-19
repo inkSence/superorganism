@@ -17,7 +17,7 @@ und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 | Bruttransport und Ruhe | Auf Ruhegängen entdeckte Nischen können später Kokons aufnehmen. Die Trägerin prüft den Platz erneut. Bei ihrem Ausfall kann eine Besucherin den Kokon ins Gelege zurückbringen. Ohne Begegnung schlüpft das Jungtier am Fundort. | Die Bergung setzt örtlichen Kontakt, freie Mandibeln und Energie voraus. Die Ablage im Gang berücksichtigt auch die Tiefe. Luftfeuchte, Umsetzen von Larven und gemeinsames Sortieren fehlen. |
 | Erdreich und Nest | Die Königin und die Arbeiterinnen entfernen einzelne Portionen. Standplatz, Durchlass und bereits freigelegter Raum begrenzen die Grabung. Schacht, Kammern, Ladungen und Haufen zeigen dieselbe Materialbilanz. | Der Ausbau nach der Gründung nutzt die mittlere Ebene des schmalen 3D-Rasters. Die Kammermessung erfasst einen Schnitt. Eine Flächenmessung ersetzt keine Volumentomographie. |
 | Navigation und Rekrutierung | Frühere Erfahrungen und lokale Duftstärken am Ausgang beeinflussen die Suche. Gegenverkehr dämpft die Markierung. Die Spur lässt sich einblenden. | Die Spur liegt auf einem Oberflächenstreifen. Die Wege im Nest verwenden vereinfachte Wegpunkte. |
-| Versorgung | Der Kropf dehnt den Hinterleib. Der Mundtropfen zeigt Aufnahme oder Übergabe. Beim Austausch lassen sich die Füllstände beider Tiere verfolgen. | Nur leere Sammlerinnen können im Schacht empfangen. Eiweiß wird nach der Rückgabe gemeinsam bilanziert. Eine geschlossene Stoffbilanz der gesamten Kolonie fehlt. |
+| Versorgung | Der Kropf dehnt den Hinterleib. Der Mundtropfen zeigt Aufnahme oder Übergabe. Die Königin verwertet gespeicherten Zucker nach und nach. | Nur leere Sammlerinnen können im Schacht empfangen. Eiweiß wird nach der Rückgabe gemeinsam bilanziert. Eine geschlossene Stoffbilanz der gesamten Kolonie fehlt. |
 | Tierische Nahrung | Eine 6 mm lange Stubenfliege liefert knapp sieben große Blattlausportionen. Die Arbeiterin richtet sich zum Hinterleib aus und löst ein Stück. Beim Altern fällt der Hinterleib ein. Erbeutete Blattläuse bleiben beim Abstieg sichtbar. | Der Mengenvergleich nutzt die Frischmasse als Orientierung. Der verwertbare Anteil und die regelmäßigen Funde sind Annahmen. Jagd auf Läuse ist anfangs aus. |
 | Ackerbohne und Wurzeln | Feuchte, Wurzelaufnahme und Befall beeinflussen die Pflanze. Verzweigte Wurzeln, Nebenblätter und extrafloraler Nektar sind sichtbar. | Die Wurzeln reichen über das bearbeitbare Erdvolumen hinaus. Nur der Bereich um die Pfahlwurzel erschwert das Graben. Wurzeln bleiben intakt. |
 | Schwarze Bohnenlaus | Größe und Pflanzensaft begrenzen die Portion jeder Laus. Eine Sammlerin kann am Stängel nachtrinken. Der Überschuss bleibt am Tier. Die linke Pflanze bleibt unbesiedelt. | Ein Tropfen bündelt mehrere Ausscheidungen. Zehn Sitzplätze je Pflanze, feste Kletterseiten und keine Ausbreitung auf neue Wirte begrenzen die Aussage über Populationswachstum. |
@@ -52,6 +52,8 @@ und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
    und temperierter Umgebung starten. **Kammer** und **Brut folgen**
    zeigen ab dem Verschluss das erste Gelege. Bei Tick 5400 auf 1×
    wechseln und zwischen **Blattläuse** und **Königin** vergleichen.
+   **Stopp bei Zuckerübergabe** zeigt, wie die erste Portion den Kropf
+   füllt. Mit Einzelticks lässt sich die Verwertung beobachten.
 2. **Nestbau** und später **Brut folgen** bis etwa Tick 36000 ansehen.
    Eine Trägerin kann erfolglos zurückkehren. Bei anderen Saatwerten
    können die Kammern leer bleiben.

@@ -16,9 +16,9 @@ namespace Superorganism.Domain
         private bool chamberClosed;
         private readonly FoundingSiteSearch search = new();
         public int SitesProbed => search.Samples;
-        private double fat = 6.6, muscle = 2.25, energy = 0.62, protein = 0.62;
+        private double fat = 6.6, muscle = 2.25, protein = 0.62;
         private double hydration = 0.82;
-        public ColonyAnt Queen { get; } = new(1, new Vector3(-0.88f, FoundingNest.Ground, 0), 1.65f);
+        public ColonyAnt Queen { get; } = new(1, new Vector3(-0.88f, FoundingNest.Ground, 0), 1.65f, .62);
         public FoundingNest Nest { get; }
         public ForagingTrail Trail { get; } = new();
         public bool AphidPredation { get; set; }
@@ -40,7 +40,6 @@ namespace Superorganism.Domain
         public double DeliveredProtein { get; private set; }
         public double Support { get; private set; }
         public double Reserves => fat + muscle;
-        public double QueenEnergy => energy;
         public double Hydration => hydration;
         public bool QueenAlive { get; private set; } = true;
         public int SoilLoad(ColonyAnt ant)
@@ -142,16 +141,13 @@ namespace Superorganism.Domain
 
         private void MetabolizeQueen()
         {
-            energy = Math.Max(0, energy - (chamberClosed ? 0.00055 : 0.00105));
-            double release = Math.Min(Math.Min(fat, 0.0028), Math.Max(0, 0.60 - energy));
-            fat -= release;
-            energy += release;
+            fat -= Queen.MetabolizeQueen(chamberClosed, fat);
             double histolysis = Math.Min(muscle, chamberClosed ? 0.0015 : 0.00015);
             muscle -= histolysis;
             protein += histolysis * 0.8;
             double moisture = chamberClosed ? 0.54 + Nest.Soil.Water(Queen.Position) * 0.18 : 0.49;
             hydration = Math.Max(0, Math.Min(1, hydration + (moisture - 0.53) * 0.0018 - 0.00006));
-            QueenAlive = energy > 0 && hydration > 0;
+            QueenAlive = Queen.Energy > 0 && hydration > 0;
             if (!QueenAlive && !chamberClosed)
             {
                 Nest.DropFoundingLoad(Queen.Position);
@@ -181,7 +177,7 @@ namespace Superorganism.Domain
                 Queen.FaceSoil(Nest.DigTarget);
                 if (Nest.Excavate())
                 {
-                    energy = Math.Max(0, energy - 0.006);
+                    Queen.SpendEnergy(.006);
                     carrier = Queen.Id;
                     Queen.Act(AntAction.CarrySoil);
                 }
@@ -223,7 +219,7 @@ namespace Superorganism.Domain
                     Support = Math.Min(1, Support + 0.018);
 
             Brood needy = HungryBrood(Queen.Position);
-            if (needy != null && protein >= 0.035 && energy > 0.08)
+            if (needy != null && protein >= 0.035 && Queen.Energy > 0.08)
             {
                 Queen.Act(AntAction.Care);
                 Queen.Face(needy.Position);
@@ -232,7 +228,7 @@ namespace Superorganism.Domain
                     // Smaller meals from mobilised reserves. Workers can add larger portions.
                     double dose = Math.Min(protein, .12);
                     protein -= dose;
-                    energy -= 0.013;
+                    Queen.SpendEnergy(.013);
                     needy.Feed(dose);
                     QueenFeeds++;
                     nextQueenFeeding = Tick + 12 + (int)(65 * Support);
@@ -240,13 +236,13 @@ namespace Superorganism.Domain
                 return;
             }
 
-            if (Tick >= nextEgg && protein >= 0.13 && energy >= 0.20 && brood.Count < 12)
+            if (Tick >= nextEgg && protein >= 0.13 && Queen.Energy >= 0.20 && brood.Count < 12)
             {
                 Queen.Act(AntAction.Lay);
                 if (Queen.ActionTicks < 10) return;
                 brood.Add(new Brood(nextId++, BroodSite()));
                 protein -= 0.13;
-                energy -= 0.046;
+                Queen.SpendEnergy(.046);
                 nextEgg = Tick + 126;
                 return;
             }
@@ -405,7 +401,7 @@ namespace Superorganism.Domain
             if (Queen.Action == AntAction.Rest) Queen.Face(worker.Position);
             if (worker.ActionTicks < 8 || worker.ActionTicks % 8 != 0) return;
             worker.Sip(.46);
-            double capacity = worker.Food == SurfaceFood.Insect ? 1.85 - protein : (1.35 - energy) / 0.8;
+            double capacity = worker.Food == SurfaceFood.Insect ? 1.85 - protein : Queen.AvailableFor(worker.Food);
             if (!QueenAlive || capacity < (worker.PreyLength > 0 ? worker.Load : Math.Min(worker.Load, 0.034)))
             {
                 worker.Sip(.82);
@@ -421,7 +417,7 @@ namespace Superorganism.Domain
             }
             else
             {
-                energy += accepted * 0.8;
+                Queen.Receive(worker.Food, accepted);
                 DeliveredSugar += accepted;
             }
             Donations++;

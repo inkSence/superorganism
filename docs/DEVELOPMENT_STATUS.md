@@ -2,6 +2,28 @@
 
 ## Versuch · Unity 6 und URP
 
+### Zucker im Kropf der Königin · fünfzehnter Prüfdurchgang
+
+- Erneute Prüfung der zwölf Konzepte und 30 Spielansichten. Ein
+  Energiekonto ersetzt die auseinanderlaufenden Werte von Individuum
+  und Kolonie. **Königin → Stopp bei Zuckerübergabe** zeigt bei
+  Saatwert 42 und Tick 5787 den ersten Honigtau im Kropf (43,2 %)
+  bei 60 % Energie. Siehe `build/unity/reference/queen-crop/queen-fed.png`.
+- .NET bis Tick 36000 für 17/42/73. Zuvor lagen 28766/29239/29410
+  Beobachtungen nach der Öffnung über 100 % Energie, nun keine.
+  Spitzenwert 90 %, Schlupfzahl 75/69/73. Der Einzeltest prüft
+  Grundumsatz, Aufnahme, Speicherung und Mobilisierung von Fett.
+- Kolonieprüfung in .NET und Linux. Bei veränderten Verkehrszeiten
+  fand in der Dreiergruppe keine Besucherin die zurückgelassene Brut.
+  Besuchende Arbeiterinnen prüfen nun auch am Ruheplatz und auf dem
+  Rückweg. In der vollständigen Nischenserie gelang die Bergung
+  in 2 von 12 Läufen. Das Bildpaar verwendet Saatwert 45.
+  Linux prüfte außerdem 436 gestützte Kokons bis Tick 60000.
+  Wiederholungen sind innerhalb der Laufzeit stabil. Bei Saatwert 17
+  zählen .NET und Linux 343 bzw. 342 Austauschvorgänge.
+- Offen bleiben der sichtbare Bodenkontakt der Brut im Gründungsraum
+  und die räumliche Trennung mehrerer Arbeiterinnen bei der Übergabe.
+
 ### Nachtrinken am Stängel · vierzehnter Prüfdurchgang
 
 - Erneute Prüfung der zwölf Konzepte und 29 Ansichten. Die Portion

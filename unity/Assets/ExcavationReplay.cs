@@ -239,6 +239,8 @@ public sealed class ExcavationReplay : MonoBehaviour
         yield return SaveCapture(directory, "first-delivery");
         live.FocusQueen();
         yield return SaveCapture(directory, "donation");
+        if (live.CaptureNextSugar(8500))
+            yield return SaveCapture(directory, "queen-fed");
         if (live.AdvanceTo(8500, c => c.WorkerCount > 0 && c.Worker(0).Pigmentation >= 1))
         {
             live.FocusFirstWorker();

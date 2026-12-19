@@ -6,12 +6,14 @@ namespace Superorganism.Application
 {
     internal static class LiveColonyExperiments
     {
+        private static readonly int[] GallerySeeds = { 17, 42, 73, 43, 49, 40, 41, 44, 45, 46, 47, 48 };
+
         // The interaction between older galleries and new clutches is rare
         // in a founding run. Keep this longer regression separately runnable.
         public static string VerifyNiches()
         {
             int total = 0;
-            foreach (int seed in new[] { 17, 42, 73, 43, 49, 40, 41, 44, 45, 46, 47, 48 })
+            foreach (int seed in GallerySeeds)
             {
                 var colony = new LiveColonySession();
                 colony.Reset(seed);
@@ -42,6 +44,7 @@ namespace Superorganism.Application
         {
             CheckDevelopment();
             CheckLitter();
+            CheckQueenCrop();
             CheckSharing();
             CheckTrail();
             CheckSoil();
@@ -53,10 +56,10 @@ namespace Superorganism.Application
             CheckPigmentation();
             var summaries = new List<string>();
             int retrieved = 0;
-            foreach (int seed in new[] { 17, 42, 73 })
+            foreach (int seed in GallerySeeds)
                 if (CheckInterruptedTransport(seed)) retrieved++;
             Require(retrieved > 0, "A nearby visitor can return displaced brood");
-            summaries.Add($"Returned cocoons {retrieved}/3");
+            summaries.Add($"Returned cocoons {retrieved}/{GallerySeeds.Length}");
             int sideEmergences = 0;
             int relayCount = 0;
             foreach (int seed in new[] { 17, 42, 73 })
@@ -120,11 +123,16 @@ namespace Superorganism.Application
                 Require(colony.WorkerCount == 0 && colony.BroodCount == 0, "Start with queen alone");
                 for (int tick = 1; tick <= 8500; tick++)
                 {
+                    double priorSugar = colony.DeliveredSugar;
                     colony.Step();
                     repeated.Step();
                     StepTrial(tick);
                     Require(colony.MaterialBalanced, "Soil mass");
-                    Require(colony.Energy <= 1.351, "Sugar capacity");
+                    var queen = colony.Queen();
+                    Require(queen.Load + 1e-10 >= colony.DeliveredSugar - priorSugar,
+                        "A new liquid donation goes into the queen's crop");
+                    Require(colony.Energy >= 0 && colony.Energy <= 1 && (float)colony.Energy == queen.Energy &&
+                        queen.CropFraction >= 0 && queen.CropFraction <= 1, "Separate energy and liquid stores");
                     Require(colony.Queen().Position == repeated.Queen().Position &&
                         colony.Hatched == repeated.Hatched && colony.Donations == repeated.Donations,
                         "Replay experiment with the same seed");
@@ -393,6 +401,24 @@ namespace Superorganism.Application
             try { young.Emerge(); } catch (InvalidOperationException) { duplicate = true; }
             Require(duplicate, "Only one adult can emerge from a cocoon");
             Require(adult.Id == young.Id && adult.Position == carrier.Position, "Identity and location survive transport");
+        }
+
+        private static void CheckQueenCrop()
+        {
+            var queen = new ColonyAnt(1, System.Numerics.Vector3.Zero, 1.65f, .62);
+            queen.Receive(SurfaceFood.Honeydew, .16);
+            Require(queen.Energy == .62 && queen.AvailableFor(SurfaceFood.Nectar) == 0,
+                "Liquid does not immediately raise energy or change source");
+            double fat = queen.MetabolizeQueen(true, .6);
+            Require(fat == 0 && queen.Load > 0 && queen.Load < .16 &&
+                Math.Abs(queen.Energy + .8 * queen.Load - (.62 + .8 * .16 - .00055)) < 1e-10,
+                "Slow intake conserves the ration after basal costs");
+            queen.Receive(SurfaceFood.Honeydew, queen.AvailableFor(SurfaceFood.Honeydew));
+            for (int tick = 0; tick < 160; tick++) queen.MetabolizeQueen(true, 0);
+            Require(Math.Abs(queen.Energy - .90) < 1e-10 && queen.Load > 0, "Surplus stays in the crop");
+            queen.Give(queen.Load);
+            queen.SpendEnergy(.5);
+            Require(queen.MetabolizeQueen(true, .001) == .001, "Only the remaining tissue can be used");
         }
 
         private static void CheckSharing()
