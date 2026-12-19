@@ -2,6 +2,10 @@
 
 ## Versuch · Unity 6 und URP
 
+### Kontakt zur Larve · Durchgang 56
+
+Königin und Arbeiterinnen stellen sich vor der Fütterung an das Kopfende der Larve. Die Linux-Aufnahme `nursing` zeigt die erste Gabe bei Tick 4778. In der .NET-Stichprobe mit 17, 42 und 73 über je 18.000 Ticks lag bei allen 287 Zuwächsen der Larvenversorgung mindestens ein passender Mundpunkt innerhalb von 0,21 mm. .NET und Linux `--verify-colony` bestanden. Mehrfachkontakte bleiben zu prüfen.
+
 ### Wurzelhauben · Durchgang 55
 
 Die Wurzeln verjüngen sich bis zu einer gerundeten, hellen Haube. .NET und Linux `--verify-colony` bestanden. Im Linux-Lauf mit Saatwert 42 tastete Arbeiterin 27 bei Schritt 17.608 die Wurzel ab und wich bei 17.611 nach oben aus. 55 Ansichten aus dem laufenden Spiel. Linux `--verify-niches` bestand mit zwölf lebenden Königinnen bis Schritt 60.000 und 222 abgestützten Kokons.

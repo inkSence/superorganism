@@ -5,6 +5,10 @@ Individuelle Wahrnehmung, Gedächtnis und physiologischer Zustand begrenzen
 seine Entscheidungen. Die Kolonie entwickelt sich aus den Handlungen ihrer
 Individuen und deren Wechselwirkungen mit der Umgebung.
 
+### Kontakt zur Larve
+
+[Die Untersuchung an Lasius niger](https://pmc.ncbi.nlm.nih.gov/articles/PMC6238135/) beschreibt Brutpflege bei Königinnen und Arbeiterinnen. [Cassill und Tschinkel](https://www.bio.fsu.edu/~tschink/publications/1996-3.pdf#page=9) beschreiben die Mundkontakte zur Larve bei Feuerameisen. Die ruhige Haltung am aufgerichteten Vorderende, Annäherungswinkel und Kontaktzeit sind Modellannahmen. Die tatsächlich übertragene Nahrung bleibt eine bilanzierte Mischportion.
+
 ### Wurzelhauben der Ackerbohne
 
 Der botanische [Längsschnitt der Seitenwurzeln von *Vicia faba*, Abb. 20](https://darwin-online.org.uk/converted/pdf/1880_Prantl_text-book_botany_A5569.pdf#page=31) zeigt die Haube am Ende der wachsenden Achse. Auf allen drei Achsenordnungen modellieren wir einen kontinuierlichen Übergang zur Haube. Ein Endradius von 58 % des lokalen Radius vor der Spitzenverjüngung und die halbkugelige Form sind Annäherungen für die Lupe. Zellumsatz und abgelöste Zellen simulieren wir nicht.

@@ -6,6 +6,10 @@ und Ernährung ist die laufende Kolonie maßgeblich. Godot bleibt von
 diesen Änderungen unberührt. Die [biologischen Quellen](BIOLOGY.md)
 und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
+## Kontakt zur Larve · Durchgang 56
+
+Die bisherige Königin drehte sich aus der Ruheposition zur Körpermitte der Larve. Arbeiterinnen liefen an einen festen Versatz. `Brood` gibt nun Ausrichtung und angehobenes Kopfende vor. `ColonyAnt.Nurse` hält das lokale Ziel während der Annäherung fest. Die Kontaktzeit beginnt bei Zielwechsel und nach einem Schritt neu. Der Adapter führt den Kopf während des Kontakts zur Larve. Der Vergleich nutzt als Näherung die Körperposition plus 0,164 Modelllängen entlang der Blickrichtung, skaliert mit der individuellen Größe. Vorher lagen 308 von 325 beobachteten Versorgungszuwächsen über 0,5 mm Abstand. Bei der Nachmessung werden gleichzeitig gefütterte Larven einzeln zugeordnet. Die Anzahl ist vom veränderten Verlauf abhängig.
+
 ## Wurzelhauben · Durchgang 55
 
 Das bisherige Profil schrumpfte am Ende auf 14 % des lokalen Radius. Die Achse bleibt jetzt bis zur Haube dicker und verjüngt sich glatt. Drei zusätzliche Ringe schließen jede Spitze ab. Die letzten Millimeter bleiben haarfrei. `--verify-colony` prüft auch den Radius im letzten Millimeter jeder aktiven Achse. Bei gleicher Kameraposition lassen sich `lateral-side` aus Durchgang 54 und 55 vergleichen.

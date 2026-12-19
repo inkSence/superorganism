@@ -312,7 +312,30 @@ namespace Superorganism.Domain
         public double Energy { get; private set; }
         public int Age { get; private set; }
         public bool Moving { get; private set; }
+        private Brood nursing;
+        public bool Tending(Brood larva) => nursing == larva;
+        public Vector3? NursingPoint => Action == AntAction.Care && !Moving ? nursing?.Mouth : null;
+
         public void BeginStep() { Moving = false; Contact = null; }
+
+        public bool Nurse(Brood larva, Vector3 chamber)
+        {
+            // Brace on the inward side of the clutch with the jaws at the raised tip.
+            Vector3 mouth = larva.Mouth;
+            Vector3 facing = new(mouth.X >= chamber.X ? .8f : -.8f, 0, mouth.Z < -.125f ? -.6f : .6f);
+            Vector3 stance = mouth - .164f * Size * facing;
+            Act(AntAction.Care);
+            if (nursing != larva) ActionTicks = 0;
+            nursing = larva;
+            if (Vector3.DistanceSquared(Position, stance) > .009f * .009f)
+            {
+                Move(stance, .043f);
+                ActionTicks = 0;
+                return false;
+            }
+            Face(mouth);
+            return ActionTicks >= 5;
+        }
 
         public void Face(Vector3 target)
         {
@@ -350,6 +373,7 @@ namespace Superorganism.Domain
 
         public void Act(AntAction action)
         {
+            if (action != AntAction.Care) nursing = null;
             if (action != AntAction.Collect) AttendedId = 0;
             ActionTicks = Action == action ? ActionTicks + 1 : 0;
             Action = action;

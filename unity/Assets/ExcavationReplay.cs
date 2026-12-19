@@ -231,6 +231,11 @@ public sealed class ExcavationReplay : MonoBehaviour
             yield break;
         }
         yield return SaveCapture(directory, "sealed");
+        if (live.AdvanceTo(5049, c => c.Queen().NursingPoint.HasValue && c.Queen().ActionTicks >= 12))
+        {
+            live.FocusBrood();
+            yield return SaveCapture(directory, "nursing");
+        }
         live.AdvanceTo(5100, c => c.Tick >= 5050);
         live.FocusBrood();
         yield return SaveCapture(directory, "brood");

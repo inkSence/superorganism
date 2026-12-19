@@ -227,12 +227,10 @@ namespace Superorganism.Domain
 
             if (Queen.Partner != null) { Queen.Act(AntAction.Share); return; }
             if (Queen.NeedsRecovery(fat)) { Queen.Act(AntAction.Rest); return; }
-            Brood needy = HungryBrood(Queen.Position);
+            Brood needy = HungryBrood(Queen);
             if (needy != null && protein >= 0.035 && Queen.Energy > 0.08)
             {
-                Queen.Act(AntAction.Care);
-                Queen.Face(needy.Position);
-                if (Queen.ActionTicks >= 12 && Tick >= nextQueenFeeding)
+                if (Queen.Nurse(needy, Nest.Chamber) && Queen.ActionTicks >= 12 && Tick >= nextQueenFeeding)
                 {
                     // Smaller meals from mobilised reserves. Workers can add larger portions.
                     double dose = Math.Min(protein, .12);
@@ -282,14 +280,15 @@ namespace Superorganism.Domain
             return best;
         }
 
-        private Brood HungryBrood(Vector3 origin)
+        private Brood HungryBrood(ColonyAnt nurse)
         {
             Brood result = null;
             float closest = 0.30f;
             foreach (var young in brood)
             {
                 if (!young.NeedsCare) continue;
-                float distance = Vector3.DistanceSquared(origin, young.Position);
+                float distance = Vector3.DistanceSquared(nurse.Position, young.Position);
+                if (distance < .30f && nurse.Tending(young)) return young;
                 if (distance < closest) { result = young; closest = distance; }
             }
             return result;
@@ -344,13 +343,12 @@ namespace Superorganism.Domain
 
             if (worker.Position.Y <= Nest.Chamber.Y + 0.25f)
             {
-                var young = HungryBrood(worker.Position);
+                var young = HungryBrood(worker);
                 // Contacts drive task choice. Nurses use the chamber's limited supplies.
                 worker.SeekProtein = young != null && protein < 0.95;
                 if (young != null && protein > 0.13 && worker.Energy > worker.NursingThreshold)
                 {
-                    worker.Act(AntAction.Care);
-                    if (Move(worker, young.Position + new Vector3(0.07f, 0, 0)) &&
+                    if (worker.Nurse(young, Nest.Chamber) &&
                         worker.ActionTicks >= 9 && worker.ActionTicks % 9 == 0)
                     {
                         double dose = Math.Min(0.15, protein);

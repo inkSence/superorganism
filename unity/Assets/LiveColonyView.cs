@@ -525,7 +525,7 @@ internal sealed class LiveColonyView : IDisposable
             else
             {
                 body.localPosition = Convert(young.Position) - Vector3.up * (.5f * LiveColonySession.SoilSpacing);
-                body.localRotation = Quaternion.Euler(0, young.Crosswise ? 90 : 29 * Mathf.Sin(young.Id * 13), 0);
+                body.localRotation = Quaternion.Euler(0, young.Yaw * Mathf.Rad2Deg, 0);
             }
             body.localScale = Vector3.one * length;
         }
@@ -699,6 +699,11 @@ internal sealed class LiveColonyView : IDisposable
             float clearance = ant.Position.Y >= 0 && ant.Position.Y <= LiveColonySession.SoilSpacing
                 ? Mathf.Max(0, ant.Position.Y - 0.003f) : 0;
             position += normal * (0.075f * ant.Size - clearance);
+        }
+        if (ant.NursingPoint is { } mouth)
+        {
+            exchangePoint = root.position + Convert(mouth);
+            pose.action_progress = Mathf.Min(.5f, ant.ActionTicks / 16f);
         }
         bool liquid = ant.Food != SurfaceFood.Insect && ant.Load > 0;
         model.ShowCrop(ant.CropFraction);

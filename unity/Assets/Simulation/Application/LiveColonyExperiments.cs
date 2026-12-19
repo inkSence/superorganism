@@ -42,6 +42,7 @@ namespace Superorganism.Application
 
         public static string Verify()
         {
+            CheckNursing();
             CheckDevelopment();
             CheckLitter();
             CheckAphidTemperature();
@@ -535,6 +536,35 @@ namespace Superorganism.Application
                     if (dx * dx + dy * dy <= radius * radius && !colony.IsAir(x + dx, y + dy, z))
                         return false;
                 return true;
+            }
+        }
+
+        private static void CheckNursing()
+        {
+            var origin = System.Numerics.Vector3.Zero;
+            var young = new Brood(2, origin);
+            var neighbour = new Brood(3, origin);
+            for (int i = 0; i < 160; i++)
+            {
+                young.Develop(ThermalRegime.Temperate);
+                neighbour.Develop(ThermalRegime.Temperate);
+            }
+            foreach (var ant in new[] { new ColonyAnt(1, origin, 1.65f), new ColonyAnt(4, origin, .88f) })
+            {
+                bool ready = false;
+                for (int i = 0; i < 22 && !ready; i++)
+                {
+                    ant.BeginStep();
+                    ready = ant.Nurse(young, origin);
+                    if (ant.Moving) Require(!ready && ant.NursingPoint == null, "No feeding while approaching");
+                }
+                var jaws = ant.Position + .164f * ant.Size * ant.Heading;
+                Require(ready && ant.NursingPoint == young.Mouth &&
+                    System.Numerics.Vector3.Distance(jaws, young.Mouth) < .01f, "Jaws at larval mouth");
+                ant.BeginStep();
+                Require(!ant.Nurse(neighbour, origin), "New larva needs fresh contact");
+                ant.Act(AntAction.Rest);
+                Require(ant.NursingPoint == null, "Contact ends with nursing");
             }
         }
 

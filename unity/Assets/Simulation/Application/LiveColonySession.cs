@@ -124,13 +124,13 @@ namespace Superorganism.Application
         {
             var young = world.Brood[index];
             return new BroodView(young.Id, young.Position, young.Stage, young.Length, young.CarrierId,
-                young.Progress, young.EmergenceEnergy, young.Displaced, young.Crosswise);
+                young.Progress, young.EmergenceEnergy, young.Displaced, young.Crosswise, young.Yaw);
         }
 
         private AntView ReadAnt(ColonyAnt ant) => new(ant.Id, ant.Position, ant.Heading, ant.Size,
             ant.Travel, ant.Action, ant.ActionTicks, ant.Load, ant.Food, world.SoilLoad(ant), ant.Active, ant.Moving, ant.Contact, ant.Expansion.Busy || ant.VisitChamber.Busy, ant.SupportNormal, ant.AttendedId, ant.FoodPatch, ant.NextAphidSite - 2, ant.PreyLength,
             ant.Pigmentation, (float)ant.CropFraction, (float)ant.Energy, ant.Donating ? ant.Partner.Id : 0,
-            ant.PlantWalk.Leaf, ant.PlantWalk.OnPetiole, ant.PlantWalk.BladeProgress, ant.PlantWalk.Underside);
+            ant.PlantWalk.Leaf, ant.PlantWalk.OnPetiole, ant.PlantWalk.BladeProgress, ant.PlantWalk.Underside, ant.NursingPoint);
 
         internal readonly struct AntView
         {
@@ -147,18 +147,19 @@ namespace Superorganism.Application
             public readonly float BladeProgress;
             public readonly SurfaceFood Food;
             public readonly bool Hardened, Moving, InPassage;
-            public readonly Vector3? Contact, SupportNormal;
+            public readonly Vector3? Contact, SupportNormal, NursingPoint;
             public readonly int AttendedId, FoodPatch, PreviousSite;
             public readonly int Mass;
             public bool Soil => Mass > 0;
             public AntView(int id, Vector3 position, Vector3 heading, float size, float travel, AntAction action,
                 int actionTicks, double load, SurfaceFood food, int soil, bool hardened, bool moving, Vector3? contact, bool inPassage, Vector3? normal, int attended, int foodPatch, int previousSite, float preyLength, float pigmentation,
-                float cropFraction, float energy, int recipientId, int leaf, bool onPetiole, float bladeProgress, bool underside)
+                float cropFraction, float energy, int recipientId, int leaf, bool onPetiole, float bladeProgress, bool underside, Vector3? nursingPoint)
             {
                 (Id, Position, Heading, Size, Travel, Action, ActionTicks, Load, Food, Mass, Hardened, Moving, Contact, InPassage, SupportNormal, AttendedId, FoodPatch, PreviousSite, PreyLength, Pigmentation, CropFraction, Energy, RecipientId) =
                     (id, position, heading, size, travel, action, actionTicks, load, food, soil, hardened, moving, contact, inPassage, normal, attended, foodPatch, previousSite, preyLength, pigmentation, cropFraction, energy, recipientId);
                 (Leaf, OnPetiole, BladeProgress) = (leaf, onPetiole, bladeProgress);
                 Underside = underside;
+                NursingPoint = nursingPoint;
             }
         }
 
@@ -170,10 +171,11 @@ namespace Superorganism.Application
             public readonly float Length, Progress;
             public readonly double Provisioning;
             public readonly bool Displaced, Crosswise;
+            public readonly float Yaw;
             public BroodView(int id, Vector3 position, BroodStage stage, float length, int carrierId,
-                float progress, double provisioning, bool displaced, bool crosswise) =>
-                (Id, Position, Stage, Length, CarrierId, Progress, Provisioning, Displaced, Crosswise) =
-                (id, position, stage, length, carrierId, progress, provisioning, displaced, crosswise);
+                float progress, double provisioning, bool displaced, bool crosswise, float yaw) =>
+                (Id, Position, Stage, Length, CarrierId, Progress, Provisioning, Displaced, Crosswise, Yaw) =
+                (id, position, stage, length, carrierId, progress, provisioning, displaced, crosswise, yaw);
         }
     }
 }

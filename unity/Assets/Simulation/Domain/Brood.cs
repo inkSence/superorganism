@@ -15,6 +15,10 @@ namespace Superorganism.Domain
         public bool Displaced { get; private set; }
         public bool Crosswise { get; private set; }
         public Vector3 Position => carrier?.Position ?? position;
+        public float Yaw => Crosswise ? MathF.PI / 2 : 29 * MathF.PI / 180 * MathF.Sin(13 * Id);
+        // A curled larva presents its anterior end above the chamber floor.
+        public Vector3 Mouth => Position - Vector3.UnitY * (.5f * FoundingNest.Spacing) +
+            Length * new Vector3(.5f * MathF.Cos(Yaw), .518f, -.5f * MathF.Sin(Yaw));
         public bool CanRelocate => Stage == BroodStage.Pupa && Progress < .42f &&
             carrier == null && passage == null;
 
