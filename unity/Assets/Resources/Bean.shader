@@ -7,10 +7,36 @@ Shader "Superorganism/Bean"
         {
             Cull Off
             HLSLPROGRAM
+            #pragma target 3.5
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+            float4 _Visitors[16];
+            float _VisitorCount;
+
+            // Approximate short-range occlusion by a tapered body capsule.
+            // Evaluate in 3D so unrelated leaves behind the worker stay bright.
+            half Contact(float3 p, half3 normal, half3 sun)
+            {
+                half shade = 0;
+                [loop] for (int j = 0; j < (int)_VisitorCount; j++)
+                {
+                    float4 body = _Visitors[j * 2];
+                    float3 axis = _Visitors[j * 2 + 1].xyz;
+                    float3 d = (body.xyz - p) * body.w;
+                    if (dot(d,d) > .12) continue;
+                    float along = clamp(-dot(d, axis), -.112, .100);
+                    d += along * axis;
+                    half side = smoothstep(-.06,.04,dot(normal,d));
+                    d -= sun * max(0, dot(sun,d)) * .42;
+                    float width = .154 - .026 * smoothstep(-.08,.04,along);
+                    half falloff = saturate(1 - dot(d,d)/(width*width));
+                    shade = max(shade, falloff * falloff * (.19 + .52 * side));
+                }
+                return 1 - shade;
+            }
 
             struct Varyings
             {
@@ -86,7 +112,8 @@ Shader "Superorganism/Bean"
                 float grain = frac(52.982 * frac(dot(floor(i.local.xy * 371),float2(.06711,.00583))));
                 base *= 1 + .085*(grain-.5)*saturate(1-length(fwidth(i.local))*74);
                 half light = .61 + .55*saturate(dot(l,n)) + .14*n.y;
-                return half4(base * light + (.086*rim*rim + .13*pow(glint,25))*i.pigment.a, 1);
+                half3 lit = base * light + (.086*rim*rim + .13*pow(glint,25))*i.pigment.a;
+                return half4(lit * Contact(i.local, n, l), 1);
             }
             ENDHLSL
         }

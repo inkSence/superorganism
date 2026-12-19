@@ -451,6 +451,7 @@ internal sealed class LiveColonyView : IDisposable
             }
             DrawAnt(worker, target);
         }
+        ecology.ApplyFootfallShadows();
         expired.Clear();
         foreach (var item in ants)
             if (!visible.Contains(item.Key)) expired.Add(item.Key);
@@ -662,6 +663,8 @@ internal sealed class LiveColonyView : IDisposable
             foliage: ant.OnPetiole || stem.HasValue && ant.Position.Y > SurfaceExperiment.Node
                 ? ecology.Foliage(ant.FoodPatch) : null,
             leaf: ant.OnPetiole ? ant.Leaf : FoliageContact.Stem);
+        if (ant.OnPetiole || stem.HasValue)
+            ecology.ShadeFoliage(ant.FoodPatch, model.Root.transform, ant.Size);
     }
 
     private void DrawScale()

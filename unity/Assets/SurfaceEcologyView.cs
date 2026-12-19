@@ -129,6 +129,13 @@ internal sealed class SurfaceEcologyView : IDisposable
     }
 
     public Vector3 NectarContact(int patch, int side) => plants[patch].NectarContact(side);
+    public void ShadeFoliage(int patch, Transform body, float size) => plants[patch].Shade(body, size);
+
+    public void ApplyFootfallShadows()
+    {
+        foreach (var plant in plants) plant.ApplyShadows();
+    }
+
     public FoliageContact Foliage(int patch) => plants[patch].Contact;
 
     // The side camera looks down +Z. Test the actual triangles only when a
@@ -174,6 +181,36 @@ internal sealed class SurfaceEcologyView : IDisposable
         private readonly MeshFilter[] flies = new MeshFilter[SurfaceExperiment.FallSites];
         private readonly Mesh[] flyMeshes;
         private readonly MeshFilter bean;
+        private readonly MeshRenderer foliageRenderer;
+        private readonly MaterialPropertyBlock shadows = new();
+        private readonly Vector4[] bodies = new Vector4[16];
+        private int bodyCount;
+        private bool shaded;
+
+        // Two vectors per visitor, in shoot coordinates. Only the live
+        // foliage receives these contacts, even though the specimen shares its mesh.
+        public void Shade(Transform body, float size)
+        {
+            if (bodyCount * 2 >= bodies.Length) return;
+            Vector3 p = origin.InverseTransformPoint(body.position);
+            bodies[bodyCount * 2] = new Vector4(p.x, p.y, p.z, 1f / size);
+            bodies[bodyCount * 2 + 1] = origin.InverseTransformDirection(body.forward);
+            bodyCount++;
+        }
+
+        public void ApplyShadows()
+        {
+            if (bodyCount > 0)
+            {
+                shadows.SetVectorArray("_Visitors", bodies);
+                shadows.SetFloat("_VisitorCount", bodyCount);
+                foliageRenderer.SetPropertyBlock(shadows);
+            }
+            else if (shaded) foliageRenderer.SetPropertyBlock(null);
+            shaded = bodyCount > 0;
+            bodyCount = 0;
+        }
+
         public Mesh Shoot => bean.sharedMesh;
         public FoliageContact Contact;
         private readonly SurfaceEcologyView view;
@@ -191,6 +228,7 @@ internal sealed class SurfaceEcologyView : IDisposable
             origin.SetParent(view.root, false);
             origin.localPosition = offset;
             bean = MeshPart("Stem and foliage", view.anatomy);
+            foliageRenderer = bean.GetComponent<MeshRenderer>();
             MeshPart("Root tissue", view.tissue).sharedMesh = view.roots.At(index);
             for (int side = 0; side < nectar.Length; side++)
                 nectar[side] = Part(origin, "Extrafloral nectar", view.nectar,

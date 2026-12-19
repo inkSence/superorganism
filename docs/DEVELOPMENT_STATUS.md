@@ -2,6 +2,10 @@
 
 ## Versuch · Unity 6 und URP
 
+### Kontaktschatten auf Bohnen · Durchgang 43
+
+Die Arbeiterinnen schatten ihre direkte Umgebung an der lebenden Bohne ab. Linux-Build, 46 Aufnahmen und `--verify-colony` erfolgreich. Die Aufnahmen von Wurzelspitze und Kammern blieben im Vergleich zu Durchgang 42 unverändert.
+
 ### Begegnungen in Seitengängen · Durchgang 42
 
 Ruhende Arbeiterinnen liegen seitlich, laufende weichen aus und bremsen. Linux `--verify-colony` mit 2 016/2 915 räumlich getrennten Nahbegegnungen an Ruheplätzen, `--verify-niches` mit 197 abgestützten Kokons bis Takt 60 000. 46 Aufnahmen mit `gallery-traffic`.

@@ -6,6 +6,12 @@ und Ernährung ist die laufende Kolonie maßgeblich. Godot bleibt von
 diesen Änderungen unberührt. Die [biologischen Quellen](BIOLOGY.md)
 und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
+## Kontaktschatten auf Bohnen · Durchgang 43
+
+Der Darstellungsadapter übergibt je Pflanze bis zu acht sichtbare Körperachsen im lokalen Raum. Entlang der Achse nimmt die Breite vom Hinterleib zum Kopf ab. Die Blattunterseite reagiert schwächer. Die Näherung berücksichtigt die räumliche Distanz auch zwischen im Bild überlagerten Blättern. Sie berechnet weder einzelne Beinschatten noch gerichteten Lichtwurf. Zur Tiefenwirkung siehe [GPU Gems 3, Kap. 12](https://developer.nvidia.com/gpugems/gpugems3/part-ii-light-and-shadows/chapter-12-high-quality-ambient-occlusion).
+
+Vergleich der Linux-Aufnahmen bei 1920 × 1080 gegenüber Durchgang 42 mit mehr als zwei Stufen mittlerer absoluter RGB-Differenz pro Pixel. Auf der Blattoberseite änderten sich 20 414 Pixel im Bereich des Tiers, auf der Unterseite 25 199, bei Wurzelspitze und Kammern jeweils null. Keine Änderung der Laufwege.
+
 ## Begegnungen in Seitengängen · Durchgang 42
 
 Gepaarter .NET-Vergleich gegen b3eb04d mit 17, 42, 73, 43, 49, 40, 41, 44–48. Alle 15 Takte von 24 000 bis 48 000 jedes Paar unterhalb von Kammerhöhe + 0,38 einmal zählen. Unter 0,09 Einheiten Abstand der Körperzentren gab es 40 453 statt 71 183 Paarbeobachtungen, unter 0,02 noch 4 794 statt 14 452. Für Erkundung und Ruhe sank die erste Zahl von 17 105 auf 3 924. Mehrfachbeobachtungen derselben Paare sind möglich. Auf dem Linux-Spiel prüft der Test alle 20 Takte separat, ob bei einer Begegnung (|Δx| ≤ 0,06 und |Δy| ≤ 0,07) der Tiefenabstand 0,09 übersteigt. Grenzen sind Prüfwerte für die gewählte Geometrie.
