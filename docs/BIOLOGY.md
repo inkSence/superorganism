@@ -5,6 +5,10 @@ Individuelle Wahrnehmung, Gedächtnis und physiologischer Zustand begrenzen
 seine Entscheidungen. Die Kolonie entwickelt sich aus den Handlungen ihrer
 Individuen und deren Wechselwirkungen mit der Umgebung.
 
+## Lokale Erinnerung im Bau · Durchgang 41
+
+[Czaczkes et al.](https://pubmed.ncbi.nlm.nih.gov/22972897/) untersuchten das Lernen von Wegen bei der Nahrungssuche von *Lasius niger*. Die Erinnerung an eine unpassierbare Grabfront ist eine Modellübertragung. Reichweite, Dauer und Vorziehen der Biegung sind Spielparameter. Es gibt keine Karte der unterirdischen Wurzeln für die Arbeiterinnen.
+
 ## Wurzelhaare der Ackerbohne
 
 Der [ISRR-Feldversuch, S. 17](https://www.12-isrr-2024.de/assets/isrr2024----book-of-abstracts-2024-06-13.pdf#page=17) nennt für *Vicia faba* rund 545 µm mittlere Länge und 26,9 Haare/mm². Die [Auswertung der Feldstudie](https://link.springer.com/article/10.1007/s11104-025-07448-w) untersucht auch den Zusammenhang mit anhaftender Erde. Das zugängliche Hauptwurzelstück der Lupe nutzt diese Größenordnung. Die Übergänge 5–22 mm hinter der Spitze, die Krümmung und der Ansatzdurchmesser von 16 µm sind Darstellungsannahmen. Die Geometrie beeinflusst weder Wasseraufnahme noch Grabwiderstand.

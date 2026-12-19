@@ -418,7 +418,7 @@ namespace Superorganism.Application
                     colony.Captures == 0, $"Optional predation {seed} fly {flyVisits}, captures {hunting.Captures}, seen {seenPrey}");
                 Require(hunting.QueenAlive && hunting.DeliveredProtein > 0 && colony.DeliveredProtein > 0 &&
                     trialCount > 0 && trialCount < controlCount, "Paired aphid occupancy and protein returns");
-                Require(colony.RootGrips > 0 && colony.RootContacts >= colony.RootTurns && colony.RootTurns > 0,
+                Require(colony.RootGrips > 0 && colony.RootContacts >= colony.RootTurns && colony.RootTurns > 0 && colony.RememberedTurns > 0,
                     "Workers probe and turn along root tissue");
                 for (int i = 0; i < colony.Surface.PatchCount; i++)
                 for (int y = 0; y < FoundingNest.Layers; y++)
@@ -435,7 +435,7 @@ namespace Superorganism.Application
                 }
                 relayCount += relays;
                 summaries.Add($"{seed} onward transfers {relays}");
-                summaries.Add($"{seed} rooted grips {colony.RootGrips}, turns {colony.RootTurns}/{colony.RootContacts}, prey trial {seenPrey}/{hunting.Captures}, aphids {trialCount}/{controlCount} in {samples} samples, carried {carried.Count}, shares {colony.WorkerExchanges}, cues {colony.TrailChoices}, resting samples {resting}, honeydew pickups {honeydewVisits}, pile {colony.SoilPile}, side diameters {left}/{right} samples, cuts per 60 visits {early}/{late}, sealed {sealedAt}, hatch {hatchAt}, opened {openedAt}, fed {deliveryAt}");
+                summaries.Add($"{seed} rooted grips {colony.RootGrips}, recalled {colony.RememberedTurns}, turns {colony.RootTurns}/{colony.RootContacts}, prey trial {seenPrey}/{hunting.Captures}, aphids {trialCount}/{controlCount} in {samples} samples, carried {carried.Count}, shares {colony.WorkerExchanges}, cues {colony.TrailChoices}, resting samples {resting}, honeydew pickups {honeydewVisits}, pile {colony.SoilPile}, side diameters {left}/{right} samples, cuts per 60 visits {early}/{late}, sealed {sealedAt}, hatch {hatchAt}, opened {openedAt}, fed {deliveryAt}");
             }
 
             Require(sideEmergences > 0, "Cocoons carried to excavated chambers and emerged there");

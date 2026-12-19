@@ -2,6 +2,10 @@
 
 ## Versuch · Unity 6 und URP
 
+### Gelernte Biegung an Wurzeln · Durchgang 41
+
+Arbeiterinnen erinnern sich an eine blockierte Wand. Linux `--verify-colony` mit 3/6/6 erfolgreichen Wiederannäherungen, 45 Aufnahmen und `--verify-niches` mit 173 abgestützten Kokons bis Tick 60 000.
+
 ### Wurzelhaare und Maßstab · Durchgang 40
 
 Die Lupe der Pfahlwurzel zeigt eine räumliche Haarzone auch bei Pause. Der Maßstab der Livekamera folgt dem Zoom. Linux-Bildprüfung mit 1920 × 1080 ergab 140 px für 2 mm bei erwarteten 139,7 px. Nur die vergrößerte Hauptwurzel trägt das Detail.

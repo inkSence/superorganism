@@ -6,6 +6,12 @@ und Ernährung ist die laufende Kolonie maßgeblich. Godot bleibt von
 diesen Änderungen unberührt. Die [biologischen Quellen](BIOLOGY.md)
 und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
+## Gelernte Biegung an Wurzeln · Durchgang 41
+
+Jede Arbeiterin merkt sich eine blockierte Front und die zuletzt versuchte bzw. erfolgreiche Ausweichrichtung. Beim nächsten Anlauf innerhalb von 3 200 Takten prüft sie schon bis zu sechs Zellen davor die Seitenwand. Die Erinnerung verfällt nach dem Versuch. Bodenprüfung, Traglast und tatsächliche Grabhandlungen bleiben erforderlich. Die Bodenanzeige zählt solche erfolgreichen Sondierungen unter „Erinnert“.
+
+Gepaarte .NET-Läufe gegenüber 3959d6d mit 17, 42, 73, 9, 13, 22, 28, 30, 39, 49, 61 und 83. Von Takt 24 001 bis 36 000 stieg die Summe fertiger Erweiterungslasten von 540 auf 586. Bei Takt 36 000 enthielten 8 statt 6 Nester freien Raum mindestens 25 Rasterlagen unterhalb der Kammermitte. Die Zahl der dort offenen Zellen in der mittleren Schnittebene stieg von 721 auf 1 375. Bilanz nach jedem Schritt geprüft. Kleine Stichprobe, keine universelle Geometrievorgabe. Im Linux-Spiel 17/11/15 unmittelbare Ausweichschnitte bei 17/42/73. Bildbeleg `galleries`.
+
 ## Wurzelhaare und Maßstab · Durchgang 40
 
 Über **Wurzeln → Pflanze 3D → Wurzelspitze** ist die junge glatte Spitze unterhalb der Haarzone zu sehen. Die Haare sitzen auf den Dreiecken der gewellten Oberfläche. Die Ansicht verwendet ein einziges zusätzliches Mesh, das nur bei Nahansicht und einem Wechsel von Exemplar oder Wachstum neu erzeugt wird. Die Millimeterskala bezieht sich auf die Bildebene. Schräg stehende Strukturen erscheinen entsprechend verkürzt. Vergleichsbild `root-tip` mit Saatwert 42 bei Pause und 25° Drehung.

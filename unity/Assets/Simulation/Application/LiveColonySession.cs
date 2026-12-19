@@ -64,6 +64,7 @@ namespace Superorganism.Application
         public Vector3 FoundingFocus => world.Nest.HasSite
             ? new Vector3(world.Nest.X, -world.Nest.ExcavatedDepth, 0) : world.Queen.Position;
         public int RootContacts => world.Nest.RootContacts;
+        public int RememberedTurns => world.Nest.RememberedTurns;
         public int RootTurns => world.Nest.RootTurns;
         public Vector3 RootContact => world.Nest.RootContact;
         public int RootGrips => world.Nest.RootGrips;

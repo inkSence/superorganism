@@ -20,6 +20,8 @@ namespace Superorganism.Domain
         public bool HasSite => excavation != null;
         public int RootContacts { get; private set; }
         public int RootTurns { get; private set; }
+        public int RememberedTurns { get; private set; }
+        public void RecordRememberedTurn() => RememberedTurns++;
         public void RecordDeflection() => RootTurns++;
         public Vector3 RootContact { get; private set; }
         public int RootGrips { get; private set; }

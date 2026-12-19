@@ -854,7 +854,7 @@ internal sealed class LiveColonyView : IDisposable
         {
             float x = colony.SiteChosen ? colony.Chamber.X : colony.Queen().Position.X;
             string below = colony.Opened || colony.Sealed
-                ? $"Kammer {colony.SoilWater(x, -colony.Chamber.Y):F2}   ·   Wurzelproben {colony.RootContacts} · Abzweige {colony.RootTurns}"
+                ? $"Kammer {colony.SoilWater(x, -colony.Chamber.Y):F2}   ·   Wurzel {colony.RootContacts} · Sofort {colony.RootTurns} · Erinnert {colony.RememberedTurns}"
                 : $"Standorte geprüft {colony.SitesProbed}   ·   Tiefe {Mathf.Max(0, -colony.Queen().Position.Y) / SurfaceExperiment.Millimetre:F1} mm";
             GUI.Box(new Rect(8, Screen.height - 59, 515, 50), "Bodenfeuchte · Modellindex 0–1");
             GUI.Label(new Rect(20, Screen.height - 38, 495, 23), $"Oberfläche {colony.SoilWater(x, 0):F2}   ·   {below}");

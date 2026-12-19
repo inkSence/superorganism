@@ -11,6 +11,8 @@ namespace Superorganism.Domain
         private readonly Stack<Cell> route = new();
         private int side, reach, cuts, restUntil, radius;
         private int confinedSteps, stepsToTurn, inclination, wall;
+        private Cell? obstruction;
+        private int lastTurn, forgetAt;
         private const int NarrowSpan = 19, WallReach = 16;
         private bool returning;
         private SoilFace front;
@@ -89,6 +91,21 @@ namespace Superorganism.Domain
                 return;
             }
 
+            // Start the bend just before the remembered impassable face.
+            // A new return route may miss that spot entirely.
+            if (obstruction is Cell p && ant.Age < forgetAt && side * (p.X - here.X) is >= 0 and <= 6 &&
+                Math.Abs(here.Layer - p.Layer) <= radius + 3)
+            {
+                obstruction = null;
+                wall = lastTurn;
+                if (ProbeWall(ant, nest, random, here))
+                {
+                    nest.RecordRememberedTurn();
+                    return;
+                }
+                wall = 0;
+            }
+
             // Steer between the walls rather than shaving off every bend.
             var ahead = new Cell(here.X + side * 4, here.Layer);
             int above = nest.Clearance(ahead, -1), below = nest.Clearance(ahead, 1);
@@ -162,18 +179,23 @@ namespace Superorganism.Domain
                 // Follow a short stretch of exposed tissue, then probe back
                 // towards the soil. Every step must fit the worker's body.
                 int turn = inclination == 0 ? (ant.Id % 2 == 0 ? -1 : 1) : Math.Sign(inclination);
+                obstruction = here;
+                lastTurn = turn;
+                forgetAt = ant.Age + 3200;
                 for (int i = 0; i < 2; i++, turn = -turn)
                 {
                     var other = new Cell(here.X - side * 2, here.Layer + turn * 5);
                     if (route.Contains(other)) continue;
                     if (SoilFace.Passage(nest, here, other, radius))
                     {
+                        lastTurn = turn;
                         route.Push(other);
                         wall = turn;
                         return true;
                     }
                     if (!nest.StartCut(here, other, radius, out work)) continue;
                     nest.RecordDeflection();
+                    lastTurn = turn;
                     face = other;
                     wall = turn;
                     break;
