@@ -5,6 +5,10 @@ Individuelle Wahrnehmung, Gedächtnis und physiologischer Zustand begrenzen
 seine Entscheidungen. Die Kolonie entwickelt sich aus den Handlungen ihrer
 Individuen und deren Wechselwirkungen mit der Umgebung.
 
+### Platz am Schachtausgang
+
+[Dussutour et al.](https://pubmed.ncbi.nlm.nih.gov/16043595/) beobachteten bei *Lasius niger* auf schmalen Brücken zeitlich gruppierten Gegenverkehr. Die Wahl eines seitlichen Ruheplatzes in einer Kammer ist eine Spielannahme. Nur eine wartende Jungarbeiterin im mittleren Bereich prüft bei engem Kontakt die beiden angrenzenden Tiefenschichten. Sie berücksichtigt Wandabstand, die eigene Breite und nahe Körper. Die Schwellen, Schrittlängen und die Seitenpräferenz bei Gleichstand sind Modellwerte. Die Regel organisiert weder den Verkehr der gesamten Kolonie noch legt sie von vornherein Ruheplätze fest.
+
 ### Erste Ausflüge und Nachschub
 
 Bei *Lasius niger* beeinflussen sowohl Alter als auch soziales Umfeld die [Aufgabenteilung](https://www.nature.com/articles/s41598-022-26515-1). Auch junge Tiere können sammeln. Die [Nachdunklung der Cuticula](https://bazawiedzy.uwm.edu.pl/seam/resource/rest/download/UWM0af26f66548745c18fd44a62e41c2a66?entityId=UWM8dd0b8abf17b4ce2964ab1e6a9ed7d4c&entityType=article#page=6) dauert mehrere Tage. Lokale Kontakte mit beladenen Tieren als Signal für sichere Versorgung und sämtliche Zeitgrenzen sind Modellannahmen.

@@ -6,6 +6,12 @@ und Ernährung ist die laufende Kolonie maßgeblich. Godot bleibt von
 diesen Änderungen unberührt. Die [biologischen Quellen](BIOLOGY.md)
 und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
+## Platz am Schachtausgang · Durchgang 63
+
+Die häufigste enge Paarung am Kammerzugang waren zwei ruhende Tiere. Bei den Seeds 17, 42 und 73 ergaben sich zwischen Schritt 18.001 und 60.000 im Abstand von zehn Schritten zuerst 1.532, anschließend 183 solche Paarbeobachtungen. Messfenster um die Schachtmündung relativ zu `Nest.Nursery.Centre` jeweils ±0,11 in X und ±0,12 in Y, Abstand der Körperzentren unter 0,08 in 3D. Mehrere Beobachtungen können denselben Kontakt zeigen.
+
+Gegenprobe mit allen zwölf `GallerySeeds` bei gemäßigter Temperatur bis Schritt 60.000, alle 40 Schritte unterhalb von `Chamber.Y + 0.30` je Arbeiterin mit Ruheaktion und mindestens einer anderen Arbeiterin näher als 0,08. Vorher 6.950 von 58.963, danach 3.266 von 59.017. Bei allen Tätigkeiten zusammen 43.362 von 189.310 gegenüber 38.745 von 190.571. Das ist ein Näherungsmaß für Enge. Es misst keine exakten Durchdringungen der Körper. Am Ende lebten insgesamt 925 statt 927 Arbeiterinnen, es gab 3.796 statt 3.837 Larvenfütterungen durch Arbeiterinnen und 1.736 statt 1.655 abgelieferte Aushublasten. Die Bewegung in die Tiefe erfolgt schrittweise, eine neue Aufgabe beendet sie. Die Kamera blickt seitlich auf den Bau, daher können auch getrennte Tiere im Bild übereinanderliegen. Die Linux-Aufnahme `shaft-clearance` zeigt Saatwert 40 bei Schritt 33.244. Die Aufnahme wartet auf ein ruhendes Tier bei Z = −0,19 und eine laufende, beladene Arbeiterin in der mittleren Schicht.
+
 ## Erste Ausflüge und Nachschub · Durchgang 62
 
 Ab dem ersten Schlupf wurde pro Identität das erste Erreichen der Oberfläche erfasst, einschließlich Aushub. Die Grenze von acht Arbeiterinnen trennt nur die Auswertung. Bei ausreichender Energie bleiben unerfahrene Arbeiterinnen zunächst 120–200 Schritte in der Kammer. Kontakt zu beladenen Nestgenossinnen verlängert die Bereitschaft um 216 Schritte seit der letzten Beobachtung, längstens bis Alter 600–840. Öffnung, Brutpflege und Grabhandlungen gehen vor. Ausbleibender Nachschub erlaubt frühe Außendienste. Dieselben zwölf Startwerte wie beim Nischentest, gemäßigt, je 60.000 Schritte. Schlupf 1.639 → 1.579, Brutverluste 301 → 312, lebende Arbeiterinnen am Ende 908 → 927. Alle Königinnen überlebten. Weder mehr Schlupf noch ein Überlebensvorteil sind damit belegt.

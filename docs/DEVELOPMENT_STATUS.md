@@ -2,6 +2,10 @@
 
 ## Versuch · Unity 6 und URP
 
+### Platz am Schachtausgang · Durchgang 63
+
+Wartende junge Arbeiterinnen weichen bei Kontakt in eine freie, ausgegrabene Seite der Brutkammer aus. In zwölf Läufen sank der Anteil sehr enger Nachbarkontakte bei ruhenden Arbeiterinnen unterhalb des Schachts von 11,8 auf 5,5 %. Bei laufenden Tieren bleiben Überschneidungen möglich. Der Kerntest prüft auch einen besetzten Ruheplatz, die Schachtwand, die Körperbreite und das Ende der Bewegung. .NET und der Unity-Linux-Player bestanden die Kolonieprüfung. Der zusätzliche Linux-Langzeittest `--verify-niches` bestätigte 222 abgestützte Kokons in zwölf Kolonien bis Schritt 60.000.
+
 ### Erste Ausflüge und Nachschub · Durchgang 62
 
 Junge Arbeiterinnen bleiben bei eintreffenden Lieferungen länger im Nest und können dort weiterhin pflegen und bauen. Messung mit zwölf Startwerten über 60.000 Schritte. Bei mindestens acht lebenden Arbeiterinnen sank der Anteil erster Oberflächenkontakte vor Alter 240 von 1.042/1.545 auf 65/1.463. Die erste Arbeiterin kam nach 121–122 eigenen Schritten an die Oberfläche. Die Gründung blieb möglich.

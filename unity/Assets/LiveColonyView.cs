@@ -292,20 +292,33 @@ internal sealed class LiveColonyView : IDisposable
         Focus(System.Numerics.Vector3.Zero, 1.94f);
     }
 
-    public bool CaptureYoungNestmate()
+    public bool CaptureYoungNestmate(bool besideTraffic = false)
     {
-        Reset(42);
+        if (!besideTraffic) return FindYoungNestmate(42, false);
+        return FindYoungNestmate(40, true) || FindYoungNestmate(17, true) || FindYoungNestmate(73, true);
+    }
+
+    private bool FindYoungNestmate(int seed, bool besideTraffic)
+    {
+        Reset(seed);
         System.Numerics.Vector3 centre = default;
-        if (!AdvanceTo(24000, c =>
+        if (!AdvanceTo(besideTraffic ? 36000 : 24000, c =>
         {
             for (int i = 0; i < c.WorkerCount; i++)
             {
                 var young = c.Worker(i);
-                if (young.Pigmentation is < .34f or > .7f || young.Action != AntAction.Rest ||
-                    young.Load > 0 || young.InPassage || young.ActionTicks < 12) continue;
+                if (young.Action != AntAction.Rest || young.Load > 0 || young.InPassage || young.ActionTicks < 12) continue;
+                if (besideTraffic)
+                {
+                    if (Mathf.Abs(young.Position.Z + .19f) > .001f ||
+                        Mathf.Abs(young.Position.X - c.Chamber.X) > .13f) continue;
+                }
+                else if (young.Pigmentation is < .34f or > .7f) continue;
                 for (int j = 0; j < c.WorkerCount; j++)
                 {
                     var courier = c.Worker(j);
+                    if (besideTraffic && (!courier.Moving || Mathf.Abs(courier.Position.Z) > .05f ||
+                        courier.Position.Y - young.Position.Y < .14f)) continue;
                     if (courier.Load < .04 || courier.Pigmentation < 1 ||
                         System.Numerics.Vector3.DistanceSquared(young.Position, courier.Position) > .2f) continue;
                     centre = (young.Position + courier.Position)*.5f;

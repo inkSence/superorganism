@@ -828,22 +828,44 @@ namespace Superorganism.Application
             }
             Require(worker.Pigmentation == 1 && worker.Size == 1, "Tanning finishes without adult growth");
 
+            var nest = OpenNest();
+            var mother = new ColonyAnt(1, nest.Chamber, 1.65f);
             var callow = new ColonyAnt(3, System.Numerics.Vector3.Zero, 1);
             var far = new ColonyAnt(4, System.Numerics.Vector3.UnitX, 1);
             var near = new ColonyAnt(5, System.Numerics.Vector3.UnitX * .34f, 1);
             far.Receive(SurfaceFood.Nectar, .19);
             for (int i = 0; i < 240; i++) callow.Metabolize();
-            Require(!callow.WaitForForagers(new[] { far, near }), "Only nearby deliveries delay a first trip");
+            Require(!callow.WaitForForagers(new[] { far, near }, nest, mother), "Only nearby deliveries delay a first trip");
             near.Receive(SurfaceFood.Insect, .16);
-            Require(callow.WaitForForagers(new[] { near }) && callow.Action == AntAction.Rest,
+            Require(callow.WaitForForagers(new[] { near }, nest, mother) && callow.Action == AntAction.Rest,
                 "A provisioned young worker stays inside");
             near.Give(1);
             for (int i = 0; i < 160; i++) callow.Metabolize();
-            Require(callow.WaitForForagers(new[] { near }), "Local delivery memory survives unloading");
+            Require(callow.WaitForForagers(new[] { near }, nest, mother), "Local delivery memory survives unloading");
             for (int i = 0; i < 80; i++) callow.Metabolize();
-            Require(!callow.WaitForForagers(new[] { near }), "A gap in deliveries allows early foraging");
+            Require(!callow.WaitForForagers(new[] { near }, nest, mother), "A gap in deliveries allows early foraging");
             near.Receive(SurfaceFood.Nectar, .11);
-            Require(!worker.WaitForForagers(new[] { near }), "Mature workers can leave despite supply");
+            Require(!worker.WaitForForagers(new[] { near }, nest, mother), "Mature workers can leave despite supply");
+
+            var centre = nest.Nursery.Centre;
+            var waiting = new ColonyAnt(6, centre, 1);
+            var contact = new ColonyAnt(7, centre, 1);
+            var occupied = new ColonyAnt(8, centre + .19f * System.Numerics.Vector3.UnitZ, 1);
+            var traffic = new[] { waiting, contact, occupied };
+            for (int t = 0; t < 24; t++)
+            {
+                waiting.BeginStep();
+                waiting.Metabolize();
+                var start = waiting.Position;
+                Require(waiting.WaitForForagers(traffic, nest, mother) &&
+                    System.Numerics.Vector3.Distance(start, waiting.Position) < .033f, "Short lateral steps");
+                if (t >= 6) Require(!waiting.Moving && waiting.Position.Z < -.18f &&
+                    waiting.Action == AntAction.Rest, "Settles on the unoccupied flank without oscillation");
+            }
+            var shaft = new FoundingNest.Cell(nest.Entrance, 110);
+            Require(nest.IsOpen(shaft) && !nest.HasFlank(shaft.Centre, 1, 1),
+                "A walker cannot sidestep through a shaft wall");
+            Require(!nest.HasFlank(centre, 1, 3), "A narrow opening excludes an oversized body");
         }
 
         private static void CheckNestSoil()

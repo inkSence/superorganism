@@ -394,6 +394,8 @@ public sealed class ExcavationReplay : MonoBehaviour
         }
         if (live.CaptureYoungNestmate())
             yield return SaveCapture(directory, "age-roles");
+        if (live.CaptureYoungNestmate(besideTraffic: true))
+            yield return SaveCapture(directory, "shaft-clearance");
         live.Reset(40);
         if (live.AdvanceTo(60000, c => c.QueenConserving))
         {

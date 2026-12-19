@@ -374,7 +374,7 @@ namespace Superorganism.Domain
         // A recent encounter with a laden nestmate lets a callow stay near
         // the brood. Without new deliveries even a young worker can set out.
         private int provisionedUntil;
-        public bool WaitForForagers(IReadOnlyList<ColonyAnt> neighbours)
+        public bool WaitForForagers(IReadOnlyList<ColonyAnt> neighbours, FoundingNest nest, ColonyAnt queen)
         {
             if (Age >= 600 + Id % 5 * 60 || Memory >= 0 || Energy < .42) return false;
             if (Age % 8 == 0)
@@ -386,8 +386,47 @@ namespace Superorganism.Domain
                         break;
                     }
             if (Age >= 120 + Id % 5 * 20 && Age >= provisionedUntil) return false;
-            Act(AntAction.Rest);
+            SettleNearBrood(nest, neighbours, queen);
             return true;
+        }
+
+        private Vector3? restingSpot;
+
+        private void SettleNearBrood(FoundingNest nest, IReadOnlyList<ColonyAnt> neighbours, ColonyAnt queen)
+        {
+            // Leave the central track only after close contact. Once clear, stay put.
+            var destination = restingSpot;
+            if (!destination.HasValue && Math.Abs(Position.Z) <= .06f && Math.Abs(Position.X - nest.X) <= .13f &&
+                (Action != AntAction.Rest || (ActionTicks + 1) % 8 == 0) && Clearance(Position) < .12f)
+            {
+                float best = .12f;
+                int preferred = Id % 2 == 0 ? 1 : -1;
+                for (int i = 0; i < 2; i++)
+                {
+                    int side = i == 0 ? preferred : -preferred;
+                    var target = new Vector3(Position.X, Position.Y, side * .19f);
+                    float space = Clearance(target);
+                    if (space <= best || !nest.HasFlank(Position, side, Size)) continue;
+                    destination = target;
+                    best = space;
+                }
+            }
+            if (destination is not Vector3 spot || Clearance(spot) < .09f)
+            {
+                Act(AntAction.Rest);
+                return;
+            }
+            Act(AntAction.Explore);
+            if (!Move(spot, .032f)) restingSpot = spot;
+            else Face(Position + (Id % 2 == 0 ? Vector3.UnitX : -Vector3.UnitX));
+
+            float Clearance(Vector3 point)
+            {
+                float gap = Math.Min(.24f, Vector3.Distance(point, queen.Position) - .055f);
+                foreach (var other in neighbours)
+                    if (other != this) gap = Math.Min(gap, Vector3.Distance(point, other.Position));
+                return gap;
+            }
         }
 
         public int Memory { get; set; } = -1;
@@ -418,6 +457,7 @@ namespace Superorganism.Domain
         public void Act(AntAction action)
         {
             if (action != AntAction.Care) nursing = null;
+            restingSpot = null;
             if (action != AntAction.Rest) attended = null;
             if (action != AntAction.Collect) AttendedId = 0;
             ActionTicks = Action == action ? ActionTicks + 1 : 0;

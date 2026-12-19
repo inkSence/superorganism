@@ -101,6 +101,15 @@ namespace Superorganism.Domain
         private static Cell GalleryCell(Vector3 p) => new(Width / 2 + (int)Math.Round(p.X / Spacing),
             (int)Math.Floor(-p.Y / Spacing));
 
+        // A lateral step enters the adjacent depth slice at the same x and y.
+        public bool HasFlank(Vector3 position, int side, float size)
+        {
+            var here = GalleryCell(position);
+            var there = new Cell(here.X, here.Layer, Slice + side);
+            int radius = (int)Math.Ceiling(.058f * size / Spacing);
+            return SoilFace.Passage(this, here, here, radius) && SoilFace.Passage(this, there, there, radius);
+        }
+
         public bool WithinReach(Vector3 origin, Vector3 contact) =>
             Vector3.DistanceSquared(origin, contact) <= .0225f &&
             SoilFace.Passage(this, GalleryCell(origin), GalleryCell(contact), 0);
