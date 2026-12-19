@@ -139,7 +139,7 @@ internal sealed class SurfaceEcologyView : IDisposable
             bean = MeshPart("Stem and foliage", view.anatomy);
             for (int side = 0; side < nectar.Length; side++)
                 nectar[side] = Part(origin, "Extrafloral nectar", view.nectar,
-                    Convert(SurfaceExperiment.Nectary(side) + SurfaceExperiment.StemNormal(side)*.046f), Vector3.zero);
+                    Convert(SurfaceExperiment.Nectary(side)), Vector3.zero);
             for (int i = 0; i < aphids.Length; i++)
             {
                 aphids[i] = MeshPart("Black bean aphid", view.anatomy);
@@ -195,8 +195,13 @@ internal sealed class SurfaceEcologyView : IDisposable
                 UpdatePortion(drops[i], aphid.Presented, Vector3.one * .090f);
             }
             // A full gland holds half the plant's standing nectar budget.
-            UpdatePortion(nectar[0], patch.LeftNectar * 2, Vector3.one * .080f);
-            UpdatePortion(nectar[1], patch.RightNectar * 2, Vector3.one * .080f);
+            for (int side = 0; side < nectar.Length; side++)
+            {
+                var drop = nectar[side];
+                UpdatePortion(drop, (side == 0 ? patch.LeftNectar : patch.RightNectar) * 2, Vector3.one * .080f);
+                drop.localPosition = Convert(SurfaceExperiment.Nectary(side)
+                    + SurfaceExperiment.StemNormal(side) * (.28f * drop.localScale.x));
+            }
             for (int site = 0; site < flies.Length; site++)
             {
                 var fly = flies[site];

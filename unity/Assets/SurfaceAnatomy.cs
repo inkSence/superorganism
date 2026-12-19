@@ -227,11 +227,36 @@ internal sealed class SurfaceAnatomy
         for (int s = -1; s <= 1; s += 2)
         {
             Leaf(Shoot(.91f),new Vector3(.41f*s,1,.21f*s),1.01f,.245f,stem,.84f*s);
-            Leaf(Vector3.up*(node-.22f), new Vector3(.74f*s,1,-.54f),.65f,.208f,stem,.87f*s);
-            var spot = SurfaceExperiment.Nectary(s < 0 ? 0 : 1);
-            Oval(new Vector3(spot.X,spot.Y,spot.Z),new(.074f,.094f,.036f),new Color(.063f,.009f,.021f));
+            Stipule(s < 0 ? 0 : 1, Color.Lerp(green, stem, .62f));
         }
         return Finish("Vicia faba");
+    }
+
+    // The secretory field is on the blade itself. Row 10, column 0 is
+    // the shared attachment point of the pigmented hairs and the droplet.
+    private void Stipule(int side, Color color)
+    {
+        var spot = SurfaceExperiment.Nectary(side);
+        var normal = SurfaceExperiment.StemNormal(side);
+        Vector3 centre = new(spot.X, spot.Y, spot.Z);
+        Vector3 outward = new(normal.X, 0, normal.Z);
+        Vector3 tangent = Vector3.Cross(Vector3.up, outward) * (side == 0 ? 1 : -1);
+        for (int i = 0; i <= 25; i++)
+        {
+            float t = i / 25f, h = t - .4f;
+            float width = .18f * Mathf.Pow(Mathf.Max(0, Mathf.Sin(Mathf.PI*t)), .68f) * (1 - .15f*h);
+            float fan = Mathf.Lerp(.11f, .25f, Mathf.SmoothStep(0, 1, (h+.05f)*5));
+            for (int j = -8; j <= 8; j++)
+            {
+                float x = j / 8f;
+                float across = x * width;
+                float roll = -.42f*across*across + .016f*x*width*Mathf.Sin(21*t);
+                Vector3 p = centre + outward * (fan*h + roll - .085f*h*h)
+                    + tangent * (across + fan*h) + Vector3.up * (.56f*h - .28f*across);
+                Vertex(p, color, x, t - 4);
+                if (i > 0 && j > -8) Quad(vertices.Count-2,vertices.Count-1,17);
+            }
+        }
     }
 
     private void Leaf(Vector3 root, Vector3 direction, float length, float width, Color color, float roll)

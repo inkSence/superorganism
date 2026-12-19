@@ -387,6 +387,13 @@ Paar. Ein voller Tropfen misst im Bild rund 1,07 mm, als Kugel etwa
 Die beiden Drüsen teilen sich den bisherigen pflanzlichen Nachschub
 hälftig. Jede kann unabhängig geleert werden.
 
+[Fotos und Beschreibung von *Vicia faba*](https://pmc.ncbi.nlm.nih.gov/articles/PMC4614782/)
+zeigen die dunkelviolette Färbung und beschreiben mehrere hundert
+sekretorische Trichome je Feld. Die Unity-Ansicht nähert die Textur
+dieser Drüsenhaare auf dem Nebenblatt an. Die Verteilung der Glanzpunkte,
+die Ellipsenform und das Einsinken des Tropfens um 22 % seines Durchmessers
+sind grafische Annahmen.
+
 [Detrain und Prieur (2014)](https://pubmed.ncbi.nlm.nih.gov/24667145/)
 beobachteten bei *Lasius niger* eine Konzentrationsabhängigkeit von
 Annahme, Trinkdauer und Aufnahmerate. Im Spiel prüft die Sammlerin

@@ -2,6 +2,11 @@
 
 ## Versuch · Unity 6 und URP
 
+### Nektarfelder am Nebenblatt · Durchgang 30
+
+- Die beiden dunklen Körper wurden durch violette Drüsenfelder im Blatt ersetzt. Die Tropfen haften auch bei abnehmender Menge. Ein Bein verschwindet teilweise hinter dem Nebenblatt.
+- Linux `--verify-colony` bestanden, 37 Aufnahmen mit `--capture-colony`. Im Bildpaar `nectar` und `nectar-end` bleibt der linke Tropfen unverändert, rechts verschwindet er. Die Nahrungsbilanz blieb unverändert.
+
 ### Halt am runden Stängel · neunundzwanzigster Prüfdurchgang
 
 - Beim Klettern greifen die Tarsen um den Stängel. Beim Trinken weicht die Sammlerin mit ihrem Rumpf einer tiefer sitzenden Laus aus. Sie hält die schräge Position über den Schluck. Überschneidungen einzelner Beine und die schnelle Kehrtwende beim Abstieg bleiben möglich.

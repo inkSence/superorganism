@@ -6,6 +6,21 @@ und Ernährung ist die laufende Kolonie maßgeblich. Godot bleibt von
 diesen Änderungen unberührt. Die [biologischen Quellen](BIOLOGY.md)
 und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
+## Nektarfelder am Nebenblatt · Durchgang 30
+
+Ein eigenes Oval ragte aus jedem Nebenblatt. Der Shader bildet die
+Drüsenhaare jetzt auf der Blattfläche ab, deren Mitte die Kontaktposition
+der Domäne trifft. Das Blatt fächert sich am Knoten auf. Der Abstand des
+Tropfenmittelpunkts zum Feld sinkt von konstant 0,046 auf 28 % des
+jeweiligen Durchmessers. So bleibt der Tropfen bis zum letzten Schluck am Blatt.
+Die goldene Farbe dient weiterhin der Unterscheidung vom Honigtau.
+
+Bildkontrolle bei Seed 42 mit 1920 × 1080 Pixeln, `nectar` und `nectar-end`.
+In den Fenstern 260 × 240 ab (465,400) und (905,400) zählt die Maske
+R > 200, G > 85, B < 160 links 2.896 → 2.896 und rechts 1.924 → 0 Pixel.
+Die Messung prüft die Sichtbarkeit, nicht das Flüssigkeitsvolumen.
+Der [biologische Bezug](BIOLOGY.md) ist die sekretorische Blattfläche.
+
 ## Halt am Stängel
 
 Im Aufstieg, beim Sammeln und im Abstieg schmiegen sich die Füße
