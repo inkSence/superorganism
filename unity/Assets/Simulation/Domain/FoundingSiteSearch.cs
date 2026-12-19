@@ -19,7 +19,7 @@ namespace Superorganism.Domain
             if (!queen.Move(new Vector3(surface.Centre.X, Ground, 0), .023f)) return;
             if (returning)
             {
-                nest.ChooseSite(best);
+                nest.ChooseSite(best, random.Next());
                 return;
             }
             queen.Face(surface.Centre + Vector3.UnitX * .16f);

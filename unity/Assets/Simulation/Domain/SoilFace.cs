@@ -31,7 +31,7 @@ namespace Superorganism.Domain
             return 10 + (int)Math.Round(contour);
         }
 
-        public static SoilFace Founding(int x, NestSoil soil)
+        public static SoilFace Founding(int x, NestSoil soil, int seed)
         {
             var face = new SoilFace(soil);
             // The queen makes a slightly uneven shaft, then widens the chamber from inside.
@@ -46,27 +46,46 @@ namespace Superorganism.Domain
                     int y = band + j - delay;
                     if (y < 0 || y >= ChamberCentre || Math.Abs(i) > Shoulder(x, y, Math.Sign(i))) continue;
                     var sample = new Cell(x + i, y);
-                    if (!soil.RootInStroke(sample)) face.front.Enqueue(sample);
+                    if (!soil.RootInStroke(sample))
+                        for (int z = -Stroke / 2; z < Stroke / 2; z++) face.front.Enqueue(new Cell(x + i, y, z));
                 }
             }
-            foreach (int z in new[] { Slice, Stroke, -Stroke })
+            // Work out from the shaft in short overlapping arcs. The two
+            // flanks have independent reach, pitch and soil irregularities.
+            var random = new Random(seed);
+            double phase = random.NextDouble() * 2 * Math.PI;
+            for (int side = 1; side >= -1; side -= 2)
             {
-                int width = z == Slice ? 34 : 24;
-                int height = z == Slice ? 20 : 16;
-                // Sweep adjacent strips outwards from the shaft on each side.
-                for (int side = 1; side >= -1; side -= 2)
-                for (int i = side == 1 ? 0 : 1; i <= width; i++)
+                double reach = random.Next(29, 38);
+                double pitch = random.NextDouble() * .24 - .12;
+                for (int i = side == 1 ? 0 : 1; i < reach; i++)
                 {
-                    int h = (int)(height * Math.Sqrt(1 - (double)i * i / (width * width)));
-                    for (int j = -h; j <= h; j++)
+                    int dx = side * i;
+                    double taper = Math.Sqrt(1 - Math.Pow(i / reach, 2.6));
+                    double axis = Math.Sin(dx * .16 + phase) * 3;
+                    int mid = ChamberCentre + (int)Math.Round(i * pitch + 1.5 * Math.Sin(dx * .19 + phase));
+                    int roof = (int)Math.Round((18 + 2.5 * Math.Sin(.32 * dx + phase)) * taper);
+                    int floor = (int)Math.Round((19 + 1.8 * Math.Cos(.23 * dx + phase)) * taper);
+                    for (int j = -roof; j <= floor; j++)
                     {
-                        int y = ChamberCentre + (i % 2 == 0 ? j : -j);
-                        int column = x + side * i;
-                        if (z == Slice && y < ChamberCentre &&
-                            i <= Shoulder(x, y, side)) continue;
-                        var sample = new Cell(column, y, z);
-                        if (soil.RootInStroke(sample)) break;
-                        face.front.Enqueue(sample);
+                        int dy = i % 2 == 0 ? j : floor - roof - j;
+                        int y = mid + dy;
+                        double height = dy / (double)(1 + (dy > 0 ? floor : roof));
+                        double sweep = taper * Math.Sqrt(1 - height * height);
+                        int left = (int)Math.Round(axis - (29 + 3 * Math.Cos(.21 * dx + phase + .13 * dy)) * sweep);
+                        int right = (int)Math.Round(axis + (27 + 2 * Math.Sin(.28 * dx - phase + .21 * dy)) * sweep);
+                        bool shaft = y < ChamberCentre && i <= Shoulder(x, y, side);
+                        for (int flank = -1; flank <= 1; flank += 2)
+                        {
+                            int z = flank < 0 ? -1 : 0;
+                            if (shaft) z = flank < 0 ? -Stroke / 2 - 1 : Stroke / 2;
+                            for (; z >= left && z <= right; z += flank)
+                            {
+                                var sample = new Cell(x + dx, y, z);
+                                if (soil.IsRoot(sample)) break;
+                                face.front.Enqueue(sample);
+                            }
+                        }
                     }
                 }
             }
@@ -75,7 +94,7 @@ namespace Superorganism.Domain
 
         // Sweep a body-width corridor between two nearby positions. The same samples
         // govern both movement and excavation, including diagonal steps and corners.
-        public static bool Passage(FoundingNest nest, Cell from, Cell to, int radius, SoilFace cut = null)
+        public static bool Passage(FoundingNest nest, Cell from, Cell to, int radius, SoilFace cut = null, bool walking = false)
         {
             int dx = to.X - from.X, dy = to.Layer - from.Layer, dz = to.Z - from.Z;
             int steps = Math.Max(Math.Abs(dz), Math.Max(Math.Abs(dx), Math.Abs(dy)));
@@ -85,11 +104,15 @@ namespace Superorganism.Domain
                 int x = from.X + (int)Math.Round((double)dx * i / Math.Max(1, steps));
                 int y = from.Layer + (int)Math.Round((double)dy * i / Math.Max(1, steps));
                 int z = from.Z + (int)Math.Round((double)dz * i / Math.Max(1, steps));
-                for (int u = -radius; u <= radius; u++)
+                // A rounded horizontal footprint gives a turn the same
+                // clearance in either direction, including oblique steps.
+                int breadth = radius == 0 || walking ? radius : radius + 3;
                 for (int v = -radius; v <= radius; v++)
+                for (int u = -breadth; u <= breadth; u++)
                 {
-                    if (u * u + v * v > radius * radius) continue;
-                    int width = radius == 0 ? 1 : Stroke;
+                    int square = breadth * breadth - u * u - v * v;
+                    if (square < 0) continue;
+                    int width = 2 * (int)Math.Sqrt(square) + 1;
                     var first = new Cell(x + u, y + v, z - width / 2);
                     if (nest.IsOpen(first, width)) continue;
                     if (cut == null) return false;

@@ -1,6 +1,24 @@
 # Entwicklungsstand
 
 ## Versuch · Unity 6 und URP
+### Gänge und Seitenkammern im Unity-Live-Bau
+
+Bei `efc924e` liefen die Vorstöße fast immer parallel zu X oder Z. Eine feste Ellipse und drei Tiefenstreifen bestimmten die Gründung. Jetzt bearbeiten die Gründerinnen unterschiedlich geneigte Flanken. Arbeiterinnen folgen lokalen Tritten auch auf gekrümmten Wegen und weiten Vertiefungen nach längerer Enge seitlich. Die Brutträgerinnen prüfen den Platz für die Ladung an Kurven. [Modell und Grenzen](BIOLOGY.md#nestausbau-nach-der-gründung-in-unity) · [Ansicht und Prüfungen](UNITY_SECTION.md).
+
+.NET-Vergleich des Luftvolumens nach 36.000 Schritten. Außerhalb von 8,33 mm um den Schacht messen wir den Anteil innerhalb von 1,67 mm zur X- oder Z-Achse durch den Schacht. Die letzte Spalte gibt den größten freien Kugeldurchmesser hinter einer Engstelle an.
+
+| Startwert | Achsenanteil vorher | Achsenanteil jetzt | Seitenkammer jetzt |
+|---|---:|---:|---:|
+| 17 | 97,8 % | 11,3 % | 4,50 mm |
+| 42 | 97,1 % | 19,1 % | 4,50 mm |
+| 73 | 94,5 % | 0,0 % | 4,17 mm |
+
+Für die zusätzliche .NET-Stichprobe verwendeten wir alle zwölf Startwerte des Kokontests (17, 40–49, 73). Bei Schritt 36.000 erreichten elf Nester mindestens 25 Proben Kugeldurchmesser, bei 60.000 alle zwölf. Startwert 43 erreichte den Wert später. Der Achsenanteil lag bei Schritt 36.000 zwischen 0 und 25,2 %.
+
+Die Kolonieprüfung bestand in .NET und im Unity-Linux-Player einschließlich unterbrochener Transporte und eines gezielten Grabversuchs an einer Pfahlwurzel. Im Player betrug der Achsenanteil 25,2 %, 18,1 % und 20,2 % in der Reihenfolge der Tabelle. Die Kugeldurchmesser stimmten überein. Der .NET-Test prüfte zusätzlich die Wiederholbarkeit der Gründung und die Schnittgeometrie. Die Langzeittests in .NET und im Unity-Linux-Player bestätigten jeweils die Materialbilanz und 177 abgestützte Kokons in zwölf Kolonien bis Schritt 60.000. Die Unity-Rundfahrt zeigte denselben pausierten Bau in zwölf Ansichten bei Schritt 36.000.
+
+Die erste Kammer bleibt durch die Reichweite der Griffe parametrisiert. Die Tritte verblassen noch nicht. Als Nächstes die Verteilung von Gangweiten und die Nutzung einzelner Kammern im Zeitverlauf untersuchen. Für mobile Hardware liegt keine neue Messung vor.
+
 ### Frei beweglicher Querschnitt
 
 [Zielbild, Arbeitsplan und Abnahmen](UNITY_SECTION.md) · Alle sechs Etappen abgeschlossen.

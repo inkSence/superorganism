@@ -776,26 +776,43 @@ verzweigten Strukturen. Die Dichte spielte im Modell eine wichtige Rolle.
 Zur Regulation der Nestgröße siehe auch
 [Rasse und Deneubourg](https://doi.org/10.1023/A:1011163804217).
 
-**Übertragung ins Spiel.** Jede Arbeiterin besitzt ein eigenes
-`NestExpansion`. Nach der Öffnung konkurriert der Ausbau mit Brutpflege
-und Futtertransport. Ausreichend Energie und nahe Nestgenossinnen in
-der Brutkammer begünstigen den Aufbruch. Die individuelle Schwelle liegt
-bei zwei bis vier Nachbarinnen. Die Arbeiterin behält häufig die vorige
-Seite bei. Stärkere lokale Enge verlängert die Suche. Jeder erkundete
-Wegabschnitt verbraucht einen Teil dieser Reichweite.
+**Gründung in der Simulation.** Für eine einzelne Königin leiten wir
+aus diesen Versuchen weder eine Sollform noch feste Maße ab. Die Königin
+erweitert den Schachtfuß in kurzen Bögen. Reichweite und Neigung der
+beiden Flanken variieren pro Gründung. Boden, Decke und seitliche
+Reichweite verändern sich auf benachbarten Schnitten allmählich.
+Wurzelgewebe begrenzt den Abtrag. Die Form bleibt eine parametrisierte
+Annäherung. Das Modell legt die Reihenfolge der Griffe bei der Platzwahl
+fest. Erst der tatsächliche Aushub schafft Platz und belastet die
+Königin. Die erste Kammer bleibt am Schacht ausgerichtet.
 
-**Vom Gang zur Kammer.** Arbeiterinnen orientieren sich an beiden Wänden
-und behalten an der Grabfront die letzte Neigung mit kleinen Abweichungen
-bei. Auf dem Weg merken sie sich, wie lange sie durch einen engen Abschnitt
-gelaufen sind. Längere Enge kann eine erste seitliche Grabung auslösen.
-Weitet sich der Gang nach einer Engstelle, biegen nachfolgende Tiere dort
-häufiger zur Wand ab. Der Abstand bis zur Wendung streut. So bearbeiten
-mehrere Tiere benachbarte Stellen und lassen einen schmalen Zugang stehen.
-Sind die Wände weit entfernt oder ist schon genug Platz zum Wenden,
-nimmt die seitliche Grabung ab. Körpergröße und Bewegungsreserve bestimmen
-den nötigen Durchlass. Diese Verhaltensregeln, Schwellen und Reichweiten
-sind Spielannahmen. Die Studien belegen die Formunterschiede, der genaue
-Auslöser für das Abbiegen bei *Lasius niger* bleibt offen.
+**Ausbau in der Simulation.** Nach der Öffnung konkurriert der Ausbau mit
+Brutpflege und Futtertransport. Ausreichend Energie und zwei bis vier
+nahe Nestgenossinnen begünstigen je nach Arbeiterin den Aufbruch.
+Stärkere lokale Enge verlängert die Suche. Jeder Wegabschnitt verbraucht
+einen Teil dieser Reichweite. Ein neuer Vorstoß kann jeden horizontalen
+Winkel wählen. Kurze Schritte im 3D-Raster behalten die vorige Richtung
+und Steigung mit kleinen Änderungen bei. Die verfügbaren Richtungen
+eines einzelnen Schritts sind durch die Rasterauflösung begrenzt.
+
+`FoundingNest` merkt sich benachbarte Tritte und angearbeitete Vertiefungen.
+Eine Arbeiterin prüft vor jedem Schritt den Durchlass. Ihre individuelle
+Präferenz an Verzweigungen bleibt häufig über mehrere Wege erhalten.
+Gelegentlich eröffnet sie eine neue Richtung. Auch Besucherinnen und
+Brutträgerinnen folgen diesen lokalen Verbindungen und können den
+tatsächlich gegangenen Weg zurücklaufen. Das dauerhaft verfügbare
+Weggedächtnis des Bodens ist eine Vereinfachung der lokalen Orientierung.
+Ein besonderes Grabpheromon wird nicht vorausgesetzt.
+
+**Vom Gang zur Kammer.** Nach längerer Enge können Arbeiterinnen eine
+Wand bearbeiten. Öffnet sich der Gang, biegen sie nach wenigen Schritten
+häufiger zur Wand ab. Sie arbeiten auch quer zur Laufrichtung und verteilen
+die Griffe fächerförmig über Boden, Decke und Flanken. Bei großer freier
+Höhe sinkt der Anreiz zum Weiten. Die Reaktion auf Engstellen, die Wahl
+der Seite und die Reichweite sind Modellannahmen. Die Versuche mit
+flachen Nestern liefern keine Vorgabe für konkrete 3D-Winkel. Für ein
+regelmäßiges Achsenkreuz oder ein festes Ellipsoid als typische
+Gründungskammer liefern die genannten Arbeiten keinen Beleg.
 
 Am Ende einer Suche reserviert die Arbeiterin Standplatz und Erdfläche,
 richtet sich aus und sammelt mehrere kleine Abträge zu einer Ladung.
@@ -803,20 +820,25 @@ Sie kehrt über die besuchten Zellen und den Schacht zur Ablage zurück.
 Die Portion bleibt beim Verlust der Trägerin an ihrer Position.
 Das gilt auch für teilweise gelöste Erde beim Öffnen des Pfropfs.
 Eine weitere Arbeiterin kann am verbliebenen Verschluss weitergraben.
-Der Ausbau ist im 3D-Raster vorerst auf die mittlere Schnittebene
-beschränkt. Eiablage und Larvenfütterung bleiben in der Gründungskammer.
+Eiablage und Larvenfütterung bleiben in der Gründungskammer.
 Arbeiterinnen ruhen auch in Seitengängen und können Kokons in dort
 entdeckte Nischen tragen.
 
-**Messung im Schnitt.** Nur der Test sucht abseits der Gründungskammer
-nach einer Engstelle von mindestens 12 aufeinanderfolgenden Spalten
-(2 mm Länge, jeweils höchstens 3,5 mm hoch). Dahinter muss ein vollständig
-freier Kreis von mindestens 27 Rasterpunkten Durchmesser (rund 4,5 mm)
-Platz finden. So zählt ein durchgehend breiter Gang nicht als neue Kammer.
-Diese Prüfgrößen orientieren sich an den CT-Daten. Ein Kreis im sichtbaren
-Schnitt misst keine räumliche Kugel. Insbesondere bleibt die bearbeitete
-Schicht in Blickrichtung nur rund 3,3 mm tief. Keine Ameise verwendet
-diese Auswertung zur Aufgabenwahl.
+**Messung im Volumen.** Nur die Auswertung sucht außerhalb von 50
+Rasterabständen (8,33 mm) um die Schachtachse nach einer freien Kugel.
+Sie schließt alle Punkte aus, die über zusammenhängende Luftsäulen von
+mindestens 22 Proben Höhe mit der Gründungskammer verbunden sind.
+Eine Erweiterung zählt damit erst hinter einer Engstelle. Gemessen wird
+der größte lokal passende Kugeldurchmesser in Rasterproben. Für die
+Regression nach 36.000 Schritten verlangen wir mindestens 25 Proben
+(rund 4,17 mm) pro Testnest und 27 Proben (4,5 mm) im Median der drei
+Startwerte. Das ist eine technische Prüfung gegen schmale Spalten.
+Ein solches Maximum ist mit den mittleren Dicken der CT-Studie nur
+qualitativ vergleichbar. Als Kontrolle auf das frühere Kreuz messen wir zusätzlich,
+welcher Anteil des äußeren Hohlraums höchstens zehn Rasterabstände
+(1,67 mm) von einer der beiden horizontalen Achsen entfernt liegt.
+Eine einzelne gerade Strecke ist plausibel. Das wiederkehrende Kreuz
+mit identischer Ausrichtung über viele Nester war ein Modellfehler.
 
 ### Erdportionen und Gangprofil in Unity
 
@@ -833,9 +855,9 @@ Vorderbeinen und Fühlern zu einem transportierbaren Klümpchen.
 [Monaenkova et al. (2015)](https://doi.org/10.1242/jeb.113795)
 
 **Modellannahmen.** Griff, Ladung und Durchlass haben verschiedene Größen.
-Im Seitenquerschnitt liegen die Messpunkte bei einem Abstand von 0,0125
-Welteinheiten rund 0,17 mm auseinander. Die Tiefe einer Schicht bleibt
-0,25 Einheiten. Die Proben bilanzieren Materialvolumen. Sie stehen nicht
+In allen drei Achsen liegen die Messpunkte bei einem Abstand von 0,0125
+Welteinheiten rund 0,17 mm auseinander. Der Gründungsschacht umfasst
+in Blickrichtung zunächst 20 solcher Proben. Die Proben bilanzieren Materialvolumen. Sie stehen nicht
 für einzelne Körner. Die Simulation bildet die beiden Techniken vereinfacht
 über unterschiedlich große Griffe und den Aufwand zum Lösen ab.
 Ein lokales Muster bestimmt Korngruppe und Widerstand. Körpergröße und
@@ -851,7 +873,7 @@ Arbeiterinnen prüfen auf kurzen, auch schrägen Wegen an jedem Zwischenpunkt
 den freien Querschnitt für ihren Körper einschließlich Bewegungsspielraum.
 Sie können in eine Vertiefung nachrücken, kleine Mengen zu einer Ladung
 sammeln und für einen größeren Körper eine Engstelle nacharbeiten.
-Die Körperfreiheit ist eine kreisförmige Näherung im Schnitt. Beine und
+Die Körperfreiheit wird mit einem gerundeten Volumen geprüft. Beine und
 Fühler haben keine eigene Kollisionsprüfung. Die Gangwahl bezieht sich
 auf die Erweiterung durch Arbeiterinnen. Der Gründungsschacht und die
 Wege zur Versorgung bleiben vereinfacht.

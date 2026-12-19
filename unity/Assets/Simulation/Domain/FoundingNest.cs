@@ -105,7 +105,7 @@ namespace Superorganism.Domain
             return false;
         }
 
-        private static Cell GalleryCell(Vector3 p) => new(Width / 2 + (int)Math.Round(p.X / Spacing),
+        internal static Cell GalleryCell(Vector3 p) => new(Width / 2 + (int)Math.Round(p.X / Spacing),
             (int)Math.Floor(-p.Y / Spacing), (int)Math.Round(p.Z / Spacing));
 
         // A lateral step enters the adjacent depth slice at the same x and y.
@@ -126,7 +126,7 @@ namespace Superorganism.Domain
             var here = GalleryCell(position);
             // A dropped cocoon can turn into the depth of a narrow gallery.
             // Sweep its circular cross-section down until the first contact.
-            crosswise = !FitsAt(here, length, out var shelf);
+            crosswise = !FitsAt(here, length, out var shelf) || shelf.Layer <= here.Layer;
             if (!crosswise) return shelf.Centre;
             return SettleAcross(here, length);
         }
@@ -145,10 +145,25 @@ namespace Superorganism.Domain
             while (true)
             {
                 var below = new Cell(here.X, layer + 1, here.Z);
-                if (!SoilFace.Passage(this, below, below, radius)) break;
+                if (!FitsAcross(below, radius, length)) break;
                 layer++;
             }
             return new Cell(here.X, layer + radius, here.Z).Centre;
+        }
+
+        // A fallen cocoon can rest on a shoulder away from its midplane.
+        private bool FitsAcross(Cell centre, int radius, float length)
+        {
+            double half = length / (2 * Spacing);
+            for (int dx = -radius; dx <= radius; dx++)
+            for (int dy = -radius; dy <= radius; dy++)
+            {
+                double square = 1 - (dx * dx + dy * dy) / (double)(radius * radius);
+                if (square < 0) continue;
+                int dz = (int)(half * Math.Sqrt(square));
+                if (!IsOpen(new Cell(centre.X + dx, centre.Layer + dy, centre.Z - dz), 2 * dz + 1)) return false;
+            }
+            return true;
         }
 
         private bool FitsAt(Cell here, float length, out Cell shelf)
@@ -185,10 +200,10 @@ namespace Superorganism.Domain
             return false;
         }
 
-        public void ChooseSite(int x)
+        public void ChooseSite(int x, int seed = 0)
         {
             Entrance = x;
-            excavation = SoilFace.Founding(x, Soil);
+            excavation = SoilFace.Founding(x, Soil, seed);
         }
 
         public Vector3 DigTarget => excavation.Next.Centre;
@@ -198,9 +213,9 @@ namespace Superorganism.Domain
             {
                 var target = DigTarget;
                 // Keep the jaws near the advancing wall, with the abdomen in the void.
-                if (excavation.Next.Layer < ChamberCentre && Math.Abs(target.X - X) <= 0.151f && target.Z == 0)
+                if (excavation.Next.Layer < Neck + 3)
                     return new Vector3(X, Math.Min(Ground, target.Y + 0.28f), 0);
-                return new Vector3(X + Math.Sign(target.X - X) * Math.Max(0, Math.Abs(target.X - X) - 0.27f),
+                return new Vector3(X + Math.Sign(target.X - X) * Math.Max(0, Math.Abs(target.X - X) - .27f),
                     -ChamberCentre * Spacing, 0);
             }
         }
@@ -209,7 +224,7 @@ namespace Superorganism.Domain
         {
             if (!HasWork) return false;
             if (loose == 0) capacity = Stroke * (255 + (extracted / Stroke * 37 + Entrance * 23) % 115);
-            loose += Stroke * Scrape(excavation, excavation.Grip((capacity - loose) / Stroke, 1.65f));
+            loose += Scrape(excavation, Math.Min(capacity - loose, Stroke * excavation.Grip(20, 1.65f)));
             return loose == capacity || !HasWork;
         }
 
@@ -223,10 +238,9 @@ namespace Superorganism.Domain
             while (!section.Clear && amount < limit)
             {
                 var point = section.Next;
-                if (Math.Abs(point.Z - start.Z) >= Stroke || Math.Abs(point.X - start.X) > span ||
+                if (Math.Abs(point.Z - start.Z) >= (section == excavation ? 72 : Stroke) || Math.Abs(point.X - start.X) > span ||
                     Math.Abs(point.Layer - start.Layer) > span) break;
-                if (section == excavation) RemoveStrip(section.Take());
-                else Remove(section.Take());
+                Remove(section.Take());
                 amount++;
             }
 
@@ -301,6 +315,17 @@ namespace Superorganism.Domain
         private readonly List<(Vector3 Position, int Mass)> dropped = new();
         public IReadOnlyList<(Vector3 Position, int Mass)> Dropped => dropped;
         public int ExpansionCuts { get; private set; }
+        // Adjacent footholds worn into a route. A partly cleared step is a
+        // local notch, never permission to enter without checking clearance.
+        private readonly Dictionary<Cell, List<Cell>> tracks = new();
+        public void Trace(Cell here, Cell next)
+        {
+            if (!tracks.TryGetValue(here, out var choices)) tracks.Add(here, choices = new());
+            if (!choices.Contains(next)) choices.Add(next);
+        }
+        public int Options(Cell here) => tracks.TryGetValue(here, out var paths) ? paths.Count : 0;
+        public Cell Follow(Cell here, int choice) => tracks[here][choice % tracks[here].Count];
+
         public Cell Nursery => new(Entrance, ChamberCentre + 6);
         public bool MaterialBalanced => extracted == deposited + loose + inTransit + fallen;
 

@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using System.Linq;
 using Superorganism.Application;
 using Superorganism.Domain;
 using Superorganism.Presentation;
@@ -87,10 +88,26 @@ for (int i = 0; i < 360; i++)
 Console.WriteLine("Rotating section passed");
 
 // A cocoon placed or released away from the original midplane must stay there.
-var nest = new FoundingNest(new SurfaceHabitat(), Array.Empty<Brood>());
-nest.ChooseSite(FoundingNest.Width / 2 - 80);
-while (nest.HasWork)
-    if (nest.Excavate()) nest.Deposit();
+static FoundingNest ExcavateChamber(int seed)
+{
+    var chamber = new FoundingNest(new SurfaceHabitat(), Array.Empty<Brood>());
+    chamber.ChooseSite(FoundingNest.Width / 2 - 80, seed);
+    while (chamber.HasWork)
+        if (chamber.Excavate()) chamber.Deposit();
+    Check(chamber.MaterialBalanced, "Founding soil accounted for");
+    return chamber;
+}
+
+var nest = ExcavateChamber(17);
+var air = nest.AirRuns().Where(r => r.row >= FoundingNest.ChamberCentre).ToHashSet();
+Check(air.SetEquals(ExcavateChamber(17).AirRuns().Where(r => r.row >= FoundingNest.ChamberCentre)),
+    "Repeatable chamber at the same site");
+Check(!air.SetEquals(ExcavateChamber(42).AirRuns().Where(r => r.row >= FoundingNest.ChamberCentre)),
+    "Individual founding contours at the same site");
+Check(air.Any(r => !air.Contains((2 * nest.Entrance - r.x, r.row, r.first, r.last))),
+    "Independent chamber flanks");
+Check(air.Select(r => r.last - r.first).Distinct().Count() > 10, "Tapered depth profile");
+Console.WriteLine("Individual founding chamber passed");
 foreach (int z in new[] { -4, 4 })
 {
     var chamber = new FoundingNest.Cell(nest.Entrance, FoundingNest.ChamberCentre, z);

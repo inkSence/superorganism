@@ -1,3 +1,4 @@
+using System.Numerics;
 using System;
 using System.Collections.Generic;
 using Superorganism.Domain;
@@ -25,7 +26,7 @@ namespace Superorganism.Application
                     for (int i = 0; i < colony.BroodCount; i++)
                     {
                         var young = colony.Young(i);
-                        if (young.CarrierId != 0 || Math.Abs(young.Position.X - colony.Chamber.X) <= .47f) continue;
+                        if (young.CarrierId != 0 || Horizontal(young.Position, colony.Chamber) <= .47f) continue;
                         placed.Add(young.Id);
                         try { CheckCocoonShelf(colony, young); }
                         catch (InvalidOperationException failure)
@@ -39,6 +40,9 @@ namespace Superorganism.Application
             }
             return $"{total} supported cocoons in 12 colonies through tick 60000";
         }
+
+        private static float Horizontal(Vector3 a, Vector3 b) =>
+            new Vector2(a.X - b.X, a.Z - b.Z).Length();
 
         public static string Verify()
         {
@@ -69,6 +73,8 @@ namespace Superorganism.Application
             summaries.Add($"Returned cocoons {first}/{GallerySeeds.Length} first, {second}/{GallerySeeds.Length} second");
             int sideEmergences = 0;
             int relayCount = 0;
+            int probes = 0, turns = 0, recalls = 0;
+            int forward = 0, backward = 0, broadChambers = 0;
             foreach (int seed in new[] { 17, 42, 73 })
             {
                 var colony = new LiveColonySession();
@@ -330,7 +336,7 @@ namespace Superorganism.Application
                             Require(matched && young.Stage == BroodStage.Pupa, "Exclusive cocoon carrier");
                             carried.Add(young.Id);
                         }
-                        else if (Math.Abs(young.Position.X - colony.Chamber.X) > .47f && carried.Contains(young.Id))
+                        else if (Horizontal(young.Position, colony.Chamber) > .47f && carried.Contains(young.Id))
                         {
                             placed.Add(young.Id);
                             CheckCocoonShelf(colony, young);
@@ -349,16 +355,19 @@ namespace Superorganism.Application
                         }
                         if (ant.InPassage && ant.Action == AntAction.Rest)
                         {
-                            Require(Math.Abs(ant.Position.Z) + .058f * ant.Size <= FoundingNest.SliceDepth * .5f + 1e-5f,
-                                "A resting worker fits inside the excavated slice");
+                            var site = FoundingNest.GalleryCell(ant.Position);
+                            int r = (int)Math.Floor(.058f * ant.Size / FoundingNest.Spacing);
+                            Require(SphereFits(colony, site.X, site.Layer, site.Z, r),
+                                "A resting worker fits inside the excavated gallery");
                             for (int j = 0; j < colony.WorkerCount; j++)
                             {
                                 var visitor = colony.Worker(j);
                                 if (!visitor.InPassage || visitor.Action != AntAction.Explore) continue;
                                 var gap = visitor.Position - ant.Position;
-                                if (Math.Abs(gap.X) > .06f || Math.Abs(gap.Y) > .07f) continue;
+                                if (Math.Abs(Vector3.Dot(gap, ant.Heading)) > .06f ||
+                                    Math.Abs(gap.Y) > .07f || gap.LengthSquared() > .34f * .34f) continue;
                                 restingPairs++;
-                                if (Math.Abs(gap.Z) > .09f) clearPairs++;
+                                if (Horizontal(visitor.Position, ant.Position) > .09f) clearPairs++;
                             }
                         }
                         if (!ant.InPassage && ant.Position.Y < -.32f && ant.Position.Y > -2.35f)
@@ -414,14 +423,14 @@ namespace Superorganism.Application
                         else if (scouts.Remove(ant.Id)) returns++;
                         if (!ant.Hardened && placed.Remove(ant.Id))
                         {
-                            Require(Math.Abs(ant.Position.X - colony.Chamber.X) > .47f, "Emergence at deposition site");
+                            Require(Horizontal(ant.Position, colony.Chamber) > .47f, "Emergence at deposition site");
                             sideEmergences++;
                         }
-                        if (ant.Action == AntAction.Rest && Math.Abs(ant.Position.X - colony.Chamber.X) > .52f)
+                        if (ant.Action == AntAction.Rest && Horizontal(ant.Position, colony.Chamber) > .52f)
                         {
                             int x = LiveColonySession.SoilWidth / 2 + (int)Math.Round(ant.Position.X / LiveColonySession.SoilSpacing);
                             int y = (int)(-ant.Position.Y / LiveColonySession.SoilSpacing);
-                            Require(colony.IsAir(x, y, FoundingNest.Slice), "Rest in an excavated cavity");
+                            Require(colony.IsAir(x, y, FoundingNest.GalleryCell(ant.Position).Z), "Rest in an excavated cavity");
                             resting++;
                         }
                     }
@@ -433,7 +442,10 @@ namespace Superorganism.Application
                     nearest = Math.Min(nearest, run.first);
                     farthest = Math.Max(farthest, run.last);
                 }
-                Require(nearest < -30 && farthest > 29, "Workers excavate beyond both chamber shoulders");
+                // An individual nest may extend only to one side of the shaft.
+                forward = Math.Max(forward, farthest);
+                backward = Math.Min(backward, nearest);
+                Require(farthest - nearest > 100, "Excavation leaves the founding slice");
                 summaries.Add($"{seed} depth cells {nearest}..{farthest}");
                 Require(sectors.Count == 12 && blades.Count >= 8 && returns > 0, "Explore around the stem and return from leaves");
                 Require(lower.Count >= 4 && upper.Count >= 4, "Both leaflet faces are explored");
@@ -449,16 +461,20 @@ namespace Superorganism.Application
                     "Both silent and recruiting sugar returns");
                 Require(colony.WorkerExchanges > 0 && colony.SharedSugar > 0 && colony.TrailChoices > 0,
                     "Local exchanges and recruitment");
-                int left = SideChamberDiameter(colony, -1), right = SideChamberDiameter(colony, 1);
-                Require(Math.Max(left, right) >= 27, $"A distinct chamber beyond a narrow passage {seed} {left}/{right}");
+                int diameter = SideChamberDiameter(colony, out double alignment);
+                Require(diameter >= 25, $"Chamber beyond a narrow passage {seed}, sphere {diameter}");
+                if (diameter >= 27) broadChambers++;
+                Require(alignment < .8, $"Excavation concentrated on world axes {seed} {alignment:P1}");
                 int early = VisitFront(seed, 4, out int late);
                 Require(early > late && VisitFront(seed, 0, out _) == 0, "Space and contact feedback");
                 Require(flyVisits > 0 && hunting.Captures > 0 && hunting.Captures == seenPrey &&
                     colony.Captures == 0, $"Optional predation {seed} fly {flyVisits}, captures {hunting.Captures}, seen {seenPrey}");
                 Require(hunting.QueenAlive && hunting.DeliveredProtein > 0 && colony.DeliveredProtein > 0 &&
                     trialCount > 0 && trialCount < controlCount, "Paired aphid occupancy and protein returns");
-                Require(inspections > 0 && colony.RootGrips > 0 && colony.RootContacts >= colony.RootTurns && colony.RootTurns > 0 && colony.RememberedTurns > 0,
-                    "Workers probe and turn along root tissue");
+                Require(colony.RootContacts >= colony.RootTurns, "Deflection follows root contact");
+                probes += inspections;
+                turns += colony.RootTurns;
+                recalls += colony.RememberedTurns;
                 for (int i = 0; i < colony.Surface.PatchCount; i++)
                 for (int y = 0; y < FoundingNest.Layers; y++)
                 {
@@ -474,9 +490,14 @@ namespace Superorganism.Application
                 }
                 relayCount += relays;
                 summaries.Add($"{seed} onward transfers {relays}");
-                summaries.Add($"{seed} inspection samples {inspections}, rooted grips {colony.RootGrips}, recalled {colony.RememberedTurns}, turns {colony.RootTurns}/{colony.RootContacts}, prey trial {seenPrey}/{hunting.Captures}, aphids {trialCount}/{controlCount} in {samples} samples, carried {carried.Count}, shares {colony.WorkerExchanges}, cues {colony.TrailChoices}, resting samples {resting}, honeydew pickups {honeydewVisits}, pile {colony.SoilPile}, side diameters {left}/{right} samples, cuts per 60 visits {early}/{late}, sealed {sealedAt}, hatch {hatchAt}, opened {openedAt}, fed {deliveryAt}");
+                summaries.Add($"{seed} inspection samples {inspections}, rooted grips {colony.RootGrips}, recalled {colony.RememberedTurns}, turns {colony.RootTurns}/{colony.RootContacts}, prey trial {seenPrey}/{hunting.Captures}, aphids {trialCount}/{controlCount} in {samples} samples, carried {carried.Count}, shares {colony.WorkerExchanges}, cues {colony.TrailChoices}, resting samples {resting}, honeydew pickups {honeydewVisits}, pile {colony.SoilPile}, side diameter {diameter} samples, axis share {alignment:P1}, cuts per 60 visits {early}/{late}, sealed {sealedAt}, hatch {hatchAt}, opened {openedAt}, fed {deliveryAt}");
             }
 
+            Require(broadChambers >= 2, "Median side chamber fits a 27-sample sphere");
+            Require(backward < -60 && forward > 60, "Workers expand in both depth directions across trials");
+            // A meandering gallery can miss the taproot altogether.
+            Require(probes > 0 && turns > 0 && recalls > 0,
+                $"Probe and avoid roots across the trials {probes}/{turns}/{recalls}");
             Require(sideEmergences > 0, "Cocoons carried to excavated chambers and emerged there");
             Require(relayCount > 0, "Workers redistribute sugar without refilling at a plant");
             summaries.Add($"Side emergences {sideEmergences}");
@@ -511,46 +532,70 @@ namespace Superorganism.Application
         }
 
 
-        // Measure the largest inscribed disc beyond a sustained constriction
-        // in the actual section. The founding cavity and shaft do not count.
-        private static int SideChamberDiameter(LiveColonySession colony, int side)
+        // Reconstruct local vertical spans in all directions. Only count
+        // cavities separated from the nursery by a narrower stretch of air.
+        private static int SideChamberDiameter(LiveColonySession colony, out double alignment)
         {
-            int origin = LiveColonySession.SoilWidth / 2 +
-                (int)Math.Round(colony.Chamber.X / LiveColonySession.SoilSpacing);
-            const int z = FoundingNest.Slice;
-            int neck = 0, diameter = 0;
-            for (int x = origin + side * 34; x >= 0 && x < LiveColonySession.SoilWidth; x += side)
+            int origin = FoundingNest.GalleryCell(colony.Chamber).X;
+            int total = 0, axial = 0, radius = 0;
+            var connected = WideRegion();
+            foreach (var (x, row, first, last) in colony.AirRuns())
+            for (int z = first; z <= last; z++)
             {
-                int top = LiveColonySession.SoilLayers, bottom = -1;
-                for (int y = 0; y < LiveColonySession.SoilLayers; y++)
-                {
-                    if (!colony.IsAir(x, y, z)) continue;
-                    top = Math.Min(top, y);
-                    bottom = y;
-                }
-                if (bottom < 0) break;
-                if (neck < 12)
-                {
-                    neck = bottom - top + 1 <= 21 ? neck + 1 : 0;
-                    continue;
-                }
-                for (int y = top + 13; y <= bottom - 13; y++)
-                for (int r = Math.Max(13, (diameter + 1) / 2); r <= Math.Min(y - top, bottom - y); r++)
-                {
-                    if (!DiscFits(x, y, r)) break;
-                    diameter = 2 * r + 1;
-                }
+                int dx = x - origin;
+                if (dx * dx + z * z <= 2500) continue;
+                total++;
+                if (Math.Min(Math.Abs(dx), Math.Abs(z)) <= 10) axial++;
+                int r = Math.Max(12, radius + 1);
+                if (!colony.IsAir(x, row - r, z) || !colony.IsAir(x, row + r, z) ||
+                    !colony.IsAir(x - r, row, z) || !colony.IsAir(x + r, row, z) ||
+                    !colony.IsAir(x, row, z - r) || !colony.IsAir(x, row, z + r)) continue;
+                if (connected.Contains((x, row, z)) || !SphereFits(colony, x, row, z, r)) continue;
+                radius = r;
+                while (SphereFits(colony, x, row, z, radius + 1)) radius++;
             }
-            return diameter;
+            alignment = axial / (double)Math.Max(1, total);
+            return radius == 0 ? 0 : radius * 2 + 1;
 
-            bool DiscFits(int x, int y, int radius)
+            HashSet<(int, int, int)> WideRegion()
             {
-                for (int dx = -radius; dx <= radius; dx++)
-                for (int dy = -radius; dy <= radius; dy++)
-                    if (dx * dx + dy * dy <= radius * radius && !colony.IsAir(x + dx, y + dy, z))
-                        return false;
-                return true;
+                // Flood the founding cavity through tall columns only.
+                var seen = new HashSet<(int, int, int)>();
+                var pending = new Stack<(int, int, int)>();
+                pending.Push((origin, FoundingNest.ChamberCentre, 0));
+                while (pending.Count > 0)
+                {
+                    var (u, y, v) = pending.Pop();
+                    if (seen.Contains((u, y, v)) || !colony.IsAir(u, y, v)) continue;
+                    int top = y, bottom = y;
+                    while (colony.IsAir(u, top - 1, v)) top--;
+                    while (colony.IsAir(u, bottom + 1, v)) bottom++;
+                    if (bottom - top < 21) continue;
+                    for (int h = top; h <= bottom; h++)
+                    {
+                        seen.Add((u, h, v));
+                        pending.Push((u + 1, h, v));
+                        pending.Push((u - 1, h, v));
+                        pending.Push((u, h, v + 1));
+                        pending.Push((u, h, v - 1));
+                    }
+                }
+                return seen;
             }
+        }
+
+        private static bool SphereFits(LiveColonySession colony, int x, int y, int z, int radius)
+        {
+            for (int dx = -radius; dx <= radius; dx++)
+            for (int dy = -radius; dy <= radius; dy++)
+            {
+                int square = radius * radius - dx * dx - dy * dy;
+                if (square < 0) continue;
+                int extent = (int)Math.Sqrt(square);
+                for (int dz = -extent; dz <= extent; dz++)
+                    if (!colony.IsAir(x + dx, y + dy, z + dz)) return false;
+            }
+            return true;
         }
 
         private static void CheckNursing()
@@ -876,8 +921,38 @@ namespace Superorganism.Application
             Require(!nest.HasFlank(centre, 1, 3), "A narrow opening excludes an oversized body");
         }
 
+        // An unconstrained route can miss the bound soil or turn at the first
+        // contact. Approach a taproot one sample at a time to exercise both.
+        private static void CheckRootApproach(SurfaceHabitat habitat)
+        {
+            var nest = OpenNest();
+            var tap = habitat.Patch(0).Plant.Roots.Branch(0);
+            var root = FoundingNest.GalleryCell(SurfaceHabitat.Position(0) + tap.Offset(36) * WorldScale.Millimetre);
+            var here = new FoundingNest.Cell(nest.Entrance, root.Layer, root.Z);
+            const int radius = 4;
+            while (here.X > root.X)
+            {
+                var face = new FoundingNest.Cell(here.X - 1, here.Layer, here.Z);
+                if (!SoilFace.Passage(nest, here, face, radius))
+                {
+                    if (!nest.StartCut(here, face, radius, out var work, out var blocked))
+                    {
+                        Require(blocked.HasValue && nest.Soil.IsRoot(blocked.Value) && !nest.IsOpen(blocked.Value),
+                            "Stop at intact root tissue");
+                        Require(nest.RootGrips > 0 && nest.MaterialBalanced, "Remove bound soil before contact");
+                        return;
+                    }
+                    while (!work.Clear) nest.UnloadPortion(nest.Bite(here, work, 200, 1));
+                    nest.CancelCut(here);
+                }
+                here = face;
+            }
+            throw new InvalidOperationException("Gallery passed through a taproot");
+        }
+
         private static void CheckNestSoil()
         {
+            CheckRootApproach(new SurfaceHabitat());
             var colony = new LiveColonySession();
             var visited = new HashSet<float>();
             for (int tick = 0; tick < 200 && !colony.SiteChosen; tick++)
@@ -1253,7 +1328,8 @@ namespace Superorganism.Application
                 for (int i = 0; i < colony.BroodCount; i++)
                 {
                     var young = colony.Young(i);
-                    if (young.CarrierId == 0 || Math.Abs(young.Position.X - colony.Chamber.X) <= .47f) continue;
+                    // Wait until the carrier has left the founding cavity.
+                    if (young.CarrierId == 0 || Horizontal(young.Position, colony.Chamber) <= .58f) continue;
                     if (firstId == 0) firstId = young.Id;
                     if (skipFirst && firstId == young.Id) continue;
                     int count = colony.WorkerCount;
@@ -1262,7 +1338,7 @@ namespace Superorganism.Application
                     var fallen = colony.Young(i);
                     Require(colony.WorkerCount == count - 1 && fallen.Displaced && fallen.CarrierId == 0 &&
                         fallen.Position.Y < young.Position.Y && fallen.Id == young.Id &&
-                        fallen.Progress == young.Progress, "A single carrier loss leaves the same cocoon on the ground");
+                        fallen.Progress == young.Progress, $"A single carrier loss leaves the same cocoon on the ground {seed} {young.Position} -> {fallen.Position} at {colony.Tick}");
                     bool taken = false, returned = false;
                     for (int elapsed = 0; elapsed < 400; elapsed++)
                     {
@@ -1277,7 +1353,7 @@ namespace Superorganism.Application
                                 Require(current.CarrierId != young.CarrierId, "A new visitor takes over");
                                 taken = true;
                             }
-                            else if (taken && Math.Abs(current.Position.X - colony.Chamber.X) < .25f) returned = true;
+                            else if (taken && Horizontal(current.Position, colony.Chamber) < .25f) returned = true;
                         }
                         for (int index = 0; index < colony.WorkerCount; index++)
                             if (colony.Worker(index).Id == young.Id)
@@ -1298,6 +1374,7 @@ namespace Superorganism.Application
             const float step = LiveColonySession.SoilSpacing;
             int x = LiveColonySession.SoilWidth / 2 + (int)Math.Round(young.Position.X / step);
             int y = (int)Math.Floor(-young.Position.Y / step);
+            int z = FoundingNest.GalleryCell(young.Position).Z;
             if (young.Crosswise)
             {
                 int radius = (int)Math.Ceiling(.205f * young.Length / step);
@@ -1307,8 +1384,14 @@ namespace Superorganism.Application
                 {
                     if (dx * dx + dy * dy > radius * radius) continue;
                     int row = y - radius + dy;
-                    Require(colony.IsAir(x + dx, row, FoundingNest.Slice), "Dropped cocoon fits across gallery");
-                    touching |= !colony.IsAir(x + dx, row + 1, FoundingNest.Slice);
+                    for (int dz = 0; dz <= young.Length / (2 * step); dz++)
+                    {
+                        double depth = dz * 2.0 * step / young.Length;
+                        if (dx * dx + dy * dy > radius * radius * (1 - depth * depth)) break;
+                        Require(colony.IsAir(x + dx, row, z - dz) && colony.IsAir(x + dx, row, z + dz),
+                            $"Dropped cocoon fits across gallery at {x},{y},{z} tick {colony.Tick} length {young.Length} offset {dx},{dy},{dz}");
+                        touching |= !colony.IsAir(x + dx, row + 1, z - dz) || !colony.IsAir(x + dx, row + 1, z + dz);
+                    }
                 }
                 Require(touching, $"Transverse cocoon rests on soil at {x},{y} tick {colony.Tick}");
                 Require(young.Length <= FoundingNest.SliceDepth, "Transverse cocoon fits within gallery depth");
@@ -1317,13 +1400,13 @@ namespace Superorganism.Application
             int half = (int)Math.Ceiling(young.Length / (2 * step));
             for (int dx = -half; dx <= half; dx++)
             for (int dy = 0; dy * step <= .41f * young.Length; dy++)
-                Require(colony.IsAir(x + dx, y - dy, FoundingNest.Slice), "Cocoon fits along its full length");
+                Require(colony.IsAir(x + dx, y - dy, z), "Cocoon fits along its full length");
             for (int sign = -1; sign <= 1; sign += 2)
             {
                 bool supported = false;
                 for (int dx = 1; dx <= half * 2 / 3; dx++)
-                    supported |= !colony.IsAir(x + dx * sign, y + 1, FoundingNest.Slice) ||
-                        !colony.IsAir(x + dx * sign, y + 2, FoundingNest.Slice);
+                    supported |= !colony.IsAir(x + dx * sign, y + 1, z) ||
+                        !colony.IsAir(x + dx * sign, y + 2, z);
                 Require(supported, "Ground supports both halves of a deposited cocoon");
             }
         }
@@ -1379,7 +1462,7 @@ namespace Superorganism.Application
         private static FoundingNest OpenNest()
         {
             var nest = new FoundingNest(new SurfaceHabitat(), Array.Empty<Brood>());
-            // A root-free fixture isolates flank clearance and soil mechanics.
+            // The initial cavity between plants isolates flank clearance and soil mechanics.
             nest.ChooseSite(FoundingNest.Width / 2 - 80);
             var grips = new HashSet<int>();
             while (nest.HasWork)

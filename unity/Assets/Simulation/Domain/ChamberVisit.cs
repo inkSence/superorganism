@@ -9,12 +9,12 @@ namespace Superorganism.Domain
     internal sealed class ChamberVisit
     {
         private readonly Stack<Cell> path = new();
-        private int direction, remaining, until;
+        private int choice, remaining, until;
         private bool returning;
         private Brood cocoon;
-        private Vector3 pickupPoint;
-        private int knownSide, lifting;
-        public bool KnowsNiche => knownSide != 0;
+        private Vector3 pickupPoint, restingSite;
+        private int knownRoute, lifting;
+        public bool KnowsNiche => knownRoute != 0;
 
         public bool Relocate(ColonyAnt ant, FoundingNest nest, Brood young)
         {
@@ -22,8 +22,8 @@ namespace Superorganism.Domain
             pickupPoint = young.Position;
             if (!young.PickUp(ant)) return false;
             cocoon = young;
-            direction = knownSide;
-            knownSide = 0;
+            choice = knownRoute;
+            knownRoute = 0;
             remaining = 44;
             path.Push(nest.Nursery);
             lifting = 5;
@@ -37,7 +37,7 @@ namespace Superorganism.Domain
         {
             for (int i = corridor.Length - 1; i >= 0; i--) path.Push(corridor[i]);
             returning = Busy;
-            if (Busy) direction = Math.Sign(corridor[0].X - corridor[^1].X);
+            if (corridor.Length > 1) SetTangent(corridor[1], corridor[0]);
         }
 
         public void Interrupt(ColonyAnt ant, FoundingNest nest)
@@ -52,7 +52,7 @@ namespace Superorganism.Domain
 
         public void Start(ColonyAnt ant, FoundingNest nest, Random random)
         {
-            direction = random.Next(2) == 0 ? 1 : -1;
+            choice = random.Next(1, int.MaxValue);
             remaining = random.Next(15, 44);
             until = ant.Age + random.Next(150, 500);
             if (ant.Action == AntAction.Rest) ant.Act(AntAction.Explore);
@@ -69,10 +69,11 @@ namespace Superorganism.Domain
                 // On an unsuccessful relocation, finish at the original
                 // clutch position instead of releasing at the nursery waypoint.
                 var target = path.Count == 1 && cocoon != null ? pickupPoint : here.Centre;
-                if (Walk(ant, target, neighbours, .038f))
+                if (Walk(ant, nest, target, neighbours, .038f))
                 {
                     if (TryRetrieve(ant, nest, brood)) return;
                     path.Pop();
+                    if (Busy) SetTangent(path.Peek(), here);
                     if (!Busy && cocoon != null)
                     {
                         cocoon.SetDown(ant, pickupPoint, null);
@@ -85,23 +86,24 @@ namespace Superorganism.Domain
             if (remaining > 0)
             {
                 ant.Act(cocoon == null ? AntAction.Explore : AntAction.CarryBrood);
-                if (!Walk(ant, here.Centre, neighbours, .034f)) return;
+                if (!Walk(ant, nest, here.Centre, neighbours, .034f)) return;
                 if (TryRetrieve(ant, nest, brood)) return;
                 int above = nest.Clearance(here, -1), below = nest.Clearance(here, 1);
                 int radius = (int)Math.Ceiling(ant.Size * .058f / Spacing);
-                if (cocoon != null) radius = Math.Max(5, radius);
-                bool niche = path.Count > 10 && above + below >= 22 && !Occupied(here, ant, neighbours, brood);
+                // Allow the load to turn across the gallery without clipping a bend.
+                if (cocoon != null)
+                    radius = Math.Max(radius, Math.Max(5, (int)Math.Ceiling(cocoon.Length / (2 * Spacing)) - 3));
+                bool niche = path.Count > 12 && above + below >= 22 && !Occupied(here, ant, neighbours, brood);
                 Cell shelf = default;
                 if (niche && cocoon != null) niche = nest.FindShelf(here, cocoon.Length, out shelf);
                 if (niche) niche = nest.Soil.SuitableForCocoon(cocoon == null ? here.Centre : shelf.Centre);
-                if (niche) knownSide = direction;
-                if (--remaining > 0 && !niche)
+                if (niche) knownRoute = choice;
+                if (--remaining > 0 && !niche && nest.Options(here) > 0)
                 {
-                    var ahead = new Cell(here.X + 4 * direction, here.Layer);
-                    int slope = Math.Clamp((nest.Clearance(ahead, 1) - nest.Clearance(ahead, -1)) / 2, -4, 4);
-                    var next = new Cell(ahead.X, here.Layer + slope);
-                    if (SoilFace.Passage(nest, here, next, radius))
+                    var next = nest.Follow(here, choice);
+                    if (!path.Contains(next) && SoilFace.Passage(nest, here, next, radius))
                     {
+                        SetTangent(here, next);
                         path.Push(next);
                         return;
                     }
@@ -118,50 +120,61 @@ namespace Superorganism.Domain
                     returning = true;
                     return;
                 }
-                if (Occupied(here, ant, neighbours, brood)) { returning = true; return; }
-                var floor = new Cell(here.X, here.Layer + Math.Max(0, below - radius));
+                if (path.Count < 10 || Occupied(here, ant, neighbours, brood)) { returning = true; return; }
+                var floor = new Cell(here.X, here.Layer + Math.Max(0, below - radius), here.Z);
                 if (!floor.Equals(here) && SoilFace.Passage(nest, here, floor, radius))
                     path.Push(floor);
+                restingSite = Offset(nest, path.Peek().Centre, ant, ant.Id % 2 == 0 ? 1 : -1, 10);
                 return;
             }
 
-            var restingSite = here.Centre + Vector3.UnitZ * (direction * Margin(ant));
             if (!ant.Move(restingSite, .027f)) return;
             if (TryRetrieve(ant, nest, brood)) return;
-            ant.Face(restingSite - direction * Vector3.UnitX);
+            ant.Face(restingSite - tangent);
             ant.Act(AntAction.Rest);
             returning = ant.Age >= until || ant.Energy < .32;
         }
 
-        private static float Margin(ColonyAnt ant) => Math.Max(0, SliceDepth * .5f - .058f * ant.Size);
+        private Vector3 tangent = Vector3.UnitX;
+        private void SetTangent(Cell from, Cell to)
+        {
+            if (from.X != to.X || from.Z != to.Z)
+                tangent = Vector3.Normalize(new Vector3(to.X - from.X, 0, to.Z - from.Z));
+        }
 
-        // Stay inside the excavated slice. A resting body takes precedence
-        // over passing on opposite flanks in a head-on encounter.
-        private bool Walk(ColonyAnt ant, Vector3 target, IReadOnlyList<ColonyAnt> neighbours, float stride)
+        private Vector3 Offset(FoundingNest nest, Vector3 target, ColonyAnt ant, int side, int reach = 6)
+        {
+            var flank = Vector3.Cross(tangent, Vector3.UnitY) * side;
+            int radius = (int)Math.Floor(.058f * ant.Size / Spacing);
+            for (int step = reach; step >= 2; step--)
+            {
+                var point = target + step * Spacing * flank;
+                if (SoilFace.Passage(nest, GalleryCell(target), GalleryCell(point), radius, walking: true)) return point;
+            }
+            return target;
+        }
+
+        private bool Walk(ColonyAnt ant, FoundingNest nest, Vector3 target, IReadOnlyList<ColonyAnt> neighbours, float stride)
         {
             if (cocoon != null) return ant.Move(target, .026f);
             if (path.Count == 1) return ant.Move(target, stride);
-            int heading = returning ? -direction : direction;
-            float flank = 0, nearest = .34f;
+            var heading = returning ? -tangent : tangent;
+            int flank = 0;
             foreach (var other in neighbours)
             {
                 if (other == ant) continue;
                 var gap = other.Position - ant.Position;
-                if (Math.Abs(gap.Y) > .12f || Math.Abs(gap.Z) > SliceDepth || Math.Abs(gap.X) > .34f) continue;
+                if (Math.Abs(gap.Y) > .12f || gap.LengthSquared() > .34f * .34f) continue;
                 if (other.VisitChamber.Resting)
                 {
-                    if (Math.Abs(gap.X) >= nearest) continue;
-                    nearest = Math.Abs(gap.X);
-                    flank = other.Position.Z > 0 ? -1 : 1;
+                    flank = Vector3.Dot(other.Position - target, Vector3.Cross(tangent, Vector3.UnitY)) > 0 ? -1 : 1;
+                    break;
                 }
-                else if (heading * other.Heading.X < 0)
-                {
-                    if (flank == 0) flank = heading;
-                }
-                else if (gap.X * heading > 0 && gap.LengthSquared() < .021f)
-                    stride = Math.Min(stride, Math.Max(.016f, gap.X * heading * .18f));
+                if (Vector3.Dot(heading, other.Heading) < 0) flank = returning ? -1 : 1;
+                else if (Vector3.Dot(gap, heading) > 0 && gap.LengthSquared() < .021f)
+                    stride = Math.Min(stride, .016f);
             }
-            target.Z = ant.Position.Z + Math.Clamp(flank * Margin(ant) - ant.Position.Z, -.014f, .014f);
+            if (flank != 0) target = Offset(nest, target, ant, flank);
             return ant.Move(target, stride);
         }
 
