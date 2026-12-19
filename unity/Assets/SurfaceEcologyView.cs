@@ -12,6 +12,11 @@ internal sealed class SurfaceEcologyView : IDisposable
     public Mesh AphidMesh(bool nymph) => nymph ? juvenile : adult;
     public Material Anatomy => anatomy;
     private readonly RootSection roots;
+    private readonly Material tissue;
+    private readonly Transform specimen;
+    private readonly MeshFilter specimenShoot, specimenRoots;
+    private int specimenIndex;
+    public const float SpecimenX = 96;
     private readonly PlantView[] plants;
     private readonly Material soil, section;
     private SurfaceExperiment experiment = new();
@@ -35,6 +40,13 @@ internal sealed class SurfaceEcologyView : IDisposable
         honeydew.SetFloat("_Smoothness", .95f);
         nectar.SetFloat("_Smoothness", .87f);
         roots = new RootSection(experiment.PatchCount, surface, soil, section);
+        tissue = new Material(Resources.Load<Shader>("RootTissue"));
+        tissue.SetFloat("_SectionFront", surface.z - LiveColonySession.SliceDepth * .5f);
+        specimen = new GameObject("Live botanical specimen").transform;
+        specimen.SetParent(root, false);
+        specimen.localPosition = new Vector3(SpecimenX, 0, 10);
+        specimenShoot = SpecimenPart("Shoot", anatomy);
+        specimenRoots = SpecimenPart("Roots", tissue);
         plants = new PlantView[experiment.PatchCount];
         for (int i = 0; i < plants.Length; i++)
         {
@@ -43,6 +55,22 @@ internal sealed class SurfaceEcologyView : IDisposable
             plants[i] = new PlantView(this, offset, i);
         }
         Refresh();
+    }
+
+    private MeshFilter SpecimenPart(string name, Material material)
+    {
+        var part = new GameObject(name);
+        part.transform.SetParent(specimen, false);
+        part.AddComponent<MeshRenderer>().sharedMaterial = material;
+        return part.AddComponent<MeshFilter>();
+    }
+
+    public void RotatePlant(int index, float degrees)
+    {
+        specimenIndex = index;
+        specimen.localRotation = Quaternion.Euler(0, degrees, 0);
+        specimenShoot.sharedMesh = plants[index].Shoot;
+        specimenRoots.sharedMesh = roots.At(index);
     }
 
     public void Observe(SurfaceExperiment current)
@@ -82,6 +110,8 @@ internal sealed class SurfaceEcologyView : IDisposable
             centres[i] = plants[i].Position.x;
             moisture[i] = (float)patch.Moisture;
         }
+        if (specimenShoot.sharedMesh != plants[specimenIndex].Shoot)
+            RotatePlant(specimenIndex, specimen.localEulerAngles.y);
         centres.w = plants.Length;
         soil.SetVector("_WetCentres", centres);
         soil.SetVector("_Moisture", moisture);
@@ -122,7 +152,7 @@ internal sealed class SurfaceEcologyView : IDisposable
         UnityEngine.Object.Destroy(adult);
         foreach (var fly in flyMeshes) UnityEngine.Object.Destroy(fly);
         if (root) UnityEngine.Object.Destroy(root.gameObject);
-        foreach (Material material in new[] { anatomy, nectar, honeydew })
+        foreach (Material material in new[] { anatomy, nectar, honeydew, tissue })
             UnityEngine.Object.Destroy(material);
     }
 
@@ -134,6 +164,7 @@ internal sealed class SurfaceEcologyView : IDisposable
         private readonly MeshFilter[] flies = new MeshFilter[SurfaceExperiment.FallSites];
         private readonly Mesh[] flyMeshes;
         private readonly MeshFilter bean;
+        public Mesh Shoot => bean.sharedMesh;
         private readonly SurfaceEcologyView view;
         private readonly MeshFilter[] aphids = new MeshFilter[SurfaceExperiment.Sites];
         private readonly Transform[] drops = new Transform[SurfaceExperiment.Sites];
@@ -149,6 +180,7 @@ internal sealed class SurfaceEcologyView : IDisposable
             origin.SetParent(view.root, false);
             origin.localPosition = offset;
             bean = MeshPart("Stem and foliage", view.anatomy);
+            MeshPart("Root tissue", view.tissue).sharedMesh = view.roots.At(index);
             for (int side = 0; side < nectar.Length; side++)
                 nectar[side] = Part(origin, "Extrafloral nectar", view.nectar,
                     Convert(SurfaceExperiment.Nectary(side)), Vector3.zero);

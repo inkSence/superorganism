@@ -8,6 +8,15 @@ namespace Superorganism.Domain
     internal sealed class SoilFace
     {
         private readonly Queue<Cell> front = new();
+        public bool TouchesRoot
+        {
+            get
+            {
+                foreach (var sample in front)
+                    if (soil.IsRoot(sample)) return true;
+                return false;
+            }
+        }
         public bool Clear => front.Count == 0;
         public Cell Next => front.Peek();
         private readonly NestSoil soil;
@@ -36,7 +45,8 @@ namespace Superorganism.Domain
                 {
                     int y = band + j - delay;
                     if (y < 0 || y >= ChamberCentre || Math.Abs(i) > Shoulder(x, y, Math.Sign(i))) continue;
-                    face.front.Enqueue(new Cell(x + i, y));
+                    var sample = new Cell(x + i, y);
+                    if (!soil.IsRoot(sample)) face.front.Enqueue(sample);
                 }
             }
             foreach (int z in new[] { Slice, Slice + 1, Slice - 1 })
@@ -54,7 +64,9 @@ namespace Superorganism.Domain
                         int column = x + side * i;
                         if (z == Slice && y < ChamberCentre &&
                             i <= Shoulder(x, y, side)) continue;
-                        face.front.Enqueue(new Cell(column, y, z));
+                        var sample = new Cell(column, y, z);
+                        if (soil.IsRoot(sample)) break;
+                        face.front.Enqueue(sample);
                     }
                 }
             }

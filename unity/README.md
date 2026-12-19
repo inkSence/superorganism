@@ -93,6 +93,12 @@ Pflanze. Bei **Start** wächst der Bildausschnitt mit, bis du selbst
 zoomst oder verschiebst. Ein erneuter Klick auf **Wurzeln** stellt die
 Übersicht wieder her. Vergleiche bei gleichem Saatwert **Wechselwetter**
 und **Trockenheit** nach 14 Wachstumszyklen (Tick 3360).
+Über **Wurzeln → Pflanze 3D** kannst du jede Ackerbohne einzeln drehen.
+**Bohne … von 3** wechselt das Exemplar. Der Regler dreht Spross und
+Wurzel gemeinsam. Zoom und Verschieben funktionieren wie im Nest.
+**Wurzeln** bringt dich zum Erdquerschnitt zurück. Unter **Nestbau**
+zählen Wurzelproben die abgelehnten Grabansätze an Wurzeln und Abzweige
+die unmittelbar danach begonnenen Ausweichgrabungen.
 [Wachstum und Modellgrenzen](../docs/BIOLOGY.md#wurzelsystem-der-ackerbohne-in-unity)
 
 Mit **Neustart** wiederholst du denselben Saatwert und behältst

@@ -3,12 +3,12 @@ using Superorganism.Application;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// Project the three root systems into the soil material only when growth changes.
-// Excavated openings then clip the roots with the same geometry as the loam.
+// Share one local-space mesh per plant between live tissue, inspection and the soil imprint.
 internal sealed class RootSection : System.IDisposable
 {
     private const float Span = 16;
-    private readonly Mesh mesh = new() { name = "Bean root tubes" };
+    private readonly Mesh[] meshes;
+    public Mesh At(int plant) => meshes[plant];
     private readonly List<Vector3> vertices = new();
     private readonly List<Vector3> normals = new();
     private readonly List<Vector2> shades = new();
@@ -20,6 +20,8 @@ internal sealed class RootSection : System.IDisposable
     public RootSection(int count, Vector3 surface, params Material[] materials)
     {
         depths = new float[count];
+        meshes = new Mesh[count];
+        for (int i = 0; i < count; i++) meshes[i] = new Mesh { name = $"Bean {i} roots" };
         int resolution = Application.isMobilePlatform || Application.platform == RuntimePlatform.WebGLPlayer ? 1024 : 2048;
         imprint = new RenderTexture(resolution, resolution, 16, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear)
         {
@@ -44,43 +46,49 @@ internal sealed class RootSection : System.IDisposable
         }
         if (!changed) return;
         if (!imprint.IsCreated()) imprint.Create();
-        vertices.Clear();
-        normals.Clear();
-        shades.Clear();
-        triangles.Clear();
         for (int i = 0; i < depths.Length; i++)
         {
+            vertices.Clear();
+            normals.Clear();
+            shades.Clear();
+            triangles.Clear();
             int count = habitat.Observe(i).RootBranches;
             for (int j = 0; j < count; j++)
             {
                 var (order, extent) = habitat.RootBranch(i, j);
                 if (extent > .15f) Tube(habitat, i, j, order, extent);
             }
+            var mesh = meshes[i];
+            mesh.Clear();
+            mesh.indexFormat = vertices.Count > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16;
+            mesh.SetVertices(vertices);
+            mesh.SetNormals(normals);
+            mesh.SetUVs(0, shades);
+            mesh.SetTriangles(triangles, 0);
         }
-        mesh.Clear();
-        mesh.indexFormat = vertices.Count > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16;
-        mesh.SetVertices(vertices);
-        mesh.SetNormals(normals);
-        mesh.SetUVs(0, shades);
-        mesh.SetTriangles(triangles, 0);
         using var buffer = new CommandBuffer { name = "Root section after growth" };
         buffer.SetRenderTarget(imprint);
         buffer.ClearRenderTarget(true, true, Color.clear);
-        buffer.DrawMesh(mesh, Matrix4x4.identity, pigment, 0, 0);
+        for (int i = 0; i < depths.Length; i++)
+        {
+            var collar = SurfaceExperiment.PatchPosition(i);
+            var position = new Vector3(collar.X, collar.Y, collar.Z) / Span;
+            var projection = Matrix4x4.TRS(position, Quaternion.identity, Vector3.one / Span);
+            buffer.DrawMesh(meshes[i], projection, pigment, 0, 0);
+        }
         buffer.GenerateMips(imprint);
         Graphics.ExecuteCommandBuffer(buffer);
     }
 
     private void Tube(SurfaceExperiment habitat, int plant, int branch, int order, float extent)
     {
-        var offset = SurfaceExperiment.PatchPosition(plant);
         int sides = order == 0 ? 14 : order == 1 ? 8 : 5;
         int samples = Mathf.CeilToInt(extent);
         var across = Vector3.right;
         Vector3 Point(float d, out float radius)
         {
             var sample = habitat.RootSample(plant, branch, d);
-            var p = sample.point + offset;
+            var p = sample.point;
             radius = sample.radius;
             return new Vector3(p.X, p.Y, p.Z);
         }
@@ -100,7 +108,7 @@ internal sealed class RootSection : System.IDisposable
                 float a = k * (2 * Mathf.PI / sides);
                 Vector3 n = across * Mathf.Cos(a) + normal * Mathf.Sin(a);
                 float ripple = 1 + .055f * Mathf.Sin(1.7f * d + 3 * a) + .043f * Mathf.Cos(.93f * d + a);
-                vertices.Add((here + n * (radius * ripple)) / Span);
+                vertices.Add(here + n * (radius * ripple));
                 normals.Add(n);
                 shades.Add(new Vector2(youth, order));
                 if (i == 0) continue;
@@ -116,7 +124,7 @@ internal sealed class RootSection : System.IDisposable
 
     public void Dispose()
     {
-        Object.Destroy(mesh);
+        foreach (var mesh in meshes) Object.Destroy(mesh);
         Object.Destroy(pigment);
         imprint.Release();
         Object.Destroy(imprint);

@@ -124,10 +124,19 @@ namespace Superorganism.Domain
             Energy = Math.Max(0, Energy - amount);
         }
 
+        // Avoid committing to another egg when the incoming liquid no
+        // longer covers maintenance and stored tissue is depleted.
+        private const double ShelteredCost = .00055;
+        private const double EggCost = .046;
+        public bool CanInvestInEgg(double availableFat, int interval) =>
+            Energy >= .20 && Energy + availableFat >= .60 + EggCost + interval * ShelteredCost;
+
+        public void InvestInEgg() => SpendEnergy(EggCost);
+
         public double MetabolizeQueen(bool sheltered, double availableFat)
         {
             if (!(availableFat >= 0)) throw new ArgumentOutOfRangeException(nameof(availableFat));
-            SpendEnergy(sheltered ? .00055 : .00105);
+            SpendEnergy(sheltered ? ShelteredCost : .00105);
             // Draw slowly on stored liquid before mobilising tissue.
             Sip(.90);
             double release = Math.Min(Math.Min(availableFat, .0028), Math.Max(0, .60 - Energy));

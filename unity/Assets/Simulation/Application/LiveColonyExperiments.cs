@@ -34,7 +34,7 @@ namespace Superorganism.Application
                         }
                     }
                 }
-                Require(placed.Count > 0 && colony.QueenAlive, "Occupied niches in a growing nest");
+                Require(placed.Count > 0 && colony.QueenAlive, $"Seed {seed}, niches {placed.Count}, queen alive {colony.QueenAlive}");
                 total += placed.Count;
             }
             return $"{total} supported cocoons in 12 colonies through tick 60000";
@@ -373,17 +373,31 @@ namespace Superorganism.Application
                 Require(colony.WorkerExchanges > 0 && colony.SharedSugar > 0 && colony.TrailChoices > 0,
                     "Local exchanges and recruitment");
                 int left = SideChamberDiameter(colony, -1), right = SideChamberDiameter(colony, 1);
-                Require(Math.Max(left, right) >= 27, "A distinct chamber beyond a narrow passage");
+                Require(Math.Max(left, right) >= 27, $"A distinct chamber beyond a narrow passage {seed} {left}/{right}");
                 int early = VisitFront(seed, 4, out int late);
                 Require(early > late && VisitFront(seed, 0, out _) == 0, "Space and contact feedback");
                 Require(flyVisits > 0 && hunting.Captures > 0 && hunting.Captures == seenPrey &&
                     colony.Captures == 0, $"Optional predation {seed} fly {flyVisits}, captures {hunting.Captures}, seen {seenPrey}");
                 Require(hunting.QueenAlive && hunting.DeliveredProtein > 0 && colony.DeliveredProtein > 0 &&
                     trialCount > 0 && trialCount < controlCount, "Paired aphid occupancy and protein returns");
-                Require(colony.RootGrips > 0, "Workers reached a rooted zone");
+                Require(colony.RootGrips > 0 && colony.RootContacts >= colony.RootTurns && colony.RootTurns > 0,
+                    "Workers probe and turn along root tissue");
+                for (int i = 0; i < colony.Surface.PatchCount; i++)
+                for (int y = 0; y < FoundingNest.Layers; y++)
+                {
+                    float depth = (y + .5f) * FoundingNest.Spacing / WorldScale.Millimetre;
+                    var sample = colony.Surface.RootSample(i, 0, depth);
+                    var centre = SurfaceExperiment.PatchPosition(i) + sample.point;
+                    for (int x = 0; x < FoundingNest.Width; x++)
+                    {
+                        var cell = new FoundingNest.Cell(x, y);
+                        if (System.Numerics.Vector3.DistanceSquared(cell.Centre, centre) < sample.radius * sample.radius)
+                            Require(!colony.IsAir(x, y, cell.Z), "Taproot core remains intact");
+                    }
+                }
                 relayCount += relays;
                 summaries.Add($"{seed} onward transfers {relays}");
-                summaries.Add($"{seed} rooted grips {colony.RootGrips}, prey trial {seenPrey}/{hunting.Captures}, aphids {trialCount}/{controlCount} in {samples} samples, carried {carried.Count}, shares {colony.WorkerExchanges}, cues {colony.TrailChoices}, resting samples {resting}, honeydew pickups {honeydewVisits}, pile {colony.SoilPile}, side diameters {left}/{right} samples, cuts per 60 visits {early}/{late}, sealed {sealedAt}, hatch {hatchAt}, opened {openedAt}, fed {deliveryAt}");
+                summaries.Add($"{seed} rooted grips {colony.RootGrips}, turns {colony.RootTurns}/{colony.RootContacts}, prey trial {seenPrey}/{hunting.Captures}, aphids {trialCount}/{controlCount} in {samples} samples, carried {carried.Count}, shares {colony.WorkerExchanges}, cues {colony.TrailChoices}, resting samples {resting}, honeydew pickups {honeydewVisits}, pile {colony.SoilPile}, side diameters {left}/{right} samples, cuts per 60 visits {early}/{late}, sealed {sealedAt}, hatch {hatchAt}, opened {openedAt}, fed {deliveryAt}");
             }
 
             Require(sideEmergences > 0, "Cocoons carried to excavated chambers and emerged there");
@@ -509,6 +523,8 @@ namespace Superorganism.Application
         private static void CheckQueenCrop()
         {
             var queen = new ColonyAnt(1, System.Numerics.Vector3.Zero, 1.65f, .62);
+            Require(!queen.CanInvestInEgg(0, 126) && queen.CanInvestInEgg(.15, 126),
+                "Reserves cover egg costs and maintenance between clutches");
             queen.Receive(SurfaceFood.Honeydew, .16);
             Require(queen.Energy == .62 && queen.AvailableFor(SurfaceFood.Nectar) == 0,
                 "Liquid does not immediately raise energy or change source");

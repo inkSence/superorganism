@@ -6,6 +6,14 @@ und Ernährung ist die laufende Kolonie maßgeblich. Godot bleibt von
 diesen Änderungen unberührt. Die [biologischen Quellen](BIOLOGY.md)
 und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
+## 3D-Ackerbohne und Wurzelkontakt · Durchgang 33
+
+Ein gemeinsamer Wurzelhals verbindet die Blatt- und Wurzelgeometrie. Die drehbare Einzelansicht isoliert die Pflanze ohne Tiere. In der Erdansicht liefert dasselbe Wurzelnetz Relief auf der Schnittfläche und räumliche Verdeckung in offenen Gängen. Im Bau sind die drei Achsen des Bodens berücksichtigt. Die seitliche Ausweichbewegung bleibt in der Arbeitsebene.
+
+**Gegenprobe** · Bis Tick 36.000 lagen bei 17/42/73 vor der Änderung 382/510/622 geöffnete Rasterpunkte im Kern der Pfahlwurzeln der mittleren Schnittebene. Danach waren es jeweils null. Unter **Nestbau** sind Wurzelproben blockierte Ansätze, auch wiederholte. Nur ein unmittelbar begonnener Ausweichschnitt zählt als Abzweig. Das sind keine eindeutigen Tiere oder fertigen Tunnel.
+
+**Bildprüfung** · `bean-3d` und `bean-side` zeigen dasselbe Exemplar unter verschiedenen Blickwinkeln. `root-contact` zeigt den ersten Ausweichschnitt. Die physiologische Gegenprobe für die Königin vergleicht gleiche Energie bei unterschiedlicher Fettreserve.
+
 ## Begehbare Ackerbohne · Durchgang 32
 
 Die frühere Auswahl einer Stängelseite begrenzte den gesamten Weg. Jetzt ist die Ankunftsrichtung am Futter ein Zielwinkel. Die Arbeiterin läuft auf der sich verjüngenden Achse rundherum und kann am Knoten zu einem der zwei Fiederblätter wechseln. Beide Schichten verwenden dieselbe gewachsene Form. Die Kamera kann bei einer freien Sicht auf das Tier anhalten. Die Nahrung bleibt an den tatsächlichen Futterstellen.

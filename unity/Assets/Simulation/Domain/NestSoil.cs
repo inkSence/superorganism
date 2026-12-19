@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using static Superorganism.Domain.FoundingNest;
 
 namespace Superorganism.Domain
 {
@@ -10,11 +11,67 @@ namespace Superorganism.Domain
         private readonly SurfaceHabitat habitat;
         private readonly double[] deep;
 
+        // The thick axes in the shallow nest already have their mature diameter
+        // at founding. Tips extend below it and fine flexible roots yield to a grip.
+        private readonly System.Collections.Generic.HashSet<Cell> tissue = new();
+        public bool IsRoot(Cell p) => tissue.Contains(p);
+
+        private void MapRoots(int plant)
+        {
+            var roots = habitat.Patch(plant).Plant.Roots;
+            var collar = SurfaceHabitat.Position(plant);
+            for (int j = 0; j < roots.Count; j++)
+            {
+                var branch = roots.Branch(j);
+                if (branch.Order > 1) continue;
+                var prev = roots.Sample(j, 0);
+                for (int mm = 1; mm <= branch.Extent; mm++)
+                {
+                    if (prev.radius < .32f * WorldScale.Millimetre || prev.point.Y < -Layers * Spacing - .25f) break;
+                    var next = roots.Sample(j, mm);
+                    IncludeSegment(collar + prev.point, collar + next.point, prev.radius, next.radius);
+                    prev = next;
+                }
+            }
+        }
+
+        private void IncludeSegment(Vector3 a, Vector3 b, float r0, float r1)
+        {
+            var segment = b - a;
+            float length2 = segment.LengthSquared();
+            if (length2 < 1e-10f) return;
+            float pad = r0 + Spacing;
+            var lo = Vector3.Min(a, b) - new Vector3(pad);
+            var hi = Vector3.Max(a, b) + new Vector3(pad);
+            // Allow for the thickness of a worker perpendicular to the section.
+            const float depthMargin = .05f;
+            for (int z = 0; z < Depth; z++)
+            {
+                float depth = (z - Slice) * SliceDepth;
+                if (depth < lo.Z - depthMargin || depth > hi.Z + depthMargin) continue;
+                for (int y = Math.Max(0, (int)(-hi.Y / Spacing)); y <= Math.Min(Layers - 1, (int)(-lo.Y / Spacing)); y++)
+                for (int x = (int)Math.Floor(lo.X / Spacing); x <= hi.X / Spacing; x++)
+                {
+                    var p = new Cell(Width / 2 + x, y, z);
+                    var delta = p.Centre - a;
+                    float t = Math.Clamp(Vector3.Dot(delta, segment) / length2, 0, 1);
+                    var gap = delta - segment * t;
+                    gap.Z = Math.Max(0, Math.Abs(gap.Z) - depthMargin);
+                    float radius = r0 + t * (r1 - r0) + Spacing * .6f;
+                    if (gap.LengthSquared() <= radius * radius) tissue.Add(p);
+                }
+            }
+        }
+
         public NestSoil(SurfaceHabitat habitat)
         {
             this.habitat = habitat;
             deep = new double[habitat.Count];
-            for (int i = 0; i < deep.Length; i++) deep[i] = .55;
+            for (int i = 0; i < deep.Length; i++)
+            {
+                deep[i] = .55;
+                MapRoots(i);
+            }
         }
 
         public void Infiltrate()

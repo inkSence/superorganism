@@ -63,6 +63,9 @@ namespace Superorganism.Application
         public bool SiteChosen => world.Nest.HasSite;
         public Vector3 FoundingFocus => world.Nest.HasSite
             ? new Vector3(world.Nest.X, -world.Nest.ExcavatedDepth, 0) : world.Queen.Position;
+        public int RootContacts => world.Nest.RootContacts;
+        public int RootTurns => world.Nest.RootTurns;
+        public Vector3 RootContact => world.Nest.RootContact;
         public int RootGrips => world.Nest.RootGrips;
         public double SoilWater(float x, float depth) => world.Nest.Soil.Water(new Vector3(x, -depth, 0));
         public int DroppedCount => world.Nest.Dropped.Count;

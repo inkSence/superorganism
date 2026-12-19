@@ -157,7 +157,30 @@ namespace Superorganism.Domain
 
         private bool TryCut(ColonyAnt ant, FoundingNest nest, Random random, Cell here, Cell face)
         {
-            if (!nest.StartCut(here, face, radius, out var work)) return false;
+            if (!nest.StartCut(here, face, radius, out var work, out bool blocked))
+            {
+                if (!blocked || wall != 0) return false;
+                // Follow a short stretch of exposed tissue, then probe back
+                // towards the soil. Every step must fit the worker's body.
+                int turn = inclination == 0 ? (ant.Id % 2 == 0 ? -1 : 1) : Math.Sign(inclination);
+                for (int i = 0; i < 2; i++, turn = -turn)
+                {
+                    var other = new Cell(here.X - side * 2, here.Layer + turn * 5);
+                    if (route.Contains(other)) continue;
+                    if (SoilFace.Passage(nest, here, other, radius))
+                    {
+                        route.Push(other);
+                        wall = turn;
+                        return true;
+                    }
+                    if (!nest.StartCut(here, other, radius, out work)) continue;
+                    nest.RecordDeflection();
+                    face = other;
+                    wall = turn;
+                    break;
+                }
+                if (work == null) return false;
+            }
             goal = face;
             front = work;
             ant.FaceSoil(front.Next.Centre);

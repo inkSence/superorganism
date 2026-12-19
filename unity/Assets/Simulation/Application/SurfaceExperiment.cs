@@ -56,17 +56,7 @@ namespace Superorganism.Application
         // Axial distances in millimetres. Return position and radius in world units.
         public (Vector3 point, float radius) RootSample(int index, int branch, float distance)
         {
-            var roots = habitat.Patch(index).Plant.Roots;
-            var axis = roots.Branch(branch);
-            float radius = axis.Radius(distance);
-            Vector3 point = axis.Offset(distance);
-            while (axis.Parent >= 0)
-            {
-                distance = axis.Insertion;
-                axis = roots.Branch(axis.Parent);
-                point += axis.Offset(distance);
-            }
-            return (point * Millimetre, radius * Millimetre);
+            return habitat.Patch(index).Plant.Roots.Sample(branch, distance);
         }
 
         internal readonly struct AphidView

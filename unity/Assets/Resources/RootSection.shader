@@ -20,6 +20,7 @@ Shader "Superorganism/RootSection"
             Varyings Vert(float3 p : POSITION, float3 n : NORMAL, float2 uv : TEXCOORD0)
             {
                 Varyings o;
+                p = TransformObjectToWorld(p);
                 float z = .5 + p.z;
                 #if UNITY_REVERSED_Z
                     z = 1 - z;

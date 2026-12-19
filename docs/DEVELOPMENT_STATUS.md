@@ -2,6 +2,13 @@
 
 ## Versuch · Unity 6 und URP
 
+### 3D-Ackerbohne und Wurzelkontakt · Durchgang 33
+
+- Unity Linux bestand `--verify-colony` (16/14/14 direkte Ausweichgrabungen) und `--verify-niches` (176 gestützte Kokons in zwölf Kolonien, zuvor 305). 41 Aufnahmen mit `--capture-colony`. Die Verläufe von Unity und .NET unterscheiden sich bei 42 in der Anzahl der Ansätze.
+
+- **Wurzeln → Pflanze 3D** zeigt jede Bohne drehbar mit ihrem Wurzelsystem. Grabende Tiere schonen starke Wurzelachsen, prüfen seitliche Wege und ziehen sich bei Platzmangel zurück.
+- In der Kernprüfung mit 17/42/73 blieben alle geprüften Pfahlwurzelkerne intakt. Bei 49 brachte der geänderte Nestverlauf ein Energiedefizit der Königin ans Licht. Sie prüft jetzt vor der Eiablage auch die Reserve für den Grundumsatz. Alle zwölf Königinnen überlebten im .NET-Versuch bis Tick 60.000.
+
 ### Begehbare Ackerbohne · Durchgang 32
 
 - Die Domäne beschreibt Stängel, Stiele und gefaltete Fiederblätter gemeinsam mit der Ansicht. Unter **Blattläuse → Stopp Blatt** lässt sich eine erkundende Arbeiterin beobachten.

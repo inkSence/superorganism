@@ -18,6 +18,10 @@ namespace Superorganism.Domain
         }
         public float ExcavatedDepth { get; private set; }
         public bool HasSite => excavation != null;
+        public int RootContacts { get; private set; }
+        public int RootTurns { get; private set; }
+        public void RecordDeflection() => RootTurns++;
+        public Vector3 RootContact { get; private set; }
         public int RootGrips { get; private set; }
         private const int Neck = ChamberCentre - 26;
         private readonly bool[,,] air = new bool[Width, Layers, Depth];
@@ -28,6 +32,7 @@ namespace Superorganism.Domain
 
         private void Remove(Cell p)
         {
+            if (Soil.IsRoot(p)) throw new InvalidOperationException("Root is not soil");
             if (IsOpen(p)) throw new InvalidOperationException("Soil already removed");
             air[p.X, p.Layer, p.Z] = true;
             ExcavatedDepth = Math.Max(ExcavatedDepth, (p.Layer + 1) * Spacing);
@@ -264,6 +269,12 @@ namespace Superorganism.Domain
 
         public bool StartCut(Cell here, Cell face, int radius, out SoilFace section)
         {
+            return StartCut(here, face, radius, out section, out _);
+        }
+
+        public bool StartCut(Cell here, Cell face, int radius, out SoilFace section, out bool blocked)
+        {
+            blocked = false;
             section = null;
             if (!OpenedByWorker || radius < 1 || radius > 8 || face.X <= radius || face.X >= Width - 1 - radius ||
                 face.Layer < radius || face.Layer >= Layers - radius || face.Z != Slice ||
@@ -274,6 +285,13 @@ namespace Superorganism.Domain
                     return false;
             var proposal = new SoilFace(Soil);
             if (SoilFace.Passage(this, here, face, radius, proposal)) return false;
+            if (proposal.TouchesRoot)
+            {
+                RootContacts++;
+                RootContact = here.Centre;
+                blocked = true;
+                return false;
+            }
             foreach (var young in brood)
             {
                 if (young.CarrierId != 0) continue;

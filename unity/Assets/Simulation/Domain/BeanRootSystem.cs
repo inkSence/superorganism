@@ -60,6 +60,21 @@ namespace Superorganism.Domain
             }
         }
 
+        // The visible mesh and the nest sample the same connected root axes.
+        public (Vector3 point, float radius) Sample(int branch, float distance)
+        {
+            var axis = Branch(branch);
+            float radius = axis.Radius(distance);
+            Vector3 point = axis.Offset(distance);
+            while (axis.Parent >= 0)
+            {
+                distance = axis.Insertion;
+                axis = Branch(axis.Parent);
+                point += axis.Offset(distance);
+            }
+            return (point * WorldScale.Millimetre, radius * WorldScale.Millimetre);
+        }
+
         internal sealed class Axis
         {
             public int Parent { get; }

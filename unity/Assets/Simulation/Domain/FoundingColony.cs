@@ -242,14 +242,15 @@ namespace Superorganism.Domain
                 return;
             }
 
-            if (Tick >= nextEgg && protein >= 0.13 && Queen.Energy >= 0.20 && brood.Count < 12)
+            const int eggInterval = 126;
+            if (Tick >= nextEgg && protein >= 0.13 && Queen.CanInvestInEgg(fat, eggInterval) && brood.Count < 12)
             {
                 Queen.Act(AntAction.Lay);
                 if (Queen.ActionTicks < 10) return;
                 brood.Add(new Brood(nextId++, BroodSite()));
                 protein -= 0.13;
-                Queen.SpendEnergy(.046);
-                nextEgg = Tick + 126;
+                Queen.InvestInEgg();
+                nextEgg = Tick + eggInterval;
                 return;
             }
             Queen.Act(AntAction.Rest);

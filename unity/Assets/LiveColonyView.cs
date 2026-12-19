@@ -41,7 +41,10 @@ internal sealed class LiveColonyView : IDisposable
     private int waterDay;
     private Vector3 trackedFrame;
     private float trackedZoom;
-    public float PanelHeight => watchingBrood || watchingAphids || watchingQueen ? 266 : 240;
+    private bool watchingBean;
+    private int beanIndex = 1;
+    private float rotation;
+    public float PanelHeight => watchingRoots || watchingBean || watchingBrood || watchingAphids || watchingQueen ? 266 : 240;
     public const float PanelWidth = 504;
 
     public LiveColonyView(Transform parent, Camera camera, Vector3 origin,
@@ -192,6 +195,19 @@ internal sealed class LiveColonyView : IDisposable
         watchingRoots = true;
         trackedFrame = camera.transform.position;
         trackedZoom = camera.orthographicSize;
+    }
+
+    public void FocusBean(int index, float degrees)
+    {
+        beanIndex = index;
+        rotation = degrees;
+        var plant = colony.Surface.Observe(index);
+        Focus(new System.Numerics.Vector3(SurfaceEcologyView.SpecimenX,
+            (plant.Height - plant.RootDepth) * .5f, 0), (plant.Height + plant.RootDepth) * .55f + .5f);
+        watchingBean = true;
+        trackedFrame = camera.transform.position;
+        trackedZoom = camera.orthographicSize;
+        ecology.RotatePlant(index, degrees);
     }
 
     public void FocusAphids()
@@ -357,7 +373,7 @@ internal sealed class LiveColonyView : IDisposable
     {
         observingDescent = false;
         observedDonor = observedRecipient = observedForager = 0;
-        watchingRoots = watchingGalleries = watchingBrood = watchingAphids = watchingQueen = false;
+        watchingBean = watchingRoots = watchingGalleries = watchingBrood = watchingAphids = watchingQueen = false;
         Vector3 position = root.position + Convert(point);
         camera.transform.position = new Vector3(position.x, position.y + 0.08f, root.position.z - 35);
         camera.orthographicSize = zoom;
@@ -372,6 +388,7 @@ internal sealed class LiveColonyView : IDisposable
         if (camera.transform.position == trackedFrame && camera.orthographicSize == trackedZoom)
         {
             if (watchingRoots) FocusRoots();
+            if (watchingBean) FocusBean(beanIndex, rotation);
             if (watchingQueen) FocusQueen();
             if (watchingBrood) FocusBrood();
             if (watchingGalleries && (revision != colony.SoilRevision || (!colony.Opened && !colony.Sealed))) FocusGalleries();
@@ -794,10 +811,10 @@ internal sealed class LiveColonyView : IDisposable
         {
             float x = colony.SiteChosen ? colony.Chamber.X : colony.Queen().Position.X;
             string below = colony.Opened || colony.Sealed
-                ? $"Kammer {colony.SoilWater(x, -colony.Chamber.Y):F2}   ·   Griffe im Wurzelbereich {colony.RootGrips}"
+                ? $"Kammer {colony.SoilWater(x, -colony.Chamber.Y):F2}   ·   Wurzelproben {colony.RootContacts} · Abzweige {colony.RootTurns}"
                 : $"Standorte geprüft {colony.SitesProbed}   ·   Tiefe {Mathf.Max(0, -colony.Queen().Position.Y) / SurfaceExperiment.Millimetre:F1} mm";
-            GUI.Box(new Rect(8, Screen.height - 59, 420, 50), "Bodenfeuchte · Modellindex 0–1");
-            GUI.Label(new Rect(20, Screen.height - 38, 405, 23), $"Oberfläche {colony.SoilWater(x, 0):F2}   ·   {below}");
+            GUI.Box(new Rect(8, Screen.height - 59, 515, 50), "Bodenfeuchte · Modellindex 0–1");
+            GUI.Label(new Rect(20, Screen.height - 38, 495, 23), $"Oberfläche {colony.SoilWater(x, 0):F2}   ·   {below}");
         }
         if (watchingAphids && observedForager == 0 && observedRecipient == 0)
         {
@@ -806,11 +823,24 @@ internal sealed class LiveColonyView : IDisposable
             GUI.Label(new Rect(20, Screen.height - 38, 375, 23),
                 $"Nymphen {plant.Nymphs}   ·   Erwachsene {plant.Aphids - plant.Nymphs}   ·   Honigtau {plant.Honeydew:F3}");
         }
-        if (watchingRoots)
+        if (watchingRoots || watchingBean)
         {
-            var plant = colony.Surface.Observe(1);
+            if (watchingRoots)
+            {
+                if (Button(16, 233, 160, "Pflanze 3D")) FocusBean(1, 25);
+            }
+            else
+            {
+                if (Button(16, 233, 108, $"Bohne {beanIndex + 1} von 3"))
+                    FocusBean((beanIndex + 1) % colony.Surface.PatchCount, rotation);
+                rotation = GUI.HorizontalSlider(new Rect(137, 241, 238, 20), rotation, 0, 360);
+                ecology.RotatePlant(beanIndex, rotation);
+                GUI.Label(new Rect(384, 233, 100, 23), $"Drehen {rotation:F0}°");
+            }
+            int index = watchingBean ? beanIndex : 1;
+            var plant = colony.Surface.Observe(index);
             const float cm = 10 * SurfaceExperiment.Millimetre;
-            GUI.Box(new Rect(8, Screen.height - 59, 336, 50), $"Mittlere Ackerbohne · Wachstumszyklus {colony.Surface.Day}");
+            GUI.Box(new Rect(8, Screen.height - 59, 336, 50), $"Ackerbohne {index + 1} · Wachstumszyklus {colony.Surface.Day}");
             GUI.Label(new Rect(20, Screen.height - 38, 315, 23),
                 $"Spross {plant.Height / cm:F1} cm   ·   Wurzeltiefe {plant.RootDepth / cm:F1} cm");
         }
@@ -926,6 +956,15 @@ internal sealed class LiveColonyView : IDisposable
             throw new InvalidOperationException("Missing observed forager");
         }
         return stopped;
+    }
+
+    public void CaptureRootContact()
+    {
+        Reset(42);
+        while (colony.Tick < 36000 && colony.RootTurns == 0) colony.Step();
+        if (colony.RootTurns == 0) throw new InvalidOperationException("No root deflection");
+        Focus(colony.RootContact, .61f);
+        Present();
     }
 
     public void CaptureLeafWalk()

@@ -5,6 +5,14 @@ Individuelle Wahrnehmung, Gedächtnis und physiologischer Zustand begrenzen
 seine Entscheidungen. Die Kolonie entwickelt sich aus den Handlungen ihrer
 Individuen und deren Wechselwirkungen mit der Umgebung.
 
+## Wurzelkontakt beim Nestbau in Unity
+
+[Toffin et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC2982035/) untersuchen den Einfluss des Substrats auf die Ausgrabung bei *Lasius niger*. [Minter et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC3262427/) untersuchen Schichtgrenzen bei *Lasius flavus*. Wie eine Schwarze Wegameise auf eine Ackerbohnenwurzel reagiert, bleibt hier eine Modellannahme.
+
+Im obersten Boden gelten Pfahlwurzel und Seitenwurzeln erster Ordnung ab rund 0,32 mm **Radius** als fest. Das Nest erfasst sie einmal zur Gründung mit einer Zugabe für die Körperdicke. Dünne Fasern und späteres Spitzenwachstum dürfen nachgeben. Die Gründerin lässt das Gewebe stehen. Arbeiterinnen prüfen an einer blockierten Front beide Seiten auf begehbaren Raum oder einen möglichen neuen Anschnitt. Reservierungen, Brut und Transportweg bleiben bindend. Es gibt keinen Wurzelverzehr.
+
+[Der Versuch zur Körperkondition](https://academic.oup.com/biolinnean/article/142/4/397/7342048) betrifft gründende Königinnen. Die im Spiel auch später wirksame Vorsorge vor der Eiablage ist eine Annahme. Nach Eikosten und einem Legeintervall Grundumsatz soll die Summe aus Energie und Fett die bisherige Mobilisierungsschwelle noch decken.
+
 ## Erkundung der Ackerbohne in Unity
 
 [*Lasius niger* besucht an *Vicia faba* Blattläuse und extraflorale Nektarien](https://pmc.ncbi.nlm.nih.gov/articles/PMC3825118/). Die Erkundung von Verzweigungen und Blattflächen orientiert sich zusätzlich an [Gordons Beobachtungen an *Cephalotes goniodontus*](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0050472). Die Übertragung auf die Wegameise ist eine Annahme. Im Modell können erfahrene Tiere mit mindestens 55 % Energie und ohne Last seitlich abbiegen. Die Chancen von 8 % am erinnerten Futterplatz und 22 % an anderen Pflanzen sowie 72 % für das Weitersteigen am Knoten sind Spielparameter. Ein Ausflug auf ein leeres Blatt bringt keinen Zucker.
