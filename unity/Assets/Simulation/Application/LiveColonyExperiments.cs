@@ -148,6 +148,8 @@ namespace Superorganism.Application
                     }
                     Require(colony.MaterialBalanced, "Soil mass");
                     var queen = colony.Queen();
+                    if (colony.DeliveredSugar > priorSugar)
+                        Require(queen.Action == AntAction.Share, "No feeding during brood care or laying");
                     Require(queen.Load + 1e-10 >= colony.DeliveredSugar - priorSugar,
                         "A new liquid donation goes into the queen's crop");
                     Require(colony.Energy >= 0 && colony.Energy <= 1 && (float)colony.Energy == queen.Energy &&
@@ -451,6 +453,23 @@ namespace Superorganism.Application
             queen.Give(queen.Load);
             queen.SpendEnergy(.5);
             Require(queen.MetabolizeQueen(true, .001) == .001, "Only the remaining tissue can be used");
+            var courier = new ColonyAnt(2, System.Numerics.Vector3.UnitX * .435f, 1);
+            courier.Receive(SurfaceFood.Nectar, .24);
+            queen.Act(AntAction.Care);
+            Require(!courier.OfferToQueen(queen), "The queen cannot feed and tend brood together");
+            queen.Act(AntAction.Rest);
+            Require(courier.OfferToQueen(queen), "A resting queen accepts close contact");
+            double before = queen.Energy;
+            for (int i = 1; i <= 6; i++)
+            {
+                courier.Metabolize();
+                double sip = courier.Share(out bool started);
+                Require((i <= 4 ? sip == 0 : sip > 0) && started == (i == 5), "Contact precedes flow");
+            }
+            queen.EndExchange();
+            Require(courier.Partner == null && Math.Abs(queen.Load - .12) < 1e-10 &&
+                Math.Abs(courier.Load - .12) < 1e-10 && queen.Energy == before,
+                "Interrupted transfer preserves both crops without a metabolic burst");
         }
 
         private static void CheckSharing()

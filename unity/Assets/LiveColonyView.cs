@@ -581,6 +581,18 @@ internal sealed class LiveColonyView : IDisposable
             GUI.color = dew ? new Color(.64f,.95f,.95f) : new Color(1,.74f,.35f);
             GUI.DrawTexture(new Rect(240, y + 34, 132 * ant.CropFraction, 6), Texture2D.whiteTexture);
             GUI.color = prior;
+            if (ant.Action == AntAction.Share)
+                for (int i = 0; i < colony.WorkerCount; i++)
+                {
+                    var sender = colony.Worker(i);
+                    if (sender.RecipientId != ant.Id) continue;
+                    GUI.Box(new Rect(8, y - 32, 381, 30), GUIContent.none);
+                    GUI.Label(new Rect(20, y - 29, 225, 21), $"Geberin #{sender.Id} · Kropf {sender.CropFraction:P1}");
+                    GUI.color = sender.Food == SurfaceFood.Honeydew ? new Color(.64f,.95f,.95f) : new Color(1,.74f,.35f);
+                    GUI.DrawTexture(new Rect(240, y - 22, 132 * sender.CropFraction, 6), Texture2D.whiteTexture);
+                    GUI.color = prior;
+                    break;
+                }
         }
         if (watchingAphids && Button(16, 233, 196, pauseOnHoneydew ? "Honigtaustopp · an" : "Stopp bei nächster Laus"))
         {
@@ -673,7 +685,8 @@ internal sealed class LiveColonyView : IDisposable
     private static string ActivityLabel(AntAction act) => act switch
     {
         AntAction.SearchSite => "sucht", AntAction.Dig => "gräbt", AntAction.CarrySoil => "trägt Erde",
-        AntAction.Seal => "verschließt", AntAction.Care => "pflegt Brut", AntAction.Lay => "legt Eier", _ => "ruht"
+        AntAction.Seal => "verschließt", AntAction.Care => "pflegt Brut", AntAction.Lay => "legt Eier",
+        AntAction.Share => "trinkt", _ => "ruht"
     };
 
     private static Material Tint(Material template, Color color)

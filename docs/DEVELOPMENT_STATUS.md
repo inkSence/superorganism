@@ -2,6 +2,20 @@
 
 ## Versuch · Unity 6 und URP
 
+### Königin im Mundkontakt · zwanzigster Prüfdurchgang
+
+- Die Königin nimmt Flüssigkeit nur in Ruhe an. Vier Kontaktticks
+  gehen vier Schlucken voraus. Beim Abbruch bleibt die bisherige Ration
+  erhalten. **Königin → Stopp bei Zuckerübergabe** zeigt beide Kröpfe.
+- .NET mit 17/42/73 bis Tick 36.000. Vorher fielen 230 von 1.602
+  Einzelübergaben mit Brutpflege oder Eiablage zusammen. Nun 479/521/504
+  Übergaben in je vier Schritten ohne Überschneidung. Die Zuckersummen
+  änderten sich von 29,391/28,659/27,328 auf 28,500/29,051/28,144.
+- .NET und Linux `--verify-colony` bestanden. Linux `--verify-niches`
+  prüfte 423 gestützte Kokons in zwölf Kolonien bis Tick 60.000.
+  32 Aufnahmen. Beim ersten Kontakt verdeckt eine Larve Teile der
+  Mundwerkzeuge. Als Nächstes den Platzbedarf im Gelege prüfen.
+
 ### Rekrutierung und Rückwege · neunzehnter Prüfdurchgang
 
 - Persönliche Schwellen bestimmen, ob eine Arbeiterin markiert. Keine

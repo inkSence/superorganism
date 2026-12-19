@@ -25,6 +25,14 @@ und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
 ## Beziehungen zwischen den Modellen
 
+**Fütterung der Königin.** Unter **Königin → Stopp bei Zuckerübergabe**
+hält der Lauf nach dem ersten Schluck an. Die obere Anzeige gehört
+der Geberin. Die untere zeigt Energie und Kropf der Königin. Beim
+Einzelschritt sinkt die Ladung der Geberin. Die Königin verbraucht
+währenddessen weiterhin Zucker. Prozentpunkte sind wegen der verschiedenen
+Kropfgrößen keine direkt vergleichbaren Stoffmengen. Der Mundkontakt
+blockiert die Brutpflege und die Eiablage für seine Dauer.
+
 **Kletterseite und Nektar.** Auf der rechten Seite führte der gleiche
 Weg wie links früher zu einer leeren Stelle. Nun erreicht jede Seite eine
 eigene Drüse. Besetzte Trinkplätze lösen ein Umkehren aus. Die Zahl der

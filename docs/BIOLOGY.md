@@ -153,6 +153,18 @@ der Schwellenwert und die Pausen sind Spielannahmen. Die Geberin wartet
 Ticks selbst anbieten, sofern ihre frühere Geberpause abgelaufen ist.
 Empfangen können bisher nur hungrige, unbeladene Arbeiterinnen auf
 dem Weg hinaus. Die Abgabe an die Königin zählt separat.
+
+[Buffin et al.](https://doi.org/10.1007/s00040-010-0133-y) untersuchten
+Häufigkeit und Dauer von Mundkontakten bei Arbeiterinnen von *L. niger*.
+Für die Königin übertragen wir die zeitlich ausgedehnte Übergabe als
+Annahme. Die Geberin erreicht eine ruhende Königin in Kopfreichweite.
+Beide richten sich aus und bleiben im Kontakt. Nach vier Kontaktticks
+fließt die bei Beginn in den Kropf passende Ration in vier Schritten.
+Die Grenze von 46 % unter Arbeiterinnen gilt hier nicht. Bei Unterbrechung
+bleibt alles bereits Übertragene im Kropf der Königin und unterliegt
+ihrem gewöhnlichen Stoffwechsel. Dauer, Ration und Ausschluss der
+gleichzeitigen Eiablage sind Modellregeln, keine Messwerte für Königinnen.
+
 Eine gesättigte Königin veranlasst die Trägerin, mit Restladung einen
 Ruheplatz zu suchen. Sie folgt begehbaren Gängen, berücksichtigt dort
 ruhende Tiere und findet über eigene Wegpunkte zurück. Ruhe verbraucht

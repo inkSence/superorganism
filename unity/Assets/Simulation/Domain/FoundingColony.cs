@@ -150,6 +150,7 @@ namespace Superorganism.Domain
             double moisture = chamberClosed ? 0.54 + Nest.Soil.Water(Queen.Position) * 0.18 : 0.49;
             hydration = Math.Max(0, Math.Min(1, hydration + (moisture - 0.53) * 0.0018 - 0.00006));
             QueenAlive = Queen.Energy > 0 && hydration > 0;
+            if (!QueenAlive) Queen.EndExchange();
             if (!QueenAlive && !chamberClosed)
             {
                 Nest.DropFoundingLoad(Queen.Position);
@@ -220,6 +221,7 @@ namespace Superorganism.Domain
                     Vector3.DistanceSquared(worker.Position, Queen.Position) < 0.21f)
                     Support = Math.Min(1, Support + 0.018);
 
+            if (Queen.Partner != null) { Queen.Act(AntAction.Share); return; }
             Brood needy = HungryBrood(Queen.Position);
             if (needy != null && protein >= 0.035 && Queen.Energy > 0.08)
             {
@@ -314,6 +316,13 @@ namespace Superorganism.Domain
             }
             if (worker.Partner != null)
             {
+                if (worker.Partner == Queen)
+                {
+                    DeliveredSugar += worker.Share(out bool firstSip);
+                    if (firstSip) Donations++;
+                    if (worker.Partner == null && worker.Load > 0) worker.SeekRest(Nest, random);
+                    return;
+                }
                 SharedSugar += worker.Share(out bool started);
                 if (started)
                 {
@@ -393,6 +402,7 @@ namespace Superorganism.Domain
             Vector3 meeting = Queen.Position + new Vector3(.84f * reach, .05f, -.543f * reach);
             if (Vector3.DistanceSquared(worker.Position, Queen.Position) < .32f)
             {
+                if (Queen.Partner != null) { worker.Act(AntAction.Return); return; }
                 foreach (var other in workers)
                     if (other != worker && other.Action == AntAction.Donate)
                     {
@@ -401,30 +411,29 @@ namespace Superorganism.Domain
                     }
             }
             if (!Move(worker, meeting)) { worker.Act(AntAction.Return); return; }
-            worker.Act(AntAction.Donate);
-            worker.Face(Queen.Position);
-            if (Queen.Action == AntAction.Rest) Queen.Face(worker.Position);
-            if (worker.ActionTicks < 8 || worker.ActionTicks % 8 != 0) return;
-            worker.Sip(.46);
-            double capacity = worker.Food == SurfaceFood.Insect ? 1.85 - protein : Queen.AvailableFor(worker.Food);
-            if (!QueenAlive || capacity < (worker.PreyLength > 0 ? worker.Load : Math.Min(worker.Load, 0.034)))
+            if (worker.Sugary)
             {
+                worker.Sip(.46);
+                if (worker.Load <= 0) return;
+                if (QueenAlive && worker.OfferToQueen(Queen)) return;
                 worker.Sip(.82);
                 if (worker.Load > 0) worker.SeekRest(Nest, random);
                 return;
             }
+            worker.Act(AntAction.Donate);
+            worker.Face(Queen.Position);
+            if (Queen.Action == AntAction.Rest) Queen.Face(worker.Position);
+            if (worker.ActionTicks < 8 || worker.ActionTicks % 8 != 0) return;
+            double capacity = 1.85 - protein;
+            if (!QueenAlive || capacity < (worker.PreyLength > 0 ? worker.Load : Math.Min(worker.Load, 0.034)))
+            {
+                worker.SeekRest(Nest, random);
+                return;
+            }
             double accepted = worker.Give(capacity);
             if (accepted <= 0) return;
-            if (worker.Food == SurfaceFood.Insect)
-            {
-                protein += accepted;
-                DeliveredProtein += accepted;
-            }
-            else
-            {
-                Queen.Receive(worker.Food, accepted);
-                DeliveredSugar += accepted;
-            }
+            protein += accepted;
+            DeliveredProtein += accepted;
             Donations++;
         }
 
