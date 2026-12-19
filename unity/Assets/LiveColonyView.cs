@@ -834,12 +834,10 @@ internal sealed class LiveColonyView : IDisposable
         {
             Color prior = GUI.color;
             float width = LiveColonySession.TrailSpacing * camera.pixelHeight / (2 * camera.orthographicSize);
-            for (int i = 0; i < LiveColonySession.TrailSamples; i++)
+            foreach (var (position, amount) in colony.Trail())
             {
-                float amount = colony.TrailAt(i);
-                if (amount <= 0) continue;
-                float x = (i - LiveColonySession.TrailSamples / 2) * LiveColonySession.TrailSpacing;
-                Vector3 p = camera.WorldToScreenPoint(root.position + Vector3.right * x);
+                if (!section.Includes(position)) continue;
+                Vector3 p = camera.WorldToScreenPoint(root.position + Convert(position));
                 GUI.color = new Color(.35f, 1, .77f, .8f * Mathf.Sqrt(amount));
                 GUI.DrawTexture(new Rect(p.x - width * .5f, Screen.height - p.y, width, 2 + 5 * amount), Texture2D.whiteTexture);
             }

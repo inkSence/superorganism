@@ -288,7 +288,7 @@ namespace Superorganism.Domain
 
         public void Dismount()
         {
-            lastMark = -1;
+            lastMark = null;
             SupportNormal = null;
             Descending = false;
             FoodPatch = -1;
@@ -296,14 +296,14 @@ namespace Superorganism.Domain
 
         // A stable individual acceptance threshold, independent of the order of visits.
         private double RecruitmentThreshold => .25 + (Id * 37 % 101) * .005;
-        private int lastMark = -1;
+        private (int x, int z)? lastMark;
 
         public bool MarkReturn(ForagingTrail trail, int tick, int contacts)
         {
-            int cell = ForagingTrail.Index(Position.X);
-            if (CropFraction < RecruitmentThreshold || (uint)cell >= ForagingTrail.Count ||
+            var cell = ForagingTrail.Index(Position);
+            if (CropFraction < RecruitmentThreshold ||
                 cell == lastMark || SupportNormal.HasValue) return false;
-            trail.Mark(Position.X, tick, contacts);
+            trail.Mark(Position, tick, contacts);
             lastMark = cell;
             return true;
         }
@@ -437,9 +437,9 @@ namespace Superorganism.Domain
         {
             emptyPatch = patch;
             avoidUntil = Age + 280;
-            SearchX = Position.X < 0 ? 2.8f : -2.2f;
+            SearchTarget = new Vector3(Position.X < 0 ? 2.8f : -2.2f, FoundingNest.Ground, -Position.Z);
         }
-        public float SearchX { get; set; }
+        public Vector3 SearchTarget { get; set; }
         public bool SeekProtein { get; set; }
         // Briefly search beyond a stem for prey before accepting a sugar detour.
         public bool PreferGroundSearch => SeekProtein && Energy >= .48 && ActionTicks <= 120;
@@ -451,7 +451,7 @@ namespace Superorganism.Domain
             if (!(energy > 0 && energy <= 1)) throw new ArgumentOutOfRangeException(nameof(energy));
             Energy = energy;
             (Id, Position, Size) = (id, position, size);
-            SearchX = position.X;
+            SearchTarget = new Vector3(position.X, FoundingNest.Ground, position.Z);
         }
 
         public void Act(AntAction action)

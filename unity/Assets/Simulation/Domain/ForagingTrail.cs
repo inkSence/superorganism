@@ -1,39 +1,59 @@
 using System;
+using System.Collections.Generic;
+using System.Numerics;
 
 namespace Superorganism.Domain
 {
-    // One walkable surface strip. Strength is a local cue, without a destination.
     internal sealed class ForagingTrail
     {
-        public const int Count = 97;
         public const float Interval = .075f;
-        private readonly float[] strength = new float[Count];
-        private readonly int[] lastMark = new int[Count];
+        private const int Lifetime = 550;
+        private readonly Dictionary<(int x, int z), (float strength, int tick)> marks = new();
+        private readonly Queue<((int x, int z) key, int tick)> decay = new();
 
-        public static float Centre(int i) => (i - Count / 2) * Interval;
-        public static int Index(float x) => (int)Math.Round(x / Interval) + Count / 2;
+        public static (int x, int z) Index(Vector3 p) =>
+            ((int)Math.Round(p.X / Interval), (int)Math.Round(p.Z / Interval));
 
-        public float Sample(float x, int tick)
+        private float Read((int x, int z) key, int tick) =>
+            marks.TryGetValue(key, out var mark) ? mark.strength * Math.Max(0, 1 - (tick - mark.tick) / (float)Lifetime) : 0;
+
+        public float Sample(Vector3 p, int tick) => Read(Index(p), tick);
+
+        public IEnumerable<(Vector3 position, float strength)> Active(int tick)
         {
-            int i = Index(x);
-            return (uint)i >= Count ? 0 : strength[i] * Math.Max(0, 1 - (tick - lastMark[i]) / 550f);
+            foreach (var key in marks.Keys)
+            {
+                float value = Read(key, tick);
+                if (value > 0) yield return (new Vector3(key.x * Interval, 0, key.z * Interval), value);
+            }
         }
 
-        public void Mark(float x, int tick, int contacts)
+        public void Mark(Vector3 p, int tick, int contacts)
         {
-            int i = Index(x);
-            if ((uint)i >= Count) return;
-            float prior = Sample(x, tick);
+            while (decay.Count > 0 && tick - decay.Peek().tick >= Lifetime)
+            {
+                var old = decay.Dequeue();
+                if (marks.TryGetValue(old.key, out var mark) && mark.tick == old.tick) marks.Remove(old.key);
+            }
+            var key = Index(p);
+            float prior = Read(key, tick);
             float dose = .48f / (1 + contacts);
-            strength[i] = prior + dose * (1 - prior);
-            lastMark[i] = tick;
+            marks[key] = (prior + dose * (1 - prior), tick);
+            decay.Enqueue((key, tick));
         }
 
-        public int Direction(float x, int tick, Random random)
+        // Only sample the immediate neighbourhood at departure.
+        public Vector3 Direction(Vector3 p, int tick, Random random)
         {
-            float left = Sample(x - Interval * 2, tick), right = Sample(x + Interval * 2, tick);
-            float contrast = right - left;
-            return random.NextDouble() < Math.Abs(contrast) * .85 ? Math.Sign(contrast) : 0;
+            var (x, z) = Index(p);
+            Vector3 gradient = default;
+            for (int u = -2; u <= 2; u++)
+            for (int v = -2; v <= 2; v++)
+            {
+                if (Math.Max(Math.Abs(u), Math.Abs(v)) != 2) continue;
+                gradient += new Vector3(u, 0, v) * (.5f * Read((x + u, z + v), tick));
+            }
+            return random.NextDouble() < Math.Min(1, gradient.Length()) * .85 ? Vector3.Normalize(gradient) : Vector3.Zero;
         }
     }
 }

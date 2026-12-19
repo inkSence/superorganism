@@ -503,10 +503,10 @@ namespace Superorganism.Domain
                 worker.LeavingNest = false;
                 if (!revisiting)
                 {
-                    int direction = Trail.Direction(worker.Position.X, Tick, random);
-                    if (direction != 0)
+                    var direction = Trail.Direction(worker.Position, Tick, random);
+                    if (direction != Vector3.Zero)
                     {
-                        worker.SearchX = worker.Position.X + direction * 2.5f;
+                        worker.SearchTarget = Nest.Mouth + direction * 2.5f;
                         TrailChoices++;
                     }
                 }
@@ -531,9 +531,13 @@ namespace Superorganism.Domain
                 Move(worker, SurfaceHabitat.Position(worker.Memory) + Vector3.UnitY * FoundingNest.Ground);
                 return;
             }
-            if (Math.Abs(worker.Position.X - worker.SearchX) < 0.09f || worker.ActionTicks % 58 == 0)
-                worker.SearchX = (float)(random.NextDouble() * 5.85 - 2.7);
-            Move(worker, new Vector3(worker.SearchX, FoundingNest.Ground, 0.045f * (worker.Id % 4 - 1)));
+            if (Vector3.DistanceSquared(worker.Position, worker.SearchTarget) < .0081f || worker.ActionTicks % 58 == 0)
+            {
+                float angle = (float)(random.NextDouble() * Math.PI * 2);
+                // The worker samples the verges of the vegetation strip on both sides.
+                worker.SearchTarget = Nest.Mouth + new Vector3(3.2f * MathF.Cos(angle), 0, .54f * MathF.Sin(angle));
+            }
+            Move(worker, worker.SearchTarget);
         }
 
         private bool TryScavenge(ColonyAnt worker)

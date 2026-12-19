@@ -810,14 +810,14 @@ namespace Superorganism.Application
                 !willing.MarkReturn(light, 101, 0), "Individual thresholds, no repeated marking while stationary");
             selective.Receive(SurfaceFood.Nectar, selective.Capacity * .5);
             var full = new ForagingTrail();
-            Require(selective.MarkReturn(full, 100, 0) && full.Sample(0, 100) == light.Sample(0, 100),
+            Require(selective.MarkReturn(full, 100, 0) && full.Sample(default, 100) == light.Sample(default, 100),
                 "Above threshold a larger load does not increase dose");
-            busy.Mark(0, 100, 3);
-            Require(light.Sample(0, 100) > busy.Sample(0, 100) && light.Sample(.5f, 100) == 0,
+            busy.Mark(default, 100, 3);
+            Require(light.Sample(default, 100) > busy.Sample(default, 100) && light.Sample(System.Numerics.Vector3.UnitZ * .5f, 100) == 0,
                 "Crowding limits local trail reinforcement");
-            for (int i = 0; i < 50; i++) light.Mark(0, 100, 0);
-            Require(light.Sample(0, 100) <= 1 && light.Sample(0, 100) > light.Sample(0, 200) &&
-                light.Sample(0, 700) == 0, "Trail saturation and decay");
+            for (int i = 0; i < 50; i++) light.Mark(default, 100, 0);
+            Require(light.Sample(default, 100) <= 1 && light.Sample(default, 100) > light.Sample(default, 200) &&
+                light.Sample(default, 700) == 0, "Trail saturation and decay");
         }
 
         private static void CheckPigmentation()

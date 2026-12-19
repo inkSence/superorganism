@@ -93,7 +93,11 @@ namespace Superorganism.Domain
             while (i + 1 < deep.Length && point.X > SurfaceHabitat.Position(i).X) i++;
             float x = SurfaceHabitat.Position(i - 1).X;
             double blend = Math.Clamp((point.X - x) / (SurfaceHabitat.Position(i).X - x), 0, 1);
-            return Column(i - 1, depth) * (1 - blend) + Column(i, depth) * blend;
+            double local = Column(i - 1, depth) * (1 - blend) + Column(i, depth) * blend;
+            float centre = SurfaceHabitat.Position(i - 1).Z * (1 - (float)blend) + SurfaceHabitat.Position(i).Z * (float)blend;
+            // Away from the planted strip the substrate approaches background moisture.
+            double dz = point.Z - centre;
+            return .55 + (local - .55) / (1 + dz * dz);
         }
 
         // Test in 3D against the actual taproot axis, not its flattened image.

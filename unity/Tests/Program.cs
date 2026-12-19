@@ -52,3 +52,11 @@ int count = 0;
 foreach (var run in volume.Runs()) count += run.last - run.first + 1;
 Check(count == 160, "Air volume");
 Console.WriteLine("Sparse volume passed");
+
+var trail = new Superorganism.Domain.ForagingTrail();
+trail.Mark(Vector3.UnitZ, 20, 0);
+Check(trail.Sample(Vector3.Zero, 20) == 0 && trail.Sample(Vector3.UnitZ, 20) > 0, "Spatial trail");
+trail.Mark(Vector3.UnitZ, 340, 0);
+trail.Mark(Vector3.Zero, 640, 0);
+Check(trail.Sample(Vector3.UnitZ, 640) > 0 && trail.Sample(Vector3.UnitZ, 940) == 0, "Refreshed trail survives older marks");
+Console.WriteLine("Spatial trail passed");

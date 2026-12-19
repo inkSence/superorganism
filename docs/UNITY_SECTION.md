@@ -24,3 +24,5 @@ Startvorschlag 10 mm Dicke (2–50 mm), 45°/s, 10 mm/s, orthografisch. Änderun
 **Etappe 3** · Kubische Bodenproben, Wurzelkontakt, Verschluss und Bilanz bestanden. Der Ausweichtest nutzt einen wurzelfreien Standort, weil die reale Wurzel nun in den bisherigen Testplatz ragt.
 
 **Etappe 4** · Beide Tiefenrichtungen, Seitengänge, Wurzeln, Materialbilanz und Brut bei drei Seeds geprüft. 12 von 81 erfolgreichen Zufallsanteilen erproben die Querachse.
+
+**Etappe 5** · Räumliche Nahrungssuche, Duftmarken und Bodenwasser integriert. Tests für Fund, Rückkehr, Verfall und Erneuerung sowie drei Kolonien bestanden.

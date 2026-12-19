@@ -36,9 +36,8 @@ namespace Superorganism.Application
         public int TrailChoices => world.TrailChoices;
         public int SugarReturns => world.SugarReturns;
         public int MarkedReturns => world.MarkedReturns;
-        public const int TrailSamples = ForagingTrail.Count;
         public const float TrailSpacing = ForagingTrail.Interval;
-        public float TrailAt(int i) => world.Trail.Sample(ForagingTrail.Centre(i), Tick);
+        public System.Collections.Generic.IEnumerable<(Vector3 position, float strength)> Trail() => world.Trail.Active(Tick);
         public bool AphidPredation
         {
             get => world.AphidPredation;
@@ -71,7 +70,7 @@ namespace Superorganism.Application
         public int RootTurns => world.Nest.RootTurns;
         public Vector3 RootContact => world.Nest.RootContact;
         public int RootGrips => world.Nest.RootGrips;
-        public double SoilWater(float x, float depth) => world.Nest.Soil.Water(new Vector3(x, -depth, 0));
+        public double SoilWater(float x, float depth, float z = 0) => world.Nest.Soil.Water(new Vector3(x, -depth, z));
         public int DroppedCount => world.Nest.Dropped.Count;
         public Vector3 DroppedPosition(int index) => world.Nest.Dropped[index].Position;
         public int SoilMass(int index) => index < SoilPile ? world.Nest.PortionMass(index)
