@@ -11,7 +11,8 @@ namespace Superorganism.Domain
         private readonly Stack<Cell> route = new();
         private int side, reach, cuts, restUntil, radius;
         private int confinedSteps, stepsToTurn, inclination, wall;
-        private Cell? obstruction;
+        private Cell? obstruction, tissue;
+        private int probing;
         private int lastTurn, forgetAt;
         private const int NarrowSpan = 19, WallReach = 16;
         private bool returning;
@@ -58,6 +59,18 @@ namespace Superorganism.Domain
             }
 
             var here = route.Peek();
+            if (tissue is Cell target)
+            {
+                if (--probing > 0)
+                {
+                    Inspect(ant, target);
+                    return;
+                }
+                tissue = null;
+                ant.Act(AntAction.Explore);
+                if (!SkirtRoot(ant, nest, random, here)) returning = true;
+                return;
+            }
             if (front != null)
             {
                 ant.Act(AntAction.Dig);
@@ -173,35 +186,50 @@ namespace Superorganism.Domain
 
         private bool TryCut(ColonyAnt ant, FoundingNest nest, Random random, Cell here, Cell face)
         {
-            if (!nest.StartCut(here, face, radius, out var work, out bool blocked))
+            if (nest.StartCut(here, face, radius, out var work, out Cell? blocked))
+                return BeginCut(ant, random, face, work);
+            if (blocked is not Cell root || wall != 0) return false;
+            tissue = root;
+            // A loaded worker makes only brief contact before turning back to the wall.
+            probing = Carrying ? 3 : 5;
+            Inspect(ant, root);
+            return true;
+        }
+
+        private static void Inspect(ColonyAnt ant, Cell root)
+        {
+            ant.Act(AntAction.InspectRoot);
+            ant.FaceSoil(root.Centre);
+        }
+
+        private bool SkirtRoot(ColonyAnt ant, FoundingNest nest, Random random, Cell here)
+        {
+            // Recheck local clearance after probing. Other workers may have
+            // taken the available face during the inspection.
+            int turn = inclination == 0 ? (ant.Id % 2 == 0 ? -1 : 1) : Math.Sign(inclination);
+            obstruction = here;
+            lastTurn = turn;
+            forgetAt = ant.Age + 3200;
+            for (int i = 0; i < 2; i++, turn = -turn)
             {
-                if (!blocked || wall != 0) return false;
-                // Follow a short stretch of exposed tissue, then probe back
-                // towards the soil. Every step must fit the worker's body.
-                int turn = inclination == 0 ? (ant.Id % 2 == 0 ? -1 : 1) : Math.Sign(inclination);
-                obstruction = here;
-                lastTurn = turn;
-                forgetAt = ant.Age + 3200;
-                for (int i = 0; i < 2; i++, turn = -turn)
+                var other = new Cell(here.X - side * 2, here.Layer + turn * 5);
+                if (route.Contains(other)) continue;
+                if (SoilFace.Passage(nest, here, other, radius))
                 {
-                    var other = new Cell(here.X - side * 2, here.Layer + turn * 5);
-                    if (route.Contains(other)) continue;
-                    if (SoilFace.Passage(nest, here, other, radius))
-                    {
-                        lastTurn = turn;
-                        route.Push(other);
-                        wall = turn;
-                        return true;
-                    }
-                    if (!nest.StartCut(here, other, radius, out work)) continue;
-                    nest.RecordDeflection();
-                    lastTurn = turn;
-                    face = other;
-                    wall = turn;
-                    break;
+                    lastTurn = wall = turn;
+                    route.Push(other);
+                    return true;
                 }
-                if (work == null) return false;
+                if (!nest.StartCut(here, other, radius, out var work)) continue;
+                nest.RecordDeflection();
+                lastTurn = wall = turn;
+                return BeginCut(ant, random, other, work);
             }
+            return false;
+        }
+
+        private bool BeginCut(ColonyAnt ant, Random random, Cell face, SoilFace work)
+        {
             goal = face;
             front = work;
             ant.FaceSoil(front.Next.Centre);
@@ -217,6 +245,7 @@ namespace Superorganism.Domain
             if (Carrying) nest.DropPortion(position, Mass);
             front = null;
             Mass = 0;
+            tissue = null;
             route.Clear();
             returning = false;
         }

@@ -2,6 +2,10 @@
 
 ## Versuch · Unity 6 und URP
 
+### Fühler an der Wurzel · Durchgang 52
+
+Unter **Nestbau → Stopp Wurzel** pausiert die Simulation bei einer frontalen Wurzelprobe. Mit **Einzeltick** den nächsten Schritt beobachten. Linux und .NET bestanden die Kolonieprüfung. 52 Linux-Aufnahmen, darunter die untersuchende Arbeiterin 27 bei Schritt 17.608 und ihre Ausweichgrabung bei 17.611 (Saatwert 42).
+
 ### Ein Stängelprofil für alle Bewohner · Durchgang 51
 
 Ameisen, Blattläuse und Blattstielansätze nutzen den kantigen Querschnitt. .NET und Linux `--verify-colony` bestanden, 51 Bilder. Nach der Aufnahme meldete `Dispose` eine bereits zerstörte Kamera. Korrektur im nächsten Durchgang.

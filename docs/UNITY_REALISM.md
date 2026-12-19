@@ -6,6 +6,12 @@ und Ernährung ist die laufende Kolonie maßgeblich. Godot bleibt von
 diesen Änderungen unberührt. Die [biologischen Quellen](BIOLOGY.md)
 und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
+## Fühler an der Wurzel · Durchgang 52
+
+Der erste geschützte Teil des geplanten Querschnitts bestimmt die Blickrichtung. Beim Prüfen bleibt die Ladung erhalten. Danach prüft die Arbeiterin beide Ausweichrichtungen bei Bedarf erneut auf freien Platz. Auch Rückzug ist möglich. Der sichtbare Schnitt kann zwischen Fühler und tiefer liegendem Gewebe noch eine dünne Erdschicht zeigen.
+
+In der .NET-Diagnose über zwölf Saatwerte bis Schritt 36.000 blieben 3.159 Proben ohne und 148 mit Erde in den Mandibeln bilanziert. Auf 172 folgte sofort ein neuer Grabansatz. Bei sechs Schritten ohne Ladung fiel in Unity die Kammerprüfung für 42 aus. Mit der Dauer des vorhandenen ersten Grabansatzes (fünf) bestanden 17/42/73 sowohl unter .NET als auch in Linux. Der Linux-Test beobachtete alle 20 Schritte insgesamt 65/58/80 Tastzustände und registrierte 12/18/11 neue Ausweichgrabungen. Die Reihenfolge ist empfindlich gegenüber dem zeitlichen Verlauf und der Laufzeitumgebung.
+
 ## Ein Stängelprofil für alle Bewohner · Durchgang 51
 
 Der Test vergleicht 40 Winkel mit der bisherigen Kontur. Im Vergleich zu Durchgang 48 ergaben zwölf .NET-Läufe bis Schritt 36.000 zusammen 2.269 statt 2.595 Paarbeobachtungen unter 0,04 Längeneinheiten auf demselben Stängel. Bezogen auf alle Abstände unter 0,30 sind es 0,191 % statt 0,196 %. Die Summe der je Lauf gerundeten Zuckermengen lag bei 343,6 statt 344,5 und die Endpopulation bei 901 statt 921 Arbeiterinnen. Der Vergleich zeigt keinen eindeutigen Vorteil für den Verkehr. Der messbare Gewinn ist die gemeinsame Oberfläche.

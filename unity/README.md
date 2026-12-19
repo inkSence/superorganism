@@ -112,6 +112,10 @@ oder Wechsel zur Nestansicht zeigt die Schnittfläche wieder nur Wurzeln
 der vordersten sichtbaren Bodenschicht. Unter **Nestbau**
 zählen Wurzelproben die abgelehnten Grabansätze an Wurzeln und Abzweige
 die unmittelbar danach begonnenen Ausweichgrabungen.
+Mit **Nestbau → Stopp Wurzel** hält die Kamera beim nächsten frontalen
+Kontakt an. Starte dazu bei pausierter Kolonie mit **Start**. Mit
+**Einzeltick** kannst du verfolgen, wie die Arbeiterin die Stelle abtastet
+und danach ausweicht oder sich zurückzieht.
 [Wachstum und Modellgrenzen](../docs/BIOLOGY.md#wurzelsystem-der-ackerbohne-in-unity)
 
 Mit **Neustart** wiederholst du denselben Saatwert und behältst

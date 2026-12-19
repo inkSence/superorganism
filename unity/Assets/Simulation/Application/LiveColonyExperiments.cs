@@ -292,7 +292,7 @@ namespace Superorganism.Application
                 summaries.Add($"{seed} left/right nectar {nectarPickups[0]}/{nectarPickups[1]}");
                 Require(digging && hauling && masses.Count > 1 && colony.SoilPile > before, "Worker excavation and deposition");
                 CheckBalance(colony);
-                int resting = 0;
+                int resting = 0, inspections = 0;
                 var sectors = new HashSet<int>();
                 var blades = new HashSet<int>();
                 var lower = new HashSet<int>();
@@ -333,6 +333,13 @@ namespace Superorganism.Application
                     for (int i = 0; i < colony.WorkerCount; i++)
                     {
                         var ant = colony.Worker(i);
+                        if (ant.Action == AntAction.InspectRoot)
+                        {
+                            Require(ant.Contact.HasValue && ant.ActionTicks < 6 && ant.InPassage &&
+                                (ant.Contact.Value - ant.Position).Length() < .18f,
+                                "Probe only a local root from the passage");
+                            inspections++;
+                        }
                         if (ant.InPassage && ant.Action == AntAction.Rest)
                         {
                             Require(Math.Abs(ant.Position.Z) + .058f * ant.Size <= FoundingNest.SliceDepth * .5f + 1e-5f,
@@ -435,7 +442,7 @@ namespace Superorganism.Application
                     colony.Captures == 0, $"Optional predation {seed} fly {flyVisits}, captures {hunting.Captures}, seen {seenPrey}");
                 Require(hunting.QueenAlive && hunting.DeliveredProtein > 0 && colony.DeliveredProtein > 0 &&
                     trialCount > 0 && trialCount < controlCount, "Paired aphid occupancy and protein returns");
-                Require(colony.RootGrips > 0 && colony.RootContacts >= colony.RootTurns && colony.RootTurns > 0 && colony.RememberedTurns > 0,
+                Require(inspections > 0 && colony.RootGrips > 0 && colony.RootContacts >= colony.RootTurns && colony.RootTurns > 0 && colony.RememberedTurns > 0,
                     "Workers probe and turn along root tissue");
                 for (int i = 0; i < colony.Surface.PatchCount; i++)
                 for (int y = 0; y < FoundingNest.Layers; y++)
@@ -452,7 +459,7 @@ namespace Superorganism.Application
                 }
                 relayCount += relays;
                 summaries.Add($"{seed} onward transfers {relays}");
-                summaries.Add($"{seed} rooted grips {colony.RootGrips}, recalled {colony.RememberedTurns}, turns {colony.RootTurns}/{colony.RootContacts}, prey trial {seenPrey}/{hunting.Captures}, aphids {trialCount}/{controlCount} in {samples} samples, carried {carried.Count}, shares {colony.WorkerExchanges}, cues {colony.TrailChoices}, resting samples {resting}, honeydew pickups {honeydewVisits}, pile {colony.SoilPile}, side diameters {left}/{right} samples, cuts per 60 visits {early}/{late}, sealed {sealedAt}, hatch {hatchAt}, opened {openedAt}, fed {deliveryAt}");
+                summaries.Add($"{seed} inspection samples {inspections}, rooted grips {colony.RootGrips}, recalled {colony.RememberedTurns}, turns {colony.RootTurns}/{colony.RootContacts}, prey trial {seenPrey}/{hunting.Captures}, aphids {trialCount}/{controlCount} in {samples} samples, carried {carried.Count}, shares {colony.WorkerExchanges}, cues {colony.TrailChoices}, resting samples {resting}, honeydew pickups {honeydewVisits}, pile {colony.SoilPile}, side diameters {left}/{right} samples, cuts per 60 visits {early}/{late}, sealed {sealedAt}, hatch {hatchAt}, opened {openedAt}, fed {deliveryAt}");
             }
 
             Require(sideEmergences > 0, "Cocoons carried to excavated chambers and emerged there");

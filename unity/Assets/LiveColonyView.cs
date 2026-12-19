@@ -18,7 +18,8 @@ internal sealed class LiveColonyView : IDisposable
     private bool pauseOnSharing, pauseOnHaul, pauseOnHoneydew, watchingAphids;
     private bool pauseOnSugar, pauseOnNectar, pauseOnLeaf, watchingQueen;
     private bool seekUnderside;
-    private int observedLeaf;
+    private int observedLeaf, observedDigger;
+    private bool pauseOnRoot;
     private bool pauseOnDescent, observingDescent;
     private float departureEnergy, departureCrop;
     private int observedForager, observedAphid;
@@ -49,7 +50,7 @@ internal sealed class LiveColonyView : IDisposable
     private int beanIndex = 1;
     private float rotation, tilt;
     private readonly Color sky;
-    public float PanelHeight => watchingBean ? 292 : watchingRoots || watchingBrood || watchingAphids || watchingQueen ? 266 : 240;
+    public float PanelHeight => watchingBean ? 292 : watchingGalleries || watchingRoots || watchingBrood || watchingAphids || watchingQueen ? 266 : 240;
     public const float PanelWidth = 504;
 
     public LiveColonyView(Transform parent, Camera camera, Vector3 origin,
@@ -106,7 +107,22 @@ internal sealed class LiveColonyView : IDisposable
     {
         int exchanges = colony.WorkerExchanges;
         double sugar = colony.DeliveredSugar;
+        int contacts = colony.RootContacts;
         colony.Step();
+        if (pauseOnRoot && colony.RootContacts > contacts)
+        {
+            for (int i = 0; i < colony.WorkerCount; i++)
+            {
+                var worker = colony.Worker(i);
+                if (worker.Action != AntAction.InspectRoot || worker.ActionTicks != 0 ||
+                    worker.Contact is not { } target) continue;
+                pauseOnRoot = running = false;
+                ticks = 0;
+                Focus(target, .48f);
+                observedDigger = worker.Id;
+                return true;
+            }
+        }
         if (pauseOnSugar && colony.DeliveredSugar > sugar)
         {
             pauseOnSugar = running = false;
@@ -176,7 +192,7 @@ internal sealed class LiveColonyView : IDisposable
     public void Reset(int seed)
     {
         colony.Reset(seed);
-        pauseOnLeaf = pauseOnHaul = pauseOnSharing = pauseOnHoneydew = pauseOnSugar = pauseOnNectar = pauseOnDescent = false;
+        pauseOnRoot = pauseOnLeaf = pauseOnHaul = pauseOnSharing = pauseOnHoneydew = pauseOnSugar = pauseOnNectar = pauseOnDescent = false;
         interruptedBrood = 0;
         running = false;
         ticks = 0;
@@ -413,7 +429,7 @@ internal sealed class LiveColonyView : IDisposable
         ecology.ShowAllRootDepths(allRootDepths);
         camera.backgroundColor = sky;
         observingDescent = false;
-        observedLeaf = 0;
+        observedDigger = observedLeaf = 0;
         observedDonor = observedRecipient = observedForager = 0;
         watchingBean = watchingRoots = watchingGalleries = watchingBrood = watchingAphids = watchingQueen = false;
         Vector3 position = root.position + Convert(point);
@@ -425,7 +441,7 @@ internal sealed class LiveColonyView : IDisposable
 
     public void Present()
     {
-        if (running) observedLeaf = observedDonor = observedRecipient = observedForager = 0;
+        if (running) observedDigger = observedLeaf = observedDonor = observedRecipient = observedForager = 0;
         // Preserve manual pans and wheel/pinch zoom while the scene grows.
         if (camera.transform.position == trackedFrame && camera.orthographicSize == trackedZoom)
         {
@@ -620,7 +636,7 @@ internal sealed class LiveColonyView : IDisposable
             up = new Vector3(normal.x, normal.y, -normal.z),
             size = ant.Size,
             travel = ant.Travel,
-            activity = ant.Contact.HasValue ? "cut" : ant.Moving ? ant.Soil || ant.Load > 0 || ant.Action == AntAction.CarryBrood ? "haul" : "walk" : ant.Action switch
+            activity = ant.Action == AntAction.InspectRoot ? "inspect" : ant.Contact.HasValue ? "cut" : ant.Moving ? ant.Soil || ant.Load > 0 || ant.Action == AntAction.CarryBrood ? "haul" : "walk" : ant.Action switch
             {
                 AntAction.Dig or AntAction.Open => "cut",
                 AntAction.Care or AntAction.Donate or AntAction.Share => "feed",
@@ -631,7 +647,7 @@ internal sealed class LiveColonyView : IDisposable
                 AntAction.Lay or AntAction.Rest => "rest",
                 _ => "walk"
             },
-            action_progress = (ant.ActionTicks % 16) / 16f,
+            action_progress = ant.Action == AntAction.InspectRoot ? ant.ActionTicks / 6f : (ant.ActionTicks % 16) / 16f,
             soil_load = ant.Mass
         };
         Vector3 position = root.position + Convert(ant.Position);
@@ -669,7 +685,8 @@ internal sealed class LiveColonyView : IDisposable
         }
         else if (ant.OnPetiole) position += normal * (.075f * ant.Size);
         else if (ant.Contact.HasValue && ant.Id != 1)
-            position = root.position + Convert(ant.Contact.Value) - heading * (0.173f * ant.Size);
+            position = root.position + Convert(ant.Contact.Value) -
+                heading * ((ant.Action == AntAction.InspectRoot ? .212f : .173f) * ant.Size);
         else if (!vertical && !ant.InPassage && !ant.Contact.HasValue)
         {
             // The walking plane is slightly above the irregular turf mesh.
@@ -882,8 +899,24 @@ internal sealed class LiveColonyView : IDisposable
             GUI.Box(new Rect(8, Screen.height - 59, 420, 50), $"{stage} #{young.Id}   ·   {mm:F2} mm{location}");
             GUI.Label(new Rect(20, Screen.height - 38, 405, 23), $"Fortschritt im Stadium {young.Progress:P0}   ·   {status}");
         }
+        if (observedDigger != 0)
+        {
+            for (int i = 0; i < colony.WorkerCount; i++)
+            {
+                var worker = colony.Worker(i);
+                if (worker.Id != observedDigger) continue;
+                string detail = worker.Action == AntAction.InspectRoot ? "prüft die Wurzel mit den Fühlern" :
+                    worker.Action == AntAction.Dig ? "löst Erde neben der Wurzel" : ActivityLabel(worker.Action);
+                GUI.Box(new Rect(8, Screen.height - 59, 410, 50), $"Arbeiterin #{worker.Id} · {detail}");
+                GUI.Label(new Rect(20, Screen.height - 38, 390, 23), $"Erdladung {worker.Mass}   ·   Mit Einzeltick den Weg verfolgen");
+                break;
+            }
+        }
         if (watchingGalleries)
         {
+            if (Button(16, 233, 138, pauseOnRoot ? "Wurzelstopp · an" : "Stopp Wurzel"))
+                pauseOnRoot = !pauseOnRoot;
+            GUI.Label(new Rect(164, 233, 321, 23), "Bei der nächsten Wurzelprüfung anhalten");
             float x = colony.SiteChosen ? colony.Chamber.X : colony.Queen().Position.X;
             string below = colony.Opened || colony.Sealed
                 ? $"Kammer {colony.SoilWater(x, -colony.Chamber.Y):F2}   ·   Wurzel {colony.RootContacts} · Sofort {colony.RootTurns} · Erinnert {colony.RememberedTurns}"
@@ -964,7 +997,7 @@ internal sealed class LiveColonyView : IDisposable
 
     private static string ActivityLabel(AntAction act) => act switch
     {
-        AntAction.SearchSite => "sucht", AntAction.Dig => "gräbt", AntAction.CarrySoil => "trägt Erde",
+        AntAction.InspectRoot => "prüft Wurzel", AntAction.SearchSite => "sucht", AntAction.Dig => "gräbt", AntAction.CarrySoil => "trägt Erde",
         AntAction.Seal => "verschließt", AntAction.Care => "pflegt Brut", AntAction.Lay => "legt Eier",
         AntAction.Share => "trinkt", _ => "ruht"
     };
@@ -978,10 +1011,10 @@ internal sealed class LiveColonyView : IDisposable
 
     public void Dispose()
     {
-        camera.backgroundColor = sky;
+        if (camera) camera.backgroundColor = sky;
         ecology.Dispose();
         soil.Release();
-        UnityEngine.Object.Destroy(root.gameObject);
+        if (root) UnityEngine.Object.Destroy(root.gameObject);
         foreach (Mesh mesh in broodShapes) UnityEngine.Object.Destroy(mesh);
         foreach (Material material in foodMaterials) UnityEngine.Object.Destroy(material);
         UnityEngine.Object.Destroy(queenShell);
@@ -1120,10 +1153,20 @@ internal sealed class LiveColonyView : IDisposable
     public void CaptureRootContact()
     {
         Reset(42);
-        while (colony.Tick < 36000 && colony.RootTurns == 0) colony.Step();
-        if (colony.RootTurns == 0) throw new InvalidOperationException("No root deflection");
-        Focus(colony.RootContact, .61f);
+        FocusGalleries();
+        pauseOnRoot = true;
+        while (colony.Tick < 36000 && !StepToEvent()) { }
+        if (pauseOnRoot || observedDigger == 0 || running) throw new InvalidOperationException("No root inspection");
+        Debug.Log($"Root inspection #{observedDigger} at {colony.Tick}, turns {colony.RootTurns}");
         Present();
+    }
+
+    public void CaptureRootTurn()
+    {
+        int turns = colony.RootTurns;
+        for (int i = 0; i < 7 && colony.RootTurns == turns; i++) StepOnce();
+        if (colony.RootTurns == turns) throw new InvalidOperationException("No fresh turn in the reference scene");
+        Debug.Log($"Root turn at {colony.Tick}, turns {colony.RootTurns}");
     }
 
     public void CaptureLeafWalk(bool underside = false)

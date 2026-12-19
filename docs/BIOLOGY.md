@@ -5,6 +5,10 @@ Individuelle Wahrnehmung, Gedächtnis und physiologischer Zustand begrenzen
 seine Entscheidungen. Die Kolonie entwickelt sich aus den Handlungen ihrer
 Individuen und deren Wechselwirkungen mit der Umgebung.
 
+## Untersuchen einer Grabfront in Unity
+
+[Monaenkova et al., Abb. 7](https://crablab.gatech.edu/pages/publications/pdf/J%20Exp%20Biol-2015-Monaenkova-1295-305.pdf#page=6) und [Gravish et al.](https://crablab.gatech.edu/pages/publications/pdf/PNAS-2013-Gravish-1302428110.pdf#page=5) beschreiben den Fühlereinsatz von Feuerameisen beim Graben und im Gang. Das Tasten vor einer Wurzel bei *Lasius niger* ist eine Übertragung. Die fünf Schritte mit freien Mandibeln und drei bei angefangener Erdportion sind Spielannahmen.
+
 ## Querschnitt der Ackerbohne in Unity
 
 Die [USDA-Beschreibung von Vicia faba](https://plants.sc.egov.usda.gov/DocumentLibrary/plantguide/pdf/pg_vifa.pdf) nennt einen vierkantigen Stängel. Die vier abgerundeten Kanten mit ±7 % Abweichung vom mittleren Radius und der verbreiterte Stängelgrund sind Modellannahmen. Kletterkontakt, Blattlausposition, Abzweig am Blattstiel und sichtbares Profil verwenden dieselbe Form. Die Richtung vom Stängelzentrum nach außen bleibt eine Näherung für die Körperausrichtung.

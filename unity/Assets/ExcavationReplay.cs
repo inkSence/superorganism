@@ -350,6 +350,8 @@ public sealed class ExcavationReplay : MonoBehaviour
         yield return SaveCapture(directory, "stem-traffic");
         live.CaptureRootContact();
         yield return SaveCapture(directory, "root-contact");
+        live.CaptureRootTurn();
+        yield return SaveCapture(directory, "root-turn");
         live.CapturePassing();
         yield return SaveCapture(directory, "passing");
         live.CaptureGalleryTraffic();

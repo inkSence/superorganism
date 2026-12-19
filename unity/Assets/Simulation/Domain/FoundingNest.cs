@@ -287,9 +287,9 @@ namespace Superorganism.Domain
             return StartCut(here, face, radius, out section, out _);
         }
 
-        public bool StartCut(Cell here, Cell face, int radius, out SoilFace section, out bool blocked)
+        public bool StartCut(Cell here, Cell face, int radius, out SoilFace section, out Cell? blocked)
         {
-            blocked = false;
+            blocked = null;
             section = null;
             if (!OpenedByWorker || radius < 1 || radius > 8 || face.X <= radius || face.X >= Width - 1 - radius ||
                 face.Layer < radius || face.Layer >= Layers - radius || face.Z != Slice ||
@@ -300,11 +300,11 @@ namespace Superorganism.Domain
                     return false;
             var proposal = new SoilFace(Soil);
             if (SoilFace.Passage(this, here, face, radius, proposal)) return false;
-            if (proposal.TouchesRoot)
+            if (proposal.FirstRoot is Cell tissue)
             {
                 RootContacts++;
-                RootContact = here.Centre;
-                blocked = true;
+                RootContact = tissue.Centre;
+                blocked = tissue;
                 return false;
             }
             foreach (var young in brood)

@@ -4,7 +4,7 @@ using System.Numerics;
 
 namespace Superorganism.Domain
 {
-    internal enum AntAction { SearchSite, Dig, CarrySoil, Seal, Lay, Care, Rest, Harden, Open, Explore, Collect, Return, Donate, Share, CarryBrood }
+    internal enum AntAction { SearchSite, Dig, CarrySoil, Seal, Lay, Care, Rest, Harden, Open, Explore, Collect, Return, Donate, Share, CarryBrood, InspectRoot }
 
     internal sealed class ColonyAnt
     {

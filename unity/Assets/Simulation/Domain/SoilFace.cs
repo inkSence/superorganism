@@ -8,13 +8,13 @@ namespace Superorganism.Domain
     internal sealed class SoilFace
     {
         private readonly Queue<Cell> front = new();
-        public bool TouchesRoot
+        public Cell? FirstRoot
         {
             get
             {
                 foreach (var sample in front)
-                    if (soil.IsRoot(sample)) return true;
-                return false;
+                    if (soil.IsRoot(sample)) return sample;
+                return null;
             }
         }
         public bool Clear => front.Count == 0;
