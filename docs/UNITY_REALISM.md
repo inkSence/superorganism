@@ -6,6 +6,14 @@ und Ernährung ist die laufende Kolonie maßgeblich. Godot bleibt von
 diesen Änderungen unberührt. Die [biologischen Quellen](BIOLOGY.md)
 und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
+## Laufweg auf dem Blattstiel · Durchgang 36
+
+Der Kontaktpunkt am Stängel folgt der Schnittlinie zwischen Stieloberfläche und geneigtem Spross. Simulation und Darstellung verwenden denselben Radiusverlauf. Die Körperhaltung dreht beim Wechsel der Standfläche allmählich.
+
+Bei einer Messung in jedem Schritt bis Tick 36.000 mit 17/42/73 lag die simulierte Standposition vorher in 8.078 von 14.931 Fällen um mehr als 0,053 mm im Stiel. Anschließend waren es 0 von 14.217. Die Laufzeiten ändern die Stichprobengröße. Die Regression prüft vom 32. bis 93. Prozent der Stiellänge in beiden Richtungen auf Abweichung. Ansatz und Gabel sind von dieser Messung ausgenommen. Nahaufnahme `petiole`.
+
+Gegenprobe zum Wurzelwachstum bei Regenwert 0,4 an Tag 1/30/60/90 über alle fünf Tiefenlagen. Die erneute Berechnung ergab jeweils dieselben 21.841 geschützten Zellen wie zur Gründung. Im flachen Nest wachsen die kräftigen Achsen bereits unterhalb der Arbeitszone weiter.
+
 ## Beide Blattseiten · Durchgang 35
 
 Erkunderinnen wählen am Abzweig eine Seite und folgen dem Stiel zur zugehörigen Blattfläche. Die Standfläche bleibt dieselbe, die Normale wechselt mit der Wegwahl ihr Vorzeichen. Die Unterseite hat hellere Seitenadern. Der Halt wartet auf ein von der Kamera aus sichtbares Tier, die Simulation sucht unabhängig von der Kamera.

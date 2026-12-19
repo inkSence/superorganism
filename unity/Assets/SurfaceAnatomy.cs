@@ -208,7 +208,7 @@ internal sealed class SurfaceAnatomy
             if (i != 1)
                 Leaf(new BeanCanopy.Blade(branch.Base, new(side*.62f,1,-.38f),.61f*size,.19f*size,side*.73f),stem);
             int petiole = indices.Count;
-            Rod(Convert(branch.Base),Convert(branch.Joint),.058f*size,.036f*size,stem);
+            Rod(Convert(branch.Base),Convert(branch.Joint),branch.Radius(0),branch.Radius(1),stem);
             surface.Include(i * 2, petiole);
             surface.Include(i * 2 + 1, petiole);
             for (int s = -1; s <= 1; s += 2)

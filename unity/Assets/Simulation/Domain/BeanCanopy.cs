@@ -59,6 +59,25 @@ namespace Superorganism.Domain
             public readonly Blade Near, Far;
             public Petiole(Vector3 start, Vector3 joint, float scale, int side, Blade near, Blade far) =>
                 (Base, Joint, Scale, Side, Near, Far) = (start, joint, scale, side, near, far);
+
+            public float Radius(float t) => (.058f - .022f * t) * Scale;
+            public Vector3 Contact(float t, Vector3 normal) =>
+                Vector3.Lerp(Base, Joint, t) + Radius(t) * normal;
+
+            // Intersect the chosen side of the taper with the leaning shoot.
+            public float Junction(BeanCanopy plant, Vector3 radial, Vector3 normal)
+            {
+                var start = Contact(0, normal);
+                var line = Contact(1, normal) - start;
+                float span = Vector3.Dot(line, radial);
+                float t = 0;
+                for (int i = 0; i < 3; i++)
+                {
+                    float y = start.Y + t * line.Y;
+                    t = (plant.Radius(y) + Vector3.Dot(plant.Centre(y) - start, radial)) / span;
+                }
+                return Math.Clamp(t, 0, 1);
+            }
         }
 
         internal readonly struct Blade

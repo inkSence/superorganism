@@ -297,7 +297,7 @@ namespace Superorganism.Application
                 var lower = new HashSet<int>();
                 var upper = new HashSet<int>();
                 var scouts = new HashSet<int>();
-                int returns = 0;
+                int returns = 0, stalkSamples = 0;
                 var carried = new HashSet<int>();
                 var placed = new HashSet<int>();
                 for (int tick = 18001; tick <= 36000; tick++)
@@ -343,6 +343,20 @@ namespace Superorganism.Application
                                     "Follow the growing stem without crossing the axis");
                                 sectors.Add((int)((Math.PI + Math.Atan2(normal.Z, normal.X)) * 6 / Math.PI) % 12);
                             }
+                            else if (ant.BladeProgress == 0)
+                            {
+                                var branch = colony.Surface.Observe(ant.FoodPatch).Canopy.At(ant.Leaf / 2);
+                                var offset = ant.Position - SurfaceExperiment.PatchPosition(ant.FoodPatch) - branch.Base;
+                                var axis = branch.Joint - branch.Base;
+                                float t = System.Numerics.Vector3.Dot(offset, axis) / axis.LengthSquared();
+                                // Exclude the overlapping shoot and the fork into two petiolules.
+                                if (t >= .32f && t <= .93f)
+                                {
+                                    Require(Math.Abs((offset - t * axis).Length() - branch.Radius(t)) < .004f,
+                                        "Contact follows the tapered petiole");
+                                    stalkSamples++;
+                                }
+                            }
                             if (ant.BladeProgress > .2f && ant.BladeProgress < .8f)
                             {
                                 Require(ant.Load == 0 && ant.OnPetiole && ant.Leaf >= 0 &&
@@ -370,6 +384,8 @@ namespace Superorganism.Application
                 CheckBalance(colony);
                 Require(sectors.Count == 12 && blades.Count >= 8 && returns > 0, "Explore around the stem and return from leaves");
                 Require(lower.Count >= 4 && upper.Count >= 4, "Both leaflet faces are explored");
+                Require(stalkSamples > 0, "Sample live petiole crossings");
+                summaries.Add($"{seed} petiole contacts {stalkSamples}");
                 summaries.Add($"{seed} stem sectors {sectors.Count}, leaflets {blades.Count}, upper/lower {upper.Count}/{lower.Count}, observed returns {returns}");
                 Require(resting > 0 && colony.QueenAlive, "Occupied side passages and surviving queen");
                 Require(colony.MarkedReturns > 0 && colony.MarkedReturns < colony.SugarReturns,

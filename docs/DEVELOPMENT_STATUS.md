@@ -2,6 +2,10 @@
 
 ## Versuch · Unity 6 und URP
 
+### Laufweg auf dem Blattstiel · Durchgang 36
+
+Der Laufweg folgt dem Radius des Blattstiels bis zur Gabel. Linux mit 43 Bildern, `--verify-colony` mit 189/212/248 geprüften Kontakten und `--verify-niches` mit 181 abgelegten Kokons in zwölf Kolonien bis Tick 60.000 bestanden.
+
 ### Beide Blattseiten · Durchgang 35
 
 - **Blattläuse → Stopp Blatt** einmal für oben, zweimal für unten. Bei 17/42/73 waren 11/11/12 Oberseiten und 12/12/12 Unterseiten in der Stichprobe vertreten. Unity Linux `--verify-colony`, 43 Aufnahmen und .NET bestanden.

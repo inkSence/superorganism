@@ -77,9 +77,13 @@ namespace Superorganism.Domain
                 }
                 return;
             }
+            var axis = Vector3.Normalize(stalk.Joint - stalk.Base);
+            var top = Vector3.Normalize(Vector3.UnitY - axis * axis.Y);
+            if (sweep < 0) top = -top;
+            float junction = stalk.Junction(plant, radial, top);
             if (!lateral)
             {
-                if (!Climb(ant, root, plant, stalk.Base.Y, radial)) return;
+                if (!Climb(ant, root, plant, stalk.Contact(junction, top).Y, radial)) return;
                 // Decide at each junction, with no knowledge of the yield above it.
                 if (node + 1 < plant.Count && plant.At(node + 1).Scale > .34f && choices.NextDouble() < .72)
                 {
@@ -90,11 +94,7 @@ namespace Superorganism.Domain
             }
 
             var blade = far ? stalk.Far : stalk.Near;
-            var basePoint = stalk.Base + radial * plant.Radius(stalk.Base.Y);
-            var axis = Vector3.Normalize(stalk.Joint - stalk.Base);
-            var top = Vector3.Normalize(Vector3.UnitY - axis * axis.Y);
-            if (Underside) top = -top;
-            var fork = stalk.Joint + top * (.036f * stalk.Scale);
+            var fork = stalk.Contact(1, top);
             float dt = phase < 1 || phase >= 4 ? .04f : OnBlade ? .006f : .10f;
             float next = Math.Min(MathF.Floor(phase) + 1, phase + dt / stalk.Scale);
             Vector3 point, normal;
@@ -111,7 +111,7 @@ namespace Superorganism.Domain
                 float t = next > 3 ? 5 - next : next;
                 if (t <= 1)
                 {
-                    point = Vector3.Lerp(basePoint, fork, t);
+                    point = stalk.Contact(junction + (1 - junction) * t, top);
                     normal = Vector3.Normalize(Vector3.Lerp(radial, top, Math.Min(1, t * 5)));
                 }
                 else
