@@ -6,6 +6,12 @@ und Ernährung ist die laufende Kolonie maßgeblich. Godot bleibt von
 diesen Änderungen unberührt. Die [biologischen Quellen](BIOLOGY.md)
 und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
+## Körper der Schwarzen Bohnenlaus · Durchgang 47
+
+Die bisherigen drei Kugeln wirkten im Gegenlicht wie eine schwarze Silhouette. Der Hinterleib verjüngt sich jetzt zum Bruststück hin, die Segmentgrenzen modulieren seine Breite um bis zu 2,1 %. Seitliche Höcker, Siphonen und die kurze Cauda sind getrennte Formen. Die Wachszeichnung der Nymphen liegt in der Oberfläche. Beide Netze werden beim Start einmal erzeugt und von allen Läusen geteilt.
+
+Im identischen Ausschnitt der Aufnahme `honeydew` (Saat 42, Tick 6411, 1920 × 1080, 90 × 88 Pixel ab 816/535) stieg der mittlere Grauwert des Rückens von 14,9 auf 35,1 von 255, seine Standardabweichung von 4,3 auf 7,3. Dies misst Zeichnung in den dunklen Bildteilen. Futtermenge, Tropfenort und Reichweite blieben unverändert.
+
 ## Blattlausgruppen am Stängel · Durchgang 46
 
 In der Nahaufnahme standen die Läuse in zwei fast durchgehenden Reihen. Jetzt unterscheiden sich Höhe und Winkel der Plätze je Pflanze und Flanke. Eine nachrückende Laus verändert die Nachbarschaft der übrigen Tiere nicht. Die lokale Wahrnehmung prüft zusätzlich zur Höhe das Skalarprodukt der beiden Stängelnormalen (≥ 0,24). Das lässt Annäherung von der Seite zu.

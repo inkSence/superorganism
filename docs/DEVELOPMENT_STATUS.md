@@ -2,6 +2,10 @@
 
 ## Versuch · Unity 6 und URP
 
+### Körper der Schwarzen Bohnenlaus · Durchgang 47
+
+Neue gemeinsame 3D-Netze für erwachsene Tiere und Nymphen mit feinen Segmenten, seitlichen Höckern und mattem Rücken. Linux `--verify-colony` im Einzellauf bestanden. 48 Linux-Aufnahmen, darunter der direkte Vergleich bei der Honigtauabgabe.
+
 ### Blattlausgruppen am Stängel · Durchgang 46
 
 Die drei Bohnen tragen je zwei versetzte Gruppen mit stabilen Saugplätzen. Arbeiterinnen bemerken nur Tiere auf der erreichbaren Stängelseite. Über zwölf .NET-Läufe kam fast gleich viel Zucker zurück (342,8 → 344,9). Linux `--verify-colony`, 48 Aufnahmen und `--verify-niches` (182 versorgte Kokons bei zwölf Kolonien bis Tick 60.000) geprüft.

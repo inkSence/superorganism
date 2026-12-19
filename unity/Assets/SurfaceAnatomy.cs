@@ -148,14 +148,40 @@ internal sealed class SurfaceAnatomy
         return Finish("Housefly");
     }
 
+    // Narrow the abdomen towards the thorax. Wax follows the curved cuticle.
+    private void AphidAbdomen(bool nymph)
+    {
+        Color cuticle = nymph ? new(.174f,.099f,.079f,.55f) : new(.116f,.133f,.101f,.44f);
+        const int sides = 28;
+        for (int j = 0; j <= 36; j++)
+        {
+            int offset = vertices.Count;
+            float t = j / 36f;
+            float y = -.487f + .78f*t;
+            float width = Mathf.Sqrt(Mathf.Max(0, 4*t*(1-t))) * (1.145f-.39f*t);
+            float segment = .5f + .5f*Mathf.Cos(2*Mathf.PI*(y+.302f)/.094f);
+            width *= 1 - .021f*segment;
+            for (int i = 0; i < sides; i++)
+            {
+                float a = i * 2 * Mathf.PI / sides;
+                float back = Mathf.Cos(a), lateral = Mathf.Sin(a);
+                var colour = cuticle * (.93f + .14f*back - .18f*segment);
+                if (nymph && back > 0 && Mathf.Abs(lateral) is > .3f and < .75f && j is 11 or 16 or 21)
+                    colour = new(.8f,.81f,.72f,.22f);
+                Vertex(new(.34f + .262f*width*back,y,.294f*width*lateral), colour);
+                if (j > 0) Quad(offset + i,offset + (i + 1) % sides,sides);
+            }
+        }
+    }
+
     internal Mesh Aphid(bool nymph)
     {
-        Color dark = new(.052f,.055f,.046f,.45f);
-        Color abdomen = nymph ? new(.15f,.073f,.062f,.6f) : new(.043f,.052f,.035f,.35f);
-        Color leg = new(.41f,.334f,.208f,.4f), wax = new(.82f,.83f,.72f,.22f);
-        Oval(new(.355f,-.137f,0), new(.268f,.36f,.299f), abdomen, 24);
-        Oval(new(.33f,.175f,0), new(.205f,.203f,.216f), dark);
-        Oval(new(.303f,.375f,0), new(.145f,.125f,.162f), dark);
+        Color dark = new(.086f,.083f,.071f,.56f);
+        Color leg = new(.47f,.387f,.26f,.4f);
+        AphidAbdomen(nymph);
+        Oval(new(.32f,.216f,0), new(.185f,.157f,.207f), dark);
+        Oval(new(.303f,.375f,0), new(.141f,.125f,.162f), dark);
+        Rod(new(.374f,-.44f,0),new(.36f,-.52f,0),.043f,.018f,dark);
         Rod(new(.25f,.37f,0), new(0,.255f,0), .024f,.008f,dark);
         for (int s = -1; s <= 1; s += 2)
         {
@@ -164,13 +190,10 @@ internal sealed class SurfaceAnatomy
             Rod(new(.29f,.45f,.085f*s),elbow,.021f,.014f,leg);
             Rod(elbow,new(.21f,.85f,.48f*s),.014f,.004f,dark);
             // Paired dorsal siphunculi are separate from the posterior droplet.
-            Rod(new(.49f,-.30f,.177f*s), new(.63f,-.49f,.215f*s),.039f,.022f,dark);
-            for (int k = 0; nymph && k < 3; k++)
-            {
-                float y = .025f - k*.133f;
-                float x = .355f + .268f*Mathf.Sqrt(.75f-Mathf.Pow((y+.137f)/.36f,2));
-                Oval(new(x,y,.144f*s), new(.018f,.019f,.044f), wax, 7);
-            }
+            Rod(new(.47f,-.29f,.166f*s), new(.611f,-.465f,.228f*s),.035f,.021f,dark);
+            Rod(new(.611f,-.465f,.228f*s),new(.62f,-.476f,.232f*s),.026f,.024f,dark);
+            Oval(new(.341f,-.305f,s*.254f), new(.035f,.031f,.029f), dark, 8);
+            Oval(new(.341f,.073f,s*.217f), new(.027f,.032f,.026f), dark, 8);
             for (int k = 0; k < 3; k++)
             {
                 float y = .23f - k*.117f;

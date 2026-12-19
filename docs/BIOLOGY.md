@@ -5,6 +5,10 @@ Individuelle Wahrnehmung, Gedächtnis und physiologischer Zustand begrenzen
 seine Entscheidungen. Die Kolonie entwickelt sich aus den Handlungen ihrer
 Individuen und deren Wechselwirkungen mit der Umgebung.
 
+## Erscheinungsbild von Aphis fabae (Unity)
+
+Das [Artenprofil des INRAE](https://eng-encyclopedie-pucerons.hub.inrae.fr/species/aphids/aphis/a.-fabae) beschreibt gedrungene, mattschwarze bis grünliche ungeflügelte Tiere und drei Paar Wachsflecken bei Nymphen. Die [Bestimmungshilfe](https://eng-encyclopedie-pucerons.hub.inrae.fr/species/aphids/aphis/a.-fabae/identification-file) zeigt die seitlichen Höcker. Das Netz nähert Form und Pigmentierung an. Die Darstellung fasst alle Nymphenstadien unter einer Zeichnung zusammen.
+
 ## Gruppenbildung auf der Ackerbohne (Unity)
 
 Die Saugplätze orientieren sich an Kolonien der Schwarzen Bohnenlaus auf [Fotos des PGRO, S. 69](https://www.pgro.org/downloads/PeaBeanCWG_WEB_2018-04-241.pdf#page=69) und am [Besuch von Lasius niger bei Aphis fabae, Abb. 2](https://stud.epsilon.slu.se/8627/1/danielsson_o_151013.pdf#page=11). Zwei Ortsschwerpunkte, ihre Abstände, der Wahrnehmungswinkel und ortsfeste Plätze sind Modellannahmen. Wanderungen zwischen Saugplätzen werden bisher nicht simuliert.
