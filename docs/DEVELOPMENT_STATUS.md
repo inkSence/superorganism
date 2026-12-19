@@ -2,6 +2,22 @@
 
 ## Versuch · Unity 6 und URP
 
+### Rekrutierung und Rückwege · neunzehnter Prüfdurchgang
+
+- Persönliche Schwellen bestimmen, ob eine Arbeiterin markiert. Keine
+  Mehrfachdosis beim Stillstand. **Duftspur zeigen** zählt auch die
+  markierten Rückwege und die Richtungswahlen am Ausgang.
+- .NET bei 17/42/73 bis Tick 36.000. Markierungen auf 389/834, 361/817
+  und 295/549 Rückwegen mit Zucker. Mittlere Signalstärke aller 97 Orte
+  ab Tick 6.000 alle 40 Ticks von 0,299/0,294/0,213 auf 0,208/0,209/0,161.
+  Richtungswahlen 8/7/11 statt 14/6/15. Keine empirische Kalibrierung.
+- Beim ersten Transport gelang in 0 von 12 Läufen die Bergung. Bei
+  Unterbrechung des zweiten Kokons in frischen Läufen gelang sie 4 von
+  12 Mal. Beide Reihen prüfen Ablage und Schlupf. Die Aufnahme nutzt
+  den zweiten Kokon von Startwert 17. .NET und Linux `--verify-colony`
+  bestanden, 32 Aufnahmen. Linux `--verify-niches` mit 460 gestützten
+  Kokons bis Tick 60.000. Als Nächstes Übergabe an die Königin prüfen.
+
 ### Nektar schluckweise aufnehmen · achtzehnter Prüfdurchgang
 
 - Tropfen und Kropf ändern sich pro Schluck. Die benachbarte Blattspreite

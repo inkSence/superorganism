@@ -209,9 +209,24 @@ namespace Superorganism.Domain
 
         public void Dismount()
         {
+            lastMark = -1;
             SupportNormal = null;
             Descending = false;
             FoodPatch = -1;
+        }
+
+        // A stable individual acceptance threshold, independent of the order of visits.
+        private double RecruitmentThreshold => .25 + (Id * 37 % 101) * .005;
+        private int lastMark = -1;
+
+        public bool MarkReturn(ForagingTrail trail, int tick, int contacts)
+        {
+            int cell = ForagingTrail.Index(Position.X);
+            if (CropFraction < RecruitmentThreshold || (uint)cell >= ForagingTrail.Count ||
+                cell == lastMark || SupportNormal.HasValue) return false;
+            trail.Mark(Position.X, tick, contacts);
+            lastMark = cell;
+            return true;
         }
         public SurfaceFood Food { get; set; }
         public double Load { get; private set; }

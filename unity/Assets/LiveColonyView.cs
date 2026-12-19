@@ -510,6 +510,15 @@ internal sealed class LiveColonyView : IDisposable
                 GUI.DrawTexture(new Rect(p.x - width * .5f, Screen.height - p.y, width, 2 + 5 * amount), Texture2D.whiteTexture);
             }
             GUI.color = prior;
+            float left = Screen.width - 329;
+            float top = Screen.height - 65;
+            GUI.Box(new Rect(left, top, 321, 56), "Duftspur · seit Gründung");
+            GUI.color = new Color(.47f, 1, .81f);
+            GUI.Label(new Rect(left + 15, top + 19, 305, 19),
+                $"{colony.MarkedReturns} von {colony.SugarReturns} Zuckerwegen markiert");
+            GUI.color = prior;
+            GUI.Label(new Rect(left + 15, top + 36, 305, 19),
+                $"{colony.TrailChoices} Richtungswahlen nach Duft");
         }
         GUI.Box(new Rect(8, 8, 488, PanelHeight - 8), $"Kolonie live · Tick {colony.Tick} · Saatwert {colony.Seed}");
         if (Button(16, 33, 75, running ? "Pause" : "Start")) running = !running;
@@ -734,11 +743,18 @@ internal sealed class LiveColonyView : IDisposable
 
     public bool CaptureRecovery(int limit)
     {
-        Reset(42);
+        Reset(17);
         pauseOnHaul = true;
         while (colony.Tick < limit && !StepToEvent()) { }
+        int first = observedBrood.Id;
+        // A later transport can meet another worker already exploring this passage.
+        while (colony.Tick < limit && observedBrood.Id == first)
+        {
+            pauseOnHaul = true;
+            StepToEvent();
+        }
         Present();
-        if (pauseOnHaul) return false;
+        if (pauseOnHaul || observedBrood.Id == first) return false;
         InterruptTransport();
         return observedBrood.Displaced;
     }

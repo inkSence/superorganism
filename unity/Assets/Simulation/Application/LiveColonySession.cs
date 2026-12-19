@@ -34,6 +34,8 @@ namespace Superorganism.Application
         public int LastDonorId => world.LastDonorId;
         public double SharedSugar => world.SharedSugar;
         public int TrailChoices => world.TrailChoices;
+        public int SugarReturns => world.SugarReturns;
+        public int MarkedReturns => world.MarkedReturns;
         public const int TrailSamples = ForagingTrail.Count;
         public const float TrailSpacing = ForagingTrail.Interval;
         public float TrailAt(int i) => world.Trail.Sample(ForagingTrail.Centre(i), Tick);

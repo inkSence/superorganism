@@ -51,8 +51,13 @@ Kante eignet sich für die eine vordere Kammer des jetzigen Modells.
   mit der Pflanze um Ressourcen und liefern Honigtau. Jagd kann diese
   Quelle mindern. Zucker und Protein haben verschiedene Empfänger.
   Das regelmäßige Auftreten von Insekten bleibt eine äußere Vorgabe.
-- **Suche → Rekrutierung → Austausch.** Erfolgreiche Wege beeinflussen
-  die Wahl am Ausgang. Unterwegs kann eine Rückkehrerin schluckweise
+- **Suche → Rekrutierung → Austausch.** Erst ab einer individuellen
+  Füllung des Sozialmagens markiert eine Rückkehrerin den Heimweg.
+  **Duftspur zeigen** zeigt die aktuelle Stärke in Grün. Die Zähler
+  nennen alle Abstiege mit Zucker und den Anteil mit Markierung sowie
+  die Anzahl der vom Duft beeinflussten Richtungswahlen seit Beginn.
+  Eine Richtungswahl ist noch kein erfolgreicher Fund.
+  Unterwegs kann eine Rückkehrerin schluckweise
   Zucker an eine hungrige Arbeiterin abgeben. Der Rest nach Eigenbedarf
   kann zur Königin oder über weitere Mundkontakte zu anderen Arbeiterinnen
   gelangen. Die Modellspur deckt den Aufstieg

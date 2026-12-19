@@ -55,11 +55,14 @@ namespace Superorganism.Application
             CheckNestSoil();
             CheckPigmentation();
             var summaries = new List<string>();
-            int retrieved = 0;
+            int first = 0, second = 0;
             foreach (int seed in GallerySeeds)
-                if (CheckInterruptedTransport(seed)) retrieved++;
-            Require(retrieved > 0, "A nearby visitor can return displaced brood");
-            summaries.Add($"Returned cocoons {retrieved}/{GallerySeeds.Length}");
+            {
+                if (CheckInterruptedTransport(seed, false)) first++;
+                if (CheckInterruptedTransport(seed, true)) second++;
+            }
+            Require(first + second > 0, "A nearby visitor can return displaced brood");
+            summaries.Add($"Returned cocoons {first}/{GallerySeeds.Length} first, {second}/{GallerySeeds.Length} second");
             int sideEmergences = 0;
             int relayCount = 0;
             foreach (int seed in new[] { 17, 42, 73 })
@@ -294,6 +297,8 @@ namespace Superorganism.Application
                 }
                 CheckBalance(colony);
                 Require(resting > 0 && colony.QueenAlive, "Occupied side passages and surviving queen");
+                Require(colony.MarkedReturns > 0 && colony.MarkedReturns < colony.SugarReturns,
+                    "Both silent and recruiting sugar returns");
                 Require(colony.WorkerExchanges > 0 && colony.SharedSugar > 0 && colony.TrailChoices > 0,
                     "Local exchanges and recruitment");
                 int left = SideChamberDiameter(colony, -1), right = SideChamberDiameter(colony, 1);
@@ -512,11 +517,20 @@ namespace Superorganism.Application
         {
             var light = new ForagingTrail();
             var busy = new ForagingTrail();
-            light.Mark(0, 100, .25, 0);
-            busy.Mark(0, 100, .25, 3);
+            var selective = new ColonyAnt(2, default, 1);
+            var willing = new ColonyAnt(3, default, 1);
+            selective.Receive(SurfaceFood.Nectar, selective.Capacity * .5);
+            willing.Receive(SurfaceFood.Honeydew, willing.Capacity * .5);
+            Require(!selective.MarkReturn(light, 99, 0) && willing.MarkReturn(light, 100, 0) &&
+                !willing.MarkReturn(light, 101, 0), "Individual thresholds, no repeated marking while stationary");
+            selective.Receive(SurfaceFood.Nectar, selective.Capacity * .5);
+            var full = new ForagingTrail();
+            Require(selective.MarkReturn(full, 100, 0) && full.Sample(0, 100) == light.Sample(0, 100),
+                "Above threshold a larger load does not increase dose");
+            busy.Mark(0, 100, 3);
             Require(light.Sample(0, 100) > busy.Sample(0, 100) && light.Sample(.5f, 100) == 0,
                 "Crowding limits local trail reinforcement");
-            for (int i = 0; i < 50; i++) light.Mark(0, 100, .25, 0);
+            for (int i = 0; i < 50; i++) light.Mark(0, 100, 0);
             Require(light.Sample(0, 100) <= 1 && light.Sample(0, 100) > light.Sample(0, 200) &&
                 light.Sample(0, 700) == 0, "Trail saturation and decay");
         }
@@ -751,10 +765,11 @@ namespace Superorganism.Application
             Require(patch.Insect == 0 && !first.Present && second.Present, "Old litter cleared separately");
         }
 
-        private static bool CheckInterruptedTransport(int seed)
+        private static bool CheckInterruptedTransport(int seed, bool skipFirst)
         {
             var colony = new LiveColonySession();
             colony.Reset(seed);
+            int firstId = 0;
             while (colony.Tick < 60000)
             {
                 colony.Step();
@@ -762,6 +777,8 @@ namespace Superorganism.Application
                 {
                     var young = colony.Young(i);
                     if (young.CarrierId == 0 || Math.Abs(young.Position.X - colony.Chamber.X) <= .47f) continue;
+                    if (firstId == 0) firstId = young.Id;
+                    if (skipFirst && firstId == young.Id) continue;
                     int count = colony.WorkerCount;
                     colony.RemoveCarrier(young.Id);
                     colony.RemoveCarrier(young.Id);

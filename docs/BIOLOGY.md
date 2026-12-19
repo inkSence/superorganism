@@ -163,8 +163,23 @@ Verbrauch, Austauschdauer, Ruhezeiten und Schwellen sind Modellannahmen.
 [Weggedächtnis](https://pubmed.ncbi.nlm.nih.gov/22972897/) und
 [weniger Markierungen bei viel Gegenverkehr](https://pubmed.ncbi.nlm.nih.gov/23365196/)
 sind bei *L. niger* untersucht. Die Simulation fasst den Oberflächenweg
-zu einem schmalen Streifen zusammen. Heimkehrende Zuckerträgerinnen
-verstärken lokal eine vergängliche Spur. Am Ausgang kann der Unterschied
+zu einem schmalen Streifen zusammen.
+[Mailleux et al. (2000)](https://pubmed.ncbi.nlm.nih.gov/10860533/)
+beobachteten bei *L. niger* mit größeren Tropfen mehr markierende
+Kundschafterinnen. Unter den markierenden Tieren änderte sich die
+Intensität dabei kaum. Für eine individuelle, über Besuche beständige
+Mengenschwelle sprechen [weitere Versuche](https://doi.org/10.1016/j.jinsphys.2004.12.001).
+
+In Unity vergleichen Sammlerinnen die Füllung nach dem Abstieg mit
+ihrer persönlichen Schwelle von 25 bis 75 % der Kropfkapazität.
+Die Streuung ist eine Annahme. Der verbliebene Zucker steht für die
+aufgenommene Flüssigkeitsmenge, ohne Unterschiede in der Konzentration.
+Beim Überqueren eines neuen Abschnitts von 1 mm gibt die Markiererin
+eine Dosis von 0,48 geteilt durch eins plus die Zahl naher Arbeiterinnen
+ab. Die noch ungesättigte Kapazität begrenzt den Zuwachs. Die Stärke
+sinkt in 550 Ticks auf null. Diese Werte dienen dem Spiel. Die Nähe
+ersetzt das Zählen von Begegnungen mit Gegenverkehr.
+Am Ausgang kann der Unterschied
 zwischen beiden Seiten die Richtung beeinflussen. Erinnerung hat Vorrang,
 ein erfolgloser Besuch hemmt die sofortige Rückkehr. Die grüne Anzeige
 ist eine Messansicht. Die Wölbung des Hinterleibs folgt der Kropffüllung.

@@ -11,7 +11,7 @@ namespace Superorganism.Domain
         private readonly int[] lastMark = new int[Count];
 
         public static float Centre(int i) => (i - Count / 2) * Interval;
-        private static int Index(float x) => (int)Math.Round(x / Interval) + Count / 2;
+        public static int Index(float x) => (int)Math.Round(x / Interval) + Count / 2;
 
         public float Sample(float x, int tick)
         {
@@ -19,12 +19,12 @@ namespace Superorganism.Domain
             return (uint)i >= Count ? 0 : strength[i] * Math.Max(0, 1 - (tick - lastMark[i]) / 550f);
         }
 
-        public void Mark(float x, int tick, double load, int contacts)
+        public void Mark(float x, int tick, int contacts)
         {
             int i = Index(x);
-            if ((uint)i >= Count || load <= .04) return;
+            if ((uint)i >= Count) return;
             float prior = Sample(x, tick);
-            float dose = (float)Math.Min(.56, load * 2) / (1 + contacts);
+            float dose = .48f / (1 + contacts);
             strength[i] = prior + dose * (1 - prior);
             lastMark[i] = tick;
         }

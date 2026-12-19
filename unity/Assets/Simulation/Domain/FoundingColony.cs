@@ -24,6 +24,8 @@ namespace Superorganism.Domain
         public bool AphidPredation { get; set; }
         public int Captures { get; private set; }
         public int TrailChoices { get; private set; }
+        public int SugarReturns { get; private set; }
+        public int MarkedReturns { get; private set; }
         public SurfaceHabitat Habitat { get; } = new();
         public IReadOnlyList<Brood> Brood => brood;
         public IReadOnlyList<ColonyAnt> Workers => workers;
@@ -368,6 +370,15 @@ namespace Superorganism.Domain
             Explore(worker);
         }
 
+        private int NearbyWorkers(ColonyAnt worker)
+        {
+            int contacts = 0;
+            foreach (var other in workers)
+                if (other != worker && Vector3.DistanceSquared(worker.Position, other.Position) < .07f)
+                    contacts++;
+            return contacts;
+        }
+
         private void Deliver(ColonyAnt worker)
         {
             if (worker.CanOffer && worker.Position.Y < -.12f && worker.Position.Y > Nest.Nursery.Centre.Y + .25f)
@@ -375,13 +386,7 @@ namespace Superorganism.Domain
                     if (worker.OfferTo(other)) return;
 
             if (worker.Sugary && worker.Position.Y > 0 && worker.Position.Y <= FoundingNest.Ground + .001f)
-            {
-                int contacts = 0;
-                foreach (var other in workers)
-                    if (other != worker && Vector3.DistanceSquared(worker.Position, other.Position) < .07f)
-                        contacts++;
-                Trail.Mark(worker.Position.X, Tick, worker.Load, contacts);
-            }
+                worker.MarkReturn(Trail, Tick, NearbyWorkers(worker));
 
             // Give at physical contact. The transfer needs a sustained encounter.
             float reach = .164f * (Queen.Size + worker.Size);
@@ -510,7 +515,14 @@ namespace Superorganism.Domain
             {
                 worker.Act(AntAction.Return);
                 if (Move(worker, new Vector3(worker.Position.X, FoundingNest.Ground, worker.Position.Z)))
+                {
                     worker.Dismount();
+                    if (worker.Sugary)
+                    {
+                        SugarReturns++;
+                        if (worker.MarkReturn(Trail, Tick, NearbyWorkers(worker))) MarkedReturns++;
+                    }
+                }
                 return;
             }
             if (worker.Food == SurfaceFood.Insect)
