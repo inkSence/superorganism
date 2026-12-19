@@ -513,6 +513,8 @@ internal sealed class LiveColonyView : IDisposable
         heading = lateral.normalized;
     }
 
+    private static int Gland(LiveColonySession.AntView ant) => ant.SupportNormal.Value.X < 0 ? 0 : 1;
+
     private void DrawAnt(LiveColonySession.AntView ant, Vector3? exchangePoint)
     {
         visible.Add(ant.Id);
@@ -555,6 +557,7 @@ internal sealed class LiveColonyView : IDisposable
         Vector3 position = root.position + Convert(ant.Position);
         Vector3? stem = ant.SupportNormal.HasValue
             ? root.position + Convert(SurfaceExperiment.PatchPosition(ant.FoodPatch)) : null;
+        int stipule = -1;
         // In the fine tunnels positions describe the body axis. On the surface they
         // describe the feet. Brace against the indicated face with the jaw tips.
         if (stem.HasValue)
@@ -564,6 +567,11 @@ internal sealed class LiveColonyView : IDisposable
             Vector3? drop = null;
             if (ant.AttendedId > 0 && colony.Surface.FindAphid(ant.FoodPatch, ant.AttendedId) is { } aphid)
                 exchangePoint = drop = stem.Value + Convert(aphid.Drop);
+            else if (ant.Food == SurfaceFood.Nectar && ant.Action == AntAction.Collect)
+            {
+                stipule = Gland(ant);
+                exchangePoint = ecology.NectarContact(ant.FoodPatch, stipule);
+            }
             else if (ant.Food == SurfaceFood.Honeydew && ant.Load > 0 && ant.PreviousSite >= 0 &&
                 ant.Action != AntAction.Return && colony.Surface.ObserveAphid(ant.FoodPatch, ant.PreviousSite) is { } previous)
             {
@@ -591,14 +599,14 @@ internal sealed class LiveColonyView : IDisposable
         bool liquid = ant.Food != SurfaceFood.Insect && ant.Load > 0;
         model.ShowCrop(ant.CropFraction);
         // A single meniscus at mouth contact. In transit the crop holds the liquid.
-        float external = !liquid ? (float)ant.Load : (ant.Action == AntAction.Collect && ant.AttendedId == 0) ||
+        float external = !liquid ? (float)ant.Load : (ant.Action == AntAction.Collect && ant.AttendedId == 0 && stipule < 0) ||
             ant.RecipientId != 0 && ant.ActionTicks >= 5 ? Mathf.Min(.028f, (float)ant.Load) : 0;
         Material cargo = ant.Soil ? soilLoad : ant.PreyLength > 0 ? ecology.Anatomy : foodMaterials[(int)ant.Food];
         model.Present(pose, pose, 0, position, 0.075f * ant.Size, external, cargo, 140f,
             ant.PreyLength > 0 ? ecology.AphidMesh(false) : null, ant.PreyLength,
             fragment: ant.Food == SurfaceFood.Insect && !ant.Soil && ant.PreyLength == 0 && ant.Load > 0,
             exchangePoint: exchangePoint, tending: stem.HasValue && exchangePoint.HasValue,
-            stem: stem, stemRadius: SurfaceExperiment.StemRadius);
+            stem: stem, stemRadius: SurfaceExperiment.StemRadius, stipule: stipule);
     }
 
     public void DrawControls(Action returnToReplay)
@@ -874,20 +882,27 @@ internal sealed class LiveColonyView : IDisposable
         bool stopped = !pauseOnHoneydew && !pauseOnNectar;
         pauseOnNectar = pauseOnHoneydew = false;
         Present();
-        if (stopped && !nectar)
+        if (stopped)
         {
             for (int i = 0; i < colony.WorkerCount; i++)
             {
                 var ant = colony.Worker(i);
                 if (ant.Id != observedForager) continue;
-                var source = colony.Surface.FindAphid(ant.FoodPatch, observedAphid);
-                if (!source.HasValue || Vector3.Distance(ants[ant.Id].Mouth, root.position +
-                    Convert(SurfaceExperiment.PatchPosition(ant.FoodPatch) + source.Value.Drop)) > .001f)
-                    throw new InvalidOperationException("Mandibles miss the offered drop");
+                Vector3 target;
+                if (nectar)
+                    target = ecology.NectarContact(ant.FoodPatch, Gland(ant));
+                else if (colony.Surface.FindAphid(ant.FoodPatch, observedAphid) is { } source)
+                    target = root.position + Convert(SurfaceExperiment.PatchPosition(ant.FoodPatch) + source.Drop);
+                else throw new InvalidOperationException("No aphid at the feeding point");
+                float gap = Vector3.Distance(ants[ant.Id].Mouth, target);
+                Debug.Log($"Feeding contact {ant.Food}: {gap / SurfaceExperiment.Millimetre:F4} mm");
+                if (gap > .001f) throw new InvalidOperationException("Mouth misses the offered drop");
                 if (ants[ant.Id].MaxFootGap(root.position + Convert(SurfaceExperiment.PatchPosition(ant.FoodPatch)),
-                    SurfaceExperiment.StemRadius) > .001f)
-                    throw new InvalidOperationException("Tarsi do not grip the stem");
+                    SurfaceExperiment.StemRadius, nectar ? Gland(ant) : -1) > .001f)
+                    throw new InvalidOperationException("Tarsi do not grip the plant");
+                return true;
             }
+            throw new InvalidOperationException("Missing observed forager");
         }
         return stopped;
     }

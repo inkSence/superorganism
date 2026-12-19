@@ -77,7 +77,8 @@ internal sealed class ReplayAnt
     public void Present(ExcavationReplay.Worker state, ExcavationReplay.Worker next,
         float fraction, Vector3 position, float supportDistance, float foodLoad = 0, Material foodMaterial = null,
         float soilUnit = 1f, Mesh prey = null, float preyLength = 0, bool fragment = false,
-        Vector3? exchangePoint = null, bool tending = false, Vector3? stem = null, float stemRadius = 0)
+        Vector3? exchangePoint = null, bool tending = false, Vector3? stem = null, float stemRadius = 0,
+        int stipule = -1)
     {
         var body = Root.transform;
         var rotation = Quaternion.Slerp(Orientation(state), Orientation(next), fraction);
@@ -145,6 +146,11 @@ internal sealed class ReplayAnt
                     Vector3 point = body.TransformPoint(foot);
                     Vector3 axis = new(stem.Value.x, point.y, stem.Value.z);
                     foot = body.InverseTransformPoint(axis + (point - axis).normalized * (stemRadius + lift * size));
+                    if (pair == 0 && stipule >= 0)
+                    {
+                        Vector3 grip = stem.Value + Forefoot(stipule, side);
+                        foot = Vector3.Lerp(foot, body.InverseTransformPoint(grip), Mathf.SmoothStep(0, 1, progress * 4));
+                    }
                 }
                 Vector3 ankle = Vector3.Lerp(knee, foot, 0.83f) + Vector3.down * 0.012f;
                 ankle.z -= (1 - pair) * 0.026f;
@@ -258,12 +264,20 @@ internal sealed class ReplayAnt
         return part.transform;
     }
 
-    public float MaxFootGap(Vector3 stem, float radius)
+    private static Vector3 Forefoot(int stipule, int legSide) =>
+        SurfaceAnatomy.StipulePoint(stipule, 8, legSide == stipule ? -4 : 4);
+
+    public float MaxFootGap(Vector3 stem, float radius, int stipule = -1)
     {
         float error = 0;
         for (int i = 2; i < legs.Length; i += 3)
         {
             var toe = legs[i].TransformPoint(Vector3.forward * (1.013f / 1.026f)) - stem;
+            if (stipule >= 0 && i % 9 == 2)
+            {
+                error = Mathf.Max(error, Vector3.Distance(toe, Forefoot(stipule, i / 9)));
+                continue;
+            }
             toe.y = 0;
             error = Mathf.Max(error, Mathf.Abs(toe.magnitude - radius));
         }

@@ -6,6 +6,10 @@ und Ernährung ist die laufende Kolonie maßgeblich. Godot bleibt von
 diesen Änderungen unberührt. Die [biologischen Quellen](BIOLOGY.md)
 und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
+## Halt am Nektarium · Durchgang 31
+
+Die Vorderfüße nutzen zwei Punkte derselben Nebenblattfläche wie das sichtbare Modell. Die vier hinteren Beine bleiben am Stängel. Die Mundposition folgt dem verbleibenden Tropfen. Ein zweiter, scheinbar mitgenommener Tropfen entfällt. Der Abstand des modellierten Mundpunkts zum Nektarziel sank in der Kontaktaufnahme von 0,4460 auf 0,0000 mm. Beim Honigtau blieb er bei 0,0000 mm. Diese Prüfung misst die Ausrichtung im Modell, keine anatomische Genauigkeit. Die Linux-Aufnahmeserie läuft auch bei Fensterwechsel weiter.
+
 ## Nektarfelder am Nebenblatt · Durchgang 30
 
 Ein eigenes Oval ragte aus jedem Nebenblatt. Der Shader bildet die

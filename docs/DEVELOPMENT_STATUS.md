@@ -2,6 +2,11 @@
 
 ## Versuch · Unity 6 und URP
 
+### Halt am Nektarium · Durchgang 31
+
+- Die Vorderfüße stützen sich beim Nektartrinken auf dem Nebenblatt ab. Der Kopf folgt dem schrumpfenden Tropfen.
+- Unity Linux hat die Kolonieprüfung und 37 Aufnahmen abgeschlossen. Gemessene Abstände zwischen Mund und Zielpunkt bei Nektar und Honigtau jeweils 0,0000 mm in der Kontaktaufnahme.
+
 ### Nektarfelder am Nebenblatt · Durchgang 30
 
 - Die beiden dunklen Körper wurden durch violette Drüsenfelder im Blatt ersetzt. Die Tropfen haften auch bei abnehmender Menge. Ein Bein verschwindet teilweise hinter dem Nebenblatt.

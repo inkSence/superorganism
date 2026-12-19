@@ -394,6 +394,15 @@ dieser Drüsenhaare auf dem Nebenblatt an. Die Verteilung der Glanzpunkte,
 die Ellipsenform und das Einsinken des Tropfens um 22 % seines Durchmessers
 sind grafische Annahmen.
 
+Die [Übersicht zum Mundapparat](https://pmc.ncbi.nlm.nih.gov/articles/PMC10577024/)
+beschreibt die Flüssigkeitsaufnahme über den Maxillolabialkomplex.
+Die Darstellung führt den Punkt zwischen den Mandibeln an die Flüssigkeit.
+Er vertritt den Mundapparat, dessen Einzelteile wir nicht auflösen.
+[Messungen an *Oecophylla smaragdina*](https://pubmed.ncbi.nlm.nih.gov/26559941/)
+belegen unterschiedliche Belastungen der Beine beim Klettern. Zwei
+Vorderfüße am Nebenblatt und vier weitere am Stängel sind eine mögliche
+Haltung im Modell, keine gemessene Regel für *Lasius niger*.
+
 [Detrain und Prieur (2014)](https://pubmed.ncbi.nlm.nih.gov/24667145/)
 beobachteten bei *Lasius niger* eine Konzentrationsabhängigkeit von
 Annahme, Trinkdauer und Aufnahmerate. Im Spiel prüft die Sammlerin

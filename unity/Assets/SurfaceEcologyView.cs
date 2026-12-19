@@ -89,6 +89,8 @@ internal sealed class SurfaceEcologyView : IDisposable
         section.SetVector("_Moisture", moisture);
     }
 
+    public Vector3 NectarContact(int patch, int side) => plants[patch].NectarContact(side);
+
     public void DrawControls()
     {
         float x = 8, y = 81;
@@ -128,6 +130,7 @@ internal sealed class SurfaceEcologyView : IDisposable
         private readonly Transform[] drops = new Transform[SurfaceExperiment.Sites];
         private float height, vigour;
         public Vector3 Position => origin.position;
+        public Vector3 NectarContact(int side) => nectar[side].position;
 
         public PlantView(SurfaceEcologyView view, Vector3 offset, int index)
         {

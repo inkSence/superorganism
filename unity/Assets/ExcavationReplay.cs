@@ -137,6 +137,7 @@ public sealed class ExcavationReplay : MonoBehaviour
         int captureColony = Array.IndexOf(args, "--capture-colony");
         if (captureColony >= 0 && captureColony + 1 < args.Length)
         {
+            Application.runInBackground = true;
             StartLive();
             StartCoroutine(CaptureColony(args[captureColony + 1]));
             return;
@@ -188,7 +189,8 @@ public sealed class ExcavationReplay : MonoBehaviour
     private IEnumerator CaptureColony(string directory)
     {
         Directory.CreateDirectory(directory);
-        while (!SplashScreen.isFinished) yield return null;
+        if (!Application.isBatchMode)
+            while (!SplashScreen.isFinished) yield return null;
         yield return new WaitForSecondsRealtime(0.5f);
         yield return SaveCapture(directory, "foundress");
         live.FocusPlants();

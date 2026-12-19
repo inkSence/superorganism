@@ -236,27 +236,29 @@ internal sealed class SurfaceAnatomy
     // the shared attachment point of the pigmented hairs and the droplet.
     private void Stipule(int side, Color color)
     {
+        for (int i = 0; i <= 25; i++)
+            for (int j = -8; j <= 8; j++)
+            {
+                Vertex(StipulePoint(side, i, j), color, j/8f, i/25f - 4);
+                if (i > 0 && j > -8) Quad(vertices.Count-2,vertices.Count-1,17);
+            }
+    }
+
+    internal static Vector3 StipulePoint(int side, int row, int column)
+    {
         var spot = SurfaceExperiment.Nectary(side);
         var normal = SurfaceExperiment.StemNormal(side);
         Vector3 centre = new(spot.X, spot.Y, spot.Z);
         Vector3 outward = new(normal.X, 0, normal.Z);
         Vector3 tangent = Vector3.Cross(Vector3.up, outward) * (side == 0 ? 1 : -1);
-        for (int i = 0; i <= 25; i++)
-        {
-            float t = i / 25f, h = t - .4f;
-            float width = .18f * Mathf.Pow(Mathf.Max(0, Mathf.Sin(Mathf.PI*t)), .68f) * (1 - .15f*h);
-            float fan = Mathf.Lerp(.11f, .25f, Mathf.SmoothStep(0, 1, (h+.05f)*5));
-            for (int j = -8; j <= 8; j++)
-            {
-                float x = j / 8f;
-                float across = x * width;
-                float roll = -.42f*across*across + .016f*x*width*Mathf.Sin(21*t);
-                Vector3 p = centre + outward * (fan*h + roll - .085f*h*h)
-                    + tangent * (across + fan*h) + Vector3.up * (.56f*h - .28f*across);
-                Vertex(p, color, x, t - 4);
-                if (i > 0 && j > -8) Quad(vertices.Count-2,vertices.Count-1,17);
-            }
-        }
+        float t = row / 25f, h = t - .4f;
+        float width = .18f * Mathf.Pow(Mathf.Max(0, Mathf.Sin(Mathf.PI*t)), .68f) * (1 - .15f*h);
+        float fan = Mathf.Lerp(.11f, .25f, Mathf.SmoothStep(0, 1, (h+.05f)*5));
+        float x = column / 8f;
+        float across = x * width;
+        float roll = -.42f*across*across + .016f*x*width*Mathf.Sin(21*t);
+        return centre + outward * (fan*h + roll - .085f*h*h)
+            + tangent * (across + fan*h) + Vector3.up * (.56f*h - .28f*across);
     }
 
     private void Leaf(Vector3 root, Vector3 direction, float length, float width, Color color, float roll)
