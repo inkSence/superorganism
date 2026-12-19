@@ -2,6 +2,11 @@
 
 ## Versuch · Unity 6 und URP
 
+### Halt am runden Stängel · neunundzwanzigster Prüfdurchgang
+
+- Beim Klettern greifen die Tarsen um den Stängel. Beim Trinken weicht die Sammlerin mit ihrem Rumpf einer tiefer sitzenden Laus aus. Sie hält die schräge Position über den Schluck. Überschneidungen einzelner Beine und die schnelle Kehrtwende beim Abstieg bleiben möglich.
+- .NET-Ausgabe für 17/42/73 unverändert, Linux `--verify-colony` und `--verify-niches` (305 gestützte Kokons) bestanden. 37 Aufnahmen, neue Prüfung aller sechs Fußpunkte und der Mandibeln. Zwischen `offered` und `drunk` sank der Anteil veränderter Pixel im Ausschnitt um den Hinterleib nach Korrektur des Haltungssprungs von 35,4 auf 1,6 % (Seed 42, 475×280 ab 500/760, ImageMagick AE mit 4 % Toleranz).
+
 ### Fühlerkontakt und Honigtau · achtundzwanzigster Prüfdurchgang
 
 - Die Laus bietet ihren vorhandenen Honigtau schrittweise an und zieht ihn nach Abbruch ein. Die Sammlerin richtet ihre Mandibeln auf den Tropfen. Bei Seed 42 und Laus 13 steigt das Angebot von 0,033 auf 0,046. Beim Trinken steigt die Kropffüllung von 21,4 auf 36,9 %.

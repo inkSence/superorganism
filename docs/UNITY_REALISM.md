@@ -6,6 +6,21 @@ und Ernährung ist die laufende Kolonie maßgeblich. Godot bleibt von
 diesen Änderungen unberührt. Die [biologischen Quellen](BIOLOGY.md)
 und die [Bedienung](../unity/README.md) ergänzen diese Übersicht.
 
+## Halt am Stängel
+
+Im Aufstieg, beim Sammeln und im Abstieg schmiegen sich die Füße
+an den runden Stängel. Zuvor lagen die Füße bei gestreckten Beinen
+auf einer Tangentialebene. Bei 2 mm Stängelradius und 1,68 mm seitlicher
+Reichweite einer Arbeiterin der Größe 0,9 ergab das rechnerisch rund
+0,61 mm Luft am mittleren Beinpaar. Die Schrittbewegung hebt weiterhin
+einzelne Beine ab. In Trinkhaltung prüft die Aufnahme alle sechs Füße
+gegen den Stängelradius, zusätzlich zur Position der Mandibeln.
+Sitzt eine zweite Laus unter der Sammlerin, neigt sich das Tier beim
+Fühlerkontakt zur freieren Seite. Es behält die Haltung beim Schluck
+und richtet sich über den ersten Teil des weiteren Aufstiegs auf.
+Einzelne Beine können sich weiterhin mit der benachbarten Laus schneiden.
+Die Bewegung beim Umdrehen zum Abstieg ist noch vereinfacht.
+
 ## Fühlerkontakt und Honigtau
 
 Bei der Schwarzen Bohnenlaus zeigt die Größe der hellen Kugel den

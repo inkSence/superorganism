@@ -77,7 +77,7 @@ internal sealed class ReplayAnt
     public void Present(ExcavationReplay.Worker state, ExcavationReplay.Worker next,
         float fraction, Vector3 position, float supportDistance, float foodLoad = 0, Material foodMaterial = null,
         float soilUnit = 1f, Mesh prey = null, float preyLength = 0, bool fragment = false,
-        Vector3? exchangePoint = null, bool tending = false)
+        Vector3? exchangePoint = null, bool tending = false, Vector3? stem = null, float stemRadius = 0)
     {
         var body = Root.transform;
         var rotation = Quaternion.Slerp(Orientation(state), Orientation(next), fraction);
@@ -138,6 +138,14 @@ internal sealed class ReplayAnt
                 Vector3 foot = new(sign * reach, FootHeight + lift, fore * 3.55f + stroke);
                 if (pair == 0 && (state.activity == "brace" || state.activity == "cut"))
                     foot.z = 0.154f + swing * 0.012f;
+                if (stem.HasValue)
+                {
+                    // Wrap the stance around the stem. Lift the swinging foot radially.
+                    foot.y = FootHeight;
+                    Vector3 point = body.TransformPoint(foot);
+                    Vector3 axis = new(stem.Value.x, point.y, stem.Value.z);
+                    foot = body.InverseTransformPoint(axis + (point - axis).normalized * (stemRadius + lift * size));
+                }
                 Vector3 ankle = Vector3.Lerp(knee, foot, 0.83f) + Vector3.down * 0.012f;
                 ankle.z -= (1 - pair) * 0.026f;
                 ankle.x -= sign * 0.012f;
@@ -248,6 +256,18 @@ internal sealed class ReplayAnt
         part.AddComponent<MeshFilter>().sharedMesh = AntAnatomy.Get(shape);
         part.AddComponent<MeshRenderer>().sharedMaterial = material;
         return part.transform;
+    }
+
+    public float MaxFootGap(Vector3 stem, float radius)
+    {
+        float error = 0;
+        for (int i = 2; i < legs.Length; i += 3)
+        {
+            var toe = legs[i].TransformPoint(Vector3.forward * (1.013f / 1.026f)) - stem;
+            toe.y = 0;
+            error = Mathf.Max(error, Mathf.Abs(toe.magnitude - radius));
+        }
+        return error;
     }
 
     private static void Segment(Transform part, Vector3 start, Vector3 end, float width)

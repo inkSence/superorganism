@@ -484,6 +484,35 @@ internal sealed class LiveColonyView : IDisposable
     private static System.Numerics.Vector3 ExchangeAxis(LiveColonySession.AntView a, LiveColonySession.AntView b)
         => (a.Position * b.Size + b.Position * a.Size) / (a.Size + b.Size);
 
+    // The simulation's perch is the point below the mouth. Make room for the
+    // worker's thorax on either side of that line when another aphid sits below.
+    private void BraceOnStem(LiveColonySession.AntView ant, Vector3 stem, Vector3 drop, float contact,
+        ref Vector3 position, ref Vector3 normal, ref Vector3 heading)
+    {
+        float radius = SurfaceExperiment.StemRadius + .075f * ant.Size;
+        Vector3 axis = new(stem.x, position.y, stem.z);
+        Vector3 across = Vector3.Cross(Vector3.up, normal);
+        float side = 0;
+        for (int i = 0; i < SurfaceExperiment.Sites; i++)
+        {
+            if (colony.Surface.ObserveAphid(ant.FoodPatch, i) is not { } neighbour || neighbour.Id == ant.AttendedId)
+                continue;
+            Vector3 body = stem + Convert(neighbour.Feet + neighbour.Normal * (.35f * neighbour.Length));
+            Vector3 delta = body - position;
+            float clearance = .048f * ant.Size + .32f * neighbour.Length;
+            delta.y = Mathf.Max(0, Mathf.Abs(delta.y) - .08f * ant.Size - .15f * neighbour.Length);
+            float overlap = Mathf.Clamp01(1 - delta.magnitude / clearance);
+            if (overlap > Mathf.Abs(side)) side = -Mathf.Sign(Vector3.Dot(across, delta)) * overlap;
+        }
+        if (side == 0) return;
+        float bend = Mathf.SmoothStep(0, 1, contact) * Mathf.Clamp(side * 2.5f, -1, 1);
+        normal = Quaternion.AngleAxis(26f * bend, Vector3.up) * normal;
+        position = axis + normal * radius + Vector3.up * (.022f * bend * bend);
+        Vector3 lateral = Vector3.ProjectOnPlane(drop - position, normal);
+        lateral.y = .164f * ant.Size - .022f * bend * bend;
+        heading = lateral.normalized;
+    }
+
     private void DrawAnt(LiveColonySession.AntView ant, Vector3? exchangePoint)
     {
         visible.Add(ant.Id);
@@ -524,12 +553,32 @@ internal sealed class LiveColonyView : IDisposable
             soil_load = ant.Mass
         };
         Vector3 position = root.position + Convert(ant.Position);
-        if (ant.AttendedId > 0 && colony.Surface.FindAphid(ant.FoodPatch, ant.AttendedId) is { } aphid)
-            exchangePoint = root.position + Convert(SurfaceExperiment.PatchPosition(ant.FoodPatch) + aphid.Drop);
+        Vector3? stem = ant.SupportNormal.HasValue
+            ? root.position + Convert(SurfaceExperiment.PatchPosition(ant.FoodPatch)) : null;
         // In the fine tunnels positions describe the body axis. On the surface they
         // describe the feet. Brace against the indicated face with the jaw tips.
-        if (ant.SupportNormal.HasValue)
+        if (stem.HasValue)
+        {
             position += normal * (.075f * ant.Size);
+            float contact = ant.ActionTicks / 4f;
+            Vector3? drop = null;
+            if (ant.AttendedId > 0 && colony.Surface.FindAphid(ant.FoodPatch, ant.AttendedId) is { } aphid)
+                exchangePoint = drop = stem.Value + Convert(aphid.Drop);
+            else if (ant.Food == SurfaceFood.Honeydew && ant.Load > 0 && ant.PreviousSite >= 0 &&
+                ant.Action != AntAction.Return && colony.Surface.ObserveAphid(ant.FoodPatch, ant.PreviousSite) is { } previous)
+            {
+                // The crop fills before the feet leave the perch. Straighten over the next stride.
+                drop = stem.Value + Convert(previous.Drop);
+                contact = 1 - Mathf.Abs(position.y + .164f * ant.Size - drop.Value.y) / (.16f * ant.Size);
+                if (ant.Action == AntAction.Collect) exchangePoint = drop;
+            }
+            if (drop.HasValue && contact > 0)
+            {
+                BraceOnStem(ant, stem.Value, drop.Value, contact, ref position, ref normal, ref heading);
+                pose.heading = new Vector3(heading.x, heading.y, -heading.z);
+                pose.up = new Vector3(normal.x, normal.y, -normal.z);
+            }
+        }
         else if (ant.Contact.HasValue && ant.Id != 1)
             position = root.position + Convert(ant.Contact.Value) - heading * (0.173f * ant.Size);
         else if (!vertical && !ant.InPassage && !ant.Contact.HasValue)
@@ -548,7 +597,8 @@ internal sealed class LiveColonyView : IDisposable
         model.Present(pose, pose, 0, position, 0.075f * ant.Size, external, cargo, 140f,
             ant.PreyLength > 0 ? ecology.AphidMesh(false) : null, ant.PreyLength,
             fragment: ant.Food == SurfaceFood.Insect && !ant.Soil && ant.PreyLength == 0 && ant.Load > 0,
-            exchangePoint: exchangePoint, tending: ant.AttendedId > 0);
+            exchangePoint: exchangePoint, tending: stem.HasValue && exchangePoint.HasValue,
+            stem: stem, stemRadius: SurfaceExperiment.StemRadius);
     }
 
     public void DrawControls(Action returnToReplay)
@@ -834,6 +884,9 @@ internal sealed class LiveColonyView : IDisposable
                 if (!source.HasValue || Vector3.Distance(ants[ant.Id].Mouth, root.position +
                     Convert(SurfaceExperiment.PatchPosition(ant.FoodPatch) + source.Value.Drop)) > .001f)
                     throw new InvalidOperationException("Mandibles miss the offered drop");
+                if (ants[ant.Id].MaxFootGap(root.position + Convert(SurfaceExperiment.PatchPosition(ant.FoodPatch)),
+                    SurfaceExperiment.StemRadius) > .001f)
+                    throw new InvalidOperationException("Tarsi do not grip the stem");
             }
         }
         return stopped;

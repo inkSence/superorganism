@@ -361,6 +361,14 @@ Fehlt der Kontakt, sinkt es binnen höchstens vier Ticks auf den Ruhewert.
 Diese Werte dienen der Beobachtbarkeit. Die Fühler lösen keine zusätzliche
 Produktion aus. Die Tagessumme hängt weiterhin von Pflanze und Laus ab.
 
+Eine [Nahaufnahme einer sammelnden Schwarzen Wegameise](https://www.warrenphotographic.co.uk/15292-ant-collecting-honeydew-from-aphids)
+zeigt die enge Anordnung der Tiere am Stängel. Für die Orientierung
+der Füße gibt es [Kletterversuche an Weberameisen](https://doi.org/10.1371/journal.pone.0141269).
+Sie untersuchen *Oecophylla smaragdina* auf glatten Flächen.
+Der gekrümmte Halt an der Bohne und die seitliche Haltung von bis
+zu 26° bei einer zweiten Laus sind geometrische Näherungen für die
+Darstellung. Wir simulieren keine Haftkräfte.
+
 Arbeiterinnen untersuchen auf dem Weg nach oben ihre Stängelseite.
 Nach acht Kontaktticks trinken sie höchstens die freie Kropfmenge.
 Der Rest verbleibt bei der Laus. Mit Teilfüllung können sie weiter
