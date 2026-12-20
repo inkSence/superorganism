@@ -420,6 +420,30 @@ namespace Superorganism.Domain
             WallSamples += wallSamples;
         }
 
+        public int Departures { get; private set; }
+        public int Recalls { get; private set; }
+        public int Arrivals { get; private set; }
+        public int Retries { get; private set; }
+        public int EmptyTrips { get; private set; }
+        public int RecallLoads { get; private set; }
+        public int RetryLoads { get; private set; }
+        internal void Depart(bool recalled)
+        {
+            Departures++;
+            if (recalled) Recalls++;
+        }
+        internal void Revisit() => Arrivals++;
+        internal void Retry() => Retries++;
+        internal void FinishTrip(bool loaded, bool revisited, bool retried)
+        {
+            if (!loaded) EmptyTrips++;
+            else
+            {
+                if (revisited) RecallLoads++;
+                if (retried) RetryLoads++;
+            }
+        }
+
         public int ExpansionCuts { get; private set; }
         // Adjacent footholds worn into a route. A partly cleared step is a
         // local notch, never permission to enter without checking clearance.

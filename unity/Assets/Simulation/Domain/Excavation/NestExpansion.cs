@@ -17,6 +17,10 @@ namespace Superorganism.Domain
         }
 
         private Stack<Vector3> route = new();
+        private ExcavationMemory memory;
+        private bool commuting, revisited, retried;
+        private int turnStart, backTo;
+
         // Preserve the physical search range while probing three times per former stride.
         internal const int Probes = 3;
         private const float Advance = 4 * Detail * Spacing / Probes;
@@ -96,6 +100,12 @@ namespace Superorganism.Domain
             confinedSteps = stepsToTurn = wall = 0;
             inclination = random.NextDouble() * 4 - 2;
             if (ant.Action == AntAction.Rest) ant.Act(AntAction.Explore);
+            var recall = nest.Rules.Recall;
+            commuting = recall != null && memory != null &&
+                random.NextDouble() < memory.Confidence(ant.Age, recall);
+            revisited = retried = false;
+            turnStart = backTo = 0;
+            nest.Depart(commuting);
             route.Push(nest.Nursery.Centre);
         }
 
@@ -121,6 +131,8 @@ namespace Superorganism.Domain
                     successful = true;
                     Mass = 0;
                 }
+                nest.FinishTrip(successful, revisited, retried);
+                if (!successful && revisited) memory = memory?.Miss();
                 returning = false;
                 restUntil = ant.Age + 180;
                 return;
@@ -153,6 +165,8 @@ namespace Superorganism.Domain
                 if (amount > 0 && wall == 0 && !widening) nest.Trace(here, goal);
                 if (amount > 0 && nest.Rules.Passage != null) nest.MarkDisturbance(here, goal, tick);
                 Mass += amount;
+                if (amount > 0 && nest.Rules.Recall != null && route.Count <= 256)
+                    memory = new ExcavationMemory(route, destination, ant.Age, Mass / (double)capacity);
                 double before = ant.Energy;
                 ant.PayForDigging(amount / (double)capacity);
                 nest.RecordEffort(before - ant.Energy, widening ? amount : 0, wall != 0 ? amount : 0);
@@ -178,11 +192,32 @@ namespace Superorganism.Domain
             ant.Act(AntAction.Explore);
             if (!ant.Move(route.Peek(), 0.046f)) return;
             if (route.Count == 1) reach = Probes * Math.Min(56, nest.Rules.StepsPerContact * reach);
+            // The approach still costs time and movement. Recheck each segment
+            // against the living worker's own clearance. Never jump to a face.
+            if (commuting && FollowMemory(ant, nest, random, here)) return;
             if (--reach < 0) { returning = true; return; }
+            bool resume = backTo != 0;
+            if (resume)
+            {
+                if (route.Count > backTo) { route.Pop(); return; }
+                backTo = 0;
+            }
 
             if (wall != 0)
             {
-                if (!ProbeWall(ant, nest, random, here)) returning = true;
+                if (ProbeWall(ant, nest, random, here)) return;
+                // Only an empty worker can retreat from a side probe and try
+                // the main route once. Budget the steps back to the turn too.
+                if (nest.Rules.Recall?.Retry == true && !retried && !Carrying &&
+                    turnStart > 1 && route.Count > turnStart && reach > route.Count - turnStart + 1)
+                {
+                    backTo = turnStart;
+                    retried = true;
+                    wall = lateral = 0;
+                    nest.Retry();
+                    route.Pop();
+                }
+                else returning = true;
                 return;
             }
 
@@ -314,22 +349,28 @@ namespace Superorganism.Domain
                     lateral = random.Next(2) == 0 ? -1 : 1;
                     wall = random.Next(2) == 0 ? -1 : 1;
                     sweeps = 2 * Probes;
-                    if (ProbeWall(ant, nest, random, here)) return;
+                    if (StartSideProbe(ant, nest, random, here)) return;
                     wall = lateral = 0;
                 }
             }
-            if (TurnsAside(span, ant.Id, random, rules))
+            int opening = span;
+            if (rules.Recall?.SenseWidth == true && (alongX != 0 || alongZ != 0) && confinedSteps >= 4 * Probes)
+            {
+                int width = 1 + nest.SideSpace(here, alongX, alongZ, -1) + nest.SideSpace(here, alongX, alongZ, 1);
+                if (width >= rules.RecessWidth * Detail) opening = Math.Max(width, span);
+            }
+            if (!resume && TurnsAside(opening, ant.Id, random, rules))
             {
                 wall = ChooseWall(nest, here, random);
                 // Near a tall recess, spread work across the flanks rather
                 // than repeatedly drilling straight into the roof or floor.
-                lateral = span > NarrowSpan ? (random.Next(2) == 0 ? -1 : 1) : random.Next(-1, 2);
+                lateral = opening > NarrowSpan ? (random.Next(2) == 0 ? -1 : 1) : random.Next(-1, 2);
                 sweeps = 3 * Probes;
-                if (rules.Chamber != null && span > NarrowSpan && rules.Chamber.FanAngle > 0)
+                if (rules.Chamber != null && opening > NarrowSpan && rules.Chamber.FanAngle > 0)
                 {
                     bearing += (2 * random.NextDouble() - 1) * rules.Chamber.FanAngle;
                 }
-                if (wall != 0 && ProbeWall(ant, nest, random, here)) return;
+                if (wall != 0 && StartSideProbe(ant, nest, random, here)) return;
                 wall = lateral = 0;
             }
 
@@ -367,6 +408,51 @@ namespace Superorganism.Domain
             if (up > WallReach) return 1;
             if (down > WallReach) return -1;
             return direction;
+        }
+
+        private bool FollowMemory(ColonyAnt ant, FoundingNest nest, Random random, Cell here)
+        {
+            bool arrived = route.Count == memory.Count;
+            var point = arrived ? memory.Target : memory.Step(route.Count);
+            var next = GalleryCell(point);
+            if (!arrived && route.Count % nest.Rules.Recall.StepsPerProbe == 0 && --reach < 0)
+            {
+                memory = memory.Miss();
+                commuting = false;
+                returning = true;
+                return true;
+            }
+            if (arrived)
+            {
+                commuting = false;
+                revisited = true;
+                nest.Revisit();
+            }
+            if (!SoilFace.Passage(nest, here, next, radius))
+            {
+                // A failed approach is forgotten gradually. Only try to bite
+                // at the actual remembered face, under normal reservation rules.
+                if (arrived && !Visited(next) && TryCut(ant, nest, random, here, next, point)) return true;
+                if (!arrived) memory = memory.Miss();
+                commuting = false;
+                return false;
+            }
+            alongX = next.X - here.X;
+            alongZ = next.Z - here.Z;
+            if (alongX != 0 || alongZ != 0) bearing = Math.Atan2(alongZ, alongX);
+            inclination = Math.Clamp((next.Layer - here.Layer) * (double)Probes / Detail,
+                -nest.Rules.PitchLimit, nest.Rules.PitchLimit);
+            inspectRim = false;
+            route.Push(point);
+            return true;
+        }
+
+        private bool StartSideProbe(ColonyAnt ant, FoundingNest nest, Random random, Cell here)
+        {
+            int start = route.Count;
+            if (!ProbeWall(ant, nest, random, here)) return false;
+            turnStart = start;
+            return true;
         }
 
         private bool ProbeWall(ColonyAnt ant, FoundingNest nest, Random random, Cell here)

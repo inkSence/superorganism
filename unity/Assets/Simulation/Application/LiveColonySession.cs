@@ -89,6 +89,9 @@ namespace Superorganism.Application
             : world.Nest.Dropped[index - SoilPile].Mass;
         public (double energy, double haul, int widened, int yields) ExcavationEffort =>
             (world.Nest.DiggingEnergy, world.Nest.LoadedDistance, world.Nest.WidenedSamples, world.Nest.TrafficYields);
+        internal (int trips, int empty, int recalls, int arrivals, int recallLoads, int retries, int retryLoads) WorkTrips =>
+            (world.Nest.Departures, world.Nest.EmptyTrips, world.Nest.Recalls, world.Nest.Arrivals,
+             world.Nest.RecallLoads, world.Nest.Retries, world.Nest.RetryLoads);
         public int ExpansionCuts => world.Nest.ExpansionCuts;
         public int SoilPile => world.Nest.Pile;
         public Vector3 PilePosition => world.Nest.Spoil;

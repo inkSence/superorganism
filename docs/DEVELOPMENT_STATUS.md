@@ -2,6 +2,11 @@
 
 ## Versuch · Unity 6 und URP
 
+### 3D-Vergleich und individuelles Grabstellengedächtnis
+
+- [Messung und Versuchsplan](NEST_RETURN.md). 69 alte Nester vermessen. 415 ist weiterhin Standard. Unter **Experiment → Nestbau → Vorbereiten** stehen in der neuen Version 420–674 zur Wahl. Mehrere erfolgreiche Besuche können eine individuelle Route festigen. Leere Seitenversuche können einmalig zur Abzweigung zurückführen.
+- 17 Python-Tests, fünf getrennte Assemblies und `excavation-trials` bestanden. Alle 33 Saatwerte erreichen Nestbau. Vierstufige Serie unter `build/return` mit Zeit-, Volumen- und Populationsmarken. Ergebnisvergleich nach Abschluss.
+
 ### Grabregel 415 als Standard
 
 - Gründung, Neustart und **Zum Ausgangszustand** verwenden [415](NEST_FINE.md). Regel 387 bleibt im Experiment Nestbau über das Zahlenfeld wählbar.

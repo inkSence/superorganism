@@ -50,11 +50,12 @@ if (args.Length > 0 && args[0] == "soil-benchmark")
     return;
 }
 
-if (args.Length > 0 && args[0] is "nest-study" or "passage-study" or "front-study" or "chamber-study")
+if (args.Length > 0 && args[0] is "nest-study" or "passage-study" or "front-study" or "chamber-study" or "return-study")
 {
     try
     {
-        if (args[0] == "front-study") NestStudy.CompareFronts(args);
+        if (args[0] == "return-study") ReturnStudy.Run(args);
+        else if (args[0] == "front-study") NestStudy.CompareFronts(args);
         else NestStudy.Run(args);
     }
     catch (Exception problem) when (problem is ArgumentException or FormatException or OverflowException)

@@ -66,6 +66,7 @@ namespace Superorganism.Domain
         public readonly bool LocalForks;
         public readonly PassageResponse Passage;
         public readonly ChamberResponse Chamber;
+        public readonly ReturnResponse Recall;
         public readonly int RecessWidth;
         private readonly int clearanceCost, crowdRelief;
         public readonly bool RequireOpenPath;
@@ -75,13 +76,15 @@ namespace Superorganism.Domain
             int pitchLimit, int stepsPerContact,
             double recessResponse, int shoulderRise, bool localForks = true, int junctionCost = 0,
             PassageResponse passage = null, int recessWidth = 0, int clearanceCost = 0,
-            int crowdRelief = 0, bool requireOpenPath = false, ChamberResponse chamber = null)
+            int crowdRelief = 0, bool requireOpenPath = false, ChamberResponse chamber = null,
+            ReturnResponse recall = null)
         {
             Geometry = geometry ?? throw new System.ArgumentNullException(nameof(geometry));
             this.crowdRelief = crowdRelief;
             RequireOpenPath = requireOpenPath || passage != null;
             Passage = passage;
             Chamber = chamber;
+            Recall = recall;
             RecessWidth = recessWidth;
             this.clearanceCost = clearanceCost;
             ForkPenalty = forkPenalty;

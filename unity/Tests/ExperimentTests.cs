@@ -188,8 +188,33 @@ internal static class ExperimentTests
         }
     }
 
+    private static void CheckMemory()
+    {
+        var route = new System.Collections.Generic.Stack<System.Numerics.Vector3>();
+        route.Push(System.Numerics.Vector3.Zero);
+        route.Push(System.Numerics.Vector3.UnitX);
+        var memory = new ExcavationMemory(route, System.Numerics.Vector3.UnitY, 300, 1);
+        route.Clear();
+        var rule = ExcavationSettings.Rules(674).Recall;
+        var weakened = memory.Miss();
+        Check(memory.Count == 2 && memory.Step(0) == System.Numerics.Vector3.Zero &&
+            memory.Step(1) == System.Numerics.Vector3.UnitX, "Remember only the original, ordered approach");
+        Check(weakened.Confidence(300, rule) == memory.Confidence(300, rule) / 2 &&
+            memory.Confidence(300, rule) == rule.Fidelity && weakened.Miss() == null,
+            "Failures do not change the memory held by a fork");
+        Check(memory.Confidence(300 + rule.Lifetime, rule) == 0 &&
+            memory.Confidence(300 + rule.Lifetime / 2, rule) < rule.Fidelity,
+            "A productive face is eventually forgotten");
+        var alternatives = Enumerable.Range(420, 255).Select(ExcavationSettings.Rules);
+        Check(alternatives.Select(r => (r.BudChance, r.Chamber.RimChance, r.SearchCost(4),
+            r.Recall.Retry, r.Recall.SenseWidth, r.Recall.Fidelity, r.Recall.Lifetime,
+            r.Recall.StepsPerProbe)).Distinct().Count() == 255 && ExcavationSettings.Workers.Recall == null,
+            "Distinct responses with unchanged default");
+    }
+
     internal static void CheckExcavationTrials()
     {
+        CheckMemory();
         var fine = Enumerable.Range(412, 8).Select(ExcavationSettings.Rules).ToArray();
         Check(fine.Select(r => (r.BudChance, r.Chamber.RimChance, r.SearchCost(4), r.JunctionCost))
             .Distinct().Count() == 8 && fine.All(r => r.Geometry == ExcavationSettings.Workers.Geometry &&
@@ -227,7 +252,7 @@ internal static class ExperimentTests
             Check(!experiment.HighResponse(bit) && experiment.Trial == 363 - (1 << bit), "Toggle exactly one response");
             experiment.ToggleResponse(bit);
         }
-        foreach (int id in new[] { -1, 25, 56, 79, 108, 363, 372, 376, 381, 387, 394, 410, 411, 415, 419 })
+        foreach (int id in new[] { -1, 25, 56, 79, 108, 363, 372, 376, 381, 387, 394, 410, 411, 415, 419, 420, 674 })
         {
             experiment.ChooseTrial(id);
             var expected = initial.Fork();
@@ -246,6 +271,13 @@ internal static class ExperimentTests
                 Check(effort == expected.ExcavationEffort && effort.energy > 0 && effort.haul > 0 &&
                     experiment.Widened > 0 && experiment.Widened <= experiment.Excavated, $"Real flank cuts and loaded return at {id}, {effort}, {experiment.Excavated} mm³");
             }
+            if (id >= ExcavationSettings.FirstMemoryTrial)
+            {
+                var trips = experiment.Session.WorkTrips;
+                Check(trips.recalls > 0 && trips.arrivals <= trips.recalls &&
+                    trips.recallLoads > 0 && trips.recallLoads <= trips.arrivals &&
+                    trips.retryLoads <= trips.retries, $"Actual remembered returns at {id}: {trips}");
+            }
             if (experiment.PassageTrial || id >= ExcavationSettings.FirstChamberTrial)
             {
                 var fork = experiment.Session.Fork();
@@ -255,7 +287,7 @@ internal static class ExperimentTests
                     fork.Step();
                 }
                 Compare(experiment.Session, fork);
-                Check(fork.ExcavationEffort == experiment.Session.ExcavationEffort, "Forked effort diverged");
+                Check(fork.WorkTrips == experiment.Session.WorkTrips && fork.ExcavationEffort == experiment.Session.ExcavationEffort, "Forked effort diverged");
             }
             Check(!experiment.CanChooseTrial && experiment.Trial == id && experiment.Excavated > 0,
                 "Trial is fixed while workers excavate");

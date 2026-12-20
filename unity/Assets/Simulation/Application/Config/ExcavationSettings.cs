@@ -8,7 +8,7 @@ namespace Superorganism.Application
     {
         public const int Control = -1, FirstPassageTrial = 108, FirstClearanceTrial = FirstPassageTrial + 256;
         public const int FirstChamberTrial = FirstClearanceTrial + 18, FirstFineTrial = FirstChamberTrial + 30;
-        public const int LastTrial = FirstFineTrial + 7;
+        public const int FirstMemoryTrial = FirstFineTrial + 8, LastTrial = FirstMemoryTrial + 254;
         public const int DefaultTrial = 415;
         internal static ExcavationRules Workers => Rules(DefaultTrial);
 
@@ -20,9 +20,21 @@ namespace Superorganism.Application
         internal static ExcavationRules Rules(int id)
         {
             if (id == Control) return new(Geometry, 4, .004, 2, 5, .84, 4, false);
+            // 255 paired alternatives plus the unchanged control 415.
+            if (id is >= FirstMemoryTrial and <= LastTrial)
+            {
+                int bits = id - FirstMemoryTrial + 1;
+                bool High(int bit) => (bits & (1 << bit)) != 0;
+                var recall = new ReturnResponse(High(6) ? .88 : .40, High(7) ? 9600 : 2400,
+                    High(5) ? 6 : 2, High(0), High(2));
+                return new(Geometry, 4, High(4) ? .006 : .018, 2, 7, .96, 5,
+                    recessWidth: 22, clearanceCost: High(3) ? 1 : 3, crowdRelief: 1,
+                    chamber: new ChamberResponse(2, .45, High(1) ? .25 : .75, probeSteps: 4),
+                    recall: recall);
+            }
             // Cross rim probing, room and junction responses. The unmodified
             // pair already exists (387/410), so 412/413 isolate rarer branching.
-            if (id is >= FirstFineTrial and <= LastTrial)
+            if (id is >= FirstFineTrial and < FirstMemoryTrial)
             {
                 int bits = id - FirstFineTrial;
                 bool rim = (bits & 1) != 0, room = (bits & 2) != 0, junction = (bits & 4) != 0;

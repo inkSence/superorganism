@@ -127,7 +127,7 @@ internal static class NestStudy
         Console.WriteLine($"Sphere {id} {s.Seed} {sphere} axis {alignment:F3} shares {s.WorkerExchanges} cues {s.TrailChoices}");
     }
 
-    private static void Save(LiveColonySession s, string path, int seed, int id, int tick)
+    internal static void Save(LiveColonySession s, string path, int seed, int id, int tick)
     {
         using var file = File.Create(Path.Combine(path, $"{seed}_{id}_{tick}.gz"));
         using var zip = new GZipStream(file, CompressionLevel.Fastest);
