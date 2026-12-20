@@ -45,8 +45,43 @@ internal static class SectionPerformanceTests
         }
     }
 
+    private static void CheckAppearance()
+    {
+        var session = new LiveColonySession(42);
+        var cache = new SoilAppearanceCache();
+        var view = new SectionViewModel();
+        var start = new SectionGeometry(view);
+        view.Navigate(1, 1, 0, .37f);
+        void Verify(SectionGeometry plane, int width = 384, int height = 120)
+        {
+            var region = new SoilAppearanceRegion(session, plane, cache);
+            var samples = region.Samples(width, height);
+            for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
+            {
+                var a = samples[y * width + x];
+                var b = region.Sample(x, y, width, height);
+                Check(a.Density == b.Density && a.Grain == b.Grain && a.Moisture == b.Moisture,
+                    $"Soil mismatch at {x},{y}");
+            }
+        }
+        Verify(start);
+        Verify(new SectionGeometry(view));
+        Verify(start);
+        for (int i = 0; i < LiveColonySession.TicksPerSurfaceDay; i++) session.Step();
+        Verify(start);
+        session = session.Fork();
+        Verify(start);
+        session.Reset(73);
+        Verify(start);
+        Verify(start, 12, 8);
+        Check(cache.Hits == 2 && cache.Reads == 7, "Return and day change reuse fabric only in the same world");
+        Console.WriteLine("Soil cache agrees with direct samples across day, plane, fork, world and sampling changes");
+    }
+
     public static void Run()
     {
+        CheckAppearance();
         var nest = new FoundingNest(new SurfaceHabitat(), Array.Empty<Brood>(), ExcavationSettings.Workers);
         var history = new TerrainHistory(nest);
         nest.ChooseSite(FoundingNest.Width / 2, 42);

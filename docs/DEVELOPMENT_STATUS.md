@@ -4,7 +4,7 @@
 
 ### Nächste Arbeiten zur Performance
 
-Der [Fünf-Schritte-Plan](UNITY_PERFORMANCE_PLAN.md) enthält den Prüfstand je Inkrement. Pro Bild sind bis zu 48 Schritte fällig, Rückstand bleibt messbar. Die Prüfung regelmäßiger und unregelmäßiger Wiedergabe stimmt überein. Als Nächstes Bodenansicht zwischenspeichern.
+Der [Fünf-Schritte-Plan](UNITY_PERFORMANCE_PLAN.md) enthält den Prüfstand je Inkrement. Bodenprofile und zwei Ansichten je Beobachter nutzen die statischen Proben erneut. Direkte Vergleichsproben bestanden. Nächster Schritt ist die Schnittprojektion.
 
 ### Modellgrenzen für Gelände, Schnitt und Wiedergabe · Unity
 

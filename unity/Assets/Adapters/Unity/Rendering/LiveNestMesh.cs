@@ -44,11 +44,11 @@ internal sealed class LiveNestMesh : ISectionSurface
     {
         var pixels = water.GetPixelData<Color32>(0);
         int width = water.width, height = water.height;
-        for (int y = 0; y < height; y++)
-        for (int x = 0; x < width; x++)
+        var samples = region.Samples(width, height);
+        for (int i = 0; i < samples.Length; i++)
         {
-            var sample = region.Sample(x, y, width, height);
-            pixels[y * width + x] = new Color32((byte)(255 * sample.Moisture),
+            var sample = samples[i];
+            pixels[i] = new Color32((byte)(255 * sample.Moisture),
                 (byte)(255 * sample.Density), (byte)(255 * sample.Grain), 255);
         }
         water.Apply(false);

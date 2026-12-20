@@ -75,6 +75,14 @@ namespace Superorganism.Application
         public (double density, double grain) SoilTexture(float x, float depth, float z) =>
             world.Nest.Soil.Fabric.Sample(new Vector3(x, -depth, z));
         public double SoilWater(float x, float depth, float z = 0) => world.Nest.Soil.Water(new Vector3(x, -depth, z));
+        public void ReadSoilColumn(float x, float z, System.ReadOnlySpan<float> depths,
+            System.Span<double> water, System.Span<(double density, double grain)> fabric)
+        {
+            if (!fabric.IsEmpty) world.Nest.Soil.Fabric.SampleColumn(x, z, depths, fabric);
+            var profile = world.Nest.Soil.Profile(x, z);
+            for (int i = 0; i < depths.Length; i++) water[i] = profile.At(depths[i]);
+        }
+
         public int DroppedCount => world.Nest.Dropped.Count;
         public Vector3 DroppedPosition(int index) => world.Nest.Dropped[index].Position;
         public int SoilMass(int index) => index < SoilPile ? world.Nest.PortionMass(index)

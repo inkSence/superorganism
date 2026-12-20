@@ -94,21 +94,39 @@ namespace Superorganism.Domain
                 deep[i] += .12 * (.12 + .72 * habitat.Patch(i).Moisture - deep[i]);
         }
 
-        private double Column(int i, double depth) =>
-            habitat.Patch(i).Moisture * (1 - depth) + deep[i] * depth;
-
-        public double Water(Vector3 point)
+        internal readonly struct WaterProfile
         {
-            double depth = Math.Clamp(-point.Y / (40 * WorldScale.Millimetre), 0, 1);
+            private readonly double left, right, deepLeft, deepRight, blend, attenuation;
+
+            internal WaterProfile(double left, double right, double deepLeft, double deepRight,
+                double blend, double dz)
+            {
+                (this.left, this.right, this.deepLeft, this.deepRight, this.blend) =
+                    (left, right, deepLeft, deepRight, blend);
+                attenuation = 1 + dz * dz;
+            }
+
+            public double At(float distance)
+            {
+                double depth = Math.Clamp(distance / (40 * WorldScale.Millimetre), 0, 1);
+                double a = left * (1 - depth) + deepLeft * depth;
+                double b = right * (1 - depth) + deepRight * depth;
+                return .55 + (a * (1 - blend) + b * blend - .55) / attenuation;
+            }
+        }
+
+        public double Water(Vector3 point) => Profile(point.X, point.Z).At(-point.Y);
+
+        public WaterProfile Profile(float position, float z)
+        {
             int i = 1;
-            while (i + 1 < deep.Length && point.X > SurfaceHabitat.Position(i).X) i++;
+            while (i + 1 < deep.Length && position > SurfaceHabitat.Position(i).X) i++;
             float x = SurfaceHabitat.Position(i - 1).X;
-            double blend = Math.Clamp((point.X - x) / (SurfaceHabitat.Position(i).X - x), 0, 1);
-            double local = Column(i - 1, depth) * (1 - blend) + Column(i, depth) * blend;
+            double blend = Math.Clamp((position - x) / (SurfaceHabitat.Position(i).X - x), 0, 1);
             float centre = SurfaceHabitat.Position(i - 1).Z * (1 - (float)blend) + SurfaceHabitat.Position(i).Z * (float)blend;
             // Away from the planted strip the substrate approaches background moisture.
-            double dz = point.Z - centre;
-            return .55 + (local - .55) / (1 + dz * dz);
+            return new WaterProfile(habitat.Patch(i - 1).Moisture, habitat.Patch(i).Moisture,
+                deep[i - 1], deep[i], blend, z - centre);
         }
 
         // Test in 3D against the actual taproot axis, not its flattened image.

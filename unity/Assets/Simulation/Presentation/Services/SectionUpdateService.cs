@@ -11,6 +11,7 @@ namespace Superorganism.Presentation
         private readonly SectionContour contour;
         private TerrainHistory history;
         private int day;
+        private readonly SoilAppearanceCache appearance = new();
         public SectionGeometry Geometry { get; private set; }
         public int Revision { get; private set; } = -1;
 
@@ -29,7 +30,7 @@ namespace Superorganism.Presentation
             bool moved = history != session.Terrain || !Geometry.SamePlane(geometry);
             var change = session.Terrain.Since(moved ? -1 : Revision);
             var plan = new SectionUpdatePlan(geometry, change, moved, day != session.Surface.Day);
-            if (plan.RefreshAppearance) surface.Paint(new SoilAppearanceRegion(session, geometry));
+            if (plan.RefreshAppearance) surface.Paint(new SoilAppearanceRegion(session, geometry, appearance));
             if (plan.Rebuild)
             {
                 var area = plan.AffectedRegion;

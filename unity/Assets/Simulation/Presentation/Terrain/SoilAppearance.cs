@@ -1,3 +1,4 @@
+using System;
 using Superorganism.Application;
 
 namespace Superorganism.Presentation
@@ -18,8 +19,13 @@ namespace Superorganism.Presentation
         private readonly LiveColonySession session;
         private readonly SectionGeometry geometry;
 
-        internal SoilAppearanceRegion(LiveColonySession session, SectionGeometry geometry) =>
-            (this.session, this.geometry) = (session, geometry);
+        private readonly SoilAppearanceCache cache;
+
+        internal SoilAppearanceRegion(LiveColonySession session, SectionGeometry geometry, SoilAppearanceCache cache) =>
+            (this.session, this.geometry, this.cache) = (session, geometry, cache);
+
+        public ReadOnlySpan<SoilAppearance> Samples(int width, int height) =>
+            cache.Read(session, geometry, width, height);
 
         public SoilAppearance Sample(int x, int y, int width, int height)
         {

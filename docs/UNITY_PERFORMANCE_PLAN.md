@@ -7,8 +7,8 @@ Dieser Plan hält für **Kolonie live** die vereinbarte Reihenfolge, die offenen
 | Nr. | Vorhaben | Stand | Implementierungscommit | Tests und Messwerte vorher → nachher |
 |---|---|---|---|---|
 | 1 | Partielle Terrainaktualisierung  | Implementiert | `70284ce` | 4× von 13,27 auf 39,86 FPS, 158 Teilaufbauten à 10,18 ms, keine Vollaufbauten. Masken und Konturen geprüft. |
-| 2 | Simulationsgeschwindigkeit und Bildrate entkoppeln  | Implementiert | siehe Git-Stand | Unregelmäßige Bildzeiten auf allen fünf Stufen, Stopp am 7. Tick und 32 überzählige Schritte geprüft. |
-| 3 | Bodeneigenschaften zwischenspeichern | Offen | — | — |
+| 2 | Simulationsgeschwindigkeit und Bildrate entkoppeln  | Implementiert | `8ba8fd3` | Unregelmäßige Bildzeiten auf allen fünf Stufen, Stopp am 7. Tick und 32 überzählige Schritte geprüft. 4× von 58,48 auf 79,82 Schritte/s. |
+| 3 | Bodeneigenschaften zwischenspeichern  | Implementiert | siehe Git-Stand | Zwei Ebenen bis 2,12 MiB Nutzdaten bei 384 × 120. 2/7 Treffer in der Invalidierungsprüfung, Werte exakt. |
 | 4 | CPU-Projektion des 3D-Schnitts beschleunigen | Offen | — | — |
 | 5 | GPU-Projektion bei weiterem Bedarf | Entscheidung nach 4 | — | — |
 
@@ -44,8 +44,8 @@ Dieser Plan hält für **Kolonie live** die vereinbarte Reihenfolge, die offenen
 
 **Ausgangslage** · Dichte und Körnung sind ortsfest. Feuchtigkeit verändert sich im Simulationsverlauf. Derzeit werden die drei Kanäle gemeinsam abgetastet.
 
-- [ ] Über `SoilAppearanceRegion` statische Proben wiederverwenden und Feuchtigkeit passend zur fachlichen Änderung aktualisieren.
-- [ ] Gültigkeit nach Welt, räumlicher Lage, Abtastung und Änderungsstand festlegen. Speicherbedarf begrenzen. Optische Shaderdetails dürfen die Bodenwerte der Simulation nicht beeinflussen.
+- [x] Über `SoilAppearanceRegion` statische Proben wiederverwenden und Feuchtigkeit passend zur fachlichen Änderung aktualisieren.
+- [x] Gültigkeit nach Welt, räumlicher Lage, Abtastung und Änderungsstand festlegen. Speicherbedarf begrenzen. Optische Shaderdetails dürfen die Bodenwerte der Simulation nicht beeinflussen.
 
 **Prüfung** · Gegen direkte Abtastung bei Tageswechsel, Kamerarückkehr, neuer Welt und kopierter Sitzung vergleichen. Zeit für die Bodentextur, Trefferquote und Speicherverbrauch messen.
 
