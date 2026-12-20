@@ -945,17 +945,31 @@ Der Unity-Schnitt verwendet dasselbe Feld für Helligkeit und Kornkontrast.
 Seine Farbtextur fasst die feinen Schwankungen räumlich zusammen.
 
 Die Volumenbilanz und die Prüfung auf freien Raum verwenden Würfel
-mit 0,00625 Welteinheiten bzw. 1/12 mm Kantenlänge. Der Schacht umfasst
-in Blickrichtung zunächst 40 Proben. Acht neue Proben entsprechen
-dem Volumen einer früheren Probe. Jeder Griff löst räumlich benachbarte
-Proben, kleine Restmengen erfordern weniger Zeit. Die Reservierung
+mit 0,00625 Welteinheiten bzw. 1/12 mm Kantenlänge. Ein Griff beginnt an einer
+zugänglichen Kontaktstelle. Er wächst ausschließlich über gemeinsame
+Flächen benachbarter Proben innerhalb der Reichweite der Mandibeln.
+Die Richtwerte für den Durchmesser betragen 0,25–0,45 mm bei der Königin
+und 0,12–0,30 mm bei Arbeiterinnen vor Skalierung mit der Körpergröße.
+Widerstand und Körnung beeinflussen die Größe. Ein Tick fasst mehrere
+Griffe in Reichweite zusammen. Eine Ladung kann mehrere Ticks erfordern.
+Bei der Wegprüfung begrenzen wir den rechnerischen Zwischenabstand
+auf etwa 0,111 mm vor Rundung, der Verhaltenstakt bleibt erhalten.
+
+Teilweise abgelöste Anteile bleiben am Kontakt, bis sie abgeholt werden.
+Bis zu 255 von 256 Anteilen können lose an einer noch gesperrten Probe
+liegen. Ein Abbruch lässt sie dort zurück. Die Bilanz prüft sowohl
+diese Anteile als auch die vollständig entnommenen und verlagerten Proben.
+Die Reservierung
 berücksichtigt den Körperradius und die Länge des Vorstoßes.
 Körpergröße und
 freie Tragkapazität begrenzen die Ausbeute. Die Mengen, Abstände und
 Rhythmen sind Spielparameter. Eine physikalische Verdichtung einzelner
 Körner oder eine artspezifisch kalibrierte Griffgröße ist damit nicht belegt.
 
-Die Königin arbeitet von der Mitte aus zu den Schultern des Schachts.
+Die Königin folgt einer leicht geschwungenen räumlichen Achse.
+Der lokale Radius hängt von Bodenwiderstand, Körperfreiheit und Richtung ab.
+Wurzelgewebe bleibt erhalten. Der Schacht weitet sich vor der Kammer.
+Verschluss und Wiederöffnung verwenden die tatsächlich offenen Zellen.
 Sie folgt einem vereinfachten Gründungsmuster und trägt unterschiedlich
 große Ladungen ab. Den Pfropf setzt sie mit einem Teil des Aushubs am
 Schachthals über der Kammer. Die erste Arbeiterin öffnet ihn von innen.
@@ -963,6 +977,9 @@ Arbeiterinnen prüfen auf kurzen, auch schrägen Wegen an jedem Zwischenpunkt
 den freien Querschnitt für ihren Körper einschließlich Bewegungsspielraum.
 Sie können in eine Vertiefung nachrücken, kleine Mengen zu einer Ladung
 sammeln und für einen größeren Körper eine Engstelle nacharbeiten.
+Nach der Verfeinerung dürfen sie auch beim Bearbeiten der Wand bis zu
+75 % statt 40 % Beladung nachrücken. So bleiben mehrere kleine Griffe
+an derselben Flanke möglich.
 Die Körperfreiheit wird mit einem gerundeten Volumen geprüft. Beine und
 Fühler haben keine eigene Kollisionsprüfung. Die Gangwahl bezieht sich
 auf die Erweiterung durch Arbeiterinnen. Der Gründungsschacht und die

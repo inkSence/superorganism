@@ -119,6 +119,8 @@ namespace Superorganism.Domain
         }
 
         public Vector3? Contact { get; private set; }
+        public bool ClosingJaws { get; private set; }
+        public void CloseJaws() => ClosingJaws = true;
 
         public void FaceSoil(Vector3 target)
         {
@@ -353,7 +355,7 @@ namespace Superorganism.Domain
         public bool Tending(Brood larva) => nursing == larva;
         public Vector3? NursingPoint => Action == AntAction.Care && !Moving ? nursing?.Mouth : null;
 
-        public void BeginStep() { Moving = false; Contact = null; }
+        public void BeginStep() { Moving = false; Contact = null; ClosingJaws = false; }
 
         public bool Nurse(Brood larva, Vector3 chamber, int tick)
         {
@@ -506,7 +508,7 @@ namespace Superorganism.Domain
                 contact *= Math.Clamp(Math.Min(-y, y - FoundingNest.ShaftBottom) / .24f, 0, 1);
                 float flank = direction * contact;
                 float x = nest.ShaftOffset(y, Size, flank);
-                var aim = new Vector3(nest.X + x, y, flank * .05f);
+                var aim = nest.ShaftAxis(y) + new Vector3(x, 0, flank * .035f);
                 // Limit the transverse step so forward progress survives dense traffic.
                 var delta = aim - Position;
                 delta.X = Math.Clamp(delta.X, -stride * .38f, stride * .38f);

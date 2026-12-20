@@ -143,7 +143,12 @@ namespace Superorganism.Domain
             {
                 ant.Act(AntAction.Dig);
                 ant.FaceSoil(front.Next.Centre);
-                if (--cuts > 0) return;
+                if (--cuts > 0)
+                {
+                    if (cuts <= 2) nest.Loosen(here, front);
+                    return;
+                }
+                ant.CloseJaws();
                 int amount = nest.Bite(here, front, capacity - Mass, ant.Size);
                 if (amount > 0 && wall == 0 && !widening) nest.Trace(here, goal);
                 if (amount > 0 && nest.Rules.Passage != null) nest.MarkDisturbance(here, goal, tick);
@@ -163,7 +168,8 @@ namespace Superorganism.Domain
                 front = null;
 
                 // Advance into a cleared notch while the same pellet is still small.
-                double advanceLimit = wall == 0 ? 0.75 : 0.4;
+                // A sequence of fine bites can fill the same pellet along a flank.
+                const double advanceLimit = .75;
                 if (!widening && Mass < capacity * advanceLimit && reach > 0) route.Push(destination);
                 else returning = true;
                 return;

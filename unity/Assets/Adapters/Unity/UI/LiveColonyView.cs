@@ -799,7 +799,9 @@ internal sealed class LiveColonyView : IDisposable
                 AntAction.Lay or AntAction.Rest => "rest",
                 _ => "walk"
             },
-            action_progress = ant.Action == AntAction.InspectRoot ? ant.ActionTicks / 6f : (ant.ActionTicks % 16) / 16f,
+            // In the live model a closing stroke coincides with material transfer.
+            action_progress = ant.ClosingJaws ? .30f + .025f * (ant.ActionTicks % 4) : ant.Action == AntAction.Dig && ant.Contact.HasValue ? .125f :
+                ant.Action == AntAction.InspectRoot ? ant.ActionTicks / 6f : (ant.ActionTicks % 16) / 16f,
             soil_load = Mathf.CeilToInt(ant.Mass / (float)LiveColonySession.SoilMassUnit)
         };
         Vector3 position = root.position + Convert(ant.Position);

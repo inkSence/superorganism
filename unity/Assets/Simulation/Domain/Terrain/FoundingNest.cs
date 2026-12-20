@@ -13,6 +13,7 @@ namespace Superorganism.Domain
             copy.Soil = Soil.Copy(surface);
             copy.brood = young;
             copy.air = air.Copy();
+            copy.boundary = boundary.Copy();
             copy.Changed = null;
             copy.clearPaths = new();
             copy.pile = new(pile);
@@ -34,7 +35,11 @@ namespace Superorganism.Domain
 
         // Existing biological distances are expressed in sixths of a millimetre.
         // Lengths scale linearly, pellet volumes with the cube of refinement.
+#if SOIL_DETAIL_4
+        public const int Detail = 4;
+#else
         public const int Detail = 2;
+#endif
         public const int Width = 540 * Detail + 1, Layers = 320 * Detail, Slice = 0;
         public const int Stroke = 20 * Detail, PortionUnit = Stroke * Detail * Detail;
         public const float Spacing = 0.0125f / Detail, SliceDepth = 0.25f, Ground = 0.012f;
@@ -62,6 +67,10 @@ namespace Superorganism.Domain
         private const int Neck = ChamberCentre - 26 * Detail;
         public const float ShaftBottom = -(Neck + 9 * Detail) * Spacing;
         private SoilVolume air = new();
+        private SoilBoundary boundary = new();
+        public IEnumerable<KeyValuePair<Cell, byte>> Scored => boundary.Contacts;
+        public long LooseUnits => boundary.LooseUnits;
+
         public IEnumerable<(int x, int row, int first, int last)> AirRuns(int top = 0, int bottom = Layers - 1) =>
             air.Runs(top, bottom);
         private int FirstAir(int row, int z) => Bound(row, z, -1);
@@ -94,20 +103,16 @@ namespace Superorganism.Domain
         {
             if (Soil.IsRoot(p)) throw new InvalidOperationException("Root is not soil");
             ChangeSample(p, true);
+            boundary.Collect(p);
             ExcavatedDepth = Math.Max(ExcavatedDepth, (p.Layer + 1) * Spacing);
             extracted++;
             RemovedSamples++;
         }
 
-        private void RemoveStrip(Cell p)
-        {
-            for (int i = -Stroke / 2; i < Stroke / 2; i++)
-                Remove(new Cell(p.X, p.Layer, p.Z + i));
-        }
-
         private List<int> pile = new();
         public int PortionMass(int index) => pile[index];
         private SoilFace excavation;
+        private FoundingShaft shaft;
         private Stack<Cell> plug = new();
         private int loose, capacity;
         public int Entrance { get; private set; } = Width / 2;
@@ -270,7 +275,8 @@ namespace Superorganism.Domain
         public void ChooseSite(int x, int seed = 0)
         {
             Entrance = x;
-            excavation = SoilFace.Founding(x, Soil, seed);
+            shaft = new FoundingShaft(x, seed);
+            excavation = SoilFace.Founding(shaft, x, Soil, seed);
         }
 
         public Vector3 DigTarget => excavation.Next.Centre;
@@ -281,7 +287,7 @@ namespace Superorganism.Domain
                 var target = DigTarget;
                 // Keep the jaws near the advancing wall, with the abdomen in the void.
                 if (excavation.Next.Layer < Neck + 3 * Detail)
-                    return new Vector3(X, Math.Min(Ground, target.Y + 0.28f), 0);
+                    return shaft.Axis(Math.Min(Ground, target.Y + 0.28f));
                 return new Vector3(X + Math.Sign(target.X - X) * Math.Max(0, Math.Abs(target.X - X) - .27f),
                     -ChamberCentre * Spacing, 0);
             }
@@ -291,22 +297,45 @@ namespace Superorganism.Domain
         {
             if (!HasWork) return false;
             if (loose == 0) capacity = PortionUnit * (255 + (extracted / PortionUnit * 37 + Entrance / Detail * 23) % 115);
-            loose += Scrape(excavation, Math.Min(capacity - loose, excavation.Grip(20 * PortionUnit, 1.65f)));
+            loose += Scrape(excavation, Math.Min(capacity - loose, excavation.SweepBudget(20 * PortionUnit, 1.65f)), Rules.QueenGrip, 1);
             return loose == capacity || !HasWork;
         }
 
-        private int Scrape(SoilFace section, int limit)
+        private int Scrape(SoilFace section, int limit, GripRange range, float size)
         {
             int amount = 0;
-            Cell start = section.Next;
-            while (!section.Clear && amount < limit && section.WithinGrip(start))
+            // One simulated sweep integrates multiple small contacts. Stop
+            // when the next contact requires the animal to reposition.
+            float reach = (section == excavation ? 1.6f : 1.15f) * WorldScale.Millimetre * size;
+            section.BeginSweep(reach);
+            while (amount < limit && section.TryTake(this, range, size, amount == 0, out var sample))
             {
-                Remove(section.Take());
+                Remove(sample);
                 amount++;
             }
 
+            // The edge of the final bite is fractured before the next
+            // closing stroke collects it. Preserve this material on interruption.
+            foreach (var p in section.Unfinished)
+                Score(p, 96);
+            section.EndSweep(this);
             if (amount > 0) CompleteChange();
             return amount;
+        }
+
+        private void Score(Cell p, byte amount)
+        {
+            if (IsOpen(p) || Soil.IsRoot(p)) throw new InvalidOperationException("No soil at contact");
+            boundary.Score(p, amount);
+            changedRegion = changedRegion?.Include(p) ?? new TerrainRegion(p);
+        }
+
+        public void Loosen(Cell here, SoilFace section)
+        {
+            if (!workplaces.TryGetValue(here, out var current) || current.Soil != section || section.Clear)
+                throw new InvalidOperationException("No reserved contact");
+            Score(section.Next, (byte)(180 / Math.Max(1, section.Resistance)));
+            CompleteChange();
         }
 
         public void Deposit()
@@ -328,15 +357,18 @@ namespace Superorganism.Domain
         public void FetchPlugMaterial()
         {
             if (HasWork || Sealed || Pile == 0 || loose != 0) return;
-            for (int row = Neck; row < Neck + 3 * Detail; row++)
-            for (int x = Entrance - 12 * Detail; x <= Entrance + 12 * Detail; x++)
-            {
-                var p = new Cell(x, row);
-                if (IsOpen(p)) plug.Push(p);
-            }
-            loose = plug.Count * Stroke;
+            foreach (var run in AirRuns(Neck, Neck + 3 * Detail - 1))
+            for (int z = run.first; z <= run.last; z++)
+                plug.Push(new Cell(run.x, run.row, z));
+            loose = plug.Count;
             deposited -= loose;
-            pile[0] -= loose;
+            int needed = loose;
+            for (int i = 0; needed > 0; i++)
+            {
+                int taken = Math.Min(needed, pile[i]);
+                pile[i] -= taken;
+                needed -= taken;
+            }
         }
 
         public Vector3 SealPosition => new(X, -(Neck + 3 * Detail) * Spacing - 0.28f, 0);
@@ -345,9 +377,7 @@ namespace Superorganism.Domain
         public bool Seal()
         {
             if (HasWork || Sealed || loose == 0) return false;
-            foreach (Cell p in plug)
-            for (int z = -Stroke / 2; z < Stroke / 2; z++)
-                ChangeSample(new Cell(p.X, p.Layer, z), false);
+            foreach (Cell p in plug) ChangeSample(p, false);
             extracted -= loose;
             loose = 0;
             CompleteChange();
@@ -358,10 +388,10 @@ namespace Superorganism.Domain
         public bool ClearPlug()
         {
             if (!Sealed) return false;
-            for (int i = 0; i < 4 * Detail * Detail && plug.Count > 0; i++)
+            for (int i = 0; i < 4 * PortionUnit && plug.Count > 0; i++)
             {
-                RemoveStrip(plug.Pop());
-                loose += Stroke;
+                Remove(plug.Pop());
+                loose++;
             }
             CompleteChange();
             if (plug.Count > 0) return false;
@@ -424,7 +454,7 @@ namespace Superorganism.Domain
         public Cell Follow(Cell here, int choice) => tracks[here][choice % tracks[here].Count];
 
         public Cell Nursery => new(Entrance, ChamberCentre + 6 * Detail);
-        public bool MaterialBalanced => extracted == deposited + loose + inTransit + fallen;
+        public bool MaterialBalanced => boundary.Balanced(RemovedSamples) && extracted == deposited + loose + inTransit + fallen;
 
         public bool StartCut(Cell here, Cell face, int radius, out SoilFace section)
         {
@@ -462,7 +492,7 @@ namespace Superorganism.Domain
                     (int)Math.Floor(-p.Y / Spacing), Slice + (int)Math.Round(p.Z / Spacing));
                 if (proposal.Undercuts(floor, (int)Math.Ceiling(young.Length / (2 * Spacing)))) return false;
             }
-            proposal.GroupGrips(6 * Detail);
+            if (!proposal.Prepare(this)) return false;
             section = proposal;
             workplaces.Add(here, (centre, reach, section));
             return true;
@@ -475,7 +505,7 @@ namespace Superorganism.Domain
             if (!workplaces.TryGetValue(here, out var current) || current.Soil != section ||
                 capacity <= 0 || section.Clear) throw new InvalidOperationException("No reserved soil face");
             if (Soil.RootBinding(section.Next.Centre) > .25) RootGrips++;
-            int amount = Scrape(section, Math.Min(capacity, section.Grip(capacity, size)));
+            int amount = Scrape(section, section.SweepBudget(capacity, size), Rules.WorkerGrip, size);
             // A dropped cocoon may rest on the edge of a cut already in progress.
             foreach (var young in brood)
                 if (young.Crosswise) young.Settle(this);
@@ -500,6 +530,8 @@ namespace Superorganism.Domain
             dropped.Add((position, mass));
         }
 
+
+        public Vector3 ShaftAxis(float y) => shaft.Axis(y);
 
         public float ShaftOffset(float y, float size, float flank)
         {

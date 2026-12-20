@@ -51,12 +51,15 @@ namespace Superorganism.Domain
         public readonly int RecessWidth;
         private readonly int clearanceCost, crowdRelief;
         public readonly bool RequireOpenPath;
+        public readonly GripRange QueenGrip, WorkerGrip;
 
-        public ExcavationRules(double forkPenalty, double budChance, int pitchLimit, int stepsPerContact,
+        public ExcavationRules(GripRange queenGrip, GripRange workerGrip, double forkPenalty, double budChance, int pitchLimit, int stepsPerContact,
             double recessResponse, int shoulderRise, bool localForks = true, int junctionCost = 0,
             PassageResponse passage = null, int recessWidth = 0, int clearanceCost = 0,
             int crowdRelief = 0, bool requireOpenPath = false, ChamberResponse chamber = null)
         {
+            QueenGrip = queenGrip;
+            WorkerGrip = workerGrip;
             this.crowdRelief = crowdRelief;
             RequireOpenPath = requireOpenPath || passage != null;
             Passage = passage;

@@ -26,13 +26,6 @@ namespace Superorganism.Domain
         private readonly SoilVolume tissue = new();
         public bool IsRoot(Cell p) => tissue.Contains(p);
 
-        public bool RootInStroke(Cell p)
-        {
-            for (int i = -Stroke / 2; i < Stroke / 2; i++)
-                if (IsRoot(new Cell(p.X, p.Layer, p.Z + i))) return true;
-            return false;
-        }
-
         private void MapRoots(int plant)
         {
             var roots = habitat.Patch(plant).Plant.Roots;

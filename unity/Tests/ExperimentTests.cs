@@ -152,8 +152,10 @@ internal static class ExperimentTests
         nest.ChooseSite(FoundingNest.Width / 2 - 80 * FoundingNest.Detail, 42);
         while (nest.HasWork)
             if (nest.Excavate()) nest.Deposit();
-        var here = new FoundingNest.Cell(nest.Entrance, 30 * FoundingNest.Detail, FoundingNest.Stroke / 2 - 3);
-        var target = new FoundingNest.Cell(nest.Entrance, 30 * FoundingNest.Detail, FoundingNest.Stroke / 2);
+        int row = 30 * FoundingNest.Detail;
+        int edge = nest.AirRuns(row, row).Where(run => run.x == nest.Entrance).Max(run => run.last) + 1;
+        var here = new FoundingNest.Cell(nest.Entrance, row, edge - 3);
+        var target = new FoundingNest.Cell(nest.Entrance, row, edge);
         Check(nest.SideSpace(here, 4, 0, 1) == 2 && nest.SideSpace(here, -4, 0, -1) == 2 &&
             nest.SideSpace(here, 0, 4, 1) > 5, "Side space relative to heading");
         nest.MarkDisturbance(here, target, 25);
@@ -220,7 +222,9 @@ internal static class ExperimentTests
             experiment.ChooseTrial(id);
             var expected = initial.Fork();
             expected.SetExcavationRules(ExcavationSettings.Rules(id));
-            for (int i = 0; i < 7500; i++)
+            // A low widening response needs enough traffic after the first narrow galleries form.
+            int duration = experiment.PassageTrial ? 15000 : 7500;
+            for (int i = 0; i < duration; i++)
             {
                 experiment.Session.Step();
                 expected.Step();

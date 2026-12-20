@@ -227,6 +227,7 @@ namespace Superorganism.Domain
                 Queen.Act(AntAction.Dig);
                 if (!Move(Queen, Nest.WorkFace) || Queen.ActionTicks < 6) return;
                 Queen.FaceSoil(Nest.DigTarget);
+                Queen.CloseJaws();
                 if (Nest.Excavate())
                 {
                     Queen.SpendEnergy(.006);

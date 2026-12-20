@@ -17,3 +17,19 @@ Ausgangsstand `9b74b48`, Saatwert 42, Standardschnitt 10 mm, Schachtänderungen 
 ## Fortschritt
 
 Die Vergleichswerte bleiben als Referenz erhalten. Nach jedem Inkrement folgen Messergebnisse, Abweichungen und offene Prüfungen.
+
+### Schritte 1 bis 3 · Physisches Modell
+
+Die festen Gruppen sind entfernt. `MandibleGrip` wächst ab dem Kontakt über Flächennachbarn. Eine zeitlich komprimierte Bewegung verbindet mehrere Kontakte in Reichweite. Ein Tick kann damit eine deutlich größere Fläche ändern als der Durchmesser eines einzelnen Griffs. Die Körperhaltung folgt dem Startkontakt des Ticks. Ein separater Animationsframe je Teilgriff wäre bei der aktuellen Spielzeit unrealistisch teuer.
+
+`FoundingShaft` beschreibt die bei der Platzwahl festgelegte Arbeitsfolge der Königin mit gekrümmter Achse, 16 interpolierten Umfangsrichtungen und lokalem Widerstand. Wurzelgewebe wird ausgespart. Ein vollständig blockierter Standort erfordert künftig eine erneute Platzwahl. Die Kammerform der Gründerin bleibt parametrisch. Die Arbeiterinnen arbeiten weiter mit lokalen Regeln. Die Zwischenprüfung an diagonalen Wegen ist vom Abstand der Verhaltensentscheidungen getrennt. Das erste Experiment mit doppelt so vielen Entscheidungen verlängerte einzelne Ausflüge über 1.200 Ticks.
+
+`SoilBoundary` speichert abgelöste Teile an der Wand bis zur Aufnahme. Die kleinste transportierte Einheit bleibt eine ganze Bodenprobe. Eine angearbeitete Probe bleibt auch nach Abbruch gesperrt. Der Schachtverschluss übernimmt alle Luftintervalle am Hals. Die kompakte Luftmaske bleibt erhalten. Die Arbeitsfläche verwendet während des Grabens eine temporäre lokale Belegung.
+
+| Saat | Verschluss bei Tick | Änderungen | Kontur 0° / 45° / 90° | Nur Tiefengrenzen bei gleicher Kontur | Größte neue Fläche in Proben | Quadrate 16 × 16 |
+|---|---:|---:|---|---|---|---:|
+| 42 | 4544 | 601 | 301 / 290 / 309 | 218 / 220 / 206 | 181 / 190 / 179 | 0 |
+| 17 | 4779 | 619 | 310 / 312 / 316 | 234 / 219 / 231 | 173 / 184 / 205 | 0 |
+| 73 | 4502 | 591 | 285 / 291 / 315 | 230 / 212 / 194 | 184 / 188 / 192 | 0 |
+
+Gemessen mit `shaft-study`. Eine Änderung der vorderen oder hinteren Tiefengrenze bedeutet einen messbaren Unterschied im Darstellungsmodell. Sichtbarkeit im fertigen Bild hängt zusätzlich von Zoom, Blickwinkel und Wiedergabegeschwindigkeit ab.

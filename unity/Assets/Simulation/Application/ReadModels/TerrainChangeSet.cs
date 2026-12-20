@@ -34,6 +34,12 @@ namespace Superorganism.Application
         public System.Collections.Generic.IEnumerable<(int x, int row, int first, int last)> AirRuns(
             int top = 0, int bottom = FoundingNest.Layers - 1) => nest.AirRuns(top, bottom);
 
+        public System.Collections.Generic.IEnumerable<(int x, int row, int z, byte detached)> Scored()
+        {
+            foreach (var contact in nest.Scored)
+                yield return (contact.Key.X, contact.Key.Layer, contact.Key.Z, contact.Value);
+        }
+
         public int RowRevision(int y) => rowRevision[y];
 
         public AirRow ReadRow(int y)
