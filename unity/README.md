@@ -8,11 +8,11 @@ die Kamera frei.
 
 ### Grabregeln unter gleichen Bedingungen testen
 
-Die Arbeiterinnen verwenden ab der Gründung **Grabregel 387**. Auch
-**Neustart** und **Zum Ausgangszustand** stellen 387 ein. Für einen Vergleich
+Die Arbeiterinnen verwenden ab der Gründung **[Grabregel 415](../docs/NEST_FINE.md)**. Auch
+**Neustart** und **Zum Ausgangszustand** stellen 415 ein. Für einen Vergleich
 mit dem früheren Standard wähle im pausierten Versuch **Nestbau** bei +0 Ticks
-**79**. **Kontrolle** wählt die ursprüngliche Regel −1. Die Auswahl gilt für
-diesen Durchlauf.
+**387** über das Zahlenfeld und **Setzen**. **Kontrolle** wählt die ursprüngliche
+Regel −1. Die Auswahl gilt für diesen Durchlauf.
 
 1. Öffne links **Experiment · Gründung**, wähle **Nestbau**, lass den
    Saatwert auf **42** und drücke **Vorbereiten**. Der Vorlauf endet pausiert

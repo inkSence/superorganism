@@ -201,13 +201,13 @@ internal static class ExperimentTests
             candidate.Chamber.ProbeSteps == 4 && ExcavationSettings.Rules(419).JunctionCost == 3 * NestExpansion.Probes,
             "Rim probes and local inhibition at the current travel resolution");
         var experiment = new ExcavationExperiment();
-        Check(!experiment.CanChooseTrial && experiment.Trial == 387, "Founding starts with rule 387");
+        Check(!experiment.CanChooseTrial && experiment.Trial == 415, "Founding starts with rule 415");
         experiment.Prepare(ExperimentStart.Excavation, 42);
         experiment.Advance(60000);
-        Check(experiment.CanChooseTrial && experiment.Trial == 387, "Nestbau starts with rule 387");
+        Check(experiment.CanChooseTrial && experiment.Trial == 415, "Nestbau starts with rule 415");
         var initial = experiment.Session.Fork();
         var explicitDefault = initial.Fork();
-        explicitDefault.SetExcavationRules(ExcavationSettings.Rules(387));
+        explicitDefault.SetExcavationRules(candidate);
         Check(!ExcavationSettings.Rules(ExcavationSettings.Control).LocalForks, "Keep the original control");
         for (int i = 0; i < 7500; i++)
         {
@@ -266,10 +266,9 @@ internal static class ExperimentTests
             }
             catch (InvalidOperationException) { }
             experiment.Restore();
-            Check(experiment.Trial == 387 && experiment.Widened == 0 && experiment.Session.ExcavationEffort == default, "Restore rule 387");
+            Check(experiment.Trial == 415 && experiment.Widened == 0 && experiment.Session.ExcavationEffort == default, "Restore rule 415");
             Compare(experiment.Session, initial);
         }
-        experiment.ChooseTrial(387);
         var colony = experiment.Session;
         for (int i = 0; i < 30000; i++) colony.Step();
         int walls = colony.WallSamples - initial.WallSamples;

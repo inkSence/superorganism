@@ -1,6 +1,6 @@
 # Nestbau mit zwölf Bodenproben je Millimeter
 
-**Ausprobieren** · Im Linux-Player unter **Experiment → Nestbau → Vorbereiten** bei +0 Ticks die Nummer in das Feld rechts neben 79 eintragen. **Setzen → Start**, mit **M** die Draufsicht öffnen. **Zum Ausgangszustand** stellt 387 wieder her.
+**Ausprobieren** · Im Linux-Player unter **Experiment → Nestbau → Vorbereiten** bei +0 Ticks die Nummer in das Feld rechts neben 79 eintragen. **Setzen → Start**, mit **M** die Draufsicht öffnen. **Zum Ausgangszustand** stellt 415 wieder her.
 
 ![Regel 387 oben und 415 unten bei Saatwert 42, Dunkelblau zeigt größere Tiefe](nest-fine/comparison.png)
 
@@ -44,7 +44,7 @@ Ausgangspunkt ist [387](NEST_CHAMBERS.md) mit zwei zusätzlichen Schritten bis z
 | 410 | 3/10 | 3,95 / 2,22 | 0,9 | 1,15 → 0,85 | 0,4230 | 8/10 |
 | 415 | 5/10 | 4,03 / 2,25 | 1,0 | 1,17 → 0,79 | 0,3887 | 9/10 |
 
-**387 bleibt Standard.** 415 hatte in fünf der zehn direkten Paarungen den kleineren Formabstand. Bei den erkannten Kammern ließ die mittlere Weite je Lauf in allen drei Gruppen noch Spielraum bis zum CT-Vergleichsbereich. Nur bei 372 mit Saatwert 42 stieg der späte Exponent unter allen 69 Läufen über den frühen, dort fehlte eine getrennte Kammer. Der bisherige feste Flächenschnitt kann einen späteren Übergang übersehen.
+**415 ist jetzt Standard.** 387 bleibt zum Vergleich wählbar und erzielte hier den geringsten mittleren Formabstand. 415 hatte in fünf der zehn direkten Paarungen den kleineren Formabstand. Bei den erkannten Kammern ließ die mittlere Weite je Lauf in allen drei Gruppen noch Spielraum bis zum CT-Vergleichsbereich. Nur bei 372 mit Saatwert 42 stieg der späte Exponent unter allen 69 Läufen über den frühen, dort fehlte eine getrennte Kammer. Der bisherige feste Flächenschnitt kann einen späteren Übergang übersehen.
 
 **Empfindlichkeit der Messung** · Für alle 39 Läufe der drei Kandidaten wurde das gespeicherte Volumen zusätzlich mit sechs statt drei Messpunkten je Millimeter und Achse vermessen. Der Simulationsboden blieb bei zwölf. In der Zehnergruppe ergeben sich für 387 / 410 / 415 jetzt 8 / 5 / 6 Nester mit Seitenkammer und Formabstände von 0,3353 / 0,3781 / 0,3662. Die Reihenfolge blieb erhalten. Besonders grenzwertige Kammerzahlen hängen vom Messraster ab.
 

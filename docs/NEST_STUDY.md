@@ -9,7 +9,7 @@ Die [zweite Versuchsreihe](PASSAGE_STUDY.md) ergänzt 256 Varianten mit lokaler 
 **Experiment · Gründung → Nestbau → Vorbereiten** mit Saatwert 42.
 Im pausierten Start bei +0 Ticks unten **56** wählen, **Start** drücken und
 mit **M** die Draufsicht öffnen. Bis 32× beschleunigen. Für den direkten
-Vergleich **Zum Ausgangszustand** drücken. Das stellt Regel **387**
+Vergleich **Zum Ausgangszustand** drücken. Das stellt Regel **415**
 wieder her. **Kontrolle** wählt die ursprüngliche Regel −1.
 Über das Zahlenfeld und **Setzen** sind alle IDs von
 0 bis 107 erreichbar. Die zusätzlichen IDs 108 bis 363 gehören zur zweiten Reihe.

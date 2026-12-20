@@ -2,9 +2,14 @@
 
 ## Versuch · Unity 6 und URP
 
+### Grabregel 415 als Standard
+
+- Gründung, Neustart und **Zum Ausgangszustand** verwenden [415](NEST_FINE.md). Regel 387 bleibt im Experiment Nestbau über das Zahlenfeld wählbar.
+- .NET 10 Release und `excavation-trials` bestanden. Linux-Player neu gebaut. Seine Application-Assembly unter Unity Mono mit Saatwert 42 ab Nestbau geprüft. Beim ersten Start und nach Wechsel auf 387 mit anschließendem Zurücksetzen ergaben 7.500 Schritte jeweils Regel 415, 13 Arbeiterinnen, 91,75 mm³ Aushub und eine ausgeglichene Erdbilanz.
+
 ### Grabregeln auf dem verfeinerten Boden
 
-- [Messreihe und Bildvergleich](NEST_FINE.md) mit 69 Nestbau-Läufen über je 30.000 Schritte und 69 Paaren von Kontaktversuchen. Varianten 412–419 sind im Linux-Player unter **Experiment → Nestbau → Vorbereiten** vor dem Start wählbar. 387 bleibt Standard.
+- [Messreihe und Bildvergleich](NEST_FINE.md) mit 69 Nestbau-Läufen über je 30.000 Schritte und 69 Paaren von Kontaktversuchen. Varianten 412–419 sind im Linux-Player unter **Experiment → Nestbau → Vorbereiten** vor dem Start wählbar. Damals war 387 Standard.
 - Bei zehn weiteren Starts ergaben 387 / 410 / 415 in 8 / 3 / 5 Nestern abgesetzte Kammern. Mit doppelt so feiner 3D-Messung waren es 8 / 5 / 6. 415 zeigt häufiger nachlassende Grabaktivität und mehr Verzweigungen als 387. Der zeitliche Formwechsel bleibt offen. Der frühere Befund für `colony` bei 387 ist unverändert. Als Nächstes die seitliche Ausdehnung hinter einer Engstelle getrennt vom weiteren Vorstoß untersuchen.
 - .NET 10 Release, `excavation-trials`, 13 Python-Tests und isolierter Unity-Linux-Build bestanden. Der aktualisierte Player unter `build/unity/linux/Superorganism.x86_64` bestand `--capture-experiment` mit vier Einstiegen, Wiederholung und Zurücksetzen. Die Regelvergleiche liefen im .NET-Kern, die grafische Prüfung mit der Standardregel.
 
@@ -13,7 +18,7 @@
 - [Vorhaben und Abnahmekriterien](UNITY_EXCAVATION_DETAIL.md) mit Referenzstand `9b74b48` erfasst.
 - Mandibelgriffe, räumliche Schachtachse und Teilmengen umgesetzt. Beim Test `shaft-study` verschlossen alle drei Königinnen die Kammer. Bei Saat 42 entfielen die 30 quadratischen Ausbrüche, die Frontkontur änderte sich bei 301 von 601 statt 97 von 661 Änderungen. Teilmengen bleiben nach Abbruch an der Wand. Die Wegprüfung teilt schräge Schritte weiter auf.
 - Das Schnittmodell enthält jetzt Wandtiefe, Hohlraumspanne und Anbruch. Reine Tiefenänderungen können die Konturgeometrie wiederverwenden. Schnittdicke 0,5–50 mm. Die engste relative Breite im Schachttest beträgt 91,1 % bei 14 Winkeln und 360 Höhen. .NET-Grundtests, Projektionsvergleich und isolierter Unity-Linux-Build erfolgreich.
-- Vergleich Detail 2 und 4 bei 17, 42 und 73 bestanden. Ab **Nestbau** dauerte der Versuch mit 30.000 Schritten bei Detail 4 rund 29- bis 32-mal so lange. Standard bleibt Detail 2 mit Regel 387. Grundtests beider Raster, 13 Python-Tests und zwölf pausierte Linux-Ansichten geprüft. Die zusätzliche Zoomfahrt erreichte 47,04 FPS ohne Terrainaufbau. Einschränkungen bei Drehung und Zeitraffer siehe [Messprotokoll](UNITY_EXCAVATION_DETAIL.md). Kein Gerätetest.
+- Vergleich Detail 2 und 4 bei 17, 42 und 73 bestanden. Ab **Nestbau** dauerte der Versuch mit 30.000 Schritten bei Detail 4 rund 29- bis 32-mal so lange. Die Messung erfolgte mit Regel 387. Detail 2 bleibt Standard. Grundtests beider Raster, 13 Python-Tests und zwölf pausierte Linux-Ansichten geprüft. Die zusätzliche Zoomfahrt erreichte 47,04 FPS ohne Terrainaufbau. Einschränkungen bei Drehung und Zeitraffer siehe [Messprotokoll](UNITY_EXCAVATION_DETAIL.md). Kein Gerätetest.
 - Beim Ausbau bleibt der Weg der Kokonträgerin trotz neuer Verzweigungen erhalten. Abschließender Linux-Build unter `build/unity/linux/Superorganism.x86_64`. `experiment` und `gallery-transport 49` bestanden. Bei Saat 42 nach 30.000 Schritten ab Nestbau 64 Arbeiterinnen, 1.207,1 mm³ Aushub und zwei geschätzte Seitenkammern.
 - **Offen** · `colony` passiert alle 24 Transportunterbrechungen und scheitert danach an `Space and contact feedback`. `front-study 17,42,73 387` zeigt wie im Ausgangsstand bei 17 und 73 keinen Rückgang. Als Nächstes Reiz, Freiraum und Grabaktivität über die Zeit vergleichen.
 
@@ -44,7 +49,7 @@
 
 ### Kontinuierlicher Boden und feiner Aushub · Unity
 
-- **Ausprobieren** · Experiment → Nestbau → Vorbereiten → Start. 387 bleibt Standard. Mit M die Spur des Schnitts prüfen, mit den Pfeiltasten drehen bzw. verschieben. Alte Startmarken können wegen anderer Tick- und Probenzahlen abgewiesen werden. Dann den Einstieg frisch vorbereiten.
+- **Ausprobieren** · Experiment → Nestbau → Vorbereiten → Start. Damals war 387 Standard. Mit M die Spur des Schnitts prüfen, mit den Pfeiltasten drehen bzw. verschieben. Alte Startmarken können wegen anderer Tick- und Probenzahlen abgewiesen werden. Dann den Einstieg frisch vorbereiten.
 - **Modell** · [Dichte und Körnung](BIOLOGY.md#erdportionen-und-gangprofil-in-unity) sind ortsfeste, stetige 3D-Felder. Der freie Vorstoß erfolgt in Schritten von rund 0,22 mm. Das Materialraster hat 12 statt 6 Proben/mm je Achse, die Kontur an Mischzellen 24 Teilungen/mm. Die Duftspur wird alle 0,5 mm abgetastet. `FoundingNest.Detail` steuert die Auflösung, `NestExpansion.Probes` die Schrittteilung. Die Schachtbreite, physische Tragkapazität und ursprüngliche Kammertiefe bleiben erhalten.
 - **Wirksamkeit** · 30.000 Schritte ab Nestbau bei Saatwert 17/42/73 ergaben in der 3D-Auswertung mit ⅓ mm Messabstand 3/4/3 Arme, 0/1/1 Verzweigungen und 0/2/1 abgesetzte Kammern. Die schnelle Schätzung in der Oberfläche zählt teils mehr. Frühere Ranglisten gelten für die alte Auflösung.
 - **Tests** · .NET 10 Release, Grundtests, `experiment` mit aktiver Grabung beim Kopieren und 13 Python-Tests bestanden. `colony` bestand unter anderem Materialbilanz, Wurzelkontakt und die unterbrochenen Bruttransporte, scheiterte bei Tick 36.000 für 17 an `Chamber beyond a narrow passage`. Die Vorgabe einer ausreichend großen Seitenkammer je Lauf bleibt offen. Höhere seitliche Ladungsgrenze, längerer Seitenschwenk und steilere Folgegriffe ergaben jeweils bei mindestens einem anderen Start ebenfalls keine passende Kammer. Der bestehende Rückkopplungstest bleibt kritisch. Bei vier Kontakten ergab `front-study` für 387 bei 17/42/73 jeweils 47→54, 50→48 und 48→49 Ablagen, ohne Kontakte null.
@@ -54,7 +59,7 @@
 
 ### Grabregel 387 als Standard vor der Rasterverfeinerung
 
-- Die Unity-Simulation startet mit [Regel 387](NEST_CHAMBERS.md). Neustart und Zurücksetzen des Experiments stellen 387 wieder her. 79 bleibt im Experiment Nestbau direkt wählbar. Die Grabregeln und bisherigen Messreihen selbst bleiben unverändert.
+- Die Unity-Simulation startete damals mit [Regel 387](NEST_CHAMBERS.md). Neustart und Zurücksetzen des Experiments stellten 387 wieder her. 79 bleibt im Experiment Nestbau direkt wählbar. Die Grabregeln und bisherigen Messreihen selbst bleiben unverändert.
 - .NET 10 Release und `experiment` bestanden. Für Saatwert 42 wurden ab Nestbau nach 30.000 Schritten 61 Arbeiterinnen und 1.394,8 mm³ Abtrag gemessen. `colony` scheitert weiterhin an `Space and contact feedback`. Bei vier vorgegebenen Nachbarinnen ergab `front-study` für die ersten und letzten 60 Besuche 50 → 44 Ablagen bei 17, 50 → 49 bei 42 und 52 → 52 bei 73. Ohne Kontakte jeweils null. Der Test fordert für jeden Start einen Rückgang.
 - Linux-Player neu gebaut und seine Assembly unter Unity Mono ohne Grafik geprüft. Mit Saatwert 42 lief Nestbau zuerst ohne Regelauswahl, dann erneut nach Wechsel auf 79 und Zurücksetzen. Beide Male waren nach 30.000 Schritten mit Regel 387 die Königin am Leben, die Erdbilanz ausgeglichen und 57 Arbeiterinnen bei 1.463,63 mm³ Abtrag vorhanden.
 

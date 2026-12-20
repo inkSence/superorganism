@@ -1,6 +1,6 @@
 # Wie entstehen getrennte Seitenkammern?
 
-**Zum Ausprobieren** im Linux-Player unter **Experiment → Nestbau → Vorbereiten** bei +0 Ticks die Regelnummer eingeben, **Setzen → Start** und mit **M** die Draufsicht öffnen. **387** ist voreingestellt. **Zum Ausgangszustand** stellt den gleichen Start mit Regel **387** wieder her.
+**Zum Ausprobieren** im Linux-Player unter **Experiment → Nestbau → Vorbereiten** bei +0 Ticks die Regelnummer eingeben, **Setzen → Start** und mit **M** die Draufsicht öffnen. **415** ist voreingestellt. **Zum Ausgangszustand** stellt den gleichen Start mit Regel **415** wieder her.
 
 **Stand der Messreihe** · Die folgenden Bilder und Ranglisten stammen vom früheren Bodenmodell mit sechs Proben pro Millimeter. Das [neue Bodenfeld](BIOLOGY.md#erdportionen-und-gangprofil-in-unity) und die kürzeren Schritte verändern auch bei gleichem Saatwert den Verlauf. Die [Wiederholung mit zwölf Proben je Millimeter](NEST_FINE.md) umfasst die fünf Vergleichsregeln und acht neue Varianten.
 
@@ -36,7 +36,7 @@ Pro Ausflug gibt es höchstens einen solchen Versuch am ersten Engpass mit bis z
 | 394 | 22 | 6 | 4,29 | 2,37 | 1,10 → 0,81 | 0,2646 |
 | 410 | 21 | 6 | 4,29 | 2,37 | 1,11 → 0,87 | 0,2648 |
 
-**387** trennt die Breiten am besten. Der mittlere Abtrag steigt gegenüber 79 nur von 1.139 auf 1.164 mm³. **394** erzielt den kleinsten mittleren Abstand, schneidet aber nur bei 9 von 23 paarweisen Vergleichen besser als 79 ab. **410** gewinnt 10 von 23. Schon zwischen den beiden Zehnergruppen wechselt die Rangfolge. Ein verlässlicher Gesamtsieger steht aus. **387 ist wegen der deutlicheren Kammerbildung als Standard gewählt.** 79 bleibt die Vergleichsregel.
+**387** trennt die Breiten am besten. Der mittlere Abtrag steigt gegenüber 79 nur von 1.139 auf 1.164 mm³. **394** erzielt den kleinsten mittleren Abstand, schneidet aber nur bei 9 von 23 paarweisen Vergleichen besser als 79 ab. **410** gewinnt 10 von 23. Schon zwischen den beiden Zehnergruppen wechselt die Rangfolge. Ein verlässlicher Gesamtsieger steht aus. Damals wurde 387 wegen der deutlicheren Kammerbildung als Standard gewählt. 79 bleibt die Vergleichsregel.
 
 **Zeitlicher Verlauf.** Nach 7.500 Schritten beträgt der Umfang relativ zum flächengleichen Kreis bei 79 im Mittel 1,497, bei 394 dagegen 1,426 und bei 410 nur 1,362. Die Anteile des bis dahin an Wänden gelösten Materials betragen im Laufmittel 10,2 %, 18,9 % und 35,9 %. Die Zählung umfasst auch Boden, Decke und Umwege um Wurzeln. Sie zeigt die Arbeitsrichtung, keine sichere Zuordnung zu Kammern. Der frühe Umriss wird kompakter, aber der spätere Exponent bleibt bei allen fünf Varianten im Mittel unter dem frühen. Das Wachstum der Ausläufer weicht weiterhin von der verzweigenden Gruppe bei Toffin ab.
 

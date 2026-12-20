@@ -9,7 +9,7 @@ namespace Superorganism.Application
         public const int Control = -1, FirstPassageTrial = 108, FirstClearanceTrial = FirstPassageTrial + 256;
         public const int FirstChamberTrial = FirstClearanceTrial + 18, FirstFineTrial = FirstChamberTrial + 30;
         public const int LastTrial = FirstFineTrial + 7;
-        public const int DefaultTrial = 387;
+        public const int DefaultTrial = 415;
         internal static ExcavationRules Workers => Rules(DefaultTrial);
 
         // Independent of SOIL_DETAIL_4 and the behavioural comparison.

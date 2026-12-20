@@ -46,7 +46,7 @@ Bei Saat 42, Tick 6.500, 14 Winkeln und 360 Höhen beträgt das kleinste Verhäl
 
 ### Schritt 5 · Getrennte Parameter und Rasterversuch
 
-[ExcavationSettings.Geometry](../unity/Assets/Simulation/Application/Config/ExcavationSettings.cs) legt die beiden Griffbereiche, die Reichweiten einer Bewegung (1,60 und 1,15 mm) und den maximalen Abstand vor Rundung bei der Wegprüfung (0,1112 mm) fest. Die Wahl der Verhaltensregel bleibt davon getrennt. Standard ist 387. Die Einstellung `SOIL_DETAIL_4` ist ein Kompilierschalter für das physische Raster. In Unity kann man ihn bei den Scripting Define Symbols für das Bauziel ergänzen und nach dem Versuch wieder entfernen. Der Player verwendet weiterhin Detail 2. Die Größen eines Griffs sind Modellparameter, die realisierte Menge hängt auch von der Kontaktfläche und der Diskretisierung ab.
+[ExcavationSettings.Geometry](../unity/Assets/Simulation/Application/Config/ExcavationSettings.cs) legt die beiden Griffbereiche, die Reichweiten einer Bewegung (1,60 und 1,15 mm) und den maximalen Abstand vor Rundung bei der Wegprüfung (0,1112 mm) fest. Die Wahl der Verhaltensregel bleibt davon getrennt. Standard ist [415](NEST_FINE.md). Die Einstellung `SOIL_DETAIL_4` ist ein Kompilierschalter für das physische Raster. In Unity kann man ihn bei den Scripting Define Symbols für das Bauziel ergänzen und nach dem Versuch wieder entfernen. Der Player verwendet weiterhin Detail 2. Die Größen eines Griffs sind Modellparameter, die realisierte Menge hängt auch von der Kontaktfläche und der Diskretisierung ab.
 
 | Saat | Verschluss 2 / 4 in Ticks | Freies Volumen 2 / 4 in mm³ | Reserve 2 / 4 in Modelleinheiten |
 |---|---:|---:|---:|
@@ -93,7 +93,7 @@ Der [Player-Lasttest](UNITY_PERFORMANCE_RESULTS.md) mit Detail 2 in einer separa
 
 ### Nestbau mit Arbeiterinnen
 
-`soil-benchmark` läuft ab dem Einstieg **Nestbau** mit Regel 387 für 30.000 weitere Schritte. Der Vergleich entstand vor der unten dokumentierten Korrektur der Wegerinnerung. Die Initialisierung ist aus den Laufzeiten herausgerechnet. Das Experiment prüft bei jedem Schritt die Materialbilanz, das Überleben der Königin und das Vorhandensein von Arbeiterinnen.
+Für diese Messreihe lief `soil-benchmark` ab dem Einstieg **Nestbau** mit Regel 387 für 30.000 weitere Schritte. Der Vergleich entstand vor der unten dokumentierten Korrektur der Wegerinnerung. Die Initialisierung ist aus den Laufzeiten herausgerechnet. Das Experiment prüft bei jedem Schritt die Materialbilanz, das Überleben der Königin und das Vorhandensein von Arbeiterinnen.
 
 | Saat | Zeit vorher, s | Zeit 2 / 4, s | Aushub 2 / 4, mm³ | Arbeiterinnen 2 / 4 | Ladungen 2 / 4 |
 |---|---:|---:|---:|---:|---:|
