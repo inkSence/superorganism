@@ -2,6 +2,11 @@
 
 ## Versuch · Unity 6 und URP
 
+### Lasttests zum kontinuierlichen Boden
+
+- [Messungen und Auswertung für bcab63c](UNITY_LOAD_TESTS.md) · 270.000 Schritte in drei Wiederholungen mit identischen Endwerten pro Saatwert. Bei künstlich erhöhter Besetzung auf 1.000 Arbeiterinnen benötigte der Kern im Mittel 6,50 ms je Schritt ohne Grafik. Beim natürlichen Verlauf blieb die Bilanz bis Tick 76.000 ausgeglichen.
+- Im Linux-Player mit 68 Arbeiterinnen erreichte Normaltempo 31,68 FPS, aber nur 16,84 von 20 Schritten pro Sekunde. Drehen bei pausierter Simulation mit Draufsicht erreichte 7,46 FPS. Zuerst Projektion und Bodentextur optimieren, dann Zeitraffer und Bildzeiten erneut messen. Keine Änderung der Spielregeln oder Auflösung.
+
 ### Kontinuierlicher Boden und feiner Aushub · Unity
 
 - **Ausprobieren** · Experiment → Nestbau → Vorbereiten → Start. 387 bleibt Standard. Mit M die Spur des Schnitts prüfen, mit den Pfeiltasten drehen bzw. verschieben. Alte Startmarken können wegen anderer Tick- und Probenzahlen abgewiesen werden. Dann den Einstieg frisch vorbereiten.
