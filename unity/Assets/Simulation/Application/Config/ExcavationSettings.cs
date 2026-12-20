@@ -7,7 +7,8 @@ namespace Superorganism.Application
     public static class ExcavationSettings
     {
         public const int Control = -1, FirstPassageTrial = 108, FirstClearanceTrial = FirstPassageTrial + 256;
-        public const int FirstChamberTrial = FirstClearanceTrial + 18, LastTrial = FirstChamberTrial + 29;
+        public const int FirstChamberTrial = FirstClearanceTrial + 18, FirstFineTrial = FirstChamberTrial + 30;
+        public const int LastTrial = FirstFineTrial + 7;
         public const int DefaultTrial = 387;
         internal static ExcavationRules Workers => Rules(DefaultTrial);
 
@@ -19,8 +20,19 @@ namespace Superorganism.Application
         internal static ExcavationRules Rules(int id)
         {
             if (id == Control) return new(Geometry, 4, .004, 2, 5, .84, 4, false);
+            // Cross rim probing, room and junction responses. The unmodified
+            // pair already exists (387/410), so 412/413 isolate rarer branching.
+            if (id is >= FirstFineTrial and <= LastTrial)
+            {
+                int bits = id - FirstFineTrial;
+                bool rim = (bits & 1) != 0, room = (bits & 2) != 0, junction = (bits & 4) != 0;
+                return new(Geometry, 4, bits < 2 ? .006 : .018, 2, 7, .96, 5,
+                    junctionCost: junction ? 3 * NestExpansion.Probes : 0,
+                    recessWidth: 22, clearanceCost: room ? 3 : 0, crowdRelief: 1,
+                    chamber: new ChamberResponse(2, .45, rim ? .75 : 0, probeSteps: 4));
+            }
             // Short oblique probes at the first constriction, triggered by nearby soil or low traffic.
-            if (id is >= 403 and <= LastTrial)
+            if (id is >= 403 and < FirstFineTrial)
             {
                 int i = id - 403;
                 return new(Geometry, 4, .018, 2, 7, .96, 5, chamber: new ChamberResponse(

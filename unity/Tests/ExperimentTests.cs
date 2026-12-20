@@ -188,8 +188,18 @@ internal static class ExperimentTests
         }
     }
 
-    private static void CheckExcavationTrials()
+    internal static void CheckExcavationTrials()
     {
+        var fine = Enumerable.Range(412, 8).Select(ExcavationSettings.Rules).ToArray();
+        Check(fine.Select(r => (r.BudChance, r.Chamber.RimChance, r.SearchCost(4), r.JunctionCost))
+            .Distinct().Count() == 8 && fine.All(r => r.Geometry == ExcavationSettings.Workers.Geometry &&
+                r.Chamber.ExtraSteps == 2 && r.Chamber.FanAngle == .45 && r.SearchCost(7) == 0),
+            "Fine soil trials vary behaviour independently of physical grip size");
+        var candidate = ExcavationSettings.Rules(415);
+        Check(candidate.SearchCost(4) == 3 && candidate.SearchCost(5) == 2 &&
+            candidate.JunctionCost == 0 && candidate.Chamber.RimChance == .75 &&
+            candidate.Chamber.ProbeSteps == 4 && ExcavationSettings.Rules(419).JunctionCost == 3 * NestExpansion.Probes,
+            "Rim probes and local inhibition at the current travel resolution");
         var experiment = new ExcavationExperiment();
         Check(!experiment.CanChooseTrial && experiment.Trial == 387, "Founding starts with rule 387");
         experiment.Prepare(ExperimentStart.Excavation, 42);
@@ -217,7 +227,7 @@ internal static class ExperimentTests
             Check(!experiment.HighResponse(bit) && experiment.Trial == 363 - (1 << bit), "Toggle exactly one response");
             experiment.ToggleResponse(bit);
         }
-        foreach (int id in new[] { -1, 25, 56, 79, 108, 363, 372, 376, 381, 387, 394, 410, 411 })
+        foreach (int id in new[] { -1, 25, 56, 79, 108, 363, 372, 376, 381, 387, 394, 410, 411, 415, 419 })
         {
             experiment.ChooseTrial(id);
             var expected = initial.Fork();

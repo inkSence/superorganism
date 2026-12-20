@@ -9,6 +9,12 @@ static void Check(bool success, string message)
 {
     if (!success) throw new Exception(message);
 }
+if (args.Length > 0 && args[0] == "excavation-trials")
+{
+    ExperimentTests.CheckExcavationTrials();
+    return;
+}
+
 if (args.Length > 0 && args[0] == "gallery-transport")
 {
     // At seed 49 a new branch appears between scouting and the loaded trip.

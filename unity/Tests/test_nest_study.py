@@ -61,6 +61,14 @@ class NestStudyTest(unittest.TestCase):
         # Each run spans twice the depth and covers four columns at 12 samples/mm.
         fine = np.vstack([2 * coarse + [dx, dy, 0, 1] for dx in (0, 1) for dy in (0, 1)])
         self.assertEqual(survey(coarse, 1 / 6), survey(fine, 1 / 12))
+        denser = survey(fine, 1 / 12, density=6)
+        self.assertEqual(denser, survey(coarse, 1 / 6, density=6))
+        self.assertEqual(denser["sides"], 1)
+        self.assertAlmostEqual(denser["chamber_mm"], 5.33, delta=.2)
+        with self.assertRaises(ValueError):
+            survey(coarse, 1 / 6, density=12)
+        with self.assertRaises(ValueError):
+            survey(fine, 1 / 12, density=5)
 
     def test_a_fork_in_space_is_detected(self):
         x, y, z = np.ogrid[-30:121, -30:31, -30:31]

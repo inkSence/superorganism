@@ -2,6 +2,12 @@
 
 ## Versuch · Unity 6 und URP
 
+### Grabregeln auf dem verfeinerten Boden
+
+- [Messreihe und Bildvergleich](NEST_FINE.md) mit 69 Nestbau-Läufen über je 30.000 Schritte und 69 Paaren von Kontaktversuchen. Varianten 412–419 sind im Linux-Player unter **Experiment → Nestbau → Vorbereiten** vor dem Start wählbar. 387 bleibt Standard.
+- Bei zehn weiteren Starts ergaben 387 / 410 / 415 in 8 / 3 / 5 Nestern abgesetzte Kammern. Mit doppelt so feiner 3D-Messung waren es 8 / 5 / 6. 415 zeigt häufiger nachlassende Grabaktivität und mehr Verzweigungen als 387. Der zeitliche Formwechsel bleibt offen. Der frühere Befund für `colony` bei 387 ist unverändert. Als Nächstes die seitliche Ausdehnung hinter einer Engstelle getrennt vom weiteren Vorstoß untersuchen.
+- .NET 10 Release, `excavation-trials`, 13 Python-Tests und isolierter Unity-Linux-Build bestanden. Der aktualisierte Player unter `build/unity/linux/Superorganism.x86_64` bestand `--capture-experiment` mit vier Einstiegen, Wiederholung und Zurücksetzen. Die Regelvergleiche liefen im .NET-Kern, die grafische Prüfung mit der Standardregel.
+
 ### Feiner Boden und Schacht · Unity
 
 - [Vorhaben und Abnahmekriterien](UNITY_EXCAVATION_DETAIL.md) mit Referenzstand `9b74b48` erfasst.

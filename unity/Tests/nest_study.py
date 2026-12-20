@@ -42,11 +42,15 @@ def outline(runs):
     return perimeter / np.sqrt(4 * np.pi * m.sum())
 
 
-def geometry(runs, mm):
-    # Keep a fixed 3D measurement spacing (~0.33 mm). Crop only the
+def geometry(runs, mm, density=3):
+    # Default to the historical ~0.33 mm measurement spacing. Crop only the
     # upper entrance shaft. Retain the entire horizontal extent of the nest.
     x, y, lo, hi = runs.T
-    stride = max(1, round(1 / (3 * mm)))
+    if density <= 0 or density * mm > 1.00001:
+        raise ValueError("Measurement density must fit the soil grid")
+    stride = max(1, round(1 / (density * mm)))
+    if not np.isclose(stride * mm * density, 1):
+        raise ValueError("Measurement grid must divide the soil grid")
     take = (x % stride == 0) & (y % stride == 0) & (y * mm >= 20)
     x, y, lo, hi = x[take] // stride, y[take] // stride, (lo[take] + stride - 1) // stride, hi[take] // stride
     unit = mm * stride
@@ -58,13 +62,14 @@ def geometry(runs, mm):
     return air, origin, unit
 
 
-def survey(runs, mm, details=None):
-    air, origin, unit = geometry(runs, mm)
+def survey(runs, mm, details=None, *, density=3):
+    air, origin, unit = geometry(runs, mm, density)
     # Detect cores separated by a neck. Exclude the component containing the
     # queen's chamber. Estimate widths from local maxima of free sphere size.
     diameter = (2 * ndi.distance_transform_edt(air) - 1) * unit
     cores, count = ndi.label(diameter >= 3.0, np.ones((3, 3, 3)))
-    main = cores[tuple(np.array([0, 110, 0]) - origin)]
+    # The founding chamber lies 220/6 mm below the surface at every density.
+    main = cores[tuple(np.array([0, round((220 / 6) / unit), 0]) - origin)]
     if not main:
         raise ValueError("Missing founding chamber")
     widths = ndi.maximum(diameter, cores, np.arange(1, count + 1))
@@ -99,7 +104,7 @@ def band(value, low, high):
     return max(0, 1 - max(low - value, value - high, 0) / (high - low))
 
 
-def evaluate(job, details=None):
+def evaluate(job, details=None, *, density=3):
     path, seed, variant = job
     start, workers, samples, mm, initial = read(path, seed, -1, 0)
     row = dict(id=variant, seed=seed, start=start, workers=workers, initial=outline(initial))
@@ -109,7 +114,7 @@ def evaluate(job, details=None):
             raise ValueError("Inconsistent warm-up or scale")
         row[f"outline_{elapsed}"] = outline(runs)
         row[f"mm3_{elapsed}"] = (opened - samples) * mm ** 3
-    row.update(survey(runs, mm, details))
+    row.update(survey(runs, mm, details, density=density))
     row["end_workers"] = active
     # Heuristic preferences, not probabilities or published effect sizes.
     change = row["outline_30000"] - row["initial"]
@@ -279,7 +284,10 @@ def main():
     parser.add_argument("--compare", type=int, nargs=2, metavar=("VARIANT", "SEED"))
     parser.add_argument("--atlas", type=int, metavar="SEED")
     parser.add_argument("--volume", type=int, metavar="MM3")
+    parser.add_argument("--resurvey", type=int, choices=(3, 6), help="Measure the same final cavities again at samples/mm")
     args = parser.parse_args()
+    if args.resurvey and (args.volume or args.atlas is not None or args.compare):
+        parser.error("--resurvey needs an ordinary time series")
     if args.atlas is not None:
         atlas(args.path, args.atlas)
         return
@@ -296,6 +304,10 @@ def main():
         if args.volume:
             results = pool.map(lambda job: matched_volume(*job, args.volume), tasks)
             write_csv(args.path / f"volume-{args.volume}.csv", list(results))
+            return
+        if args.resurvey:
+            results = pool.map(lambda job: evaluate(job, density=args.resurvey), tasks)
+            write_csv(args.path / f"runs-{args.resurvey}permm.csv", list(results))
             return
         results = list(pool.map(evaluate, tasks))
     summarize(args.path, results)
