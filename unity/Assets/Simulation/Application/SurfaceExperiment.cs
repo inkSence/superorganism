@@ -3,15 +3,15 @@ using System.Numerics;
 
 namespace Superorganism.Application
 {
-    internal enum Weather { Dry, Rain }
+    public enum Weather { Dry, Rain }
 
-    internal sealed class SurfaceExperiment
+    public sealed class SurfaceExperiment
     {
         private readonly SurfaceHabitat habitat;
         private readonly FoundingColony colony;
-        public SurfaceExperiment(FoundingColony colony) : this(colony.Habitat) => this.colony = colony;
+        internal SurfaceExperiment(FoundingColony colony) : this(colony.Habitat) => this.colony = colony;
         public SurfaceExperiment() : this(new SurfaceHabitat()) {}
-        public SurfaceExperiment(SurfaceHabitat habitat) => this.habitat = habitat;
+        internal SurfaceExperiment(SurfaceHabitat habitat) => this.habitat = habitat;
 
         public int Day => habitat.Day;
         public int PatchCount => habitat.Count;
@@ -61,7 +61,7 @@ namespace Superorganism.Application
             return habitat.Patch(index).Plant.Roots.Sample(branch, distance);
         }
 
-        internal readonly struct AphidView
+        public readonly struct AphidView
         {
             public readonly int Id;
             public readonly float Length, Tilt;
@@ -69,18 +69,18 @@ namespace Superorganism.Application
             public readonly double Honeydew, Presented;
 
             public readonly bool Nymph;
-            public AphidView(BlackBeanAphid aphid, int tick) => (Id, Length, Tilt, Feet, Normal, Drop, Honeydew, Presented, Nymph) =
+            internal AphidView(BlackBeanAphid aphid, int tick) => (Id, Length, Tilt, Feet, Normal, Drop, Honeydew, Presented, Nymph) =
                 (aphid.Id, aphid.Length, aphid.Tilt, aphid.Feet, aphid.Normal, aphid.Drop, aphid.Honeydew, aphid.PresentedAt(tick), !aphid.Adult);
         }
 
-        internal readonly struct PatchView
+        public readonly struct PatchView
         {
             public readonly double Moisture, Vigour, LeftNectar, RightNectar, Honeydew, Insect;
             public double Nectar => LeftNectar + RightNectar;
             public readonly int Aphids, Nymphs, RootBranches;
             public readonly float Height, RootDepth;
             public readonly BeanCanopy Canopy;
-            public PatchView(SurfacePatch patch)
+            internal PatchView(SurfacePatch patch)
             {
                 Moisture = patch.Moisture;
                 var plant = patch.Plant;

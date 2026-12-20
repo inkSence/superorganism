@@ -3,15 +3,15 @@ using Superorganism.Domain;
 
 namespace Superorganism.Application
 {
-    internal enum Climate { Seasonal, Dry, Moist }
+    public enum Climate { Seasonal, Dry, Moist }
 
-    internal sealed class LiveColonySession
+    public sealed class LiveColonySession
     {
-        public const int TicksPerSecond = 20;
+        public const int TicksPerSecond = SimulationClock.TicksPerSecond;
         public const int SoilWidth = FoundingNest.Width, SoilLayers = FoundingNest.Layers, SoilMassUnit = FoundingNest.PortionUnit;
         public const int SoilDetail = FoundingNest.Detail;
         public const float SoilSpacing = FoundingNest.Spacing, SliceDepth = FoundingNest.SliceDepth;
-        internal const int TicksPerSurfaceDay = 240;
+        internal const int TicksPerSurfaceDay = SimulationClock.TicksPerSurfaceDay;
         private FoundingColony world;
         public int Seed { get; private set; } = 42;
         public Climate Climate { get; set; }
@@ -61,6 +61,7 @@ namespace Superorganism.Application
         public bool Opened => world.Nest.OpenedByWorker;
         public bool Sealed => world.Nest.Sealed;
         public bool MaterialBalanced => world.Nest.MaterialBalanced;
+        public TerrainHistory Terrain { get; private set; }
         public int SoilRevision => world.Nest.Revision;
         public int SitesProbed => world.SitesProbed;
         public bool SiteChosen => world.Nest.HasSite;
@@ -78,7 +79,7 @@ namespace Superorganism.Application
         public Vector3 DroppedPosition(int index) => world.Nest.Dropped[index].Position;
         public int SoilMass(int index) => index < SoilPile ? world.Nest.PortionMass(index)
             : world.Nest.Dropped[index - SoilPile].Mass;
-        internal (double energy, double haul, int widened, int yields) ExcavationEffort =>
+        public (double energy, double haul, int widened, int yields) ExcavationEffort =>
             (world.Nest.DiggingEnergy, world.Nest.LoadedDistance, world.Nest.WidenedSamples, world.Nest.TrafficYields);
         public int ExpansionCuts => world.Nest.ExpansionCuts;
         public int SoilPile => world.Nest.Pile;
@@ -91,6 +92,7 @@ namespace Superorganism.Application
         {
             var copy = (LiveColonySession)MemberwiseClone();
             copy.world = world.Fork();
+            copy.Terrain = new TerrainHistory(copy.world.Nest);
             copy.Surface = new SurfaceExperiment(copy.world);
             return copy;
         }
@@ -121,6 +123,7 @@ namespace Superorganism.Application
         {
             Seed = seed;
             world = new FoundingColony(seed, ExcavationSettings.Workers) { AphidPredation = world?.AphidPredation ?? false };
+            Terrain = new TerrainHistory(world.Nest);
             Surface = new SurfaceExperiment(world);
         }
 
@@ -132,7 +135,7 @@ namespace Superorganism.Application
                 Climate.Moist => 0.37,
                 _ => Surface.Day % 3 == 0 ? 0 : 0.46
             };
-            world.Step(Temperature, rain, (Tick + 1) % TicksPerSurfaceDay == 0);
+            world.Step(Temperature, rain);
         }
 
         internal void SetExcavationRules(ExcavationRules rules) => world.Nest.SetExcavationRules(rules);
@@ -176,7 +179,7 @@ namespace Superorganism.Application
             ant.Pigmentation, (float)ant.CropFraction, (float)ant.Energy, ant.Donating ? ant.Partner.Id : 0,
             ant.PlantWalk.Leaf, ant.PlantWalk.OnPetiole, ant.PlantWalk.BladeProgress, ant.PlantWalk.Underside, ant.NursingPoint);
 
-        internal readonly struct AntView
+        public readonly struct AntView
         {
             public readonly int Id, ActionTicks;
             public readonly Vector3 Position, Heading;
@@ -207,7 +210,7 @@ namespace Superorganism.Application
             }
         }
 
-        internal readonly struct BroodView
+        public readonly struct BroodView
         {
             public readonly int Id, CarrierId, Visitor;
             public readonly Vector3 Position;

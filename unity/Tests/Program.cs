@@ -50,6 +50,7 @@ if (args.Length > 0 && args[0] is "nest-study" or "passage-study" or "front-stud
     return;
 }
 
+ArchitectureTests.Run();
 var fabric = new SoilFabric(42);
 var soil = new NestSoil(new SurfaceHabitat());
 var sample = new Vector3(-1.35f, -2.35f, .8f);
@@ -127,27 +128,28 @@ trail.Mark(Vector3.Zero, 640, 0);
 Check(trail.Sample(Vector3.UnitZ, 640) > 0 && trail.Sample(Vector3.UnitZ, 940) == 0, "Refreshed trail survives older marks");
 Console.WriteLine("Spatial trail passed");
 
-var slab = new SectionProjection();
+ISectionProjection projector = new SectionProjection();
+var slab = new SectionMask();
 var camera = new SectionViewModel();
 const int offset = 60 * FoundingNest.Detail;
 var offsets = new[] { (LiveColonySession.SoilWidth / 2 + offset, 35, -10 * FoundingNest.Detail, 10 * FoundingNest.Detail - 1) };
-int mid = SectionProjection.Width / 2;
-slab.Project(camera, default, offsets);
+int mid = SectionMask.Width / 2;
+projector.Project(new SectionGeometry(camera, default), offsets, slab);
 Check(slab.IsAir(mid + offset, 35) && !slab.IsAir(mid, 35), "Frontal section");
 var headOn = new SectionViewModel();
 headOn.Navigate(1, 0, 0, .001f);
-slab.Project(headOn, default, offsets);
+projector.Project(new SectionGeometry(headOn, default), offsets, slab);
 Check(slab.IsAir(mid + offset, 35, -1) && slab.IsAir(mid + offset, 35, 1), "Relief beside frontal view");
 camera.Navigate(1, 0, 0, 2);
-slab.Project(camera, default, offsets);
+projector.Project(new SectionGeometry(camera, default), offsets, slab);
 Check(slab.LastAir(35) < 0, "Outside slab");
 camera.Navigate(0, 1, 0, 1);
-slab.Project(camera, camera.Center, offsets);
+projector.Project(new SectionGeometry(camera, camera.Center), offsets, slab);
 Check(slab.IsAir(mid - (10 * FoundingNest.Detail - 1), 35) && slab.IsAir(mid + 10 * FoundingNest.Detail, 35), "Depth run after rotation");
 for (int i = 0; i < 360; i++)
 {
     camera.Navigate(1, 0, 0, 1f / 45);
-    slab.Project(camera, camera.Center, offsets);
+    projector.Project(new SectionGeometry(camera, camera.Center), offsets, slab);
     Check(slab.IsAir(mid, 35), "No hole at pivot");
 }
 Console.WriteLine("Rotating section passed");

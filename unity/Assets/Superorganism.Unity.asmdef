@@ -1,0 +1,9 @@
+{
+    "name": "Superorganism.Unity",
+    "references": [
+        "Superorganism.Domain",
+        "Superorganism.Application",
+        "Superorganism.Presentation",
+        "Unity.InputSystem"
+    ]
+}

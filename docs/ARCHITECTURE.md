@@ -8,6 +8,16 @@ Der modulare Monolith bleibt der Vorschlag für die Auslieferung als einzelner
 Prozess. Die [Plattformbasis](adr/0001-godot-and-gdscript.md) bleibt Godot 4 mit
 typisiertem GDScript.
 
+## Unity-Versuch
+
+Für **Kolonie live** gelten zusätzlich der [bewegliche Schnitt](adr/0008-unity-observation-section.md)
+und die [Darstellungsmodelle und Zeitsteuerung](adr/0009-unity-presentation-models.md).
+Der Code unter `unity/Assets/Simulation/` trennt Domain, Application und Presentation
+durch eigene Assemblies. Der Weg vom Griff bis zum Bild lässt sich ohne Unity prüfen.
+Die Domäne kennt nur die geänderten Bodenproben. Jeder Beobachter leitet daraus
+seinen eigenen Schnitt ab. Die Live-Ansicht wird in
+[LiveColonyComposition](../unity/Assets/Bootstrap/Unity/LiveColonyComposition.cs) verdrahtet.
+
 ## Räumlicher Nestbau
 
 [ADR 0007](adr/0007-volumetric-nest.md) unterscheidet die autoritative

@@ -1,0 +1,8 @@
+{
+    "name": "Superorganism.Presentation",
+    "references": [
+        "Superorganism.Application"
+    ],
+    "noEngineReferences": true,
+    "autoReferenced": false
+}

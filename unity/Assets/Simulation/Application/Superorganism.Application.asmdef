@@ -1,0 +1,8 @@
+{
+    "name": "Superorganism.Application",
+    "references": [
+        "Superorganism.Domain"
+    ],
+    "noEngineReferences": true,
+    "autoReferenced": false
+}

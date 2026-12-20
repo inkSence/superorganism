@@ -1,6 +1,6 @@
 namespace Superorganism.Application
 {
-    internal static class SectionSettings
+    public static class SectionSettings
     {
         public const float TurnDegrees = 45, TravelMillimetres = 10;
         public const float InitialThickness = 10, MinimumThickness = 2, MaximumThickness = 50;

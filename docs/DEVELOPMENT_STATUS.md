@@ -2,6 +2,13 @@
 
 ## Versuch · Unity 6 und URP
 
+### Modellgrenzen für Gelände, Schnitt und Wiedergabe · Unity
+
+- [ADR 0009](adr/0009-unity-presentation-models.md) und AGENTS verankern die fünf Assemblies. Der Simulationskern meldet geänderte 3D-Bereiche. Pro Beobachter plant die Präsentation den betroffenen Ausschnitt. Kontur und Bodenproben sind ohne Unity testbar. Die Simulationsuhr bestimmt den Tageswechsel, die Wiedergabe das Schrittbudget und die Präsentation die Bildanforderung.
+- **Prüfung** · .NET 10 Release mit `dotnet build unity/Tests -c Release` und anschließend `dotnet Section.dll experiment` einschließlich [Architekturtests](../unity/Tests/ArchitectureTests.cs), 256 Parameterkombinationen und fünf Einstiegen für 17/42/73 bestanden. Saatwert 42 ab Nestbau nach 30.000 Schritten mit Regel 387 ergab 64 Arbeiterinnen, 1.104,7 mm³ Abtrag und fünf geschätzte Kammern. Der eigenständige Test `colony` mit der bekannten offenen Seitenkammerprüfung bei 17 wurde hier nicht wiederholt.
+- **Bildvergleich** · Unity 6000.7.0f1 unter Linux mit OpenGL und 1152 × 720, jeweils `--capture-section` mit eigenem Ausgabeordner. Der bisherige und der neu gebaute Player blieben bei Tick 36.000. Zehn von zwölf PNGs waren bytegleich. Bei `roots` wichen acht und bei `oblique-roots` sieben Pixel ab, maximal zehn von 255 Stufen je Farbkanal. Eine ältere lokale Bildserie verwendete ab der Schrägansicht einen anderen Winkel und wurde deshalb für den Vergleich neu aufgenommen.
+- **Offen** · Weiterhin vollständige Projektion und Mesh-Erzeugung bei jeder Terrainrevision. Die eingebettete Drehprobe meldete in je einem Lauf 161,03 ms je Aktualisierung im neuen und 124,18 ms im bisherigen Player. Der neue Lauf überlappte mit dem .NET-Versuch. Vor einer Optimierung unter gleicher Last wiederholen, dann partielle Aktualisierung gegen die Vollprojektion prüfen. Kein neuer FPS- oder iPhone-Nachweis.
+
 ### Lasttests zum kontinuierlichen Boden
 
 - [Messungen und Auswertung für bcab63c](UNITY_LOAD_TESTS.md) · 270.000 Schritte in drei Wiederholungen mit identischen Endwerten pro Saatwert. Bei künstlich erhöhter Besetzung auf 1.000 Arbeiterinnen benötigte der Kern im Mittel 6,50 ms je Schritt ohne Grafik. Beim natürlichen Verlauf blieb die Bilanz bis Tick 76.000 ausgeglichen.

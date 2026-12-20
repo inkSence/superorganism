@@ -18,7 +18,8 @@ Diese Hinweise gelten für das gesamte Projekt Superorganism.
   [ADR](docs/adr/) mit ihrem jeweiligen Status fest.
 - Kommuniziere mit dem Benutzer auf Deutsch. Verwende englische Bezeichner,
   Kommentare und Quellcodedokumentation. Die vereinbarte technische Basis ist
-  Godot 4 mit typisiertem GDScript auf Linux.
+  Godot 4 mit typisiertem GDScript auf Linux. Für den eigenständigen
+  Unity-6-Versuch unter `unity/` gelten C# und die folgenden Unity-Regeln.
 
 ## Entwicklungsablauf
 
@@ -114,6 +115,24 @@ tests/
   `tests/domain/`, Anwendungsfälle über ihre Eingangsports unter
   `tests/application/` und das Zusammenspiel konkreter Adapter mit dem Kern
   unter `tests/integration/`.
+
+### Unity-Versuch
+
+- Beachte [ADR 0008](docs/adr/0008-unity-observation-section.md) und
+  [ADR 0009](docs/adr/0009-unity-presentation-models.md). Lege die
+  Spielkonfiguration hier unter `unity/Assets/Simulation/Application/Config/` ab.
+- Halte die drei Assemblies unter `unity/Assets/Simulation/` frei von
+  Engine-Referenzen. Domain besitzt die Simulationsregeln. Application nutzt
+  Domain und liefert die Abfragen. Presentation nutzt Application. Halte
+  Unity-Objekte in `Adapters/Unity/` und verdrahte die Live-Ansicht in
+  `Bootstrap/Unity/`. Editor-Code gehört unter `Editor/`.
+- Gib jedem eigenständigen visuellen Konzept mit eigenen Regeln ein explizites
+  Darstellungsmodell. Die Domäne beschreibt etwa den veränderten Boden,
+  die Präsentation den betroffenen Bereich je Schnitt. Services koordinieren
+  die Modelle. Technische Adapter setzen die Ausgabe über Ports um.
+- Trenne Simulationszeit, Wiedergabe und Bildplanung. Prüfe neue Regeln
+  ohne Engine unter `unity/Tests/` und die Assembly-Grenzen im Unity-Build.
+  Vergleiche bei Änderungen am Schnitt auch Bilder einer pausierten Welt.
 
 ### Fachliches Verhalten und Zustandsbesitz
 

@@ -4,17 +4,16 @@ using Superorganism.Domain;
 namespace Superorganism.Application
 {
     // Stable trial numbers for the Nestbau comparison in docs/NEST_STUDY.md.
-    internal static class ExcavationSettings
+    public static class ExcavationSettings
     {
-        internal const int Control = -1, FirstPassageTrial = 108, FirstClearanceTrial = FirstPassageTrial + 256;
-        internal const int FirstChamberTrial = FirstClearanceTrial + 18, LastTrial = FirstChamberTrial + 29;
-        internal const int DefaultTrial = 387;
-        private static readonly ExcavationRules OriginalRules = new(4, .004, 2, 5, .84, 4, false);
-        internal static readonly ExcavationRules Workers = Rules(DefaultTrial);
+        public const int Control = -1, FirstPassageTrial = 108, FirstClearanceTrial = FirstPassageTrial + 256;
+        public const int FirstChamberTrial = FirstClearanceTrial + 18, LastTrial = FirstChamberTrial + 29;
+        public const int DefaultTrial = 387;
+        internal static ExcavationRules Workers => Rules(DefaultTrial);
 
         internal static ExcavationRules Rules(int id)
         {
-            if (id == Control) return OriginalRules;
+            if (id == Control) return new(4, .004, 2, 5, .84, 4, false);
             // Short oblique probes at the first constriction, triggered by nearby soil or low traffic.
             if (id is >= 403 and <= LastTrial)
             {

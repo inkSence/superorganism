@@ -12,7 +12,7 @@ Bei Saatwert 42 erkennt die 3D-Auswertung im oberen Lauf eine Seitenkammer und i
 
 Bei Regel 79 kann die Arbeiterin nach mehreren niedrigen Wegabschnitten beim Eintritt in eine höhere Öffnung seitlich abbiegen. Auch anhaltende Enge kann eine Wendung auslösen. Eine frühe Wendung trägt leicht den schmalen Übergang ab. Ein Versuch mit häufigeren Wendungen direkt am Rand ließ teilweise die Trennung von Gang und Kammer verschwinden.
 
-Die neuen [Einstellungen](../unity/Assets/Simulation/Application/Config/ExcavationSettings.cs) bauen auf 79 auf. Die [Arbeiterin](../unity/Assets/Simulation/Domain/NestExpansion.cs) entscheidet während ihres eigenen Weges.
+Die neuen [Einstellungen](../unity/Assets/Simulation/Application/Config/ExcavationSettings.cs) bauen auf 79 auf. Die [Arbeiterin](../unity/Assets/Simulation/Domain/Excavation/NestExpansion.cs) entscheidet während ihres eigenen Weges.
 
 - **382–393** verlängern die Wartezeit bis zur Wendung um ein bis vier Wegschritte. An hohen Öffnungen streut die Richtung der seitlichen Bewegung um höchstens 0, 0,45 oder 0,90 Radiant. So können benachbarte Griffe eine Tasche verbreitern. **387** kombiniert zwei zusätzliche Schritte mit 0,45 Radiant.
 - **394–402** ergänzen 387 um einen kurzen schrägen Versuch an der ersten niedrigen Stelle. Nur bei höchstens drei, vier oder fünf Nachbarinnen beim Aufbruch besteht diese Chance. Sie beträgt 45, 67 oder 89 %. **394** verwendet drei und 45 %.

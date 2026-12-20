@@ -175,7 +175,7 @@ public sealed class ExcavationReplay : MonoBehaviour
         const float ground = 9.5f;
         soil.SetFloat("_SurfaceY", ground);
         section.SetFloat("_SurfaceY", ground);
-        live = new LiveColonyView(transform, sideCamera, new Vector3(0, ground, -2.5f),
+        live = LiveColonyComposition.Create(transform, sideCamera, new Vector3(0, ground, -2.5f),
             shell, joints, load, soil, section);
     }
 

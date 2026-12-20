@@ -1,0 +1,11 @@
+{
+    "name": "Superorganism.Editor",
+    "references": [
+        "Superorganism.Unity",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ]
+}
