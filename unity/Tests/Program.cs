@@ -51,6 +51,7 @@ if (args.Length > 0 && args[0] is "nest-study" or "passage-study" or "front-stud
 }
 
 ArchitectureTests.Run();
+SectionPerformanceTests.Run();
 var fabric = new SoilFabric(42);
 var soil = new NestSoil(new SurfaceHabitat());
 var sample = new Vector3(-1.35f, -2.35f, .8f);

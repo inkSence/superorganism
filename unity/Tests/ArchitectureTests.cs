@@ -120,7 +120,9 @@ internal static class ArchitectureTests
             Paints++;
         }
 
-        public void Begin(SectionGeometry geometry, SectionMask mask)
+        public void BeginPart(int index) { }
+
+        public void Begin(SectionGeometry geometry, SectionMask mask, SectionRegion? region)
         {
             polygons = Walls = 0;
             First = SectionMask.Width;

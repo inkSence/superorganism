@@ -2,11 +2,11 @@
 
 Dieser Plan hält für **Kolonie live** die vereinbarte Reihenfolge, die offenen Arbeiten und ihre Nachweise fest. Die Nummern folgen der empfohlenen Umsetzungsreihenfolge. Die GPU-Projektion ist eine bedingte fünfte Etappe.
 
-**Wiedereinstieg** · Ausgangsstand `f01fd82` hat die Architektur vorbereitet. Alle Optimierungen sind offen. Als Nächstes unter vergleichbarer Last die Ausgangswerte für Schritt 1 messen. Nach jedem Inkrement die folgende Tabelle und den [Entwicklungsstand](DEVELOPMENT_STATUS.md) aktualisieren.
+**Wiedereinstieg** · Ausgangsstand `f01fd82` hat die Architektur vorbereitet. Der Stand je Schritt steht in der Tabelle. Nach jedem Inkrement die folgende Tabelle und den [Entwicklungsstand](DEVELOPMENT_STATUS.md) aktualisieren.
 
 | Nr. | Vorhaben | Stand | Implementierungscommit | Tests und Messwerte vorher → nachher |
 |---|---|---|---|---|
-| 1 | Partielle Terrainaktualisierung | Vorbereitet | — | — |
+| 1 | Partielle Terrainaktualisierung  | Implementiert | siehe Git-Stand | 4× von 13,27 auf 39,86 FPS, 158 Teilaufbauten à 10,18 ms, keine Vollaufbauten. Masken und Konturen geprüft. |
 | 2 | Simulationsgeschwindigkeit und Bildrate entkoppeln | Vorbereitet | — | — |
 | 3 | Bodeneigenschaften zwischenspeichern | Offen | — | — |
 | 4 | CPU-Projektion des 3D-Schnitts beschleunigen | Offen | — | — |
@@ -24,9 +24,9 @@ Dieser Plan hält für **Kolonie live** die vereinbarte Reihenfolge, die offenen
 
 **Ausgangslage** · Eine neue Bodenrevision löst selbst bei unveränderter Kamera einen vollständigen Neuaufbau aus. Die betroffene Region wird bereits ermittelt.
 
-- [ ] `TerrainHistory`, `SectionGeometry` und `SectionUpdatePlan` nutzen, um mehrere Griffe zu bündeln und Änderungen außerhalb des Schnitts ohne Neuaufbau zu übernehmen.
-- [ ] Nur betroffene Bereiche von Maske, Kontur, Mesh und Öffnungstextur ersetzen. Den Konturrand, überlagerte Hohlräume und die bisherige und neue Reliefkante berücksichtigen.
-- [ ] Bei Weltwechsel, geänderter Schnittebene oder abgelaufener Historie vollständig neu lesen. Die Revision erst nach erfolgreicher Ausgabe übernehmen.
+- [x] `TerrainHistory`, `SectionGeometry` und `SectionUpdatePlan` nutzen, um mehrere Griffe zu bündeln und Änderungen außerhalb des Schnitts ohne Neuaufbau zu übernehmen.
+- [x] Nur betroffene Bereiche von Maske, Kontur, Mesh und Öffnungstextur ersetzen. Den Konturrand, überlagerte Hohlräume und die bisherige und neue Reliefkante berücksichtigen.
+- [x] Bei Weltwechsel, geänderter Schnittebene oder abgelaufener Historie vollständig neu lesen. Die Revision erst nach erfolgreicher Ausgabe übernehmen.
 
 **Prüfung** · Teil- und Vollprojektion nach Abtrag, Verschluss, Wiederöffnung und mehreren räumlich getrennten Griffen vergleichen. Auch Randfälle an Bereichsgrenzen und schräge Schnitte prüfen. Aktualisierungszeit und Anteil vollständiger Neuaufbauten bei fester Kamera messen.
 

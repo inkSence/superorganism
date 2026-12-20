@@ -5,7 +5,10 @@ using Superorganism.Application;
 
 internal sealed class LiveNestMesh : ISectionSurface
 {
-    private readonly Mesh mesh = new() { name = "Live nest section" };
+    private readonly Dictionary<int, Mesh> parts = new();
+    private readonly Material material;
+    private readonly MaterialPropertyBlock properties = new();
+    private Mesh mesh;
     private readonly List<Vector3> vertices = new();
     private readonly List<Vector3> shading = new();
     private readonly List<int> triangles = new();
@@ -13,7 +16,7 @@ internal sealed class LiveNestMesh : ISectionSurface
     private readonly Transform terrainFrame;
     public void Show(bool visible) => terrainFrame.gameObject.SetActive(visible);
     private const int Width = SectionMask.Width, Rows = LiveColonySession.SoilLayers;
-    private static readonly byte[] Blank = new byte[Width * Rows];
+    private readonly int[] left = new int[Rows], end = new int[Rows];
     private readonly Texture2D openings = new(Width, Rows, TextureFormat.R8, true, true)
     {
         name = "Section openings", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear
@@ -26,17 +29,15 @@ internal sealed class LiveNestMesh : ISectionSurface
 
     public LiveNestMesh(Transform parent, Material material)
     {
-        var terrain = new GameObject("Live soil", typeof(MeshFilter), typeof(MeshRenderer));
-        terrainFrame = terrain.transform;
+        this.material = material;
+        System.Array.Fill(left, Width);
+        System.Array.Fill(end, -1);
+        openings.GetPixelData<byte>(0).CopyFrom(new byte[Width * Rows]);
+        terrainFrame = new GameObject("Live soil").transform;
         terrainFrame.SetParent(parent, false);
-        terrain.GetComponent<MeshFilter>().sharedMesh = mesh;
-        var renderer = terrain.GetComponent<MeshRenderer>();
-        renderer.sharedMaterial = material;
-        var properties = new MaterialPropertyBlock();
         properties.SetTexture("_Openings", openings);
         properties.SetTexture("_PoreWater", water);
         properties.SetVector("_SectionScale", new Vector4(1 / (Width * Step), 1 / (Rows * Step), Step, 1));
-        renderer.SetPropertyBlock(properties);
     }
 
     public void Paint(SoilAppearanceRegion region)
@@ -55,26 +56,46 @@ internal sealed class LiveNestMesh : ISectionSurface
 
     private static Vector3 Convert(System.Numerics.Vector3 p) => new(p.X, p.Y, p.Z);
 
-    public void Begin(SectionGeometry geometry, SectionMask projection)
+    public void Begin(SectionGeometry geometry, SectionMask projection, SectionRegion? region)
     {
         terrainFrame.localPosition = Convert(geometry.Origin);
         terrainFrame.localRotation = Quaternion.LookRotation(Convert(geometry.Forward));
+        var pixels = openings.GetPixelData<byte>(0);
+        for (int y = region?.Top ?? 0; y <= (region?.Bottom ?? Rows - 1); y++)
+        {
+            int from = System.Math.Min(left[y], projection.FirstAir(y));
+            int to = System.Math.Max(end[y], projection.LastAir(y));
+            for (int x = from; x <= to; x++)
+                pixels[y * Width + x] = projection.IsAir(x, y) ? byte.MaxValue : (byte)0;
+            left[y] = projection.FirstAir(y);
+            end[y] = projection.LastAir(y);
+        }
+        openings.Apply();
+    }
+
+    public void BeginPart(int index)
+    {
+        End();
+        if (!parts.TryGetValue(index, out mesh))
+        {
+            mesh = new Mesh { name = $"Section part {index}" };
+            mesh.MarkDynamic();
+            parts.Add(index, mesh);
+            var part = new GameObject(mesh.name, typeof(MeshFilter), typeof(MeshRenderer));
+            part.transform.SetParent(terrainFrame, false);
+            part.GetComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = part.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.SetPropertyBlock(properties);
+        }
         vertices.Clear();
         triangles.Clear();
         shading.Clear();
-        var pixels = openings.GetPixelData<byte>(0);
-        pixels.CopyFrom(Blank);
-        for (int y = 0; y < Rows; y++)
-            for (int x = projection.FirstAir(y); x <= projection.LastAir(y); x++)
-            {
-                if (!projection.IsAir(x, y)) continue;
-                pixels[y * Width + x] = byte.MaxValue;
-            }
-        openings.Apply();
     }
 
     public void End()
     {
+        if (mesh == null) return;
         mesh.Clear();
         mesh.indexFormat = vertices.Count > 65535 ? UnityEngine.Rendering.IndexFormat.UInt32 :
             UnityEngine.Rendering.IndexFormat.UInt16;
@@ -82,6 +103,7 @@ internal sealed class LiveNestMesh : ISectionSurface
         mesh.SetTriangles(triangles, 0);
         mesh.SetUVs(0, shading);
         mesh.RecalculateNormals();
+        mesh = null;
     }
 
     public void Polygon(System.ReadOnlySpan<System.Numerics.Vector3> outline, float recess, bool shoulder)
@@ -102,6 +124,6 @@ internal sealed class LiveNestMesh : ISectionSurface
     {
         Object.Destroy(openings);
         Object.Destroy(water);
-        Object.Destroy(mesh);
+        foreach (var part in parts.Values) Object.Destroy(part);
     }
 }

@@ -4,7 +4,7 @@
 
 ### Nächste Arbeiten zur Performance
 
-Der [Fünf-Schritte-Plan](UNITY_PERFORMANCE_PLAN.md) enthält Reihenfolge, Prüfkriterien und Nachweise je Inkrement. Stand `f01fd82` hat die Architektur vorbereitet. Als Nächstes die Ausgangsmessung ohne konkurrierende Last wiederholen und die partielle Terrainaktualisierung gegen die Vollprojektion prüfen.
+Der [Fünf-Schritte-Plan](UNITY_PERFORMANCE_PLAN.md) enthält den Prüfstand je Inkrement. Der Schnitt aktualisiert Zeilen, Konturstreifen und Relief. Die Nestkamera aktualisiert die betroffenen Zeilen. Nächster Schritt ist der Abbau des Zeitverlusts bei 4×.
 
 ### Modellgrenzen für Gelände, Schnitt und Wiedergabe · Unity
 

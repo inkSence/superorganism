@@ -18,15 +18,31 @@ namespace Superorganism.Presentation
 
         public SectionContour(ISectionSurface surface) => this.surface = surface;
 
-        public void Build(SectionMask projection, float thickness)
+        // Each part owns entire horizontal strips. Part zero owns the relief
+        // spanning columns, so a falling or disappearing crest cannot leave stale faces.
+        private const int BandHeight = 16;
+        public void Build(SectionMask projection, float thickness, SectionRegion? area = null)
         {
             this.thickness = thickness;
+            int firstBand = (area?.Top ?? 0) / BandHeight;
+            int lastBand = (area?.Bottom ?? (Rows - 1)) / BandHeight;
+            for (int band = firstBand; band <= lastBand; band++)
+            {
+                surface.BeginPart(band + 1);
+                BuildBand(projection, band * BandHeight, Math.Min(Rows, (band + 1) * BandHeight));
+            }
+            surface.BeginPart(0);
+            BuildRelief(projection);
+        }
+
+        private void BuildBand(SectionMask projection, int from, int to)
+        {
             // The first mask opens every visible cell. A second relief preserves far recesses.
             for (int z = 0; z < 2; z++)
             {
                 float depth = z == 0 ? -Depth : Depth * .56f;
                 float recess = z == 0 ? 0 : .88f;
-                for (int y = -1; y < Rows - 1; y++)
+                for (int y = from - 1; y < to - 1; y++)
                 {
                     float top = y < 0 ? 0 : -(y + 0.5f) * Step;
                     float bottom = -(y + 1.5f) * Step;
@@ -57,6 +73,10 @@ namespace Superorganism.Presentation
                     if (start < Width - 1) Strip(start, Width - 1, top, bottom, depth, recess);
                 }
             }
+        }
+
+        private void BuildRelief(SectionMask projection)
+        {
             Strip(0, Width - 1, 0, -(Rows - .5f) * Step, Depth + .04f, .98f);
             ProjectNearFloor(projection);
             // Continue the darkening soil beyond the playable section at overview zoom.

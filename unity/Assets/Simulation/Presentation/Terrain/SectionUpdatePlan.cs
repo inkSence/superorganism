@@ -17,8 +17,8 @@ namespace Superorganism.Presentation
             PlaneChanged = planeChanged;
             RefreshAppearance = planeChanged || dayChanged;
             RequiresFullRead = planeChanged || change.RequiresFullRead;
-            Rebuild = RequiresFullRead || change.HasRegion;
             AffectedRegion = RequiresFullRead ? null : geometry.AffectedBy(change);
+            Rebuild = RequiresFullRead || AffectedRegion.HasValue;
         }
     }
 }

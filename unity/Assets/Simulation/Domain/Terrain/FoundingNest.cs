@@ -62,7 +62,8 @@ namespace Superorganism.Domain
         private const int Neck = ChamberCentre - 26 * Detail;
         public const float ShaftBottom = -(Neck + 9 * Detail) * Spacing;
         private SoilVolume air = new();
-        public IEnumerable<(int x, int row, int first, int last)> AirRuns() => air.Runs();
+        public IEnumerable<(int x, int row, int first, int last)> AirRuns(int top = 0, int bottom = Layers - 1) =>
+            air.Runs(top, bottom);
         private int FirstAir(int row, int z) => Bound(row, z, -1);
         private int LastAir(int row, int z) => Bound(row, z, 1);
         private int Bound(int row, int z, int sign)

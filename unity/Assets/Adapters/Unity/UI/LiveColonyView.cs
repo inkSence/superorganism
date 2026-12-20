@@ -499,9 +499,10 @@ internal sealed class LiveColonyView : IDisposable
         trackedZoom = camera.orthographicSize;
     }
 
+    private readonly GalleryFraming gallery = new();
+
     public void FocusGalleries()
     {
-        const float spacing = LiveColonySession.SoilSpacing;
         if (!colony.Opened && !colony.Sealed)
         {
             var face = colony.FoundingFocus;
@@ -511,23 +512,8 @@ internal sealed class LiveColonyView : IDisposable
             trackedZoom = camera.orthographicSize;
             return;
         }
-        var pivot = colony.Chamber;
-        float left = -.55f, right = .55f;
-        float bottom = pivot.Y - .1f, top = pivot.Y + .56f;
-        foreach (var run in colony.AirRuns())
-        {
-            float dx = (run.x - LiveColonySession.SoilWidth / 2) * spacing - pivot.X;
-            if (Mathf.Abs(dx) <= .18f && run.first >= -10 && run.last <= 9) continue;
-            float a = dx * section.Right.X + run.first * spacing * section.Right.Z;
-            float b = dx * section.Right.X + run.last * spacing * section.Right.Z;
-            left = Mathf.Min(left, Mathf.Min(a, b));
-            right = Mathf.Max(right, Mathf.Max(a, b));
-            top = Mathf.Max(top, -run.row * spacing);
-            bottom = Mathf.Min(bottom, -(run.row + 1) * spacing);
-        }
-        float zoom = Mathf.Max((right - left + .45f) / (2 * camera.aspect), (top - bottom) * .75f + .18f);
-        pivot.Y = (top + bottom) * .5f;
-        Focus(pivot + section.Right * ((left + right) * .5f), zoom);
+        var frame = gallery.Fit(colony, section.Right, camera.aspect);
+        Focus(frame.center, frame.zoom);
         watchingGalleries = true;
         trackedFrame = camera.transform.position;
         trackedZoom = camera.orthographicSize;

@@ -31,6 +31,26 @@ namespace Superorganism.Presentation
             Array.Fill(last, -1);
         }
 
+        // A removed opening may reveal a much higher floor in the same column.
+        // Repair those columns from the unchanged rows above before restamping.
+        internal void ClearRows(int top, int bottom)
+        {
+            for (int y = top; y <= bottom; y++)
+            {
+                if (last[y] < 0) continue;
+                Array.Clear(mask, y * Width + first[y], last[y] - first[y] + 1);
+                first[y] = Width;
+                last[y] = -1;
+            }
+            for (int x = 1; x < Width - 1; x++)
+            {
+                if (nearFloor[x] <= top || nearFloor[x] > bottom + 1) continue;
+                int y = top - 1;
+                while (y >= 0 && !IsAir(x, y, -1)) y--;
+                nearFloor[x] = y + 1;
+            }
+        }
+
         public void Include(int row, int left, int right, byte layers)
         {
             if (left < 1 || right >= Width - 1 || left > right || layers is 0 or > 7)

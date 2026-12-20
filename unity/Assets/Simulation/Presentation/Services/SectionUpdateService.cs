@@ -30,12 +30,13 @@ namespace Superorganism.Presentation
             var change = session.Terrain.Since(moved ? -1 : Revision);
             var plan = new SectionUpdatePlan(geometry, change, moved, day != session.Surface.Day);
             if (plan.RefreshAppearance) surface.Paint(new SoilAppearanceRegion(session, geometry));
-            // Full reference path, including changes outside the visible slab.
             if (plan.Rebuild)
             {
-                projection.Project(geometry, session.AirRuns(), mask);
-                surface.Begin(geometry, mask);
-                contour.Build(mask, geometry.Thickness);
+                var area = plan.AffectedRegion;
+                var runs = area.HasValue ? session.AirRuns(area.Value.Top, area.Value.Bottom) : session.AirRuns();
+                projection.Project(geometry, runs, mask, area);
+                surface.Begin(geometry, mask, area);
+                contour.Build(mask, geometry.Thickness, area);
                 surface.End();
             }
             history = session.Terrain;

@@ -142,7 +142,8 @@ namespace Superorganism.Application
 
         public void RemoveWorkers() => world.RemoveWorkers();
         public void RemoveCarrier(int broodId) => world.RemoveCarrier(broodId);
-        public System.Collections.Generic.IEnumerable<(int x, int row, int first, int last)> AirRuns() => world.Nest.AirRuns();
+        public System.Collections.Generic.IEnumerable<(int x, int row, int first, int last)> AirRuns(
+            int top = 0, int bottom = SoilLayers - 1) => world.Nest.AirRuns(top, bottom);
         public bool IsAir(int x, int layer, int z) => world.Nest.IsOpen(new FoundingNest.Cell(x, layer, z));
 
         public AntView Queen() => ReadAnt(world.Queen);

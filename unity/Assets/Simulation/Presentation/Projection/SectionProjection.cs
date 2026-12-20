@@ -12,9 +12,10 @@ namespace Superorganism.Presentation
         private const int Width = SectionMask.Width;
 
         public void Project(SectionGeometry view, IEnumerable<(int x, int row, int first, int last)> runs,
-            SectionMask destination)
+            SectionMask destination, SectionRegion? region = null)
         {
-            destination.Clear();
+            if (region is SectionRegion area) destination.ClearRows(area.Top, area.Bottom);
+            else destination.Clear();
             var origin = view.Origin;
             float half = view.Thickness * .5f / Step;
             var forward = view.Forward;
@@ -44,6 +45,7 @@ namespace Superorganism.Presentation
                 int rightmost = Math.Min(Width - 2, Width / 2 + (int)Math.Floor(Math.Max(start, end) + pad));
                 if (left > rightmost) continue;
                 int y = run.row;
+                if (region.HasValue && (y < region.Value.Top || y > region.Value.Bottom)) continue;
                 // Most depth runs stay in one relief layer. Stamp their whole
                 // span at once. Only straddling runs need per-pixel clipping.
                 float firstDepth = shift + lo * forward.Z, lastDepth = shift + hi * forward.Z;
