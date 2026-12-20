@@ -503,14 +503,14 @@ internal sealed class LiveColonyView : IDisposable
         if (!colony.Opened && !colony.Sealed)
         {
             var face = colony.FoundingFocus;
-            Focus(new System.Numerics.Vector3(face.X, face.Y * .5f, 0), .54f - face.Y * .5f);
+            Focus(new System.Numerics.Vector3(face.X, face.Y * .5f, 0), .54f - face.Y * .5f, orbitShaft: true);
             watchingGalleries = true;
             trackedFrame = camera.transform.position;
             trackedZoom = camera.orthographicSize;
             return;
         }
         var frame = gallery.Fit(colony, section.Right, camera.aspect);
-        Focus(frame.center, frame.zoom);
+        Focus(frame.center, frame.zoom, orbitShaft: true);
         watchingGalleries = true;
         trackedFrame = camera.transform.position;
         trackedZoom = camera.orthographicSize;
@@ -519,10 +519,11 @@ internal sealed class LiveColonyView : IDisposable
     private void FocusNest()
     {
         float depth = -colony.Chamber.Y;
-        Focus(new System.Numerics.Vector3(0, -depth * 0.45f, 0), depth * 0.5f + 0.68f);
+        Focus(new System.Numerics.Vector3(colony.Chamber.X, -depth * 0.45f, colony.Chamber.Z),
+            depth * 0.5f + 0.68f, orbitShaft: true);
     }
 
-    private void Focus(System.Numerics.Vector3 point, float zoom, bool allRootDepths = false)
+    private void Focus(System.Numerics.Vector3 point, float zoom, bool allRootDepths = false, bool orbitShaft = false)
     {
         ecology.ReturnVisitors();
         ecology.ShowAllRootDepths(allRootDepths);
@@ -531,7 +532,7 @@ internal sealed class LiveColonyView : IDisposable
         observedDigger = observedLeaf = 0;
         observedDonor = observedRecipient = observedForager = 0;
         watchingBean = watchingRoots = watchingGalleries = watchingBrood = watchingAphids = watchingQueen = false;
-        section.Focus(point + System.Numerics.Vector3.UnitY * .08f, zoom);
+        section.Focus(point + System.Numerics.Vector3.UnitY * .08f, zoom, orbitShaft);
         ApplySection();
 
     }
@@ -554,7 +555,7 @@ internal sealed class LiveColonyView : IDisposable
     public void Navigate(int turn, int travel, int widen, float seconds)
     {
         if (turn == 0 && travel == 0 && widen == 0) return;
-        section.Navigate(turn, travel, widen, seconds);
+        section.Navigate(turn, travel, widen, seconds, colony.SiteChosen ? colony.Chamber : null);
         ApplySection();
     }
 

@@ -54,8 +54,10 @@ laufenden Versuch höchstens alle 120 Ticks und beim Pausieren.
 ### Weitere Ansichten
 
 **Räumlicher Schnitt** · Wähle **Nestbau** und später **Pause**. Mit **← / →**
-drehst du den Schnitt um die Bildmitte, mit **↑ / ↓** gehst du in Blickrichtung
-vor und zurück. **Bild ↑ / Bild ↓** machen die sichtbare Schicht dicker oder
+drehst du den Schnitt in der Startansicht und bei **Nestbau** um den
+Gründungsschacht. Mit **↑ / ↓** gehst du in Blickrichtung vor und zurück.
+Nach dem Verschieben oder Ziehen drehst du um die Bildmitte. **Nestbau**
+setzt den Drehpunkt wieder auf den Schacht. **Bild ↑ / Bild ↓** machen die sichtbare Schicht dicker oder
 dünner. **M** oder **Draufsicht** öffnet die Karte rechts. Türkis zeigt
 Blickrichtung und Schnitt, Gold die Königin. Navigation beendet die automatische
 Verfolgung. **Königin** oder **Kammer** holt den Bau zurück ins Bild.

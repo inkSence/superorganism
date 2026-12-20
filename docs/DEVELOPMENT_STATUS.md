@@ -2,6 +2,12 @@
 
 ## Versuch · Unity 6 und URP
 
+### Gründungsschacht beim Drehen · Unity
+
+- Bei Saatwert 42 liegt die Schachtachse 6,67 mm neben dem ursprünglichen Drehpunkt. Bei 10 mm Schnittdicke verlor die Startansicht bei 90° an 182 von 360 untersuchten Höhen den ganzen Gang. Die Startansicht und **Nestbau** drehen jetzt um die Schachtachse. [Bedienung](UNITY_SECTION.md#ausprobieren) und Grabregeln bleiben voneinander unabhängig.
+- [Regressionstest](../unity/Tests/FoundingShaftTests.cs) mit .NET 10 Release bei Tick 6.500 bestanden. Bei 14 Winkeln stimmen beide Ränder aller 360 Höhen mit dem breiten Referenzschnitt überein. Bei 82° stieg die kleinste sichtbare Breite von 7 auf 44 Proben, bei 90° blieben alle Höhen sichtbar. Die tatsächliche Form bleibt kantig und wirkt diagonal breiter.
+- Linux-Player neu gebaut und zwölf Ansichten mit `--capture-section` bei pausiertem Tick 36.000 geprüft. Front und Rückkehr waren bytegleich. Die gesonderte Messung des versetzten Startblicks erfolgte an den Projektionsdaten. Kein Test auf dem iPhone.
+
 ### Performance der Live-Ansicht · geprüfter Stand `92954be`
 
 - [Plan](UNITY_PERFORMANCE_PLAN.md) und [Messergebnisse](UNITY_PERFORMANCE_RESULTS.md) dokumentieren vier umgesetzte Schritte und die begründete Entscheidung gegen einen GPU-Versuch zum jetzigen Zeitpunkt. Der reguläre Player liegt in `build/unity/linux/Superorganism.x86_64`. Die Vorgängerversion liegt lokal in `build/perf/linux-before/`.

@@ -109,6 +109,7 @@ Check(control.Queen().Position == observed.Queen().Position && control.Energy ==
     control.Hatched == observed.Hatched && control.SoilRevision == observed.SoilRevision &&
     control.DeliveredSugar == observed.DeliveredSugar, "Observer cannot change colony");
 Console.WriteLine("Section geometry and observer independence passed");
+FoundingShaftTests.Run(observed);
 if (Array.IndexOf(args, "colony") >= 0) Console.WriteLine(LiveColonyExperiments.Verify());
 if (Array.IndexOf(args, "experiment") >= 0) ExperimentTests.Run();
 

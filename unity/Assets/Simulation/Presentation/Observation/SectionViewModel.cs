@@ -20,6 +20,8 @@ namespace Superorganism.Presentation
         public float Aspect { get; set; } = 16f / 9;
         public bool Tracking { get; private set; }
 
+        private bool orbitShaft;
+
         public void FaceFront()
         {
             Yaw = 0;
@@ -29,23 +31,34 @@ namespace Superorganism.Presentation
         public void Reset()
         {
             FaceFront();
+            orbitShaft = false;
             Thickness = InitialThickness * Mm;
         }
 
-        public void Focus(Vector3 center, float zoom)
+        public void Focus(Vector3 center, float zoom, bool orbitShaft = false)
         {
             Center = center;
             Zoom = zoom;
             Tracking = true;
+            this.orbitShaft = orbitShaft;
         }
 
-        public void Navigate(float turn, float drive, float thickness, float seconds)
+        public void Navigate(float turn, float drive, float thickness, float seconds, Vector3? shaft = null)
         {
             if (turn == 0 && drive == 0 && thickness == 0) return;
             Tracking = false;
+            if (drive != 0) orbitShaft = false;
+            Vector3 oldRight = Right;
             Yaw = (Yaw + turn * TurnDegrees * seconds) % 360;
             float angle = Yaw * MathF.PI / 180;
             Forward = new Vector3(MathF.Sin(angle), 0, MathF.Cos(angle));
+            // The overview can predate site selection. Keep the chosen shaft in
+            // the middle of the slab without moving it sideways on screen.
+            if (orbitShaft && turn != 0 && shaft is Vector3 pivot)
+            {
+                pivot.Y = Center.Y;
+                Center = pivot + Right * Vector3.Dot(Center - pivot, oldRight);
+            }
             Center += Forward * (drive * TravelMillimetres * Mm * seconds);
             Thickness = Math.Clamp(Thickness + thickness * TravelMillimetres * Mm * seconds,
                 MinimumThickness * Mm, MaximumThickness * Mm);
@@ -54,6 +67,7 @@ namespace Superorganism.Presentation
         public void Pan(float x, float y)
         {
             Tracking = false;
+            orbitShaft = false;
             Center += x * Right + y * Vector3.UnitY;
         }
 

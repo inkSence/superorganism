@@ -4,7 +4,7 @@ Freigegebener Auftrag für den Modus **Kolonie live** im Unity-Versuch, ausgehen
 
 ## Zielbild
 
-Die Welt besitzt drei Dimensionen. Nur Oberfläche und Untergrund begrenzen den Bau hart. Unberührter Boden existiert implizit. Das Nest wächst durch reale Grabhandlungen in X, Y und Z. Die bisherige Seitenansicht bleibt der Ausgangspunkt. Der Beobachter bewegt einen senkrechten Schnitt endlicher Dicke durch die Erde. Rotation um die Bildmitte, Vortrieb in aktueller Blickrichtung, Ziehen und Zoom funktionieren auch bei Pause. Fokussieren findet Königin, Brut und Kammer wieder. Eine optionale Draufsicht zeigt den Schnitt im Nest. Die Beobachtung darf niemals Zeit, Zufall, Wegwahl oder Materialbilanz verändern.
+Die Welt besitzt drei Dimensionen. Nur Oberfläche und Untergrund begrenzen den Bau hart. Unberührter Boden existiert implizit. Das Nest wächst durch reale Grabhandlungen in X, Y und Z. Die bisherige Seitenansicht bleibt der Ausgangspunkt. Der Beobachter bewegt einen senkrechten Schnitt endlicher Dicke durch die Erde. Drehen, Vortrieb in aktueller Blickrichtung, Ziehen und Zoom funktionieren auch bei Pause. Fokussieren findet Königin, Brut und Kammer wieder. Eine optionale Draufsicht zeigt den Schnitt im Nest. Die Beobachtung darf niemals Zeit, Zufall, Wegwahl oder Materialbilanz verändern.
 
 ## Etappen und Abnahme
 
@@ -35,12 +35,14 @@ Im [Linux-Player](../unity/README.md) **Start** und **Nestbau** wählen. Zum Ver
 
 | Bedienung | Wirkung |
 |---|---|
-| ← / → | Senkrechten Schnitt um die Bildmitte drehen |
+| ← / → | In der Startansicht und bei **Nestbau** um den Gründungsschacht drehen, in der freien Ansicht um die Bildmitte |
 | ↑ / ↓ | In aktueller Blickrichtung vor oder zurück gehen |
 | Bild ↑ / Bild ↓ | Dickere oder dünnere Schicht zeigen |
 | Ziehen, Mausrad oder Pinch | In der Bildebene verschieben oder zoomen |
 | M oder Draufsicht | Übersicht einblenden. Oben liegt +Z. Türkis zeigt Blick und Schnitt, Gold die Königin. |
 | Kammer, Königin, Nestbau | Zurück zum jeweiligen Motiv springen |
+
+Sobald die Königin ihren Standort gewählt hat, bleibt der Gründungsschacht beim Drehen der Startansicht und der Ansicht **Nestbau** in der Mitte der Schicht. Seine seitliche Position im Bild bleibt erhalten. Damit schneidet die dünne Schicht beim Schwenken keine Teile des Schachts ab. Eine Änderung von Zoom oder Schnittdicke erhält den Drehpunkt. Ziehen oder Vor- und Zurückfahren wechselt zur freien Drehung um die Bildmitte. **Nestbau** stellt den Schachtbezug wieder her.
 
 Navigation löst die Verfolgung. Beim Blick in unverletzte Erde ist ein Bild ohne Gang korrekt. In der separaten Ansicht **Pflanze 3D** gilt weiter die Objektsteuerung. Der Fokus auf das gesamte Wurzelsystem zeigt zunächst alle Wurzeltiefen. Nach manueller Navigation gilt wieder die gewählte Schnittdicke.
 
