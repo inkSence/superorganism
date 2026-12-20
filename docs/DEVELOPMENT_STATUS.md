@@ -2,6 +2,10 @@
 
 ## Versuch · Unity 6 und URP
 
+### Feiner Boden und Schacht · Unity
+
+- [Vorhaben und Abnahmekriterien](UNITY_EXCAVATION_DETAIL.md) mit Referenzstand `9b74b48` erfasst.
+
 ### Gründungsschacht beim Drehen · Unity
 
 - Bei Saatwert 42 liegt die Schachtachse 6,67 mm neben dem ursprünglichen Drehpunkt. Bei 10 mm Schnittdicke verlor die Startansicht bei 90° an 182 von 360 untersuchten Höhen den ganzen Gang. Die Startansicht und **Nestbau** drehen jetzt um die Schachtachse. [Bedienung](UNITY_SECTION.md#ausprobieren) und Grabregeln bleiben voneinander unabhängig.
