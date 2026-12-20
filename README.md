@@ -90,6 +90,7 @@ Godot-Referenzbilder sind in der
 | [Anforderungen](docs/REQUIREMENTS.md) | Verbindliche Vorgaben, Zielwerte und Abnahmegrundlagen |
 | [Roadmap](docs/ROADMAP.md) | Entwicklungsschritte und minimaler technischer Prototyp |
 | [Unity-Vergleich](docs/UNITY_MIGRATION.md) | Grafikversuch, Geräteprüfung und mögliche Migration |
+| [Unity-Performanceplan](docs/UNITY_PERFORMANCE_PLAN.md) | Fünf Schritte, Abnahmekriterien, Messziele und Umsetzungsstand |
 | [Entwicklungsstand](docs/DEVELOPMENT_STATUS.md) | Verifizierte Funktionen, offene Prüfungen und nächster Schritt |
 | [Offene Fragen](docs/OPEN_QUESTIONS.md) | Freigaben und offene Architektur- und Designentscheidungen |
 | [ADR](docs/adr/) | Wesentliche Architekturentscheidungen und ihre Begründung |

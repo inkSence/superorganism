@@ -1,0 +1,85 @@
+# Unity · Fünf Schritte zur flüssigeren Simulation
+
+Dieser Plan hält für **Kolonie live** die vereinbarte Reihenfolge, die offenen Arbeiten und ihre Nachweise fest. Die Nummern folgen der empfohlenen Umsetzungsreihenfolge. Die GPU-Projektion ist eine bedingte fünfte Etappe.
+
+**Wiedereinstieg** · Ausgangsstand `f01fd82` hat die Architektur vorbereitet. Alle Optimierungen sind offen. Als Nächstes unter vergleichbarer Last die Ausgangswerte für Schritt 1 messen. Nach jedem Inkrement die folgende Tabelle und den [Entwicklungsstand](DEVELOPMENT_STATUS.md) aktualisieren.
+
+| Nr. | Vorhaben | Stand | Implementierungscommit | Tests und Messwerte vorher → nachher |
+|---|---|---|---|---|
+| 1 | Partielle Terrainaktualisierung | Vorbereitet | — | — |
+| 2 | Simulationsgeschwindigkeit und Bildrate entkoppeln | Vorbereitet | — | — |
+| 3 | Bodeneigenschaften zwischenspeichern | Offen | — | — |
+| 4 | CPU-Projektion des 3D-Schnitts beschleunigen | Offen | — | — |
+| 5 | GPU-Projektion bei weiterem Bedarf | Entscheidung nach 4 | — | — |
+
+**Fortschritt belegen** · Je Schritt den Stand auf „Implementiert“ und nach erfolgreicher Prüfung auf „Verifiziert“ setzen. Dazu Commit, Testfälle, Messaufbau, Vorher-Nachher-Werte und verbleibende Abweichungen direkt hier oder über einen verlinkten Messbericht festhalten. Die Zielerreichung separat ausweisen. Falls Schritt 5 entfällt, die Entscheidung mit Messwerten begründen.
+
+## Gemeinsame Leitplanken
+
+- Die Simulation behält 12 Materialproben je Millimeter und Achse, die verfeinerte Kontur, die individuelle Biologie und Grabregel 387 als Standard. Die vollständige CPU-Projektion bleibt die Referenz.
+- Nach [ADR 0008](adr/0008-unity-observation-section.md) und [ADR 0009](adr/0009-unity-presentation-models.md) besitzt die Domäne die Welt. Die Anwendung liefert Abfragen und steuert die Wiedergabe. Die Präsentation modelliert die Regeln der Darstellung je Beobachter. Services koordinieren die Modelle. Unity-spezifische Verfahren bleiben in Adaptern hinter Ports.
+- Jedes Inkrement einzeln gegen den unmittelbar vorherigen Stand prüfen. Bei gleicher Schrittzahl müssen Kolonie, Materialbilanz und Gelände unabhängig von Kamera, Bildrate und Projektion reproduzierbar bleiben.
+
+## 1. Partielle Terrainaktualisierung
+
+**Ausgangslage** · Eine neue Bodenrevision löst selbst bei unveränderter Kamera einen vollständigen Neuaufbau aus. Die betroffene Region wird bereits ermittelt.
+
+- [ ] `TerrainHistory`, `SectionGeometry` und `SectionUpdatePlan` nutzen, um mehrere Griffe zu bündeln und Änderungen außerhalb des Schnitts ohne Neuaufbau zu übernehmen.
+- [ ] Nur betroffene Bereiche von Maske, Kontur, Mesh und Öffnungstextur ersetzen. Den Konturrand, überlagerte Hohlräume und die bisherige und neue Reliefkante berücksichtigen.
+- [ ] Bei Weltwechsel, geänderter Schnittebene oder abgelaufener Historie vollständig neu lesen. Die Revision erst nach erfolgreicher Ausgabe übernehmen.
+
+**Prüfung** · Teil- und Vollprojektion nach Abtrag, Verschluss, Wiederöffnung und mehreren räumlich getrennten Griffen vergleichen. Auch Randfälle an Bereichsgrenzen und schräge Schnitte prüfen. Aktualisierungszeit und Anteil vollständiger Neuaufbauten bei fester Kamera messen.
+
+## 2. Simulationsgeschwindigkeit und Bildrate entkoppeln
+
+**Ausgangslage** · Bei 1× und 4× bleibt nach einem Griff höchstens ein Tick Restzeit. Bei 4× erreichte der frühere Player nur 23,41 der gewünschten 80 Schritte pro Sekunde.
+
+- [ ] `SimulationSchedule` und `SimulationPlaybackService` so weiterentwickeln, dass langsame Bilder fällige Schritte erhalten. Nachholarbeit begrenzen und Rückstände messbar machen.
+- [ ] Über `PresentationClock`, `FrameUpdatePlan` und `ObservationPolicy` entscheiden, wann ein Bild nötig ist. Explizite Ereignisstopps, Pause und Einzelschritt exakt erhalten.
+- [ ] Prüfen, wann mehrere Ticks pro Bild und interpolierte Bewegungen sinnvoll sind. Beobachtung, Zeitraffer und Experiment sind mögliche Modi. Ihre Einführung als Bedienoption bleibt offen.
+
+**Prüfung** · Identische Eingaben mit regelmäßigen und unregelmäßigen Bildzeiten abspielen. Zustand nach gleicher Tickzahl, Stoppzeitpunkt, Rückstand, FPS und tatsächliche Schritte pro Sekunde für alle Zeitstufen vergleichen. Kamerafahrten in Pause dürfen keinen Tick auslösen.
+
+## 3. Bodeneigenschaften zwischenspeichern
+
+**Ausgangslage** · Dichte und Körnung sind ortsfest. Feuchtigkeit verändert sich im Simulationsverlauf. Derzeit werden die drei Kanäle gemeinsam abgetastet.
+
+- [ ] Über `SoilAppearanceRegion` statische Proben wiederverwenden und Feuchtigkeit passend zur fachlichen Änderung aktualisieren.
+- [ ] Gültigkeit nach Welt, räumlicher Lage, Abtastung und Änderungsstand festlegen. Speicherbedarf begrenzen. Optische Shaderdetails dürfen die Bodenwerte der Simulation nicht beeinflussen.
+
+**Prüfung** · Gegen direkte Abtastung bei Tageswechsel, Kamerarückkehr, neuer Welt und kopierter Sitzung vergleichen. Zeit für die Bodentextur, Trefferquote und Speicherverbrauch messen.
+
+## 4. CPU-Projektion des 3D-Schnitts beschleunigen
+
+**Ausgangslage** · Beim Drehen wechselt die sichtbare Schicht. Die Projektion durchläuft dabei bisher alle Luftintervalle.
+
+- [ ] Räumlich eingrenzen, welche Bodenbereiche die endliche Schnittschicht treffen können. Auch dünne Schichten, Randberührungen und beinahe parallele Blickrichtungen berücksichtigen.
+- [ ] Die optimierte Projektion hinter `ISectionProjection` mit der Referenz vergleichen. Parallelisierung unabhängiger Bereiche über Unity Jobs und Burst nur bei messbarem Zusatznutzen prüfen.
+
+**Prüfung** · Masken, Relief und Konturen über eine volle Drehung sowie bei Vor- und Rückfahrt vergleichen. Projektionszeit, gesamte Bildzeit und Kosten der Indexpflege bei wachsendem Nest getrennt messen.
+
+## 5. GPU-Projektion bei weiterem Bedarf
+
+**Entscheidung** · Nach Schritt 4 prüfen, ob die Projektion weiterhin die Zielbildrate verhindert. Bei ausreichender CPU-Leistung oder einem anderen dominierenden Engpass den Verzicht dokumentieren.
+
+- [ ] Bei nachgewiesenem Bedarf einen Compute Shader als Unity-Adapter erproben. CPU-Referenz und Rückfall auf unterstützten CPU-Betrieb erhalten.
+- [ ] Gesamtkosten einschließlich Datenübertragung, Synchronisation, eventuellem Rücklesen und Grafikspeicher gegen die optimierte CPU-Version messen.
+
+**Prüfung** · Identische Kamerafahrten, Belegungsmasken und sichtbare Öffnungen vergleichen. Nur bei belegtem Vorteil und korrekter Darstellung übernehmen. Plattformunterstützung und offene Gerätetests festhalten.
+
+## Messprotokoll und vorläufige Ziele
+
+Die [Lasttests zu bcab63c](UNITY_LOAD_TESTS.md) sind historische Vergleichswerte. Die Drehprobe beim Architekturumbau lief teilweise unter zusätzlicher Last. Vor Schritt 1 deshalb eine frische Ausgangsmessung auf demselben Rechner ohne konkurrierende Tests erstellen.
+
+| Messgröße im Linux-Player | Historischer Wert | Angestrebter Wert |
+|---|---:|---:|
+| Pause, feste Kamera | 58,76 FPS | 60 FPS |
+| Normaltempo | 31,68 FPS | 60 FPS |
+| Vierfaches Tempo | 15,32 FPS | mindestens 30 FPS |
+| Drehung in Pause mit Draufsicht | 7,46 FPS | mindestens 30 FPS |
+| Tatsächliche Schritte pro Sekunde bei 1× / 4× / 8× / 16× | 16,84 / 23,41 / 159,71 / 303,34 | mindestens 19 / 76 / 152 / 304, jeweils 95 % des Solls |
+| Partielle Geländeaktualisierung | bisher nur Vollaufbau gemessen | unter 5 ms |
+
+Für den Vergleich Saatwert 42, Tick 36.000, 1152 × 720, OpenGL und dieselbe VSync-Einstellung verwenden. Nach zwölf Aufwärmbildern je acht Sekunden bei Pause, 1×, 4×, 8×, 16× und 32× messen. Für eine volle Drehung 48 Schritte à 7,5° mit und ohne Draufsicht verwenden. Wiederholungen, Hardware, Build und Koloniegröße festhalten. Mittelwerte, P95 der Bildzeiten, Bilder über 100 ms und tatsächlichen Simulationsfortschritt ausweisen.
+
+Die [Architekturtests](../unity/Tests/ArchitectureTests.cs) und `dotnet run -c Release --project unity/Tests -- experiment` prüfen die Modelle. Der Unity-Build prüft die Assembly-Grenzen. Für den Bildvergleich den jeweiligen Linux-Player mit `--capture-section` und separatem Ausgabeordner starten. Die darin enthaltene Drehprobe erfasst CPU-Zeit ohne vollständige Bildausgabe. FPS im laufenden Player separat messen. Aussagen zum iPhone SE 2020 benötigen eigene Gerätetests.

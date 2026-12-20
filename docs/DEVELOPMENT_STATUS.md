@@ -2,6 +2,10 @@
 
 ## Versuch · Unity 6 und URP
 
+### Nächste Arbeiten zur Performance
+
+Der [Fünf-Schritte-Plan](UNITY_PERFORMANCE_PLAN.md) enthält Reihenfolge, Prüfkriterien und Nachweise je Inkrement. Stand `f01fd82` hat die Architektur vorbereitet. Als Nächstes die Ausgangsmessung ohne konkurrierende Last wiederholen und die partielle Terrainaktualisierung gegen die Vollprojektion prüfen.
+
 ### Modellgrenzen für Gelände, Schnitt und Wiedergabe · Unity
 
 - [ADR 0009](adr/0009-unity-presentation-models.md) und AGENTS verankern die fünf Assemblies. Der Simulationskern meldet geänderte 3D-Bereiche. Pro Beobachter plant die Präsentation den betroffenen Ausschnitt. Kontur und Bodenproben sind ohne Unity testbar. Die Simulationsuhr bestimmt den Tageswechsel, die Wiedergabe das Schrittbudget und die Präsentation die Bildanforderung.
