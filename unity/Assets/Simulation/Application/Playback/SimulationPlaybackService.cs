@@ -14,6 +14,7 @@ namespace Superorganism.Application
     public sealed class SimulationPlaybackService
     {
         private readonly SimulationSchedule schedule = new();
+        public double Backlog => schedule.Backlog;
         public TimeScale Scale => schedule.Scale;
         public void CycleSpeed() => schedule.Cycle();
         public void Reset() => schedule.Reset();
@@ -27,16 +28,13 @@ namespace Superorganism.Application
             return true;
         }
 
-        public int Advance(LiveColonySession session, float seconds, Func<StepObservation, bool> stop,
-            Func<bool> hold)
+        public int Advance(LiveColonySession session, float seconds, Func<StepObservation, bool> stop)
         {
             int budget = schedule.Accrue(seconds);
             for (int i = 0; i < budget; i++)
             {
                 if (Step(session, stop)) return i + 1;
-                bool wait = hold();
-                schedule.CompleteTick(wait);
-                if (wait) return i + 1;
+                schedule.CompleteTick();
             }
             return budget;
         }

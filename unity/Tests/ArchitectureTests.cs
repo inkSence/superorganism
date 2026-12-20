@@ -20,18 +20,32 @@ internal static class ArchitectureTests
         Check(!frames.Plan(0).Redraw, "Idle frame");
         frames.Invalidate();
         Check(frames.Plan(0).Redraw && !frames.Plan(0).Advanced && session.Tick == 0, "Camera without time");
-        Check(playback.Advance(session, .00625f, _ => false, () => false) == 0, "Fractional tick");
-        Check(playback.Advance(session, .00625f, _ => false, () => false) == 1, "Accumulate fractional tick");
+        Check(playback.Advance(session, .00625f, _ => false) == 0, "Fractional tick");
+        Check(playback.Advance(session, .00625f, _ => false) == 1, "Accumulate fractional tick");
         Check(frames.Plan(session.Tick).Advanced, "Independent presentation clock");
-        Check(playback.Advance(session, .5f, _ => false, () => true) == 1 &&
-            playback.Advance(session, 0, _ => false, () => false) == 1, "One inspection tick retained");
-        Check(ObservationPolicy.ShowGrip(playback.Scale, 1, 2), "Observe at 4x");
+        Check(playback.Advance(session, .5f, _ => false) == 40 && playback.Backlog == 0, "Batch due ticks at 4x");
         playback.CycleSpeed();
-        Check(!ObservationPolicy.ShowGrip(playback.Scale, 1, 2), "Batch at 8x");
-        Check(playback.Advance(session, .5f, _ => false, () => false) == 48 &&
-            playback.Advance(session, 0, _ => false, () => false) == 32, "Budget preserves excess time");
-        Check(playback.Advance(session, 1, _ => true, () => false) == 1 &&
-            playback.Advance(session, 0, _ => false, () => false) == 0, "Observation stop clears backlog");
+        Check(playback.Advance(session, .5f, _ => false) == 48 && playback.Backlog == 32 &&
+            playback.Advance(session, 0, _ => false) == 32, "Budget preserves excess time");
+        int target = session.Tick + 7;
+        Check(playback.Advance(session, 1, _ => session.Tick == target) == 7 &&
+            playback.Advance(session, 0, _ => false) == 0 && session.Tick == target, "Exact event stop clears backlog");
+        var regular = new LiveColonySession(42);
+        var burst = regular.Fork();
+        var steady = new SimulationPlaybackService();
+        var slow = new SimulationPlaybackService();
+        for (int i = 0; i < 5; i++)
+        {
+            int start = regular.Tick;
+            for (int j = 0; j < 64; j++) steady.Advance(regular, 1f / 64, _ => false);
+            foreach (float delta in new[] { .125f, .25f, .625f }) slow.Advance(burst, delta, _ => false);
+            while (slow.Backlog > 0) slow.Advance(burst, 0, _ => false);
+            Check(regular.Tick == start + 20 * steady.Scale.Factor && burst.Tick == regular.Tick &&
+                burst.SoilRevision == regular.SoilRevision && burst.Energy == regular.Energy &&
+                burst.OpenSamples == regular.OpenSamples && burst.MaterialBalanced, "Irregular pacing");
+            steady.CycleSpeed();
+            slow.CycleSpeed();
+        }
         var reference = new LiveColonySession(42);
         for (int i = 0; i < session.Tick; i++) reference.Step();
         Check(session.Energy == reference.Energy && session.Queen().Position == reference.Queen().Position &&

@@ -6,8 +6,8 @@ Dieser Plan hält für **Kolonie live** die vereinbarte Reihenfolge, die offenen
 
 | Nr. | Vorhaben | Stand | Implementierungscommit | Tests und Messwerte vorher → nachher |
 |---|---|---|---|---|
-| 1 | Partielle Terrainaktualisierung  | Implementiert | siehe Git-Stand | 4× von 13,27 auf 39,86 FPS, 158 Teilaufbauten à 10,18 ms, keine Vollaufbauten. Masken und Konturen geprüft. |
-| 2 | Simulationsgeschwindigkeit und Bildrate entkoppeln | Vorbereitet | — | — |
+| 1 | Partielle Terrainaktualisierung  | Implementiert | `70284ce` | 4× von 13,27 auf 39,86 FPS, 158 Teilaufbauten à 10,18 ms, keine Vollaufbauten. Masken und Konturen geprüft. |
+| 2 | Simulationsgeschwindigkeit und Bildrate entkoppeln  | Implementiert | siehe Git-Stand | Unregelmäßige Bildzeiten auf allen fünf Stufen, Stopp am 7. Tick und 32 überzählige Schritte geprüft. |
 | 3 | Bodeneigenschaften zwischenspeichern | Offen | — | — |
 | 4 | CPU-Projektion des 3D-Schnitts beschleunigen | Offen | — | — |
 | 5 | GPU-Projektion bei weiterem Bedarf | Entscheidung nach 4 | — | — |
@@ -34,9 +34,9 @@ Dieser Plan hält für **Kolonie live** die vereinbarte Reihenfolge, die offenen
 
 **Ausgangslage** · Bei 1× und 4× bleibt nach einem Griff höchstens ein Tick Restzeit. Bei 4× erreichte der frühere Player nur 23,41 der gewünschten 80 Schritte pro Sekunde.
 
-- [ ] `SimulationSchedule` und `SimulationPlaybackService` so weiterentwickeln, dass langsame Bilder fällige Schritte erhalten. Nachholarbeit begrenzen und Rückstände messbar machen.
-- [ ] Über `PresentationClock`, `FrameUpdatePlan` und `ObservationPolicy` entscheiden, wann ein Bild nötig ist. Explizite Ereignisstopps, Pause und Einzelschritt exakt erhalten.
-- [ ] Prüfen, wann mehrere Ticks pro Bild und interpolierte Bewegungen sinnvoll sind. Beobachtung, Zeitraffer und Experiment sind mögliche Modi. Ihre Einführung als Bedienoption bleibt offen.
+- [x] `SimulationSchedule` und `SimulationPlaybackService` so weiterentwickeln, dass langsame Bilder fällige Schritte erhalten. Nachholarbeit begrenzen und Rückstände messbar machen.
+- [x] Über `PresentationClock`, `FrameUpdatePlan` und `ObservationPolicy` entscheiden, wann ein Bild nötig ist. Explizite Ereignisstopps, Pause und Einzelschritt exakt erhalten.
+- [x] Prüfen, wann mehrere Ticks pro Bild und interpolierte Bewegungen sinnvoll sind. Beobachtung, Zeitraffer und Experiment sind mögliche Modi. Ihre Einführung als Bedienoption bleibt offen.
 
 **Prüfung** · Identische Eingaben mit regelmäßigen und unregelmäßigen Bildzeiten abspielen. Zustand nach gleicher Tickzahl, Stoppzeitpunkt, Rückstand, FPS und tatsächliche Schritte pro Sekunde für alle Zeitstufen vergleichen. Kamerafahrten in Pause dürfen keinen Tick auslösen.
 

@@ -1,5 +1,3 @@
-using Superorganism.Application;
-
 namespace Superorganism.Presentation
 {
     public readonly struct FrameUpdatePlan
@@ -15,14 +13,15 @@ namespace Superorganism.Presentation
         private bool invalidated = true;
         private int displayedTick = -1;
         public void Invalidate() => invalidated = true;
-        public FrameUpdatePlan Plan(int tick) => new(invalidated, tick != displayedTick);
+        public FrameUpdatePlan Plan(int tick) => ObservationPolicy.Plan(invalidated, displayedTick, tick);
         public void Presented(int tick) => (displayedTick, invalidated) = (tick, false);
     }
 
     public static class ObservationPolicy
     {
-        // Preserve the existing close-observation behaviour at 1x and 4x.
-        public static bool ShowGrip(TimeScale scale, int displayedRevision, int currentRevision) =>
-            scale.Factor <= 4 && displayedRevision != currentRevision;
+        // A frame shows the last complete tick in this batch. Explicit observation
+        // stops end the batch on the exact event, even during catch-up.
+        public static FrameUpdatePlan Plan(bool viewChanged, int displayed, int current) =>
+            new(viewChanged, current != displayed);
     }
 }

@@ -16,7 +16,8 @@ namespace Superorganism.Application
     // Fractional ticks belong to playback, never to the colony or its saved state.
     internal sealed class SimulationSchedule
     {
-        private float pending;
+        private double pending;
+        public double Backlog => Math.Floor(pending);
         public TimeScale Scale { get; private set; } = new(4);
         public void Cycle() => Scale = Scale.Next();
         public void Reset() => pending = 0;
@@ -24,15 +25,14 @@ namespace Superorganism.Application
         public int Accrue(float seconds)
         {
             if (seconds < 0 || !float.IsFinite(seconds)) throw new ArgumentOutOfRangeException(nameof(seconds));
-            pending += seconds * Scale.Factor * LiveColonySession.TicksPerSecond;
+            pending += (double)seconds * Scale.Factor * LiveColonySession.TicksPerSecond;
             return (int)Math.Min(48, pending);
         }
 
-        public void CompleteTick(bool hold)
+        public void CompleteTick()
         {
             if (pending < 1) throw new InvalidOperationException("No simulation tick due");
             pending--;
-            if (hold) pending = Math.Min(1, pending);
         }
     }
 }

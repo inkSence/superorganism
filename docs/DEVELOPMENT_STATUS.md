@@ -4,7 +4,7 @@
 
 ### Nächste Arbeiten zur Performance
 
-Der [Fünf-Schritte-Plan](UNITY_PERFORMANCE_PLAN.md) enthält den Prüfstand je Inkrement. Der Schnitt aktualisiert Zeilen, Konturstreifen und Relief. Die Nestkamera aktualisiert die betroffenen Zeilen. Nächster Schritt ist der Abbau des Zeitverlusts bei 4×.
+Der [Fünf-Schritte-Plan](UNITY_PERFORMANCE_PLAN.md) enthält den Prüfstand je Inkrement. Pro Bild sind bis zu 48 Schritte fällig, Rückstand bleibt messbar. Die Prüfung regelmäßiger und unregelmäßiger Wiedergabe stimmt überein. Als Nächstes Bodenansicht zwischenspeichern.
 
 ### Modellgrenzen für Gelände, Schnitt und Wiedergabe · Unity
 

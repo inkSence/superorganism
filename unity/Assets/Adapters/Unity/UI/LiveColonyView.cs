@@ -135,11 +135,9 @@ internal sealed class LiveColonyView : IDisposable
         }
         ecology.MagnifyRoot(Mathf.Abs(camera.transform.position.x - root.position.x -
             SurfaceEcologyView.SpecimenX) < 10 && camera.orthographicSize < 1.6f);
-        if (running) playback.Advance(colony, delta, ObserveStep, HoldForGrip);
+        if (running) playback.Advance(colony, delta, ObserveStep);
         if (frames.Plan(colony.Tick).Redraw) Present();
     }
-
-    private bool HoldForGrip() => ObservationPolicy.ShowGrip(playback.Scale, revision, colony.SoilRevision);
 
     private bool StepToEvent() => playback.Step(colony, ObserveStep);
 
@@ -1018,8 +1016,13 @@ internal sealed class LiveColonyView : IDisposable
 
     private void DrawColony(Action returnToReplay)
     {
-        GUI.Box(new Rect(8, 8, 488, ControlsHeight - 8), $"Kolonie live · Tick {colony.Tick} · Saatwert {colony.Seed}");
-        if (Button(16, 33, 75, running ? "Pause" : "Start")) running = !running;
+        string lag = playback.Backlog > 0 ? $" · Rückstand {playback.Backlog:0}" : "";
+        GUI.Box(new Rect(8, 8, 488, ControlsHeight - 8), $"Kolonie live · Tick {colony.Tick} · Saatwert {colony.Seed}{lag}");
+        if (Button(16, 33, 75, running ? "Pause" : "Start"))
+        {
+            running = !running;
+            if (!running) playback.Reset();
+        }
         if (Button(95, 33, 83, "Einzeltick")) StepOnce();
         if (Button(182, 33, 58, playback.Scale.Factor + "×")) playback.CycleSpeed();
         if (Button(244, 33, 72, "Neustart")) BeginExperiment(experiment.Start, colony.Seed);
@@ -1317,6 +1320,7 @@ internal sealed class LiveColonyView : IDisposable
     public void StepOnce()
     {
         running = false;
+        playback.Reset();
         StepToEvent();
         Present();
     }
