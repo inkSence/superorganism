@@ -25,7 +25,10 @@ internal static class FoundingShaftTests
         var projection = new IndexedSectionProjection();
         var mask = new SectionMask();
         var reference = new SectionMask();
-        var runs = session.Terrain.AirRuns().Where(r => r.row < 370).ToArray();
+        const int scale = LiveColonySession.SoilDetail / 2;
+        const int rows = 370 * scale;
+        var runs = session.Terrain.AirRuns().Where(r => r.row < rows).ToArray();
+        int[] widest = new int[rows], thinnest = Enumerable.Repeat(int.MaxValue, rows).ToArray();
         var full = new SectionProjection();
         int narrowest = int.MaxValue;
         // The former overview clipped one side at 82 degrees and lost whole rows at 84.
@@ -42,16 +45,21 @@ internal static class FoundingShaftTests
             wide.Navigate(1, 0, 1, angle / SectionSettings.TurnDegrees);
             wide.Navigate(0, 0, 1, 5);
             full.Project(new SectionGeometry(wide, plane.Origin), runs, reference);
-            for (int row = 10; row < 370; row++)
+            for (int row = 10 * scale; row < rows; row++)
             {
                 int width = mask.LastAir(row) - mask.FirstAir(row) + 1;
                 narrowest = Math.Min(width, narrowest);
+                thinnest[row] = Math.Min(width, thinnest[row]);
+                widest[row] = Math.Max(width, widest[row]);
                 Check(width > 0 && mask.FirstAir(row) == reference.FirstAir(row) &&
                     mask.LastAir(row) == reference.LastAir(row), $"Unclipped shaft at {angle} degrees, row {row}");
             }
         }
         Check(session.Tick == tick && Vector3.Distance(view.Center, center) < .00001f, "Paused round trip");
-        Console.WriteLine($"Shaft orbit: 14 angles, 360 rows, minimum {narrowest} samples");
+        double ratio = Enumerable.Range(10 * scale, 360 * scale).Min(y => thinnest[y] / (double)widest[y]);
+        // A square would fall to about 71% even when perfectly centred.
+        Check(ratio > .75, "The shaft should remain rounded in diagonal views");
+        Console.WriteLine($"Shaft orbit: 14 angles, {360 * scale} rows, minimum {narrowest} samples, worst ratio {ratio:P1}");
 
         view.Navigate(0, 1, 0, 1, pivot);
         var free = view.Center;

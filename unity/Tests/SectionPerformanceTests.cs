@@ -43,9 +43,14 @@ internal static class SectionPerformanceTests
         for (int y = 0; y < LiveColonySession.SoilLayers; y++)
         {
             Check(actual.FirstAir(y) == expected.FirstAir(y) && actual.LastAir(y) == expected.LastAir(y), "Row bounds");
-            for (int x = expected.FirstAir(y); x <= expected.LastAir(y); x++)
-            for (int plane = -1; plane <= 1; plane++)
-                Check(actual.IsAir(x, y, plane) == expected.IsAir(x, y, plane), "Air mask");
+            Check(actual.FirstSample(y) == expected.FirstSample(y) && actual.LastSample(y) == expected.LastSample(y),
+                "Profile bounds include scored contacts");
+            for (int x = expected.FirstSample(y); x <= expected.LastSample(y); x++)
+            {
+                Check(actual.Profile(x, y).Equals(expected.Profile(x, y)), "Depth and partial contact");
+                for (int plane = -1; plane <= 1; plane++)
+                    Check(actual.IsAir(x, y, plane) == expected.IsAir(x, y, plane), "Air mask");
+            }
         }
     }
 
@@ -214,7 +219,7 @@ internal static class SectionPerformanceTests
             var area = geometry.AffectedBy(change);
             if (!full) Check(area.HasValue, "Local change");
             indexed.Project(geometry, history, partial, area, revision);
-            projector.Project(geometry, nest.AirRuns(), reference);
+            projector.Project(geometry, history, reference, null, -1);
             Compare(partial, reference);
             contour.Build(partial, geometry.Thickness, area);
             var expected = new Parts();
@@ -233,6 +238,27 @@ internal static class SectionPerformanceTests
         while (nest.Sealed) nest.ClearPlug();
         Verify(false);
         Check(nest.MaterialBalanced, "Projection must preserve mass");
+        nest.Deposit();
+        var here = nest.Nursery;
+        int radius = 5 * FoundingNest.Detail;
+        var step = 4 * FoundingNest.Detail;
+        while (SoilFace.Passage(nest, here, new FoundingNest.Cell(here.X + step, here.Layer), radius))
+            here = new FoundingNest.Cell(here.X + step, here.Layer);
+        var next = new FoundingNest.Cell(here.X + step, here.Layer);
+        Check(nest.StartCut(here, next, radius, out var face), "Reserve contact");
+        var contact = face.Next;
+        int initial = nest.OpenSamples;
+        nest.Loosen(here, face);
+        long amount = nest.LooseUnits;
+        Check(amount > 0 && !nest.IsOpen(contact) && nest.OpenSamples == initial, "Scored wall still blocks passage");
+        Verify(false);
+        nest.CancelCut(here);
+        Check(nest.LooseUnits == amount && nest.MaterialBalanced, "Interrupted bite remains on site");
+        Check(nest.StartCut(here, next, radius, out face), "Resume at the same face");
+        while (!face.Clear) nest.UnloadPortion(nest.Bite(here, face, 200, 1));
+        nest.CancelCut(here);
+        Check(nest.IsOpen(contact) && nest.LooseUnits == 0 && nest.MaterialBalanced, "No abandoned or duplicated soil");
+        Verify(history.Since(revision).RequiresFullRead);
         var remote = new SectionGeometry(view, view.Forward * 100);
         Check(!new SectionUpdatePlan(remote, history.Since(revision - 1), false, false).Rebuild, "Skip distant grip");
         Console.WriteLine("Batched excavation, seal, reopening and all contour parts match full projection");

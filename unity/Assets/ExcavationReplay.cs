@@ -263,7 +263,8 @@ public sealed class ExcavationReplay : MonoBehaviour
         live.FocusChamber();
         live.Navigate(0, 0, -1, 1);
         yield return SaveCapture(directory, "thin");
-        live.Navigate(0, 0, 1, 1.8f);
+        live.Navigate(0, 0, 1, 1 + (Superorganism.Application.SectionSettings.InitialThickness -
+            Superorganism.Application.SectionSettings.MinimumThickness) / Superorganism.Application.SectionSettings.TravelMillimetres);
         live.Navigate(1, 0, 0, 2);
         yield return SaveCapture(directory, "reverse");
         live.Navigate(1, 0, 0, 4);

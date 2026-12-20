@@ -16,14 +16,15 @@ namespace Superorganism.Presentation
             public int Generation, X, First, Last, Left, Right;
         }
         private readonly Lane[] lanes;
-        private readonly byte[][] lines = new byte[SoilLayers][];
+        private readonly CavityProfile[] partialStamp = new CavityProfile[3];
+        private readonly CavityProfile[][] lines = new CavityProfile[SoilLayers][];
         private readonly (int left, int right)[] bounds = new (int, int)[SoilLayers];
 
         public IndexedSectionProjection(int concurrency = 1)
         {
             lanes = new Lane[Math.Clamp(concurrency, 1, 4)];
             for (int i = 0; i < lanes.Length; i++) lanes[i] = new Lane(Slots / lanes.Length);
-            for (int y = 0; y < SoilLayers; y++) lines[y] = new byte[Width];
+            for (int y = 0; y < SoilLayers; y++) lines[y] = new CavityProfile[Width];
         }
 
         public void Project(SectionGeometry view, TerrainHistory terrain, SectionMask destination,
@@ -48,6 +49,15 @@ namespace Superorganism.Presentation
             }
             if (count == 1) Fill(0);
             else System.Threading.Tasks.Parallel.For(0, count, Fill);
+            foreach (var p in terrain.Scored())
+            {
+                if (p.row < top || p.row > bottom || region.HasValue && terrain.RowRevision(p.row) <= previous) continue;
+                plane.Project(p.x, p.z, p.z, partialStamp, 0, out int left, out int right);
+                if (left > right) continue;
+                var current = bounds[p.row];
+                bounds[p.row] = (Math.Min(current.left, left), Math.Max(current.right, right));
+                for (int x = left; x <= right; x++) lines[p.row][x] = lines[p.row][x].Score(p.detached);
+            }
             for (int y = top; y <= bottom; y++)
             {
                 if (region.HasValue && terrain.RowRevision(y) <= previous) continue;
@@ -60,7 +70,7 @@ namespace Superorganism.Presentation
         private sealed class Lane
         {
             private readonly Entry[] entries;
-            private readonly byte[] stamps;
+            private readonly CavityProfile[] stamps;
             private int generation;
 
             public Lane(int capacity)
@@ -69,7 +79,7 @@ namespace Superorganism.Presentation
                 int size = 1;
                 while (size * 2 <= capacity) size *= 2;
                 entries = new Entry[size];
-                stamps = new byte[size * Stride];
+                stamps = new CavityProfile[size * Stride];
             }
 
             public void Begin()
@@ -79,7 +89,7 @@ namespace Superorganism.Presentation
                 generation = 1;
             }
 
-            public (int, int) Draw(ProjectionPlane plane, AirRow row, byte[] line)
+            public (int, int) Draw(ProjectionPlane plane, AirRow row, CavityProfile[] line)
             {
                 int left = Width, right = -1;
                 if (!row.Runs.IsEmpty && plane.Intersects(row))
@@ -101,7 +111,7 @@ namespace Superorganism.Presentation
                         if (stamp.Left > stamp.Right) continue;
                         if (stamp.Left < left) left = stamp.Left;
                         if (stamp.Right > right) right = stamp.Right;
-                        for (int x = stamp.Left; x <= stamp.Right; x++) line[x] |= stamps[offset++];
+                        for (int x = stamp.Left; x <= stamp.Right; x++) line[x].IncludeOpening(in stamps[offset++]);
                     }
                 }
                 return (left, right);

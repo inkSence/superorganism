@@ -12,15 +12,24 @@ namespace Superorganism.Presentation
         private const int Width = SectionMask.Width;
 
         public void Project(SectionGeometry view, TerrainHistory terrain, SectionMask destination,
-            SectionRegion? region, int previous) =>
+            SectionRegion? region, int previous)
+        {
             Project(view, terrain.AirRuns(), destination);
+            var plane = new ProjectionPlane(view);
+            var stamp = new CavityProfile[3];
+            foreach (var p in terrain.Scored())
+            {
+                plane.Project(p.x, p.z, p.z, stamp, 0, out int left, out int right);
+                if (left <= right) destination.Include(p.row, left, right, default(CavityProfile).Score(p.detached));
+            }
+        }
 
         public void Project(SectionGeometry view, IEnumerable<(int x, int row, int first, int last)> runs,
             SectionMask destination)
         {
             destination.Clear();
             var plane = new ProjectionPlane(view);
-            var pixels = new byte[Width];
+            var pixels = new CavityProfile[Width];
             foreach (var run in runs)
             {
                 plane.Project(run.x, run.first, run.last, pixels, 0, out int left, out int right);
@@ -56,7 +65,7 @@ namespace Superorganism.Presentation
             return Math.Min(a, b) + Math.Min(c, d) <= limit && Math.Max(a, b) + Math.Max(c, d) >= -limit;
         }
 
-        public void Project(int column, int first, int last, byte[] pixels, int index,
+        public void Project(int column, int first, int last, CavityProfile[] pixels, int index,
             out int left, out int rightmost)
         {
             left = Width;
@@ -81,17 +90,6 @@ namespace Superorganism.Presentation
             left = Math.Max(1, Width / 2 + (int)Math.Ceiling(Math.Min(start, end) - pad));
             rightmost = Math.Min(Width - 2, Width / 2 + (int)Math.Floor(Math.Max(start, end) + pad));
             if (left > rightmost) return;
-            // Most depth runs stay in one relief layer. Stamp their whole
-            // span at once. Only straddling runs need per-pixel clipping.
-            float firstDepth = shift + lo * forward.Z, lastDepth = shift + hi * forward.Z;
-            float low = Math.Min(firstDepth, lastDepth), high = Math.Max(firstDepth, lastDepth);
-            float border = .25f * half;
-            if (high < -border || low > border || (low >= -border && high <= border))
-            {
-                byte value = high < -border ? (byte)3 : low > border ? (byte)6 : (byte)2;
-                for (int u = left; u <= rightmost; u++) pixels[index++] = value;
-                return;
-            }
             for (int u = left; u <= rightmost; u++)
             {
                 // Use the entire footprint of the pixel, even at grazing angles.
@@ -107,7 +105,8 @@ namespace Superorganism.Presentation
                 int bits = 2;
                 if (Math.Min(d1, d2) < -.25f * half) bits |= 1;
                 if (Math.Max(d1, d2) > .25f * half) bits |= 4;
-                pixels[index++] = (byte)bits;
+                pixels[index++] = CavityProfile.Opening(Math.Max(-half, Math.Min(d1, d2) - pad),
+                    Math.Min(half, Math.Max(d1, d2) + pad), (byte)bits);
             }
         }
     }

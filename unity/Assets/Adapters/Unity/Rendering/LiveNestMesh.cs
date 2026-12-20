@@ -18,9 +18,9 @@ internal sealed class LiveNestMesh : ISectionSurface
     private const int Width = SectionMask.Width, Rows = LiveColonySession.SoilLayers;
     private readonly int[] left = new int[Rows], end = new int[Rows];
     private bool uploaded;
-    private readonly Texture2D openings = new(Width, Rows, TextureFormat.R8, true, true)
+    private readonly Texture2D openings = new(Width, Rows, TextureFormat.RGBA32, true, true)
     {
-        name = "Section openings", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear
+        name = "Opening, back wall, cavity span and loose soil", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear
     };
 
     private readonly Texture2D water = new(384, 120, TextureFormat.RGBA32, false, true)
@@ -33,7 +33,7 @@ internal sealed class LiveNestMesh : ISectionSurface
         this.material = material;
         System.Array.Fill(left, Width);
         System.Array.Fill(end, -1);
-        openings.GetPixelData<byte>(0).CopyFrom(new byte[Width * Rows]);
+        openings.GetPixelData<Color32>(0).CopyFrom(new Color32[Width * Rows]);
         terrainFrame = new GameObject("Live soil").transform;
         terrainFrame.SetParent(parent, false);
         properties.SetTexture("_Openings", openings);
@@ -62,24 +62,27 @@ internal sealed class LiveNestMesh : ISectionSurface
         terrainFrame.localPosition = Convert(geometry.Origin);
         terrainFrame.localRotation = Quaternion.LookRotation(Convert(geometry.Forward));
         bool changed = !uploaded;
-        var pixels = openings.GetPixelData<byte>(0);
+        var pixels = openings.GetPixelData<Color32>(0);
         for (int y = region?.Top ?? 0; y <= (region?.Bottom ?? Rows - 1); y++)
         {
             if (!projection.Changed(y)) continue;
-            int from = System.Math.Min(left[y], projection.FirstAir(y));
-            int to = System.Math.Max(end[y], projection.LastAir(y));
+            int from = System.Math.Min(left[y], projection.FirstSample(y));
+            int to = System.Math.Max(end[y], projection.LastSample(y));
             for (int x = from; x <= to; x++)
             {
                 int i = y * Width + x;
-                byte value = projection.IsAir(x, y) ? byte.MaxValue : (byte)0;
-                if (pixels[i] == value) continue;
+                var profile = projection.Profile(x, y);
+                var value = new Color32(profile.Layers != 0 ? byte.MaxValue : (byte)0,
+                    profile.EncodedBack, profile.EncodedSpan, profile.Detached);
+                Color32 old = pixels[i];
+                if (old.r == value.r && old.g == value.g && old.b == value.b && old.a == value.a) continue;
                 pixels[i] = value;
                 changed = true;
             }
-            left[y] = projection.FirstAir(y);
-            end[y] = projection.LastAir(y);
+            left[y] = projection.FirstSample(y);
+            end[y] = projection.LastSample(y);
         }
-        // Changes to the relief alone need no opening texture submission.
+        // The rear wall can move while the silhouette stays still.
         if (changed) openings.Apply();
         uploaded = true;
     }

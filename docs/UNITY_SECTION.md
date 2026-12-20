@@ -15,7 +15,7 @@ Die Welt besitzt drei Dimensionen. Nur Oberfläche und Untergrund begrenzen den 
 5. **Oberfläche.** Nahrungssuche, Duftspuren, Pflanzen und Bodenwasser auf der X-Z-Fläche. Fund und Rückkehr, Verfall und lokale Wahrnehmung prüfen.
 6. **Darstellung.** Tatsächliche Hohlräume in Schnittkoordinaten abtasten, organische Kontur, Tiefenwirkung, passende Wurzeln und sichtbare Individuen. Optionale Draufsicht mit Königin, Gängen, Blickrichtung und Schnitt. Linux-Player bauen, Bilder verschiedener Winkel und Positionen prüfen, Regressionen und Laufzeit bewerten.
 
-Die Ansicht ist orthografisch. [SectionSettings.cs](../unity/Assets/Simulation/Application/Config/SectionSettings.cs) setzt 10 mm Schnittdicke (2–50 mm), 45°/s und 10 mm/s. [ADR 0008](adr/0008-unity-observation-section.md) beschreibt die Trennung von Welt und Beobachter. Die Darstellung darf zur Glättung feiner abtasten. Änderungen des Blicks erzeugen keine Simulationsdaten.
+Die Ansicht ist orthografisch. [SectionSettings.cs](../unity/Assets/Simulation/Application/Config/SectionSettings.cs) setzt 10 mm Schnittdicke (0,5–50 mm), 45°/s und 10 mm/s. [ADR 0008](adr/0008-unity-observation-section.md) beschreibt die Trennung von Welt und Beobachter. Die Darstellung darf zur Glättung feiner abtasten. Änderungen des Blicks erzeugen keine Simulationsdaten.
 
 **Etappe 1** · Geometrie, Fokus, Drehpunkt, Grenzen und bildrelativer Vortrieb im .NET-Test `unity/Tests` bestanden. Weiter mit der Eingabe.
 

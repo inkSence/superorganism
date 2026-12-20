@@ -33,3 +33,13 @@ Die festen Gruppen sind entfernt. `MandibleGrip` wächst ab dem Kontakt über Fl
 | 73 | 4502 | 591 | 285 / 291 / 315 | 230 / 212 / 194 | 184 / 188 / 192 | 0 |
 
 Gemessen mit `shaft-study`. Eine Änderung der vorderen oder hinteren Tiefengrenze bedeutet einen messbaren Unterschied im Darstellungsmodell. Sichtbarkeit im fertigen Bild hängt zusätzlich von Zoom, Blickwinkel und Wiedergabegeschwindigkeit ab.
+
+### Schritt 4 · Kontur, Tiefe und Schichtdicke
+
+[SectionSettings](../unity/Assets/Simulation/Application/Config/SectionSettings.cs) erlaubt 0,5 bis 50 mm mit **Bild ↓** und **Bild ↑**. Der Startwert bleibt 10 mm. Für den Vergleich bei pausierter Welt die Kammer fokussieren und mit **←** und **→** drehen. Eine dünne Schicht kann den gekrümmten Schacht teilweise verlassen.
+
+- Die Präsentation speichert in `CavityProfile` je Bildprobe die erste und letzte Öffnung in Sechzehnteln des Probenabstands, betroffene Tiefenbereiche und den höchsten gelösten Anteil. Der Unity-Adapter überträgt Öffnung, komprimierte Rückwandtiefe, Spanne bis ca. 8 mm und Anbruch in vier Texturkanälen.
+- Der Shader schätzt aus benachbarten Tiefenwerten die Neigung der Wand. Der Bildmaßstab bestimmt die Filterstufe. Die Geometrieauflösung bleibt konstant. Bei reinem Tiefenwechsel genügt ein Texturupdate, soweit die Tiefenbereiche für das Konturmodell gleich bleiben.
+- Die Darstellung umfasst die äußeren Grenzen. Getrennte Hohlräume auf demselben Sichtstrahl können im dicken Schnitt zusammenfallen. In der Simulation bleiben sie getrennt. Für deren Untersuchung die Schicht verschmälern.
+
+Bei Saat 42, Tick 6.500, 14 Winkeln und 360 Höhen beträgt das kleinste Verhältnis der schmalsten zur breitesten Ansicht auf derselben Höhe **91,1 %**. Die engste Stelle misst 38 Proben, etwa 3,17 mm. Alle Ränder stimmen mit einem breiten Referenzschnitt überein. Das ist eine Messung des Schachts außerhalb der Kammer. Der Test verlangt mehr als 75 % als technische Abgrenzung zu einem quadratischen Querschnitt. Voll- und Teilprojektion stimmen auch nach Anbruch, Abbruch, Wiederaufnahme, Verschluss und Öffnung überein. Der Vergleich umfasst die Tiefenwerte und die Konturgeometrie.

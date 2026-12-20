@@ -133,7 +133,11 @@ namespace Superorganism.Presentation
                 int weight = dx == 0 || dy == 0 ? 2 : 1;
                 value += projection.IsAir(x + dx, Math.Max(0, y + dy), z) == air ? weight : -weight;
             }
-            return Math.Max(3, value);
+            float support = Math.Max(3, value);
+            // Shift the zero crossing towards a worked solid sample without
+            // opening a path until the last material has actually been collected.
+            if (!air && z == 0) support *= 1 - projection.Profile(x, y).Detached / 256f;
+            return support;
         }
 
         // Refine only mixed cells. Bilinear half-steps share edge crossings and

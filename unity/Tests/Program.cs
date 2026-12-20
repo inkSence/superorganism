@@ -56,6 +56,13 @@ if (Array.IndexOf(args, "section-benchmark") >= 0)
     return;
 }
 
+ExcavationDetailTests.Grips();
+if (Array.IndexOf(args, "shaft-study") >= 0)
+{
+    ExcavationDetailTests.Measure();
+    return;
+}
+
 ArchitectureTests.Run();
 SectionPerformanceTests.Run();
 var fabric = new SoilFabric(42);

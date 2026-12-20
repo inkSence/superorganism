@@ -82,6 +82,14 @@ Shader "Superorganism/Soil"
                 return SAMPLE_TEXTURE2D_LOD(_Openings, sampler_Openings, uv, level).r;
             }
 
+            // Decode the rear wall in millimetres. Filter on screen footprint
+            // so that a close view retains tool marks and an overview stays stable.
+            float BackWall(float4 cavity)
+            {
+                float value = (cavity.g * 255 / max(.05, cavity.r) - 128) / 128;
+                return 4 * value / max(.12, 1 - abs(value));
+            }
+
             half SectionLight(float2 coords, half gallery, half grain)
             {
                 // Sample both sides of the actual cut towards and away from the light.
@@ -93,6 +101,25 @@ Shader "Superorganism/Soil"
                 half lip = saturate(above + below);
                 half edge = 1 + (above - below) * 0.47 + lip * (grain - 0.5) * 0.36;
                 half inside = (0.17 + 0.42 * opening) * (0.53 + 0.47 * above);
+                float footprint = max(fwidth(coords.x), fwidth(coords.y)) / _SectionScale.z;
+                float level = clamp(log2(max(1, footprint)), 0, 3);
+                float4 cavity = SAMPLE_TEXTURE2D_LOD(_Openings, sampler_Openings, uv, level);
+                if (gallery > 0 && cavity.r > .35)
+                {
+                    float reach = exp2(level) * 1.4;
+                    float2 texel = reach * _SectionScale.z * _SectionScale.xy;
+                    float4 x = SAMPLE_TEXTURE2D_LOD(_Openings, sampler_Openings, uv + float2(texel.x, 0), level);
+                    float4 y = SAMPLE_TEXTURE2D_LOD(_Openings, sampler_Openings, uv + float2(0, texel.y), level);
+                    float back = BackWall(cavity);
+                    float2 slope = float2(BackWall(x) - back, back - BackWall(y));
+                    slope *= smoothstep(.3, .9, float2(x.r, y.r)) * .075 / (reach * _SectionScale.z);
+                    float3 wall = normalize(float3(clamp(slope, -2, 2), 1));
+                    half lit = saturate(dot(wall, float3(-.48, .64, .60)));
+                    half shade = 1 - .34 * smoothstep(.04, .85, cavity.b);
+                    inside *= (.68 + .84 * lit) * shade + .14;
+                }
+                inside += .14 * cavity.a;
+                edge *= 1 - .24 * cavity.a;
                 float border = uv.y;
                 return lerp(edge, inside, gallery) * lerp(1, 0.41, smoothstep(0.95, 1.15, border));
             }

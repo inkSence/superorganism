@@ -6,6 +6,7 @@
 
 - [Vorhaben und Abnahmekriterien](UNITY_EXCAVATION_DETAIL.md) mit Referenzstand `9b74b48` erfasst.
 - Mandibelgriffe, räumliche Schachtachse und Teilmengen umgesetzt. Beim Test `shaft-study` verschlossen alle drei Königinnen die Kammer. Bei Saat 42 entfielen die 30 quadratischen Ausbrüche, die Frontkontur änderte sich bei 301 von 601 statt 97 von 661 Änderungen. Teilmengen bleiben nach Abbruch an der Wand. Die Wegprüfung teilt schräge Schritte weiter auf.
+- Das Schnittmodell enthält jetzt Wandtiefe, Hohlraumspanne und Anbruch. Reine Tiefenänderungen können die Konturgeometrie wiederverwenden. Schnittdicke 0,5–50 mm. Die engste relative Breite im Schachttest beträgt 91,1 % bei 14 Winkeln und 360 Höhen. .NET-Grundtests, Projektionsvergleich und isolierter Unity-Linux-Build erfolgreich.
 
 ### Gründungsschacht beim Drehen · Unity
 
