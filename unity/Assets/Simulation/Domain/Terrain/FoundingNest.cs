@@ -297,7 +297,7 @@ namespace Superorganism.Domain
         {
             if (!HasWork) return false;
             if (loose == 0) capacity = PortionUnit * (255 + (extracted / PortionUnit * 37 + Entrance / Detail * 23) % 115);
-            loose += Scrape(excavation, Math.Min(capacity - loose, excavation.SweepBudget(20 * PortionUnit, 1.65f)), Rules.QueenGrip, 1);
+            loose += Scrape(excavation, Math.Min(capacity - loose, excavation.SweepBudget(20 * PortionUnit, 1.65f)), Rules.Geometry.QueenGrip, 1);
             return loose == capacity || !HasWork;
         }
 
@@ -306,7 +306,8 @@ namespace Superorganism.Domain
             int amount = 0;
             // One simulated sweep integrates multiple small contacts. Stop
             // when the next contact requires the animal to reposition.
-            float reach = (section == excavation ? 1.6f : 1.15f) * WorldScale.Millimetre * size;
+            float sweep = section == excavation ? Rules.Geometry.QueenSweep : Rules.Geometry.WorkerSweep;
+            float reach = sweep * WorldScale.Millimetre * size;
             section.BeginSweep(reach);
             while (amount < limit && section.TryTake(this, range, size, amount == 0, out var sample))
             {
@@ -505,7 +506,7 @@ namespace Superorganism.Domain
             if (!workplaces.TryGetValue(here, out var current) || current.Soil != section ||
                 capacity <= 0 || section.Clear) throw new InvalidOperationException("No reserved soil face");
             if (Soil.RootBinding(section.Next.Centre) > .25) RootGrips++;
-            int amount = Scrape(section, section.SweepBudget(capacity, size), Rules.WorkerGrip, size);
+            int amount = Scrape(section, section.SweepBudget(capacity, size), Rules.Geometry.WorkerGrip, size);
             // A dropped cocoon may rest on the edge of a cut already in progress.
             foreach (var young in brood)
                 if (young.Crosswise) young.Settle(this);

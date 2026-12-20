@@ -19,7 +19,7 @@
 +        }
          int captureSection = Array.IndexOf(args, "--capture-section");
          if (captureSection >= 0 && captureSection + 1 < args.Length)
-@@ -243,4 +252,45 @@
+@@ -243,4 +252,48 @@
      }
 
 +
@@ -31,7 +31,8 @@
 +        live.FreezeBenchmark();
 +        foreach (var test in new [] {("pause",0,false,false),("1x",1,false,false),("4x",4,false,false),
 +            ("8x",8,false,false),("16x",16,false,false),("32x",32,false,false),
-+            ("rotate",0,true,false), ("rotate_map",0,true,true),("rotate_4x_map",4,true,true) })
++            ("rotate",0,true,false), ("rotate_map",0,true,true),("rotate_4x_map",4,true,true),
++            ("zoom",0,false,false) })
 +        {
 +            live.RestoreStart();
 +            live.FocusGalleries();
@@ -47,6 +48,8 @@
 +            while (test.Item3 ? samples.Count < 48 : prev < 8000)
 +            {
 +                if (test.Item3) live.Navigate(1,0,0,1f/6);
++                if (test.Item1 == "zoom")
++                    live.Magnify(samples.Count % 120 < 60 ? .97f : 1f / .97f);
 +                yield return null;
 +                double now = timer.Elapsed.TotalMilliseconds;
 +                samples.Add(now-prev); prev=now;

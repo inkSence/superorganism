@@ -40,6 +40,24 @@ namespace Superorganism.Domain
             (extraSteps, fanAngle, rimChance, maxNeighbours, probeSteps);
     }
 
+    // Physical distances are specified in millimetres, independent of resolution.
+    internal sealed class ExcavationGeometry
+    {
+        public readonly GripRange QueenGrip, WorkerGrip;
+        public readonly float QueenSweep, WorkerSweep;
+        public readonly double ProbeSpacing;
+
+        public ExcavationGeometry(GripRange queen, GripRange worker, float queenSweep, float workerSweep,
+            double probeSpacing)
+        {
+            if (!(queenSweep > 0 && workerSweep > 0 && probeSpacing > 0))
+                throw new System.ArgumentOutOfRangeException(nameof(probeSpacing));
+            (QueenGrip, WorkerGrip) = (queen, worker);
+            (QueenSweep, WorkerSweep) = (queenSweep, workerSweep);
+            ProbeSpacing = probeSpacing * WorldScale.Millimetre;
+        }
+    }
+
     // Local worker responses. No nest-wide measurement enters these decisions.
     internal sealed class ExcavationRules
     {
@@ -51,15 +69,15 @@ namespace Superorganism.Domain
         public readonly int RecessWidth;
         private readonly int clearanceCost, crowdRelief;
         public readonly bool RequireOpenPath;
-        public readonly GripRange QueenGrip, WorkerGrip;
+        public readonly ExcavationGeometry Geometry;
 
-        public ExcavationRules(GripRange queenGrip, GripRange workerGrip, double forkPenalty, double budChance, int pitchLimit, int stepsPerContact,
+        public ExcavationRules(ExcavationGeometry geometry, double forkPenalty, double budChance,
+            int pitchLimit, int stepsPerContact,
             double recessResponse, int shoulderRise, bool localForks = true, int junctionCost = 0,
             PassageResponse passage = null, int recessWidth = 0, int clearanceCost = 0,
             int crowdRelief = 0, bool requireOpenPath = false, ChamberResponse chamber = null)
         {
-            QueenGrip = queenGrip;
-            WorkerGrip = workerGrip;
+            Geometry = geometry ?? throw new System.ArgumentNullException(nameof(geometry));
             this.crowdRelief = crowdRelief;
             RequireOpenPath = requireOpenPath || passage != null;
             Passage = passage;

@@ -43,3 +43,62 @@ Gemessen mit `shaft-study`. Eine Änderung der vorderen oder hinteren Tiefengren
 - Die Darstellung umfasst die äußeren Grenzen. Getrennte Hohlräume auf demselben Sichtstrahl können im dicken Schnitt zusammenfallen. In der Simulation bleiben sie getrennt. Für deren Untersuchung die Schicht verschmälern.
 
 Bei Saat 42, Tick 6.500, 14 Winkeln und 360 Höhen beträgt das kleinste Verhältnis der schmalsten zur breitesten Ansicht auf derselben Höhe **91,1 %**. Die engste Stelle misst 38 Proben, etwa 3,17 mm. Alle Ränder stimmen mit einem breiten Referenzschnitt überein. Das ist eine Messung des Schachts außerhalb der Kammer. Der Test verlangt mehr als 75 % als technische Abgrenzung zu einem quadratischen Querschnitt. Voll- und Teilprojektion stimmen auch nach Anbruch, Abbruch, Wiederaufnahme, Verschluss und Öffnung überein. Der Vergleich umfasst die Tiefenwerte und die Konturgeometrie.
+
+### Schritt 5 · Getrennte Parameter und Rasterversuch
+
+[ExcavationSettings.Geometry](../unity/Assets/Simulation/Application/Config/ExcavationSettings.cs) legt die beiden Griffbereiche, die Reichweiten einer Bewegung (1,60 und 1,15 mm) und den maximalen Abstand vor Rundung bei der Wegprüfung (0,1112 mm) fest. Die Wahl der Verhaltensregel bleibt davon getrennt. Standard ist 387. Die Einstellung `SOIL_DETAIL_4` ist ein Kompilierschalter für das physische Raster. In Unity kann man ihn bei den Scripting Define Symbols für das Bauziel ergänzen und nach dem Versuch wieder entfernen. Der Player verwendet weiterhin Detail 2. Die Größen eines Griffs sind Modellparameter, die realisierte Menge hängt auch von der Kontaktfläche und der Diskretisierung ab.
+
+| Saat | Verschluss 2 / 4 in Ticks | Freies Volumen 2 / 4 in mm³ | Reserve 2 / 4 in Modelleinheiten |
+|---|---:|---:|---:|
+| 42 | 4544 / 4686 | 661,59 / 658,32 | 3,273 / 3,103 |
+| 17 | 4779 / 4898 | 678,77 / 675,55 | 2,985 / 2,842 |
+| 73 | 4502 / 4663 | 669,67 / 666,02 | 3,324 / 3,130 |
+
+Das feinere Raster verdoppelt die Zahl der Proben je Achse von 12 auf 24 je mm. Das Gründungsvolumen weicht bei allen drei Saatwerten um weniger als 0,6 % ab. Die Königin verbraucht bei Detail 4 etwas mehr Reserven. Die Versuche prüfen das Verhalten im Modell. Es gibt keine biologische Kalibrierung der Tickdauer.
+
+Reproduktion aus dem Projektverzeichnis mit .NET 10 im Suchpfad. Separate Ausgaben erlauben den Vergleich ohne Umschreiben der Spielregeln.
+
+```bash
+dotnet build unity/Tests -c Release -o build/detail/d2
+dotnet build unity/Tests -c Release -p:DefineConstants=SOIL_DETAIL_4 -o build/detail/d4
+for level in d2 d4; do
+    runner="build/detail/$level/Section.dll"
+    dotnet "$runner"
+    dotnet "$runner" shaft-study
+    dotnet "$runner" section-benchmark 3000
+    dotnet "$runner" soil-benchmark
+    dotnet "$runner" section-benchmark
+done
+dotnet build/detail/d2/Section.dll experiment
+```
+
+### Visuelle Prüfung und Aufwand
+
+Im Linux-Player bei 1152 × 720, Saat 42, Tick 36.000 und 59 Arbeiterinnen wurden zwölf Bilder mit `--capture-section` aufgenommen. Die Aufnahme der Front und die Rückkehr zur selben Kameralage unterscheiden sich an drei Pixeln um eine Rotstufe. Bei `--capture-colony` zeigt `shaft.png` die Gründerin bei Tick 642 mit einer Portion am unteren Ende des Schachts. An einigen Seitengängen sind in der Nahaufnahme noch gerade Kanten zu erkennen. Einzelne Gliedmaßen verschwinden beim Blick durch die vordere Wand. Die Kamera kann mehrere Individuen aufeinander projizieren.
+
+Die Werte sind lokale Einzelmessungen. Während der Messungen liefen weitere Lasttests und teilweise der Compiler. Vorher und nachher verliefen auch die Kolonien unterschiedlich. Für einen isolierten Leistungsvergleich dieselben Versuche nacheinander wiederholen.
+
+| Messung mit .NET 10 Release | Detail 2 | Detail 4 |
+|---|---:|---:|
+| Kleinste relative Breite im Drehversuch | 91,1 % | 92,7 % |
+| Schmalste Stelle | 38 Proben, 3,17 mm | 75 Proben, 3,13 mm |
+| Drehung bei Tick 3.000, 48 Ansichten, indiziert | 8,91 ms | 37,54 ms |
+| Dünner Schnitt, 12 Ansichten, indiziert | 0,90 ms | 3,98 ms |
+| Wachstum ab Tick 3.000, 31 Ansichten inkl. erster Vollprojektion | 1,40 ms | 5,94 ms |
+| Maximaler Prozessspeicher im Schnittversuch bei Tick 3.000 | 211 MiB | 633 MiB |
+
+Seit dem Ausgangsstand stieg der Aufwand der indizierten Projektion bei Tick 36.000 im Standardraster von 3,68 auf 14,80 ms pro Drehansicht und im Wachstum von 0,109 auf 0,422 ms. Der aktuelle Schnitt enthält mehr Arbeit für die Tiefeninformation. Sowohl im Schachttest als auch in der späteren Welt stimmen die indizierten Ergebnisse mit der vollständigen Projektion überein.
+
+Der [Player-Lasttest](UNITY_PERFORMANCE_RESULTS.md) mit Detail 2 in einer separat instrumentierten Kopie ergab beim zweiten Durchlauf in Pause 49,55 FPS, bei 1× 44,15 FPS, bei 4× 24,02 FPS, bei 8× 20,12 FPS, bei 16× 6,61 FPS und bei 32× 6,70 FPS. Bei 4× schaffte er 79,52 der angeforderten 80 Schritte/s und bei 32× 316,36 von 640. Die Drehung in Pause erreichte 9,17 FPS, mit Karte 6,92 FPS. Die Bildraten schwankten unter Last deutlich. Bei 1× enthielt der erste Messlauf zwei Stillstände über zwei Sekunden. Die zusätzliche Zoomfahrt (60 Bilder pro Richtung, Faktor 0,97 bzw. Kehrwert) erreichte im dritten Lauf 47,04 FPS über 377 Bilder. Dabei gab es keinen Neuaufbau des Terrains und keine Änderung des Simulationszustands. Der iPhone-Test fehlt. Der normale Player enthält keine Messinstrumentierung.
+
+### Nestbau mit Arbeiterinnen
+
+`soil-benchmark` läuft ab dem Einstieg **Nestbau** mit Regel 387 für 30.000 weitere Schritte. Der Vergleich entstand vor der unten dokumentierten Korrektur der Wegerinnerung. Die Initialisierung ist aus den Laufzeiten herausgerechnet. Das Experiment prüft bei jedem Schritt die Materialbilanz, das Überleben der Königin und das Vorhandensein von Arbeiterinnen.
+
+| Saat | Zeit vorher, s | Zeit 2 / 4, s | Aushub 2 / 4, mm³ | Arbeiterinnen 2 / 4 | Ladungen 2 / 4 |
+|---|---:|---:|---:|---:|---:|
+| 17 | 9,56 | 10,58 / 337,61 | 930,2 / 841,1 | 45 / 49 | 257 / 233 |
+| 42 | 7,09 | 13,04 / 380,85 | 1333,6 / 1179,9 | 62 / 57 | 362 / 311 |
+| 73 | 8,12 | 12,26 / 351,86 | 1062,1 / 869,7 | 53 / 55 | 281 / 231 |
+
+Der Spitzenwert des residenten Prozessspeichers betrug 132 bzw. 655 MiB im Lasttest über alle drei Saatwerte. Die im Laufe eines Einzelversuchs kumulierten Allokationen lagen bei 228–306 bzw. 1528–1979 MiB. Bei verdoppelter linearer Auflösung kosten diese Verläufe etwa das 29- bis 32-Fache. **Detail 2 bleibt Standard**. Die kleine Verbesserung der relativen Schachtbreite rechtfertigt diese Mehrkosten im Live-Spiel derzeit nicht. Die geänderte Körnung kann das spätere Verhalten verändern. Insbesondere gelten frühere Rangfolgen der Grabregeln nur für den jeweils vermessenen Stand.

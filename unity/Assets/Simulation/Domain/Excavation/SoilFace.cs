@@ -86,7 +86,7 @@ namespace Superorganism.Domain
             // Keep the biological stride, but sample oblique paths at least
             // twice per nominal stride, even when crossing voxel corners.
             double length = Math.Sqrt((double)dx * dx + (double)dy * dy + (double)dz * dz);
-            steps = Math.Max(steps, (int)Math.Ceiling(length * Spacing / (.1112 * WorldScale.Millimetre)));
+            steps = Math.Max(steps, (int)Math.Ceiling(length * Spacing / nest.Rules.Geometry.ProbeSpacing));
             var selected = cut == null ? null : new HashSet<Cell>();
             for (int i = 0; i <= steps; i++)
             {

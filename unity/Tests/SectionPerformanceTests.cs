@@ -88,10 +88,12 @@ internal static class SectionPerformanceTests
         Console.WriteLine("Soil cache agrees with direct samples across day, plane, fork, world and sampling changes");
     }
 
-    public static void Benchmark()
+    public static void Benchmark(int tick)
     {
+        if (tick < 1) throw new ArgumentOutOfRangeException(nameof(tick));
         var session = new LiveColonySession(42);
-        while (session.Tick < 36000) session.Step();
+        while (session.Tick < tick) session.Step();
+        Console.WriteLine($"Detail {FoundingNest.Detail}, tick {tick}, {session.WorkerCount} workers");
         var reference = new SectionProjection();
         var indexed = new IndexedSectionProjection(4);
         var view = new SectionViewModel();
@@ -159,7 +161,7 @@ internal static class SectionPerformanceTests
             view.Navigate(1, 0, 0, 1f / 6);
             Verify(true);
         }
-        Check(session.Tick == 36000, "Paused rotation");
+        Check(session.Tick == tick, "Paused rotation");
         Report("Rotation");
         actual.ReuseParts = false;
         view.Navigate(.00001f, 0, -1, 1);

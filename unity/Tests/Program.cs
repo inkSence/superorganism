@@ -50,9 +50,9 @@ if (args.Length > 0 && args[0] is "nest-study" or "passage-study" or "front-stud
     return;
 }
 
-if (Array.IndexOf(args, "section-benchmark") >= 0)
+if (args.Length > 0 && args[0] == "section-benchmark")
 {
-    SectionPerformanceTests.Benchmark();
+    SectionPerformanceTests.Benchmark(args.Length > 1 ? int.Parse(args[1]) : 36000);
     return;
 }
 
@@ -84,8 +84,10 @@ foreach (var axis in new[] { Vector3.UnitX, Vector3.UnitY, Vector3.UnitZ })
     Check(soil.Material(sample) != soil.Material(sample + axis * FoundingNest.Spacing / 10),
         "Sub-voxel changes on each axis");
 }
-Check(Math.Abs(FoundingNest.Spacing * 12 - WorldScale.Millimetre) < .000001f &&
-    FoundingNest.PortionUnit == 160, "High-detail physical length and volume");
+double sampleMm = FoundingNest.Spacing / WorldScale.Millimetre;
+Check(Math.Abs(sampleMm * 6 * FoundingNest.Detail - 1) < .000001 &&
+    Math.Abs(FoundingNest.PortionUnit * Math.Pow(sampleMm, 3) - 160d / 1728) < .000001,
+    "Physical length and volume independent of soil detail");
 Console.WriteLine("Continuous 3D substrate passed");
 var section = new SectionViewModel();
 var point = new Vector3(1, -2, 3);
