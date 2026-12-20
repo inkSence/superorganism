@@ -1,5 +1,7 @@
 # Lasttests zum kontinuierlichen Boden · bcab63c
 
+Die [neue Vergleichsmessung](UNITY_PERFORMANCE_RESULTS.md) zeigt den Stand nach der Umsetzung des Fünf-Schritte-Plans. Die folgenden Werte beschreiben den früheren Stand.
+
 ## Simulation ohne Grafik
 
 - **Umgebung** · Linux, Intel Core i5-8350U, 15 GiB RAM, Intel UHD Graphics 620. Stand der lokalen Unity-Spielversion mit Grabregel 387 und 12 Materialproben je Millimeter. Separate Messkopien, unveränderte Spielregeln. Die Laufzeiten hängen von Hardware und Kolonie ab.

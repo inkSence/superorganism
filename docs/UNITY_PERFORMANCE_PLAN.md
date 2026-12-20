@@ -1,16 +1,16 @@
 # Unity · Fünf Schritte zur flüssigeren Simulation
 
-Dieser Plan hält für **Kolonie live** die vereinbarte Reihenfolge, die offenen Arbeiten und ihre Nachweise fest. Die Nummern folgen der empfohlenen Umsetzungsreihenfolge. Die GPU-Projektion ist eine bedingte fünfte Etappe.
+Dieser Plan hält für **Kolonie live** die vereinbarte Reihenfolge und ihre Nachweise fest. Die Nummern folgen der empfohlenen Umsetzungsreihenfolge. Die GPU-Projektion ist eine bedingte fünfte Etappe.
 
-**Wiedereinstieg** · Ausgangsstand `f01fd82` hat die Architektur vorbereitet. Der Stand je Schritt steht in der Tabelle. Nach jedem Inkrement die folgende Tabelle und den [Entwicklungsstand](DEVELOPMENT_STATUS.md) aktualisieren.
+**Wiedereinstieg** · Ausgangsstand `f01fd82` hat die Architektur vorbereitet. Die vier CPU-Schritte sind auf Linux geprüft. Schritt 5 entfällt nach Messung. [Abschlussbericht mit Zielerreichung und Messroutine](UNITY_PERFORMANCE_RESULTS.md) · [Entwicklungsstand](DEVELOPMENT_STATUS.md)
 
 | Nr. | Vorhaben | Stand | Implementierungscommit | Tests und Messwerte vorher → nachher |
 |---|---|---|---|---|
-| 1 | Partielle Terrainaktualisierung | Implementiert | `70284ce` | 4× von 13,27 auf 39,86 FPS, 158 Teilaufbauten à 10,18 ms, keine Vollaufbauten. Masken und Konturen geprüft. |
-| 2 | Simulationsgeschwindigkeit und Bildrate entkoppeln | Implementiert | `8ba8fd3` | Unregelmäßige Bildzeiten auf allen fünf Stufen, Stopp am 7. Tick und 32 überzählige Schritte geprüft. 4× von 58,48 auf 79,82 Schritte/s. |
-| 3 | Bodeneigenschaften zwischenspeichern | Implementiert | `391fab7` | Zwei Ebenen bis 2,12 MiB Nutzdaten bei 384 × 120. 2/7 Treffer in der Invalidierungsprüfung, Werte exakt. 4× Textur von 37,43 auf 2,38 ms. |
-| 4 | CPU-Projektion des 3D-Schnitts beschleunigen | Implementiert | `f779965` | Drehung mit Karte von 84,12 auf 18,45 ms Projektion und von 7,27 auf 13,33 FPS. 4× Teilaufbau 3,49 ms. Danach Linux-Berechnung auf bis zu vier Arbeitsbereiche verteilt und die Draufsicht inkrementell aufgebaut. |
-| 5 | GPU-Projektion bei weiterem Bedarf | Entscheidung nach 4 | — | — |
+| 1 | Partielle Terrainaktualisierung | Verifiziert | `70284ce` | 4× von 13,27 auf 39,86 FPS, 158 Teilaufbauten à 10,18 ms, keine Vollaufbauten. Masken und Konturen geprüft. |
+| 2 | Simulationsgeschwindigkeit und Bildrate entkoppeln | Verifiziert | `8ba8fd3` | Unregelmäßige Bildzeiten auf allen fünf Stufen, Stopp am 7. Tick und 32 überzählige Schritte geprüft. 4× von 58,48 auf 79,82 Schritte/s. |
+| 3 | Bodeneigenschaften zwischenspeichern | Verifiziert | `391fab7` | Zwei Ebenen bis 2,11 MiB Nutzdaten bei 384 × 120. 2/7 Treffer in der Invalidierungsprüfung, Werte exakt. 4× Textur von 37,43 auf 2,38 ms. |
+| 4 | CPU-Projektion des 3D-Schnitts beschleunigen | Verifiziert | `f779965`, `92954be` | Drehung mit Karte von 84,12 auf 18,45 ms Projektion und von 7,27 auf 13,33 FPS. 4× Teilaufbau 3,49 ms. Danach Linux-Berechnung auf bis zu vier Arbeitsbereiche verteilt und die Draufsicht inkrementell aufgebaut. |
+| 5 | GPU-Projektion bei weiterem Bedarf | Entfällt | Entscheidung nach `92954be` | Bei Drehung mit Karte bleiben rechnerisch 58,70 ms ohne Projektion. Das Ziel sind 33,33 ms. |
 
 **Fortschritt belegen** · Je Schritt den Stand auf „Implementiert“ und nach erfolgreicher Prüfung auf „Verifiziert“ setzen. Dazu Commit, Testfälle, Messaufbau, Vorher-Nachher-Werte und verbleibende Abweichungen direkt hier oder über einen verlinkten Messbericht festhalten. Die Zielerreichung separat ausweisen. Falls Schritt 5 entfällt, die Entscheidung mit Messwerten begründen.
 
@@ -22,7 +22,7 @@ Dieser Plan hält für **Kolonie live** die vereinbarte Reihenfolge, die offenen
 
 ## 1. Partielle Terrainaktualisierung
 
-**Ausgangslage** · Eine neue Bodenrevision löst selbst bei unveränderter Kamera einen vollständigen Neuaufbau aus. Die betroffene Region wird bereits ermittelt.
+**Ausgangslage vor dem Umbau** · Eine neue Bodenrevision löst selbst bei unveränderter Kamera einen vollständigen Neuaufbau aus. Die betroffene Region wird bereits ermittelt.
 
 - [x] `TerrainHistory`, `SectionGeometry` und `SectionUpdatePlan` nutzen, um mehrere Griffe zu bündeln und Änderungen außerhalb des Schnitts ohne Neuaufbau zu übernehmen.
 - [x] Nur betroffene Bereiche von Maske, Kontur, Mesh und Öffnungstextur ersetzen. Den Konturrand, überlagerte Hohlräume und die bisherige und neue Reliefkante berücksichtigen.
@@ -32,7 +32,7 @@ Dieser Plan hält für **Kolonie live** die vereinbarte Reihenfolge, die offenen
 
 ## 2. Simulationsgeschwindigkeit und Bildrate entkoppeln
 
-**Ausgangslage** · Bei 1× und 4× bleibt nach einem Griff höchstens ein Tick Restzeit. Bei 4× erreichte der frühere Player nur 23,41 der gewünschten 80 Schritte pro Sekunde.
+**Ausgangslage vor dem Umbau** · Bei 1× und 4× bleibt nach einem Griff höchstens ein Tick Restzeit. Bei 4× erreichte der frühere Player nur 23,41 der gewünschten 80 Schritte pro Sekunde.
 
 - [x] `SimulationSchedule` und `SimulationPlaybackService` so weiterentwickeln, dass langsame Bilder fällige Schritte erhalten. Nachholarbeit begrenzen und Rückstände messbar machen.
 - [x] Über `PresentationClock`, `FrameUpdatePlan` und `ObservationPolicy` entscheiden, wann ein Bild nötig ist. Explizite Ereignisstopps, Pause und Einzelschritt exakt erhalten.
@@ -42,7 +42,7 @@ Dieser Plan hält für **Kolonie live** die vereinbarte Reihenfolge, die offenen
 
 ## 3. Bodeneigenschaften zwischenspeichern
 
-**Ausgangslage** · Dichte und Körnung sind ortsfest. Feuchtigkeit verändert sich im Simulationsverlauf. Derzeit werden die drei Kanäle gemeinsam abgetastet.
+**Ausgangslage vor dem Umbau** · Dichte und Körnung sind ortsfest. Feuchtigkeit verändert sich im Simulationsverlauf. Derzeit werden die drei Kanäle gemeinsam abgetastet.
 
 - [x] Über `SoilAppearanceRegion` statische Proben wiederverwenden und Feuchtigkeit passend zur fachlichen Änderung aktualisieren.
 - [x] Gültigkeit nach Welt, räumlicher Lage, Abtastung und Änderungsstand festlegen. Speicherbedarf begrenzen. Optische Shaderdetails dürfen die Bodenwerte der Simulation nicht beeinflussen.
@@ -51,7 +51,7 @@ Dieser Plan hält für **Kolonie live** die vereinbarte Reihenfolge, die offenen
 
 ## 4. CPU-Projektion des 3D-Schnitts beschleunigen
 
-**Ausgangslage** · Beim Drehen wechselt die sichtbare Schicht. Die Projektion durchläuft dabei bisher alle Luftintervalle.
+**Ausgangslage vor dem Umbau** · Beim Drehen wechselt die sichtbare Schicht. Die Projektion durchläuft dabei bisher alle Luftintervalle.
 
 - [x] Räumlich eingrenzen, welche Bodenbereiche die endliche Schnittschicht treffen können. Auch dünne Schichten, Randberührungen und beinahe parallele Blickrichtungen berücksichtigen.
 - [x] Die optimierte Projektion hinter `ISectionProjection` mit der Referenz vergleichen. Parallelisierung unabhängiger Bereiche über Unity Jobs und Burst nur bei messbarem Zusatznutzen prüfen.
@@ -60,16 +60,16 @@ Dieser Plan hält für **Kolonie live** die vereinbarte Reihenfolge, die offenen
 
 ## 5. GPU-Projektion bei weiterem Bedarf
 
-**Entscheidung** · Nach Schritt 4 prüfen, ob die Projektion weiterhin die Zielbildrate verhindert. Bei ausreichender CPU-Leistung oder einem anderen dominierenden Engpass den Verzicht dokumentieren.
+**Entscheidung** · Der übrige Geländeaufbau kostet bei Drehung mit Karte rund 30,40 ms pro Bild, die Projektion 11,71 ms. Die beiden folgenden Versuche bleiben zurückgestellt, bis der übrige Aufwand klein genug ist, um durch eine schnellere Projektion das Bildbudget zu erreichen.
 
-- [ ] Bei nachgewiesenem Bedarf einen Compute Shader als Unity-Adapter erproben. CPU-Referenz und Rückfall auf unterstützten CPU-Betrieb erhalten.
-- [ ] Gesamtkosten einschließlich Datenübertragung, Synchronisation, eventuellem Rücklesen und Grafikspeicher gegen die optimierte CPU-Version messen.
+- Bei nachgewiesenem Bedarf einen Compute Shader als Unity-Adapter erproben. CPU-Referenz und Rückfall auf unterstützten CPU-Betrieb erhalten.
+- Gesamtkosten einschließlich Datenübertragung, Synchronisation, eventuellem Rücklesen und Grafikspeicher gegen die optimierte CPU-Version messen.
 
 **Prüfung** · Identische Kamerafahrten, Belegungsmasken und sichtbare Öffnungen vergleichen. Nur bei belegtem Vorteil und korrekter Darstellung übernehmen. Plattformunterstützung und offene Gerätetests festhalten.
 
 ## Messprotokoll und vorläufige Ziele
 
-Die [Lasttests zu bcab63c](UNITY_LOAD_TESTS.md) sind historische Vergleichswerte. Die Drehprobe beim Architekturumbau lief teilweise unter zusätzlicher Last. Vor Schritt 1 deshalb eine frische Ausgangsmessung auf demselben Rechner ohne konkurrierende Tests erstellen.
+Die [Lasttests zu bcab63c](UNITY_LOAD_TESTS.md) sind historische Vergleichswerte. Die Drehprobe beim Architekturumbau lief teilweise unter zusätzlicher Last. Die [frische Ausgangsmessung und der Abschlusslauf](UNITY_PERFORMANCE_RESULTS.md) liefen auf demselben Rechner ohne konkurrierende Tests.
 
 | Messgröße im Linux-Player | Historischer Wert | Angestrebter Wert |
 |---|---:|---:|

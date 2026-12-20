@@ -2,9 +2,12 @@
 
 ## Versuch · Unity 6 und URP
 
-### Nächste Arbeiten zur Performance
+### Performance der Live-Ansicht · geprüfter Stand `92954be`
 
-Der [Fünf-Schritte-Plan](UNITY_PERFORMANCE_PLAN.md) enthält den Prüfstand je Inkrement. Die Linux-Ansicht verteilt die unabhängigen Zeilen und Bodenprofile der Vollansicht auf bis zu vier Arbeitsbereiche. Kamera, Karte, Mesh und Projektion stimmen bei 48 Winkeln und bei Fahrt im dünnen Schnitt mit den Referenzberechnungen überein. Abschlussmessung und Bildvergleich folgen.
+- [Plan](UNITY_PERFORMANCE_PLAN.md) und [Messergebnisse](UNITY_PERFORMANCE_RESULTS.md) dokumentieren vier umgesetzte Schritte und die begründete Entscheidung gegen einen GPU-Versuch zum jetzigen Zeitpunkt. Der reguläre Player liegt in `build/unity/linux/Superorganism.x86_64`. Die Vorgängerversion liegt lokal in `build/perf/linux-before/`.
+- **Ergebnis** · Bei 68 Arbeiterinnen im Linux-Player stieg die Bildrate bei 1× von 29,46 auf 56,00 FPS und bei 4× von 13,27 auf 37,11 FPS. Der Zeitplan erreicht bei 4× 79,71 von 80 Schritten/s. Feste Kamera bei 4× benötigte im Mittel 4,60 ms je Teilaktualisierung. Bei 32× bleibt Rückstand. Die Drehung mit Karte erreicht in Pause 14,20 FPS.
+- **Prüfung** · .NET 10 Release, Grundtests, `section-benchmark`, `experiment`, Unity-Build, sieben Player-Messreihen mit je neun Fällen sowie zwölf Vergleichsbilder bei Tick 36.000. Zehn Bilder waren identisch, in beiden Wurzelansichten zusammen wichen 18 Pixel ab. Der gesonderte bekannte `colony`-Befund bei 17 bleibt offen.
+- **Nächster Schritt** · Kontur, Triangulierung, Normalen und Texturübertragung getrennt messen. 60 FPS bei 1×, 30 FPS beim Drehen und der Test auf dem iPhone SE 2020 stehen aus.
 
 ### Modellgrenzen für Gelände, Schnitt und Wiedergabe · Unity
 
