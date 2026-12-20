@@ -53,6 +53,15 @@ class NestStudyTest(unittest.TestCase):
         self.assertAlmostEqual(result["chamber_mm"], 5.33, delta=.35)
         self.assertGreater(outline(runs(nest)), initial)
 
+    def test_same_geometry_at_double_resolution(self):
+        x, y, z = np.ogrid[-30:121, -30:31, -30:31]
+        nest = (x*x + y*y + z*z <= 18**2) | ((x - 100)**2 + y*y + z*z <= 16**2)
+        nest |= (x >= 0) & (x <= 100) & (y*y + z*z <= 7**2)
+        coarse = runs(nest)
+        # Each run spans twice the depth and covers four columns at 12 samples/mm.
+        fine = np.vstack([2 * coarse + [dx, dy, 0, 1] for dx in (0, 1) for dy in (0, 1)])
+        self.assertEqual(survey(coarse, 1 / 6), survey(fine, 1 / 12))
+
     def test_a_fork_in_space_is_detected(self):
         x, y, z = np.ogrid[-30:121, -30:31, -30:31]
         nest = x*x + y*y + z*z <= 18**2

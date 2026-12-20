@@ -9,6 +9,32 @@ static void Check(bool success, string message)
 {
     if (!success) throw new Exception(message);
 }
+if (args.Length > 0 && args[0] == "soil-benchmark")
+{
+    foreach (int seed in new[] { 17, 42, 73 })
+    {
+        var experiment = new ExcavationExperiment();
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        experiment.Prepare(ExperimentStart.Excavation, seed);
+        experiment.Advance(60000);
+        Check(!experiment.Failed && experiment.CanChooseTrial, $"Nestbau warm-up {seed}");
+        var session = experiment.Session;
+        long warmup = timer.ElapsedMilliseconds, baseline = GC.GetAllocatedBytesForCurrentThread();
+        timer.Restart();
+        for (int i = 0; i < 30000; i++)
+        {
+            session.Step();
+            Check(session.MaterialBalanced && session.QueenAlive && session.WorkerCount > 0, "Viable colony and balanced soil");
+        }
+        timer.Stop();
+        double allocated = (GC.GetAllocatedBytesForCurrentThread() - baseline) / 1048576d;
+        Console.WriteLine($"{seed}: warmup {warmup} ms ({experiment.Bookmark.Tick} ticks), " +
+            $"30000 ticks in {timer.ElapsedMilliseconds} ms, allocated {allocated:F1} MiB, " +
+            $"{session.WorkerCount} workers, {experiment.Excavated:F1} mm3, {session.ExpansionCuts} loads");
+    }
+    return;
+}
+
 if (args.Length > 0 && args[0] is "nest-study" or "passage-study" or "front-study" or "chamber-study")
 {
     try
@@ -24,6 +50,28 @@ if (args.Length > 0 && args[0] is "nest-study" or "passage-study" or "front-stud
     return;
 }
 
+var fabric = new SoilFabric(42);
+var soil = new NestSoil(new SurfaceHabitat());
+var sample = new Vector3(-1.35f, -2.35f, .8f);
+Check(fabric.Sample(sample) == new SoilFabric(42).Sample(sample) &&
+    fabric.Sample(sample) != new SoilFabric(73).Sample(sample), "Seeded soil, independent of sample order");
+foreach (var axis in new[] { Vector3.UnitX, Vector3.UnitY, Vector3.UnitZ })
+{
+    foreach (float mm in new[] { -3.2f, -.85f, -.24f, 0, .24f, .85f, 3.2f })
+    {
+        var centre = axis * mm * WorldScale.Millimetre;
+        var epsilon = .00001f * WorldScale.Millimetre * axis;
+        var a = fabric.Sample(centre - epsilon);
+        var b = fabric.Sample(centre + epsilon);
+        Check(Math.Abs(a.density - b.density) < .0001 && Math.Abs(a.grain - b.grain) < .0001,
+            "Continuous substrate across lattice planes");
+    }
+    Check(soil.Material(sample) != soil.Material(sample + axis * FoundingNest.Spacing / 10),
+        "Sub-voxel changes on each axis");
+}
+Check(Math.Abs(FoundingNest.Spacing * 12 - WorldScale.Millimetre) < .000001f &&
+    FoundingNest.PortionUnit == 160, "High-detail physical length and volume");
+Console.WriteLine("Continuous 3D substrate passed");
 var section = new SectionViewModel();
 var point = new Vector3(1, -2, 3);
 section.Focus(point, 2);
@@ -81,20 +129,21 @@ Console.WriteLine("Spatial trail passed");
 
 var slab = new SectionProjection();
 var camera = new SectionViewModel();
-var offsets = new[] { (LiveColonySession.SoilWidth / 2 + 60, 35, -10, 9) };
+const int offset = 60 * FoundingNest.Detail;
+var offsets = new[] { (LiveColonySession.SoilWidth / 2 + offset, 35, -10 * FoundingNest.Detail, 10 * FoundingNest.Detail - 1) };
 int mid = SectionProjection.Width / 2;
 slab.Project(camera, default, offsets);
-Check(slab.IsAir(mid + 60, 35) && !slab.IsAir(mid, 35), "Frontal section");
+Check(slab.IsAir(mid + offset, 35) && !slab.IsAir(mid, 35), "Frontal section");
 var headOn = new SectionViewModel();
 headOn.Navigate(1, 0, 0, .001f);
 slab.Project(headOn, default, offsets);
-Check(slab.IsAir(mid + 60, 35, -1) && slab.IsAir(mid + 60, 35, 1), "Relief beside frontal view");
+Check(slab.IsAir(mid + offset, 35, -1) && slab.IsAir(mid + offset, 35, 1), "Relief beside frontal view");
 camera.Navigate(1, 0, 0, 2);
 slab.Project(camera, default, offsets);
 Check(slab.LastAir(35) < 0, "Outside slab");
 camera.Navigate(0, 1, 0, 1);
 slab.Project(camera, camera.Center, offsets);
-Check(slab.IsAir(mid - 9, 35) && slab.IsAir(mid + 10, 35), "Depth run after rotation");
+Check(slab.IsAir(mid - (10 * FoundingNest.Detail - 1), 35) && slab.IsAir(mid + 10 * FoundingNest.Detail, 35), "Depth run after rotation");
 for (int i = 0; i < 360; i++)
 {
     camera.Navigate(1, 0, 0, 1f / 45);
@@ -107,7 +156,7 @@ Console.WriteLine("Rotating section passed");
 static FoundingNest ExcavateChamber(int seed)
 {
     var chamber = new FoundingNest(new SurfaceHabitat(), Array.Empty<Brood>(), ExcavationSettings.Workers);
-    chamber.ChooseSite(FoundingNest.Width / 2 - 80, seed);
+    chamber.ChooseSite(FoundingNest.Width / 2 - 80 * FoundingNest.Detail, seed);
     while (chamber.HasWork)
         if (chamber.Excavate()) chamber.Deposit();
     Check(chamber.MaterialBalanced, "Founding soil accounted for");

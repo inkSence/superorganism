@@ -9,7 +9,7 @@ namespace Superorganism.Presentation
     // near, middle and far occupancy. Never mutate the world's sparse cells.
     internal sealed class SectionProjection
     {
-        public const int Width = 1025;
+        public const int Width = 1024 * SoilDetail + 1;
         private const float Step = SoilSpacing;
         private readonly byte[] mask = new byte[Width * SoilLayers];
         private readonly int[] first = new int[SoilLayers], last = new int[SoilLayers];
@@ -58,6 +58,18 @@ namespace Superorganism.Presentation
                 int y = run.row;
                 first[y] = Math.Min(first[y], left);
                 last[y] = Math.Max(last[y], rightmost);
+                // Most depth runs stay in one relief layer. Stamp their whole
+                // span at once. Only straddling runs need per-pixel clipping.
+                float firstDepth = shift + lo * forward.Z, lastDepth = shift + hi * forward.Z;
+                float low = Math.Min(firstDepth, lastDepth), high = Math.Max(firstDepth, lastDepth);
+                float border = .25f * half;
+                if (high < -border || low > border || (low >= -border && high <= border))
+                {
+                    byte value = high < -border ? (byte)3 : low > border ? (byte)6 : (byte)2;
+                    int stop = y * Width + rightmost;
+                    for (int index = y * Width + left; index <= stop; index++) mask[index] |= value;
+                    continue;
+                }
                 for (int u = left; u <= rightmost; u++)
                 {
                     // Use the entire footprint of the pixel, even at grazing angles.

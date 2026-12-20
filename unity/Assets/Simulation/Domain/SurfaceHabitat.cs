@@ -14,8 +14,11 @@ namespace Superorganism.Domain
 
         private SurfacePatch[] patches;
 
+        public int Seed { get; }
+
         public SurfaceHabitat(int seed = 42)
         {
+            Seed = seed;
             patches = new[]
             {
                 new SurfacePatch(0, 0.55, 0.45, 0, seed),

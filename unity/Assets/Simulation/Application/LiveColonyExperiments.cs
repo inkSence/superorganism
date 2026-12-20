@@ -543,10 +543,10 @@ namespace Superorganism.Application
             for (int z = first; z <= last; z++)
             {
                 int dx = x - origin;
-                if (dx * dx + z * z <= 2500) continue;
+                if (dx * dx + z * z <= 2500 * FoundingNest.Detail * FoundingNest.Detail) continue;
                 total++;
-                if (Math.Min(Math.Abs(dx), Math.Abs(z)) <= 10) axial++;
-                int r = Math.Max(12, radius + 1);
+                if (Math.Min(Math.Abs(dx), Math.Abs(z)) <= 10 * FoundingNest.Detail) axial++;
+                int r = Math.Max(12 * FoundingNest.Detail, radius + 1);
                 if (!colony.IsAir(x, row - r, z) || !colony.IsAir(x, row + r, z) ||
                     !colony.IsAir(x - r, row, z) || !colony.IsAir(x + r, row, z) ||
                     !colony.IsAir(x, row, z - r) || !colony.IsAir(x, row, z + r)) continue;
@@ -555,7 +555,7 @@ namespace Superorganism.Application
                 while (SphereFits(colony, x, row, z, radius + 1)) radius++;
             }
             alignment = axial / (double)Math.Max(1, total);
-            return radius == 0 ? 0 : radius * 2 + 1;
+            return radius == 0 ? 0 : radius * 2 / FoundingNest.Detail + 1;
 
             HashSet<(int, int, int)> WideRegion()
             {
@@ -570,7 +570,7 @@ namespace Superorganism.Application
                     int top = y, bottom = y;
                     while (colony.IsAir(u, top - 1, v)) top--;
                     while (colony.IsAir(u, bottom + 1, v)) bottom++;
-                    if (bottom - top < 21) continue;
+                    if (bottom - top < 21 * FoundingNest.Detail) continue;
                     for (int h = top; h <= bottom; h++)
                     {
                         seen.Add((u, h, v));
@@ -915,7 +915,7 @@ namespace Superorganism.Application
                 if (t >= 6) Require(!waiting.Moving && waiting.Position.Z < -.18f &&
                     waiting.Action == AntAction.Rest, "Settles on the unoccupied flank without oscillation");
             }
-            var shaft = new FoundingNest.Cell(nest.Entrance, 110);
+            var shaft = new FoundingNest.Cell(nest.Entrance, 110 * FoundingNest.Detail);
             Require(nest.IsOpen(shaft) && !nest.HasFlank(shaft.Centre, 1, 1),
                 "A walker cannot sidestep through a shaft wall");
             Require(!nest.HasFlank(centre, 1, 3), "A narrow opening excludes an oversized body");
@@ -929,7 +929,7 @@ namespace Superorganism.Application
             var tap = habitat.Patch(0).Plant.Roots.Branch(0);
             var root = FoundingNest.GalleryCell(SurfaceHabitat.Position(0) + tap.Offset(36) * WorldScale.Millimetre);
             var here = new FoundingNest.Cell(nest.Entrance, root.Layer, root.Z);
-            const int radius = 4;
+            const int radius = 4 * FoundingNest.Detail;
             while (here.X > root.X)
             {
                 var face = new FoundingNest.Cell(here.X - 1, here.Layer, here.Z);
@@ -1439,10 +1439,10 @@ namespace Superorganism.Application
         {
             var nest = OpenNest();
             var here = nest.Nursery;
-            const int radius = 5;
-            while (SoilFace.Passage(nest, here, new FoundingNest.Cell(here.X + 4, here.Layer), radius))
-                here = new FoundingNest.Cell(here.X + 4, here.Layer);
-            var face = new FoundingNest.Cell(here.X + 6, here.Layer + 2);
+            const int radius = 5 * FoundingNest.Detail;
+            while (SoilFace.Passage(nest, here, new FoundingNest.Cell(here.X + 4 * FoundingNest.Detail, here.Layer), radius))
+                here = new FoundingNest.Cell(here.X + 4 * FoundingNest.Detail, here.Layer);
+            var face = new FoundingNest.Cell(here.X + 6 * FoundingNest.Detail, here.Layer + 2 * FoundingNest.Detail);
             Require(nest.StartCut(here, face, radius, out var work) &&
                 !nest.StartCut(here, face, radius, out _), "Exclusive face");
             int mass = nest.Bite(here, work, 1, 1);
@@ -1454,7 +1454,7 @@ namespace Superorganism.Application
             while (!work.Clear) rest += nest.Bite(here, work, 100, 1);
             nest.CancelCut(here);
             nest.UnloadPortion(rest);
-            Require(SoilFace.Passage(nest, here, face, radius) && !SoilFace.Passage(nest, here, face, radius + 2)
+            Require(SoilFace.Passage(nest, here, face, radius) && !SoilFace.Passage(nest, here, face, radius + 2 * FoundingNest.Detail)
                 && nest.MaterialBalanced && !nest.StartCut(here, face, radius, out _), "Size-specific passage");
         }
 
@@ -1463,14 +1463,14 @@ namespace Superorganism.Application
         {
             var nest = new FoundingNest(new SurfaceHabitat(), Array.Empty<Brood>(), ExcavationSettings.Workers);
             // The initial cavity between plants isolates flank clearance and soil mechanics.
-            nest.ChooseSite(FoundingNest.Width / 2 - 80);
+            nest.ChooseSite(FoundingNest.Width / 2 - 80 * FoundingNest.Detail);
             var grips = new HashSet<int>();
             while (nest.HasWork)
             {
                 int prior = nest.FoundingLoad;
                 bool full = nest.Excavate();
                 int amount = nest.FoundingLoad - prior;
-                Require(amount > 0 && amount <= 20 * FoundingNest.Stroke, "A grip removes at most 5% of the former cell");
+                Require(amount > 0 && amount <= 20 * FoundingNest.PortionUnit, "A grip removes at most 5% of the former cell");
                 grips.Add(amount);
                 if (full) nest.Deposit();
             }
@@ -1497,7 +1497,7 @@ namespace Superorganism.Application
                 ant.Expansion.Consider(ant, nest, contacts, random);
                 for (int step = 0; step < 1200 && ant.Expansion.Busy; step++)
                     ant.Expansion.Step(ant, nest, random);
-                Require(!ant.Expansion.Busy && nest.MaterialBalanced, "Excursion completed");
+                Require(!ant.Expansion.Busy && nest.MaterialBalanced, $"Excursion {i} seed {seed} at {ant.Position}, action {ant.Action}, mass {ant.Expansion.Mass}, balanced {nest.MaterialBalanced}");
                 if (i == 59) early = nest.ExpansionCuts;
                 if (i == 119) middle = nest.ExpansionCuts;
             }

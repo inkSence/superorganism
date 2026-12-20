@@ -19,10 +19,11 @@ namespace Superorganism.Domain
 
         private SurfaceHabitat habitat;
         private double[] deep;
+        public SoilFabric Fabric { get; }
 
         // The thick axes in the shallow nest already have their mature diameter
         // at founding. Tips extend below it and fine flexible roots yield to a grip.
-        private readonly System.Collections.Generic.HashSet<Cell> tissue = new();
+        private readonly SoilVolume tissue = new();
         public bool IsRoot(Cell p) => tissue.Contains(p);
 
         public bool RootInStroke(Cell p)
@@ -70,7 +71,7 @@ namespace Superorganism.Domain
                     var gap = delta - segment * t;
 
                     float radius = r0 + t * (r1 - r0) + Spacing * .6f;
-                    if (gap.LengthSquared() <= radius * radius) tissue.Add(p);
+                    if (gap.LengthSquared() <= radius * radius) tissue.TrySet(p, true);
                 }
             }
         }
@@ -78,6 +79,7 @@ namespace Superorganism.Domain
         public NestSoil(SurfaceHabitat habitat)
         {
             this.habitat = habitat;
+            Fabric = new SoilFabric(habitat.Seed);
             deep = new double[habitat.Count];
             for (int i = 0; i < deep.Length; i++)
             {
@@ -128,10 +130,20 @@ namespace Superorganism.Domain
             return binding;
         }
 
-        public int ExtraResistance(Vector3 point)
+        public double ExtraResistance(Vector3 point)
         {
             double water = Water(point);
-            return (int)Math.Round(4 * RootBinding(point)) + (water < .17 || water > .94 ? 2 : 0);
+            double dry = Math.Clamp((.24 - water) / .12, 0, 1);
+            double wet = Math.Clamp((water - .87) / .12, 0, 1);
+            return 4 * RootBinding(point) + 2 * (dry + wet);
+        }
+
+        public (double resistance, double grains) Material(Vector3 point)
+        {
+            var (density, grain) = Fabric.Sample(point);
+            double resistance = 1 + 2 * density + ExtraResistance(point);
+            // Coarser aggregates break off in larger pieces. Harder soil reduces the yield.
+            return (resistance, (2 + 9 * grain) / Math.Sqrt(resistance));
         }
 
         public bool SuitableForCocoon(Vector3 point) => Water(point) is >= .18 and <= .97;

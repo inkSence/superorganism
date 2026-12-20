@@ -160,7 +160,9 @@ Shader "Superorganism/Soil"
                 if (_SectionScale.w > 0)
                 {
                     float2 at = float2(.5,0) + float2(i.localX,depth) * _SectionScale.xy;
-                    wet = .66 * SAMPLE_TEXTURE2D(_PoreWater, sampler_PoreWater, at).r;
+                    half3 substrate = SAMPLE_TEXTURE2D(_PoreWater, sampler_PoreWater, at).rgb;
+                    wet = .66 * substrate.r;
+                    earth *= 1 + .26 * (.5 - substrate.g) + .36 * (substrate.b - .5) * (grit - .5);
                 }
                 earth *= lerp(half3(1,1,1), half3(0.57,0.65,0.74), wet);
                 float2 rootUV = (i.world.xy - _RootOrigin.xy) * float2(1,-1) * _RootOrigin.z + float2(.5,0);

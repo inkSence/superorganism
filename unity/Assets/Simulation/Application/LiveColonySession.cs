@@ -8,7 +8,8 @@ namespace Superorganism.Application
     internal sealed class LiveColonySession
     {
         public const int TicksPerSecond = 20;
-        public const int SoilWidth = FoundingNest.Width, SoilLayers = FoundingNest.Layers, Stroke = FoundingNest.Stroke;
+        public const int SoilWidth = FoundingNest.Width, SoilLayers = FoundingNest.Layers, SoilMassUnit = FoundingNest.PortionUnit;
+        public const int SoilDetail = FoundingNest.Detail;
         public const float SoilSpacing = FoundingNest.Spacing, SliceDepth = FoundingNest.SliceDepth;
         internal const int TicksPerSurfaceDay = 240;
         private FoundingColony world;
@@ -70,6 +71,8 @@ namespace Superorganism.Application
         public int RootTurns => world.Nest.RootTurns;
         public Vector3 RootContact => world.Nest.RootContact;
         public int RootGrips => world.Nest.RootGrips;
+        public (double density, double grain) SoilTexture(float x, float depth, float z) =>
+            world.Nest.Soil.Fabric.Sample(new Vector3(x, -depth, z));
         public double SoilWater(float x, float depth, float z = 0) => world.Nest.Soil.Water(new Vector3(x, -depth, z));
         public int DroppedCount => world.Nest.Dropped.Count;
         public Vector3 DroppedPosition(int index) => world.Nest.Dropped[index].Position;

@@ -11,7 +11,7 @@ namespace Superorganism.Application
         public static int Count(LiveColonySession colony)
         {
             if (colony.ExpansionCuts == 0) return 0;
-            const int stride = 4;
+            const int stride = 4 * Detail;
             int origin = FoundingNest.GalleryCell(colony.Chamber).X;
             var wide = new HashSet<Cell>();
             foreach (var (x, y, first, last) in colony.AirRuns())
@@ -20,7 +20,7 @@ namespace Superorganism.Application
                 for (int z = (first + stride - 1) & -stride; z <= last; z += stride)
                 {
                     var p = new Cell(x, y, z);
-                    if (Fits(p, 9)) wide.Add(p);
+                    if (Fits(p, 9 * Detail)) wide.Add(p);
                 }
             }
 
@@ -35,7 +35,7 @@ namespace Superorganism.Application
                 {
                     var p = pending.Pop();
                     main |= p.X == origin && p.Z == 0 && p.Layer == ChamberCentre;
-                    chamber |= !chamber && Fits(p, 12);
+                    chamber |= !chamber && Fits(p, 12 * Detail);
                     Visit(new Cell(p.X + stride, p.Layer, p.Z));
                     Visit(new Cell(p.X - stride, p.Layer, p.Z));
                     Visit(new Cell(p.X, p.Layer + stride, p.Z));

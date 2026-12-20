@@ -755,7 +755,7 @@ internal sealed class LiveColonyView : IDisposable
             if (i == spoil.Count) spoil.Add(ReplayAnt.SoilPellet(root, soilLoad));
             Transform lump = spoil[i];
 
-            lump.localScale = new Vector3(0.066f, 0.046f, 0.057f) * Mathf.Pow(colony.SoilMass(i) / (140f * LiveColonySession.Stroke), 1f / 3);
+            lump.localScale = new Vector3(0.066f, 0.046f, 0.057f) * Mathf.Pow(colony.SoilMass(i) / (140f * LiveColonySession.SoilMassUnit), 1f / 3);
             lump.localRotation = Quaternion.Euler(12 * Mathf.Sin(i), 137 * i, 19 * Mathf.Cos(i * 5));
             lump.localPosition = i < presentedPile
                 ? new Vector3(colony.PilePosition.X, 0, colony.PilePosition.Z) + StackPellet(i, lump.localScale.y)
@@ -860,7 +860,7 @@ internal sealed class LiveColonyView : IDisposable
                 _ => "walk"
             },
             action_progress = ant.Action == AntAction.InspectRoot ? ant.ActionTicks / 6f : (ant.ActionTicks % 16) / 16f,
-            soil_load = Mathf.CeilToInt(ant.Mass / (float)LiveColonySession.Stroke)
+            soil_load = Mathf.CeilToInt(ant.Mass / (float)LiveColonySession.SoilMassUnit)
         };
         Vector3 position = root.position + Convert(ant.Position);
         Vector3? stem = ant.SupportNormal.HasValue && !ant.OnPetiole

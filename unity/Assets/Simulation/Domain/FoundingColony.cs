@@ -347,7 +347,7 @@ namespace Superorganism.Domain
             float bestGap = -1;
             for (int attempt = 0; attempt < 8; attempt++)
             {
-                int x = Nest.Entrance + random.Next(-16, 17);
+                int x = Nest.Entrance + random.Next(-16 * FoundingNest.Detail, 16 * FoundingNest.Detail + 1);
                 int z = random.Next(3) == 0 ? FoundingNest.Slice : -FoundingNest.Stroke;
                 var cell = new FoundingNest.Cell(x, FoundingNest.ChamberCentre, z);
                 if (!Nest.IsOpen(cell)) continue;

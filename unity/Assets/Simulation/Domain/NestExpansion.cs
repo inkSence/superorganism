@@ -11,20 +11,31 @@ namespace Superorganism.Domain
         internal NestExpansion Copy(Dictionary<SoilFace, SoilFace> faces)
         {
             var copy = (NestExpansion)MemberwiseClone();
-            copy.route = new(new Stack<Cell>(route));
+            copy.route = new(new Stack<Vector3>(route));
             copy.front = front == null ? null : faces[front];
             return copy;
         }
 
-        private Stack<Cell> route = new();
-        private double bearing;
+        private Stack<Vector3> route = new();
+        // Preserve the physical search range while probing three times per former stride.
+        internal const int Probes = 3;
+        private const float Advance = 4 * Detail * Spacing / Probes;
+        private double bearing, inclination;
+        private Vector3 destination;
+
+        private bool Visited(Cell cell)
+        {
+            foreach (var point in route)
+                if (GalleryCell(point).Equals(cell)) return true;
+            return false;
+        }
         private int alongX, alongZ, reach, cuts, restUntil, radius;
-        private int confinedSteps, stepsToTurn, inclination, wall, lateral, sweeps;
+        private int confinedSteps, stepsToTurn, wall, lateral, sweeps;
         private int choice;
         private Cell? obstruction, tissue;
         private int probing;
         private int lastTurn, forgetAt;
-        private const int NarrowSpan = 19, WallReach = 19;
+        private const int NarrowSpan = 19 * Detail, WallReach = 19 * Detail;
         private bool returning, widening, reachedPassage, inspectRim;
         private SoilFace front;
         private Cell goal;
@@ -81,11 +92,11 @@ namespace Superorganism.Domain
             // Remember the departure stimulus until the first visit to the nursery.
             reach = neighbours + 1;
             clearanceCost = nest.Rules.SearchCost(neighbours);
-            radius = (int)Math.Ceiling(ant.Size * 0.058f / Spacing) + ant.Id % 2;
+            radius = (int)Math.Ceiling(ant.Size * 0.058f / Spacing) + ant.Id % 2 * Detail;
             confinedSteps = stepsToTurn = wall = 0;
-            inclination = random.Next(-2, 3);
+            inclination = random.NextDouble() * 4 - 2;
             if (ant.Action == AntAction.Rest) ant.Act(AntAction.Explore);
-            route.Push(nest.Nursery);
+            route.Push(nest.Nursery.Centre);
         }
 
         public void Step(ColonyAnt ant, FoundingNest nest, Random random, IReadOnlyList<ColonyAnt> traffic = null, int tick = 0)
@@ -96,7 +107,7 @@ namespace Superorganism.Domain
                 if (route.Count > 0)
                 {
                     float travel = ant.Travel;
-                    if (ant.Move(route.Peek().Centre, Carrying ? 0.031f : 0.046f)) route.Pop();
+                    if (ant.Move(route.Peek(), Carrying ? 0.031f : 0.046f)) route.Pop();
                     if (Carrying) nest.RecordHaul(ant.Travel - travel);
                     return;
                 }
@@ -115,7 +126,7 @@ namespace Superorganism.Domain
                 return;
             }
 
-            var here = route.Peek();
+            var here = GalleryCell(route.Peek());
             if (tissue is Cell target)
             {
                 if (--probing > 0)
@@ -142,7 +153,10 @@ namespace Superorganism.Domain
                 nest.RecordEffort(before - ant.Energy, widening ? amount : 0, wall != 0 ? amount : 0);
                 if (Mass < capacity && !front.Clear)
                 {
-                    cuts = 2 + front.Resistance;
+                    // A thin sliver at the edge of a patch takes less work
+                    // than a full grip. Keep at least one tick of jaw contact.
+                    double fraction = Math.Min(1, amount / (4.0 * PortionUnit));
+                    cuts = 1 + (int)Math.Round((1 + front.Resistance) * fraction);
                     return;
                 }
                 nest.CancelCut(here);
@@ -150,14 +164,14 @@ namespace Superorganism.Domain
 
                 // Advance into a cleared notch while the same pellet is still small.
                 double advanceLimit = wall == 0 ? 0.75 : 0.4;
-                if (!widening && Mass < capacity * advanceLimit && reach > 0) route.Push(goal);
+                if (!widening && Mass < capacity * advanceLimit && reach > 0) route.Push(destination);
                 else returning = true;
                 return;
             }
 
             ant.Act(AntAction.Explore);
-            if (!ant.Move(here.Centre, 0.046f)) return;
-            if (route.Count == 1) reach = Math.Min(56, nest.Rules.StepsPerContact * reach);
+            if (!ant.Move(route.Peek(), 0.046f)) return;
+            if (route.Count == 1) reach = Probes * Math.Min(56, nest.Rules.StepsPerContact * reach);
             if (--reach < 0) { returning = true; return; }
 
             if (wall != 0)
@@ -168,9 +182,9 @@ namespace Superorganism.Domain
 
             // Start the bend just before the remembered impassable face.
             // A new return route may miss that spot entirely.
-            if (route.Count > 1 && obstruction is Cell p && ant.Age < forgetAt && alongX * (p.X - here.X) + alongZ * (p.Z - here.Z) is >= 0 and <= 24 &&
-                Math.Abs(alongX * (p.Z - here.Z) - alongZ * (p.X - here.X)) <= 4 * radius &&
-                Math.Abs(here.Layer - p.Layer) <= radius + 3)
+            if (route.Count > 1 && obstruction is Cell p && ant.Age < forgetAt && alongX * (p.X - here.X) + alongZ * (p.Z - here.Z) is >= 0 and <= 24 * Detail * Detail / Probes &&
+                Math.Abs(alongX * (p.Z - here.Z) - alongZ * (p.X - here.X)) <= 4 * Detail * radius / Probes &&
+                Math.Abs(here.Layer - p.Layer) <= radius + 3 * Detail)
             {
                 obstruction = null;
                 wall = lastTurn;
@@ -196,7 +210,7 @@ namespace Superorganism.Domain
                 else if (reachedPassage && (alongX != 0 || alongZ != 0))
                 {
                     int width = 1 + nest.SideSpace(here, alongX, alongZ, -1) + nest.SideSpace(here, alongX, alongZ, 1);
-                    if (width >= rules.RecessWidth) reach -= clearanceCost;
+                    if (width >= rules.RecessWidth * Detail) reach -= clearanceCost;
                     if (reach < 0) { returning = true; return; }
                 }
             }
@@ -219,11 +233,16 @@ namespace Superorganism.Domain
                 {
                     int left = nest.SideSpace(here, alongX, alongZ, -1);
                     int right = nest.SideSpace(here, alongX, alongZ, 1);
-                    double probability = response.Widening(left + right + 1, radius, activation, attraction);
-                    if (probability > 0 && random.NextDouble() < probability)
+                    // A close wall can impede passing on one side even when the
+                    // opposite side opens into a chamber. Use the centred clearance.
+                    int clearance = 2 * Math.Min(left, right) + 1;
+                    double probability = response.Widening(clearance, radius, activation, attraction);
+                    if (probability > 0 && random.NextDouble() < probability / Probes)
                     {
                         int side = left == right ? (random.Next(2) == 0 ? -1 : 1) : left < right ? -1 : 1;
-                        var flank = new Cell(here.X - side * alongZ, here.Layer, here.Z + side * alongX);
+                        // Lateral jaw reach is independent of the forward sampling interval.
+                        var flank = GalleryCell(here.Centre + side * (4 * Detail * Spacing) *
+                            new Vector3((float)-Math.Sin(bearing), 0, (float)Math.Cos(bearing)));
                         // Work only a reachable bite. Never add a through route
                         // for a shallow passing recess or tunnel into a root.
                         if (nest.StartCut(here, flank, radius, out var work))
@@ -243,10 +262,11 @@ namespace Superorganism.Domain
             }
             // A bud needs a run of close walls. Avoid forking again immediately
             // inside an existing chamber or at an occupied junction.
-            bool canBud = rules.LocalForks ? confinedSteps >= 3 && span <= NarrowSpan : route.Count > 23;
+            bool canBud = rules.LocalForks ? confinedSteps >= 3 * Probes && span <= NarrowSpan : route.Count > 23 * Probes;
             bool branch = options > 0 && (start ? random.NextDouble() < .32 / Math.Pow(options, rules.ForkPenalty)
-                : options == 1 && canBud && random.NextDouble() < rules.BudChance);
+                : options == 1 && canBud && random.NextDouble() < rules.BudChance / Probes);
             Cell next;
+            Vector3 point;
             if (options > 0 && !branch)
             {
                 next = nest.Follow(here, options == 1 ? choice : rules.Preference(choice, here));
@@ -255,34 +275,39 @@ namespace Superorganism.Domain
                         if (nest.Follow(here, i).Equals(fresh)) { next = fresh; break; }
                 alongX = next.X - here.X;
                 alongZ = next.Z - here.Z;
-                inclination = next.Layer - here.Layer;
+                point = next.Centre;
+                inclination = Math.Clamp((next.Layer - here.Layer) * (double)Probes / Detail,
+                    -rules.PitchLimit, rules.PitchLimit);
                 bearing = Math.Atan2(alongZ, alongX);
             }
             else
             {
                 if (branch && !start) bearing += (random.Next(2) == 0 ? -1 : 1) * 1.15;
-                bearing += (random.NextDouble() - .5) * (response?.AngularSpread ?? .55);
-                alongX = (int)Math.Round(4 * Math.Cos(bearing));
-                alongZ = (int)Math.Round(4 * Math.Sin(bearing));
-                int turn = random.Next(-1, 2);
-                // Bias an exploratory step downwards in dry soil.
+                bearing += (random.NextDouble() - .5) * (response?.AngularSpread ?? .55) / Math.Sqrt(Probes);
+                double turn = (random.NextDouble() * 2 - 1) / Math.Sqrt(Probes);
                 if (rules.LocalForks && turn < 0 && nest.Soil.Water(here.Centre) < .42) turn = 0;
                 inclination = Math.Clamp(inclination + turn, -rules.PitchLimit, rules.PitchLimit);
-                next = new Cell(here.X + alongX, here.Layer + inclination, here.Z + alongZ);
+                // Only collision and material queries snap to samples. Retain the
+                // fractional displacement for the next turn and the return trip.
+                point = route.Peek() + Advance * new Vector3((float)Math.Cos(bearing),
+                    (float)(-inclination / 4), (float)Math.Sin(bearing));
+                next = GalleryCell(point);
+                alongX = next.X - here.X;
+                alongZ = next.Z - here.Z;
             }
-            if (route.Contains(next)) { returning = true; return; }
+            if (Visited(next)) { returning = true; return; }
             // Sample the first low rim once per trip. Repeated rolls would erode every neck.
             if (inspectRim && span <= NarrowSpan)
             {
                 inspectRim = false;
                 int steps = rules.Chamber.ProbeSteps;
-                var ahead = new Cell(here.X + alongX * steps, here.Layer + inclination * steps, here.Z + alongZ * steps);
+                var ahead = new Cell(here.X + alongX * steps * Probes, here.Layer + (int)Math.Round(inclination * steps * Detail), here.Z + alongZ * steps * Probes);
                 if ((steps == 0 || !SoilFace.Passage(nest, here, ahead, 0)) &&
                     random.NextDouble() < rules.Chamber.RimChance)
                 {
                     lateral = random.Next(2) == 0 ? -1 : 1;
                     wall = random.Next(2) == 0 ? -1 : 1;
-                    sweeps = 2;
+                    sweeps = 2 * Probes;
                     if (ProbeWall(ant, nest, random, here)) return;
                     wall = lateral = 0;
                 }
@@ -293,12 +318,10 @@ namespace Superorganism.Domain
                 // Near a tall recess, spread work across the flanks rather
                 // than repeatedly drilling straight into the roof or floor.
                 lateral = span > NarrowSpan ? (random.Next(2) == 0 ? -1 : 1) : random.Next(-1, 2);
-                sweeps = 3;
+                sweeps = 3 * Probes;
                 if (rules.Chamber != null && span > NarrowSpan && rules.Chamber.FanAngle > 0)
                 {
-                    double turn = bearing + (2 * random.NextDouble() - 1) * rules.Chamber.FanAngle;
-                    alongX = (int)Math.Round(4 * Math.Cos(turn));
-                    alongZ = (int)Math.Round(4 * Math.Sin(turn));
+                    bearing += (2 * random.NextDouble() - 1) * rules.Chamber.FanAngle;
                 }
                 if (wall != 0 && ProbeWall(ant, nest, random, here)) return;
                 wall = lateral = 0;
@@ -307,10 +330,10 @@ namespace Superorganism.Domain
             if (SoilFace.Passage(nest, here, next, radius))
             {
                 nest.Trace(here, next);
-                route.Push(next);
+                route.Push(point);
                 return;
             }
-            if (!TryCut(ant, nest, random, here, next)) returning = true;
+            if (!TryCut(ant, nest, random, here, next, point)) returning = true;
         }
 
         // A transition from a tight passage to a recess encourages turning.
@@ -318,12 +341,12 @@ namespace Superorganism.Domain
         private bool TurnsAside(int span, int id, Random random, ExcavationRules rules)
         {
             if (stepsToTurn == 0 && span > 0 && span <= NarrowSpan) confinedSteps++;
-            if ((confinedSteps >= 4 && span > NarrowSpan) ||
-                (confinedSteps >= 7 + id % 8 && random.NextDouble() < 0.28))
+            if ((confinedSteps >= 4 * Probes && span > NarrowSpan) ||
+                (confinedSteps >= (7 + id % 8) * Probes && random.NextDouble() < 0.28 / Probes))
             {
                 // Scatter turns around the opening rather than eroding its lip.
                 if (random.NextDouble() < rules.RecessResponse)
-                    stepsToTurn = random.Next(1, 5) + (rules.Chamber?.ExtraSteps ?? 0);
+                    stepsToTurn = Probes * (random.Next(1, 5) + (rules.Chamber?.ExtraSteps ?? 0));
                 confinedSteps = 0;
             }
             if (span > NarrowSpan) confinedSteps = 0;
@@ -334,7 +357,7 @@ namespace Superorganism.Domain
         {
             int up = nest.Clearance(here, -1), down = nest.Clearance(here, 1);
             int direction = random.Next(2) == 0 ? 1 : -1;
-            if (up + down >= 38) return 0;
+            if (up + down >= 38 * Detail) return 0;
             if (up > WallReach) return 1;
             if (down > WallReach) return -1;
             return direction;
@@ -345,21 +368,23 @@ namespace Superorganism.Domain
             if (nest.Clearance(here, wall) > WallReach) return false;
             if (lateral != 0 && sweeps-- <= 0) return false;
             int rise = lateral == 0 ? 4 : nest.Rules.ShoulderRise + random.Next(-1, 2);
-            if (lateral != 0 && nest.Rules.LocalForks && sweeps < 2)
+            if (lateral != 0 && nest.Rules.LocalForks && sweeps < 2 * Probes)
                 rise = Math.Max(1, rise - 2);
-            var next = new Cell(here.X - lateral * alongZ, here.Layer + wall * rise, here.Z + lateral * alongX);
+            var point = route.Peek() + Advance * new Vector3((float)(-lateral * Math.Sin(bearing)),
+                -wall * rise / 4f, (float)(lateral * Math.Cos(bearing)));
+            var next = GalleryCell(point);
             if (SoilFace.Passage(nest, here, next, radius))
             {
-                route.Push(next);
+                route.Push(point);
                 return true;
             }
-            return TryCut(ant, nest, random, here, next);
+            return TryCut(ant, nest, random, here, next, point);
         }
 
-        private bool TryCut(ColonyAnt ant, FoundingNest nest, Random random, Cell here, Cell face)
+        private bool TryCut(ColonyAnt ant, FoundingNest nest, Random random, Cell here, Cell face, Vector3 point)
         {
             if (nest.StartCut(here, face, radius, out var work, out Cell? blocked))
-                return BeginCut(ant, random, face, work);
+                return BeginCut(ant, random, face, work, point);
             if (blocked is not Cell root || wall != 0) return false;
             tissue = root;
             // A loaded worker makes only brief contact before turning back to the wall.
@@ -384,12 +409,12 @@ namespace Superorganism.Domain
             forgetAt = ant.Age + 3200;
             for (int i = 0; i < 2; i++, turn = -turn)
             {
-                var other = new Cell(here.X - alongX / 2, here.Layer + turn * 5, here.Z - alongZ / 2);
-                if (route.Contains(other)) continue;
+                var other = new Cell(here.X - alongX / 2, here.Layer + turn * 5 * Detail, here.Z - alongZ / 2);
+                if (Visited(other)) continue;
                 if (SoilFace.Passage(nest, here, other, radius))
                 {
                     lastTurn = wall = turn;
-                    route.Push(other);
+                    route.Push(other.Centre);
                     return true;
                 }
                 if (!nest.StartCut(here, other, radius, out var work)) continue;
@@ -400,20 +425,21 @@ namespace Superorganism.Domain
             return false;
         }
 
-        private bool BeginCut(ColonyAnt ant, Random random, Cell face, SoilFace work)
+        private bool BeginCut(ColonyAnt ant, Random random, Cell face, SoilFace work, Vector3? point = null)
         {
             goal = face;
+            destination = point ?? face.Centre;
             front = work;
             ant.FaceSoil(front.Next.Centre);
             ant.Act(AntAction.Dig);
-            if (!Carrying) capacity = Stroke * Math.Max(12, (int)(ant.Size * random.Next(36, 76)));
+            if (!Carrying) capacity = PortionUnit * Math.Max(12, (int)(ant.Size * random.Next(36, 76)));
             cuts = 5;
             return true;
         }
 
         public void Interrupt(FoundingNest nest, Vector3 position)
         {
-            if (front != null) nest.CancelCut(route.Peek());
+            if (front != null) nest.CancelCut(GalleryCell(route.Peek()));
             if (Carrying) nest.DropPortion(position, Mass);
             front = null;
             Mass = 0;

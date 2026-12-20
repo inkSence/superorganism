@@ -149,11 +149,11 @@ internal static class ExperimentTests
             response.Widening(15, 5, 1, 0) < response.Widening(15, 5, 1, .2),
             "Local congestion, body width and fresh soil");
         var nest = new FoundingNest(new SurfaceHabitat(), Array.Empty<Brood>(), ExcavationSettings.Rules(363));
-        nest.ChooseSite(190, 42);
+        nest.ChooseSite(FoundingNest.Width / 2 - 80 * FoundingNest.Detail, 42);
         while (nest.HasWork)
             if (nest.Excavate()) nest.Deposit();
-        var here = new FoundingNest.Cell(190, 30, 7);
-        var target = new FoundingNest.Cell(190, 30, 10);
+        var here = new FoundingNest.Cell(nest.Entrance, 30 * FoundingNest.Detail, FoundingNest.Stroke / 2 - 3);
+        var target = new FoundingNest.Cell(nest.Entrance, 30 * FoundingNest.Detail, FoundingNest.Stroke / 2);
         Check(nest.SideSpace(here, 4, 0, 1) == 2 && nest.SideSpace(here, -4, 0, -1) == 2 &&
             nest.SideSpace(here, 0, 4, 1) > 5, "Side space relative to heading");
         nest.MarkDisturbance(here, target, 25);
@@ -230,7 +230,7 @@ internal static class ExperimentTests
             {
                 var effort = experiment.Session.ExcavationEffort;
                 Check(effort == expected.ExcavationEffort && effort.energy > 0 && effort.haul > 0 &&
-                    experiment.Widened > 0 && experiment.Widened <= experiment.Excavated, "Real flank cuts and loaded return");
+                    experiment.Widened > 0 && experiment.Widened <= experiment.Excavated, $"Real flank cuts and loaded return at {id}, {effort}, {experiment.Excavated} mm³");
             }
             if (experiment.PassageTrial || id >= ExcavationSettings.FirstChamberTrial)
             {

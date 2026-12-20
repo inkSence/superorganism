@@ -1,6 +1,8 @@
 # Wie entstehen getrennte Seitenkammern?
 
-**Zum Ausprobieren** im Linux-Player unter **Experiment → Nestbau → Vorbereiten** bei +0 Ticks die Regelnummer eingeben, **Setzen → Start** und mit **M** die Draufsicht öffnen. **387** zeigt den Unterschied zwischen Gang und Kammer am deutlichsten. **410** hält den frühen Umriss kompakter. **Zum Ausgangszustand** stellt den gleichen Start mit Regel **387** wieder her.
+**Zum Ausprobieren** im Linux-Player unter **Experiment → Nestbau → Vorbereiten** bei +0 Ticks die Regelnummer eingeben, **Setzen → Start** und mit **M** die Draufsicht öffnen. **387** ist voreingestellt. **Zum Ausgangszustand** stellt den gleichen Start mit Regel **387** wieder her.
+
+**Stand der Messreihe** · Die folgenden Bilder und Ranglisten stammen vom früheren Bodenmodell mit sechs Proben pro Millimeter. Das [neue Bodenfeld](BIOLOGY.md#erdportionen-und-gangprofil-in-unity) und die kürzeren Schritte verändern auch bei gleichem Saatwert den Verlauf. Für die neue Auflösung liegt noch kein vollständiger Vergleich der Regeln vor.
 
 ![Draufsicht desselben Anfangsnests, oben Regel 79 und unten 387, jeweils bis 30.000 Schritte](nest-chambers/comparison.png)
 

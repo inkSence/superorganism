@@ -664,8 +664,9 @@ feuchtes Erdreich mit demselben Profil ab.
 
 Die Königin besucht drei Stellen und bevorzugt einen Index nahe 0,56
 bei geringer Wurzelbindung. Individuelle Streuung kann die Wahl ändern.
-Nahe der räumlichen Pfahlwurzel und bei Extremwerten unter 0,17 oder
-über 0,94 steigt der effektive Grabaufwand. Die Nässegrenze ist eine
+Nahe der räumlichen Pfahlwurzel und bei Feuchtewerten unter 0,24 oder
+über 0,87 steigt der Grabaufwand allmählich. Der Zuschlag für Trockenheit
+oder Nässe erreicht bei 0,12 bzw. 0,99 sein Maximum. Die Nässegrenze ist eine
 Spielvereinfachung für ungünstiges Arbeiten. Auch die Auswahl von
 Kokonnischen im Bereich 0,18 bis 0,97 und der Einfluss des Bodens auf
 die Hydration nach dem Verschluss sind Hypothesen. Diese Parameter
@@ -683,9 +684,9 @@ Dieser Wert dient als Orientierung für die Kammermitte im Spiel.
 Die Übertragung auf die Einzelgründung ist eine Modellannahme.
 
 Vom Hinterleibsende bis zur Kopfkapsel misst das Modell je nach
-Kopfhaltung rund 0,64 Welteinheiten. Die Kammermitte liegt 220
+Kopfhaltung rund 0,64 Welteinheiten. Die Kammermitte liegt 440
 Rasterabstände unter der Oberfläche (2,75 Einheiten, rund 4,3
-Körperlängen). Beim bisherigen Weltmaßstab bleiben das rund 36,8 mm,
+Körperlängen). Beim bisherigen Weltmaßstab bleiben das rund 36,7 mm,
 der Boden liegt bei 40,1 mm.
 Im längeren Gründungsversuch gelten 6,6 Spieleinheiten Fett, 0,00105
 Energieverbrauch und 0,00015 Muskelabbau pro Tick vor dem Verschluss.
@@ -791,9 +792,11 @@ Brutpflege und Futtertransport. Ausreichend Energie und zwei bis vier
 nahe Nestgenossinnen begünstigen je nach Arbeiterin den Aufbruch.
 Stärkere lokale Enge verlängert die Suche. Jeder Wegabschnitt verbraucht
 einen Teil dieser Reichweite. Ein neuer Vorstoß kann jeden horizontalen
-Winkel wählen. Kurze Schritte im 3D-Raster behalten die vorige Richtung
-und Steigung mit kleinen Änderungen bei. Die verfügbaren Richtungen
-eines einzelnen Schritts sind durch die Rasterauflösung begrenzt.
+Winkel wählen. Beim freien Vorstoß behält die Arbeiterin Winkel, Neigung
+und die genaue Position zwischen den Schritten. Sie prüft den Weg
+alle rund 0,22 mm in der Horizontalen. Für Durchlass, Material und
+das Wiederfinden benachbarter Tritte verwendet sie weiterhin Rasterzellen.
+Drei kurze Schritte entsprechen einer früheren Wegstrecke von rund 0,67 mm.
 
 `FoundingNest` merkt sich benachbarte Tritte und angearbeitete Vertiefungen.
 Eine Arbeiterin prüft vor jedem Schritt den Durchlass. Ihre individuelle
@@ -932,12 +935,22 @@ Vorderbeinen und Fühlern zu einem transportierbaren Klümpchen.
 [Monaenkova et al. (2015)](https://doi.org/10.1242/jeb.113795)
 
 **Modellannahmen.** Griff, Ladung und Durchlass haben verschiedene Größen.
-In allen drei Achsen liegen die Messpunkte bei einem Abstand von 0,0125
-Welteinheiten rund 0,17 mm auseinander. Der Gründungsschacht umfasst
-in Blickrichtung zunächst 20 solcher Proben. Die Proben bilanzieren Materialvolumen. Sie stehen nicht
-für einzelne Körner. Die Simulation bildet die beiden Techniken vereinfacht
-über unterschiedlich große Griffe und den Aufwand zum Lösen ab.
-Ein lokales Muster bestimmt Korngruppe und Widerstand. Körpergröße und
+Ein stetiges, ortsfestes 3D-Feld liefert Dichte und Körnung auch zwischen
+den Materialproben. Der Saatwert der Landschaft bestimmt drei überlagerte
+Strukturen mit Abständen von 3,2, 0,85 und 0,24 mm. Zwischen den Stützstellen
+interpoliert das Modell kubisch entlang aller drei Achsen. Feuchte und
+Wurzelbindung erhöhen lokal den Widerstand. Gröbere Aggregate lassen
+mehr Material pro Griff zu, höherer Widerstand verringert die Ausbeute.
+Der Unity-Schnitt verwendet dasselbe Feld für Helligkeit und Kornkontrast.
+Seine Farbtextur fasst die feinen Schwankungen räumlich zusammen.
+
+Die Volumenbilanz und die Prüfung auf freien Raum verwenden Würfel
+mit 0,00625 Welteinheiten bzw. 1/12 mm Kantenlänge. Der Schacht umfasst
+in Blickrichtung zunächst 40 Proben. Acht neue Proben entsprechen
+dem Volumen einer früheren Probe. Jeder Griff löst räumlich benachbarte
+Proben, kleine Restmengen erfordern weniger Zeit. Die Reservierung
+berücksichtigt den Körperradius und die Länge des Vorstoßes.
+Körpergröße und
 freie Tragkapazität begrenzen die Ausbeute. Die Mengen, Abstände und
 Rhythmen sind Spielparameter. Eine physikalische Verdichtung einzelner
 Körner oder eine artspezifisch kalibrierte Griffgröße ist damit nicht belegt.

@@ -9,7 +9,7 @@ namespace Superorganism.Domain
     {
         internal FoundingSiteSearch Copy() => (FoundingSiteSearch)MemberwiseClone();
 
-        private int candidate = Width / 2 - 40, best, probing;
+        private int candidate = Width / 2 - 40 * Detail, best, probing;
         private double bestScore = double.NegativeInfinity;
         public int Samples { get; private set; }
 
@@ -31,7 +31,7 @@ namespace Superorganism.Domain
                 - nest.Soil.RootBinding(surface.Centre) + .09 * random.NextDouble();
             if (score > bestScore) { bestScore = score; best = candidate; }
             Samples++;
-            candidate += 20;
+            candidate += 20 * Detail;
         }
     }
 }

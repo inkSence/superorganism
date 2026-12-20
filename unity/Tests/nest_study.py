@@ -43,12 +43,13 @@ def outline(runs):
 
 
 def geometry(runs, mm):
-    # Keep every second sample for 3D measurements (~0.33 mm). Crop only the
+    # Keep a fixed 3D measurement spacing (~0.33 mm). Crop only the
     # upper entrance shaft. Retain the entire horizontal extent of the nest.
     x, y, lo, hi = runs.T
-    take = (x % 2 == 0) & (y % 2 == 0) & (y * mm >= 20)
-    x, y, lo, hi = x[take] // 2, y[take] // 2, (lo[take] + 1) // 2, hi[take] // 2
-    unit = mm * 2
+    stride = max(1, round(1 / (3 * mm)))
+    take = (x % stride == 0) & (y % stride == 0) & (y * mm >= 20)
+    x, y, lo, hi = x[take] // stride, y[take] // stride, (lo[take] + stride - 1) // stride, hi[take] // stride
+    unit = mm * stride
     origin = np.array([x.min(), y.min(), lo.min()]) - 1
     grid = np.zeros(np.array([x.max(), y.max(), hi.max()]) - origin + 2, dtype=np.int8)
     np.add.at(grid, (x - origin[0], y - origin[1], lo - origin[2]), 1)

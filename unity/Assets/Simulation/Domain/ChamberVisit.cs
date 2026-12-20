@@ -32,7 +32,7 @@ namespace Superorganism.Domain
             cocoon = young;
             choice = knownRoute;
             knownRoute = 0;
-            remaining = 44;
+            remaining = 44 * NestExpansion.Probes;
             path.Push(nest.Nursery);
             lifting = 5;
             ant.Act(AntAction.CarryBrood);
@@ -61,7 +61,7 @@ namespace Superorganism.Domain
         public void Start(ColonyAnt ant, FoundingNest nest, Random random)
         {
             choice = random.Next(1, int.MaxValue);
-            remaining = random.Next(15, 44);
+            remaining = random.Next(15, 44) * NestExpansion.Probes;
             until = ant.Age + random.Next(150, 500);
             if (ant.Action == AntAction.Rest) ant.Act(AntAction.Explore);
             path.Push(nest.Nursery);
@@ -100,8 +100,8 @@ namespace Superorganism.Domain
                 int radius = (int)Math.Ceiling(ant.Size * .058f / Spacing);
                 // Allow the load to turn across the gallery without clipping a bend.
                 if (cocoon != null)
-                    radius = Math.Max(radius, Math.Max(5, (int)Math.Ceiling(cocoon.Length / (2 * Spacing)) - 3));
-                bool niche = path.Count > 12 && above + below >= 22 && !Occupied(here, ant, neighbours, brood);
+                    radius = Math.Max(radius, Math.Max(5 * Detail, (int)Math.Ceiling(cocoon.Length / (2 * Spacing)) - 3 * Detail));
+                bool niche = path.Count > 12 * NestExpansion.Probes && above + below >= 22 * Detail && !Occupied(here, ant, neighbours, brood);
                 Cell shelf = default;
                 if (niche && cocoon != null) niche = nest.FindShelf(here, cocoon.Length, out shelf);
                 if (niche) niche = nest.Soil.SuitableForCocoon(cocoon == null ? here.Centre : shelf.Centre);
@@ -128,7 +128,7 @@ namespace Superorganism.Domain
                     returning = true;
                     return;
                 }
-                if (path.Count < 10 || Occupied(here, ant, neighbours, brood)) { returning = true; return; }
+                if (path.Count < 10 * NestExpansion.Probes || Occupied(here, ant, neighbours, brood)) { returning = true; return; }
                 var floor = new Cell(here.X, here.Layer + Math.Max(0, below - radius), here.Z);
                 if (!floor.Equals(here) && SoilFace.Passage(nest, here, floor, radius))
                     path.Push(floor);
@@ -154,7 +154,7 @@ namespace Superorganism.Domain
         {
             var flank = Vector3.Cross(tangent, Vector3.UnitY) * side;
             int radius = (int)Math.Floor(.058f * ant.Size / Spacing);
-            for (int step = reach; step >= 2; step--)
+            for (int step = reach * Detail; step >= 2 * Detail; step--)
             {
                 var point = target + step * Spacing * flank;
                 if (SoilFace.Passage(nest, GalleryCell(target), GalleryCell(point), radius, walking: true)) return point;

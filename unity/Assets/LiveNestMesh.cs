@@ -27,9 +27,9 @@ internal sealed class LiveNestMesh
         name = "Section openings", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear
     };
 
-    private readonly Texture2D water = new(96, 56, TextureFormat.R8, false, true)
+    private readonly Texture2D water = new(384, 120, TextureFormat.RGBA32, false, true)
     {
-        name = "Soil moisture", wrapMode = TextureWrapMode.Clamp
+        name = "Moisture, density and grain", wrapMode = TextureWrapMode.Clamp
     };
 
     public LiveNestMesh(Transform parent, Material material)
@@ -49,7 +49,7 @@ internal sealed class LiveNestMesh
 
     public void UpdateWater(LiveColonySession session, Vector3 origin, Vector3 right)
     {
-        var pixels = water.GetPixelData<byte>(0);
+        var pixels = water.GetPixelData<Color32>(0);
         int width = water.width, height = water.height;
         for (int y = 0; y < height; y++)
         for (int x = 0; x < width; x++)
@@ -57,7 +57,9 @@ internal sealed class LiveNestMesh
             float horizontal = ((x + .5f) / width - .5f) * Width * Step;
             float depth = (y + .5f) / height * Rows * Step;
             var point = origin + horizontal * right;
-            pixels[y * width + x] = (byte)(255 * session.SoilWater(point.x, depth, point.z));
+            var (density, grain) = session.SoilTexture(point.x, depth, point.z);
+            pixels[y * width + x] = new Color32((byte)(255 * session.SoilWater(point.x, depth, point.z)),
+                (byte)(255 * density), (byte)(255 * grain), 255);
         }
         water.Apply(false);
     }
@@ -73,9 +75,14 @@ internal sealed class LiveNestMesh
         shading.Clear();
         var pixels = openings.GetPixelData<byte>(0);
         pixels.CopyFrom(Blank);
+        System.Array.Clear(nearFloor, 0, Width);
         for (int y = 0; y < Rows; y++)
             for (int x = projection.FirstAir(y); x <= projection.LastAir(y); x++)
-                if (projection.IsAir(x, y)) pixels[y * Width + x] = byte.MaxValue;
+            {
+                if (!projection.IsAir(x, y)) continue;
+                pixels[y * Width + x] = byte.MaxValue;
+                if (projection.IsAir(x, y, -1)) nearFloor[x] = y + 1;
+            }
         openings.Apply();
         // The first mask opens every visible cell. A second relief preserves far recesses.
         for (int z = 0; z < 2; z++)
@@ -108,7 +115,7 @@ internal sealed class LiveNestMesh
                     support[1] = Support(projection, x + 1, a, z, (mask & 2) != 0);
                     support[2] = Support(projection, x + 1, b, z, (mask & 4) != 0);
                     support[3] = Support(projection, x, b, z, (mask & 8) != 0);
-                    Boundary(mask, recess);
+                    RefineBoundary(mask, recess);
                 }
                 if (start < Width - 1) Strip(start, Width - 1, top, bottom, depth, recess);
             }
@@ -116,7 +123,7 @@ internal sealed class LiveNestMesh
         Strip(0, Width - 1, 0, -(Rows - .5f) * Step, Depth + .04f, .98f);
         ProjectNearFloor();
         // Continue the darkening soil beyond the playable section at overview zoom.
-        const int margin = 2000;
+        const int margin = 2000 * LiveColonySession.SoilDetail;
         const float floor = -(Rows - 0.5f) * Step;
         Strip(-margin, 0, 0, floor, -Depth, 0);
         Strip(Width - 1, Width + margin, 0, floor, -Depth, 0);
@@ -134,13 +141,6 @@ internal sealed class LiveNestMesh
     // Only the relief is projected. Its crest follows the actual near-side floor.
     private void ProjectNearFloor()
     {
-        System.Array.Clear(nearFloor, 0, Width);
-        for (int y = 0; y < Rows; y++)
-        {
-            int last = projection.LastAir(y);
-            for (int x = projection.FirstAir(y); x <= last; x++)
-                if (projection.IsAir(x, y, -1)) nearFloor[x] = y + 1;
-        }
         for (int x = 1; x < Width; x++)
         {
             int a = nearFloor[x - 1], b = nearFloor[x];
@@ -148,7 +148,7 @@ internal sealed class LiveNestMesh
             float left = (x - 1 - Width / 2) * Step;
             outline[0] = new Vector3(left, -a * Step, Depth * .53f);
             outline[1] = new Vector3(left + Step, -b * Step, Depth * .53f);
-            var slope = new Vector3(0, -Step * 10, -.10f * Depth);
+            var slope = new Vector3(0, -Step * 10 * LiveColonySession.SoilDetail, -.10f * Depth);
             outline[2] = outline[1] + slope;
             outline[3] = outline[0] + slope;
             Polygon(4, .75f);
@@ -187,6 +187,41 @@ internal sealed class LiveNestMesh
         return Mathf.Max(3, value);
     }
 
+    // Refine only mixed cells. Bilinear half-steps share edge crossings and
+    // preserve isolated grains. In ambiguous saddles keep air corners separate.
+    private readonly float[] field = new float[9];
+    private void RefineBoundary(int air, float recess)
+    {
+        float Signed(int i) => (air & (1 << i)) == 0 ? support[i] : -support[i];
+        field[0] = Signed(0);
+        field[2] = Signed(1);
+        field[8] = Signed(2);
+        field[6] = Signed(3);
+        field[1] = (field[0] + field[2]) * .5f;
+        field[3] = (field[0] + field[6]) * .5f;
+        field[5] = (field[2] + field[8]) * .5f;
+        field[7] = (field[6] + field[8]) * .5f;
+        field[4] = (field[1] + field[7]) * .5f;
+        if (air == 5 || air == 10) field[4] = Mathf.Max(.5f, field[4]);
+
+        var origin = corners[0];
+        var half = (corners[2] - origin) * .5f;
+        for (int row = 0; row < 2; row++)
+        for (int col = 0; col < 2; col++)
+        {
+            int mask = 0;
+            for (int i = 0; i < 4; i++)
+            {
+                int x = col + (i == 1 || i == 2 ? 1 : 0), y = row + (i >= 2 ? 1 : 0);
+                corners[i] = origin + new Vector3(x * half.x, y * half.y, 0);
+                float sample = field[3 * y + x];
+                if (sample < 0) mask |= 1 << i;
+                support[i] = Mathf.Max(.001f, Mathf.Abs(sample));
+            }
+            if (mask != 15) Boundary(mask, recess);
+        }
+    }
+
     private void Boundary(int air, float recess)
     {
         int count = 0;
@@ -206,6 +241,7 @@ internal sealed class LiveNestMesh
             else leave = crossing;
         }
         Polygon(count, recess);
+        if (air == 0) return;
         if (air == 5 || air == 10)
         {
             for (int i = air == 5 ? 0 : 1; i < 4; i += 2)

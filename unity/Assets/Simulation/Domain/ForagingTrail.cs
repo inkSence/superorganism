@@ -8,7 +8,7 @@ namespace Superorganism.Domain
     {
         internal ForagingTrail Copy() => new() { marks = new(marks), decay = new(decay) };
 
-        public const float Interval = .075f;
+        public const float Interval = .5f * WorldScale.Millimetre;
         private const int Lifetime = 550;
         private Dictionary<(int x, int z), (float strength, int tick)> marks = new();
         private Queue<((int x, int z) key, int tick)> decay = new();
@@ -49,11 +49,11 @@ namespace Superorganism.Domain
         {
             var (x, z) = Index(p);
             Vector3 gradient = default;
-            for (int u = -2; u <= 2; u++)
-            for (int v = -2; v <= 2; v++)
+            for (int u = -4; u <= 4; u++)
+            for (int v = -4; v <= 4; v++)
             {
-                if (Math.Max(Math.Abs(u), Math.Abs(v)) != 2) continue;
-                gradient += new Vector3(u, 0, v) * (.5f * Read((x + u, z + v), tick));
+                if (Math.Max(Math.Abs(u), Math.Abs(v)) != 4) continue;
+                gradient += new Vector3(u, 0, v) * (.25f * Read((x + u, z + v), tick));
             }
             return random.NextDouble() < Math.Min(1, gradient.Length()) * .85 ? Vector3.Normalize(gradient) : Vector3.Zero;
         }
