@@ -4,7 +4,7 @@
 
 ### Nächste Arbeiten zur Performance
 
-Der [Fünf-Schritte-Plan](UNITY_PERFORMANCE_PLAN.md) enthält den Prüfstand je Inkrement. Index und Streifenprüfung bestehen den Vergleich bei 48 Winkeln und bei Fahrt im dünnen Schnitt. Nächster Schritt ist der Vergleich der Gesamtkosten beim Drehen.
+Der [Fünf-Schritte-Plan](UNITY_PERFORMANCE_PLAN.md) enthält den Prüfstand je Inkrement. Die Linux-Ansicht verteilt die unabhängigen Zeilen und Bodenprofile der Vollansicht auf bis zu vier Arbeitsbereiche. Kamera, Karte, Mesh und Projektion stimmen bei 48 Winkeln und bei Fahrt im dünnen Schnitt mit den Referenzberechnungen überein. Abschlussmessung und Bildvergleich folgen.
 
 ### Modellgrenzen für Gelände, Schnitt und Wiedergabe · Unity
 

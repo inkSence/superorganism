@@ -11,6 +11,7 @@ namespace Superorganism.Presentation
         private readonly int[] first = new int[SoilLayers], last = new int[SoilLayers];
         private readonly int[] nearFloor = new int[Width];
         private readonly bool[] changed = new bool[SoilLayers];
+        internal bool ReuseParts { get; set; }
         public bool HasChanges { get; private set; }
         public bool Changed(int y) => changed[y];
 
@@ -23,7 +24,7 @@ namespace Superorganism.Presentation
 
         internal void StartRows(SectionRegion? region)
         {
-            if (!region.HasValue) Clear();
+            if (!region.HasValue && !ReuseParts) Clear();
             else
             {
                 HasChanges = false;
@@ -77,29 +78,6 @@ namespace Superorganism.Presentation
             Array.Clear(nearFloor, 0, Width);
             Array.Fill(first, Width);
             Array.Fill(last, -1);
-        }
-
-        // A removed opening may reveal a much higher floor in the same column.
-        // Repair those columns from the unchanged rows above before restamping.
-        internal void ClearRows(int top, int bottom)
-        {
-            HasChanges = true;
-            Array.Clear(changed, 0, SoilLayers);
-            Array.Fill(changed, true, top, bottom - top + 1);
-            for (int y = top; y <= bottom; y++)
-            {
-                if (last[y] < 0) continue;
-                Array.Clear(mask, y * Width + first[y], last[y] - first[y] + 1);
-                first[y] = Width;
-                last[y] = -1;
-            }
-            for (int x = 1; x < Width - 1; x++)
-            {
-                if (nearFloor[x] <= top || nearFloor[x] > bottom + 1) continue;
-                int y = top - 1;
-                while (y >= 0 && !IsAir(x, y, -1)) y--;
-                nearFloor[x] = y + 1;
-            }
         }
 
         public void Include(int row, int left, int right, byte layers)

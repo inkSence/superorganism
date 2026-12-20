@@ -1,0 +1,123 @@
+--- a/Assets/ExcavationReplay.cs
++++ b/Assets/ExcavationReplay.cs
+@@ -3,4 +3,5 @@
+ using System.Collections.Generic;
+ using System.IO;
++using static Superorganism.Presentation.SectionUpdateService;
+ using UnityEngine;
+ using UnityEngine.InputSystem;
+@@ -143,4 +144,12 @@
+             return;
+         }
++
++        if (Array.IndexOf(args, "--measure-load") >= 0)
++        {
++            Application.runInBackground = true;
++            StartLive();
++            StartCoroutine(MeasureLoad());
++            return;
++        }
+         int captureSection = Array.IndexOf(args, "--capture-section");
+         if (captureSection >= 0 && captureSection + 1 < args.Length)
+@@ -243,4 +252,45 @@
+     }
+
++
++    private IEnumerator MeasureLoad()
++    {
++        while (!SplashScreen.isFinished) yield return null;
++        Debug.Log($"BENCH screen {Screen.width} x {Screen.height} sync {QualitySettings.vSyncCount}");
++        live.AdvanceTo(36000, c => false);
++        live.FreezeBenchmark();
++        foreach (var test in new [] {("pause",0,false,false),("1x",1,false,false),("4x",4,false,false),
++            ("8x",8,false,false),("16x",16,false,false),("32x",32,false,false),
++            ("rotate",0,true,false), ("rotate_map",0,true,true),("rotate_4x_map",4,true,true) })
++        {
++            live.RestoreStart();
++            live.FocusGalleries();
++            if (test.Item4) live.ToggleMap();
++            live.Present();
++            for (int i = 0; i < 12; i++) yield return null;
++            var samples = new List<double>(4096);
++            int t = live.Tick, rev = live.Rev, workers = live.Count;
++            project = mesh = water = 0; waters = meshes = full = 0;
++            live.Benchmark(test.Item2);
++            var timer = System.Diagnostics.Stopwatch.StartNew();
++            double prev = 0;
++            while (test.Item3 ? samples.Count < 48 : prev < 8000)
++            {
++                if (test.Item3) live.Navigate(1,0,0,1f/6);
++                yield return null;
++                double now = timer.Elapsed.TotalMilliseconds;
++                samples.Add(now-prev); prev=now;
++                if (!live.Healthy) { Debug.LogError("Invalid colony"); Application.Quit(1); yield break; }
++            }
++            live.Benchmark(0);
++            samples.Sort();
++            int n=samples.Count;
++            double Quantile(double p) => samples[(int)Math.Ceiling(p*n)-1];
++            double Per(double total, int count) => 1000*total/Math.Max(1,count);
++            Debug.Log($"BENCH {test.Item1} frames={n} ms={prev:F1} fps={n*1000/prev:F2} med={Quantile(.50):F2} p95={Quantile(.95):F2} p99={Quantile(.99):F2} max={samples[n-1]:F2} slow={samples.FindAll(v=>v>100).Count} tick={t} workers={workers} steps={live.Tick-t} tps={(live.Tick-t)*1000/prev:F2} revisions={live.Rev-rev} builds={meshes} full={full} mesh_ms={Per(mesh,meshes):F2} projection_ms={Per(project,meshes):F2} texture={waters} texture_ms={Per(water,waters):F2}");
++            if (test.Item4) live.ToggleMap();
++        }
++        Debug.Log("BENCH completed");
++        Application.Quit();
++    }
+     private IEnumerator CaptureSection(string directory)
+     {
+--- a/Assets/Adapters/Unity/UI/LiveColonyView.cs
++++ b/Assets/Adapters/Unity/UI/LiveColonyView.cs
+@@ -23,5 +23,12 @@
+     private readonly SectionMap map = new();
+     public void ToggleMap() => map.Visible = !map.Visible;
++
+     public int Tick => colony.Tick;
++    public void FreezeBenchmark() => experiment.FreezeBenchmark();
++    public void Benchmark(int rate) { playback.Reset(); while(rate > 0 && playback.Scale.Factor != rate) playback.CycleSpeed(); running = rate > 0; }
++    public bool Healthy => colony.MaterialBalanced && colony.QueenAlive;
++    public int Count => colony.WorkerCount;
++    public int Rev => colony.SoilRevision;
++
+     private readonly SectionUpdateService sections;
+     private bool pauseOnSharing, pauseOnHaul, pauseOnHoneydew, watchingAphids;
+--- a/Assets/Simulation/Application/Experiments/ExcavationExperiment.cs
++++ b/Assets/Simulation/Application/Experiments/ExcavationExperiment.cs
+@@ -119,4 +119,5 @@
+         }
+
++        public void FreezeBenchmark() => baseline = Session;
+         public void Restore()
+         {
+--- a/Assets/Simulation/Presentation/Services/SectionUpdateService.cs
++++ b/Assets/Simulation/Presentation/Services/SectionUpdateService.cs
+@@ -24,4 +24,7 @@
+         }
+
++        public static double project, mesh, water;
++        public static int meshes, waters, full;
++        private static double Now => System.Diagnostics.Stopwatch.GetTimestamp() / (double)System.Diagnostics.Stopwatch.Frequency;
+         public void Invalidate() => history = null;
+
+@@ -36,6 +39,6 @@
+             // a complete retry before publishing a new observer cursor.
+             if (plan.RefreshAppearance || plan.Rebuild) history = null;
+-            if (plan.RefreshAppearance) surface.Paint(new SoilAppearanceRegion(session, geometry, appearance));
+-            if (plan.Rebuild)
++            double timer = Now; if (plan.RefreshAppearance) surface.Paint(new SoilAppearanceRegion(session, geometry, appearance));
++            if(plan.RefreshAppearance){ water+=Now-timer; waters++; } timer=Now; if (plan.Rebuild)
+             {
+                 var area = plan.AffectedRegion;
+@@ -44,5 +47,5 @@
+                 mask.ReuseParts = sameWorld && Geometry.Thickness == geometry.Thickness;
+                 projection.Project(geometry, session.Terrain, mask, area, Revision);
+-                if (mask.HasChanges || moved)
++                project+=Now-timer; if (mask.HasChanges || moved)
+                 {
+                     surface.Begin(geometry, mask, area);
+@@ -51,5 +54,5 @@
+                 }
+             }
+-            history = session.Terrain;
++            if(plan.Rebuild){ mesh+=Now-timer; meshes++; if(plan.RequiresFullRead) full++; } history = session.Terrain;
+             Revision = change.Revision;
+             Geometry = geometry;

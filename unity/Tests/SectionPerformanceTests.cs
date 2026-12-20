@@ -27,7 +27,11 @@ internal static class SectionPerformanceTests
             current.Add(shoulder ? 1 : 0);
             foreach (var p in outline) { current.Add(p.X); current.Add(p.Y); current.Add(p.Z); }
         }
-        public void End() { }
+        public bool Fail;
+        public void End()
+        {
+            if (Fail) throw new InvalidOperationException("Output failed");
+        }
         public bool SameAs(Parts other) => faces.Count == other.faces.Count &&
             faces.All(p => p.Value.SequenceEqual(other.faces[p.Key]));
     }
@@ -48,7 +52,7 @@ internal static class SectionPerformanceTests
     private static void CheckAppearance()
     {
         var session = new LiveColonySession(42);
-        var cache = new SoilAppearanceCache();
+        var cache = new SoilAppearanceCache(4);
         var view = new SectionViewModel();
         var start = new SectionGeometry(view);
         view.Navigate(1, 1, 0, .37f);
@@ -84,7 +88,7 @@ internal static class SectionPerformanceTests
         var session = new LiveColonySession(42);
         while (session.Tick < 36000) session.Step();
         var reference = new SectionProjection();
-        var indexed = new IndexedSectionProjection();
+        var indexed = new IndexedSectionProjection(4);
         var view = new SectionViewModel();
         view.Focus(session.Chamber, 1);
         var expected = new SectionMask();
@@ -95,6 +99,7 @@ internal static class SectionPerformanceTests
         double direct = 0, cached = 0, indexing = 0;
         int reads = 0;
         var framing = new GalleryFraming();
+        var footprint = new NestFootprint(192);
 
         void Verify(bool full, int revision = -1)
         {
@@ -102,14 +107,14 @@ internal static class SectionPerformanceTests
             var change = session.Terrain.Since(revision);
             SectionRegion? area = full ? null : plane.AffectedBy(change);
             watch.Restart();
-            reference.Project(plane, session, expected, null, -1);
+            reference.Project(plane, session.Terrain, expected, null, -1);
             direct += watch.Elapsed.TotalMilliseconds;
             watch.Restart();
             for (int y = 0; y < LiveColonySession.SoilLayers; y++)
                 if (session.Terrain.RowRevision(y) > revision) session.Terrain.ReadRow(y);
             indexing += watch.Elapsed.TotalMilliseconds;
             watch.Restart();
-            if (full || area.HasValue) indexed.Project(plane, session, actual, area, revision);
+            if (full || area.HasValue) indexed.Project(plane, session.Terrain, actual, area, revision);
             cached += watch.Elapsed.TotalMilliseconds;
             Compare(actual, expected);
             var check = new Parts();
@@ -118,6 +123,20 @@ internal static class SectionPerformanceTests
             Check(previous.SameAs(check), $"Contour at {view.Yaw} / {session.Tick}");
             Check(framing.Fit(session, view.Right, view.Aspect) ==
                 new GalleryFraming().Fit(session, view.Right, view.Aspect), "Gallery camera bounds");
+            if (footprint.Refresh(session))
+            {
+                var occupied = new bool[192 * 192];
+                float spacing = LiveColonySession.SoilSpacing;
+                foreach (var run in session.AirRuns())
+                {
+                    int x = 96 + (int)MathF.Round(((run.x - LiveColonySession.SoilWidth / 2) * spacing -
+                        session.Chamber.X) * footprint.Scale);
+                    int last = 96 + (int)MathF.Round(run.last * spacing * footprint.Scale);
+                    for (int z = 96 + (int)MathF.Round(run.first * spacing * footprint.Scale); z <= last; z++)
+                        occupied[z * 192 + x] = true;
+                }
+                for (int i = 0; i < occupied.Length; i++) Check(occupied[i] == footprint.IsOpen(i), "Map mismatch");
+            }
             reads++;
         }
         void Report(string name)
@@ -129,6 +148,7 @@ internal static class SectionPerformanceTests
         }
         Verify(true);
         Report("Cold");
+        actual.ReuseParts = true;
         for (int i = 0; i < 48; i++)
         {
             view.Navigate(1, 0, 0, 1f / 6);
@@ -136,6 +156,7 @@ internal static class SectionPerformanceTests
         }
         Check(session.Tick == 36000, "Paused rotation");
         Report("Rotation");
+        actual.ReuseParts = false;
         view.Navigate(.00001f, 0, -1, 1);
         foreach (int drive in new[] { 1, -1 })
         for (int i = 0; i < 6; i++)
@@ -159,6 +180,20 @@ internal static class SectionPerformanceTests
     public static void Run()
     {
         CheckAppearance();
+        var output = new Parts();
+        var observer = new SectionUpdateService(new IndexedSectionProjection(), output);
+        var world = new LiveColonySession(42);
+        var camera = new SectionViewModel();
+        observer.Update(world, camera);
+        while (world.Tick < 1500 && world.SoilRevision == 0) world.Step();
+        output.Fail = true;
+        bool failed = false;
+        try { observer.Update(world, camera); }
+        catch (InvalidOperationException e) when (e.Message == "Output failed") { failed = true; }
+        Check(failed && observer.Revision == 0, "Failed output cannot advance the cursor");
+        output.Fail = false;
+        Check(observer.Update(world, camera).RequiresFullRead && observer.Revision == world.SoilRevision,
+            "Full recovery after interrupted projection");
         var nest = new FoundingNest(new SurfaceHabitat(), Array.Empty<Brood>(), ExcavationSettings.Workers);
         var history = new TerrainHistory(nest);
         nest.ChooseSite(FoundingNest.Width / 2, 42);
@@ -168,6 +203,7 @@ internal static class SectionPerformanceTests
         var partial = new SectionMask();
         var reference = new SectionMask();
         var projector = new SectionProjection();
+        var indexed = new IndexedSectionProjection(4);
         var parts = new Parts();
         var contour = new SectionContour(parts);
         int revision = -1;
@@ -177,7 +213,7 @@ internal static class SectionPerformanceTests
             Check(change.RequiresFullRead == full, "History validity");
             var area = geometry.AffectedBy(change);
             if (!full) Check(area.HasValue, "Local change");
-            projector.Project(geometry, nest.AirRuns(area?.Top ?? 0, area?.Bottom ?? FoundingNest.Layers - 1), partial, area);
+            indexed.Project(geometry, history, partial, area, revision);
             projector.Project(geometry, nest.AirRuns(), reference);
             Compare(partial, reference);
             contour.Build(partial, geometry.Thickness, area);

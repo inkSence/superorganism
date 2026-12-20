@@ -15,6 +15,9 @@ namespace Superorganism.Presentation
             public Plane(int size) => Pixels = new SoilAppearance[size];
         }
 
+        private readonly int lanes;
+        public SoilAppearanceCache(int lanes = 1) => this.lanes = Math.Clamp(lanes, 1, 4);
+
         private TerrainHistory world;
         private int width;
         private float[] depths;
@@ -33,8 +36,8 @@ namespace Superorganism.Presentation
             {
                 width = w;
                 depths = new float[h];
-                water = new double[h];
-                fabric = new (double, double)[h];
+                water = new double[h * lanes];
+                fabric = new (double, double)[h * lanes];
                 for (int y = 0; y < h; y++)
                     depths[y] = (y + .5f) / h * LiveColonySession.SoilLayers * step;
                 current = previous = null;
@@ -52,18 +55,28 @@ namespace Superorganism.Presentation
 
             current ??= new Plane(checked(w * h));
             var pixels = current.Pixels;
-            for (int x = 0; x < w; x++)
+            // No simulation steps or Unity calls while reading these independent
+            // column ranges. The calling thread joins before exposing the buffer.
+            int count = hit || w < 64 ? 1 : lanes;
+            void Fill(int lane)
             {
-                float offset = ((x + .5f) / w - .5f) * SectionMask.Width * step;
-                var point = geometry.Origin + offset * geometry.Right;
-                session.ReadSoilColumn(point.X, point.Z, depths, water, hit ? Span<(double, double)>.Empty : fabric);
-                for (int y = 0; y < h; y++)
+                var moisture = water.AsSpan(lane * h, h);
+                var texture = fabric.AsSpan(lane * h, hit ? 0 : h);
+                for (int x = w * lane / count; x < w * (lane + 1) / count; x++)
                 {
-                    int i = y * w + x;
-                    pixels[i] = hit ? new SoilAppearance(water[y], pixels[i].Density, pixels[i].Grain) :
-                        new SoilAppearance(water[y], fabric[y].density, fabric[y].grain);
+                    float offset = ((x + .5f) / w - .5f) * SectionMask.Width * step;
+                    var point = geometry.Origin + offset * geometry.Right;
+                    session.ReadSoilColumn(point.X, point.Z, depths, moisture, texture);
+                    for (int y = 0; y < h; y++)
+                    {
+                        int i = y * w + x;
+                        pixels[i] = hit ? new SoilAppearance(moisture[y], pixels[i].Density, pixels[i].Grain) :
+                            new SoilAppearance(moisture[y], texture[y].density, texture[y].grain);
+                    }
                 }
             }
+            if (count == 1) Fill(0);
+            else System.Threading.Tasks.Parallel.For(0, count, Fill);
             current.Geometry = geometry;
             current.Day = day;
             return pixels;

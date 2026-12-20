@@ -15,31 +15,78 @@ namespace Superorganism.Presentation
         {
             public int Generation, X, First, Last, Left, Right;
         }
-        private readonly Entry[] entries = new Entry[Slots];
-        private readonly byte[] stamps = new byte[Slots * Stride];
-        private readonly byte[] line = new byte[Width];
-        private int generation;
+        private readonly Lane[] lanes;
+        private readonly byte[][] lines = new byte[SoilLayers][];
+        private readonly (int left, int right)[] bounds = new (int, int)[SoilLayers];
 
-        public void Project(SectionGeometry view, LiveColonySession session, SectionMask destination,
+        public IndexedSectionProjection(int concurrency = 1)
+        {
+            lanes = new Lane[Math.Clamp(concurrency, 1, 4)];
+            for (int i = 0; i < lanes.Length; i++) lanes[i] = new Lane(Slots / lanes.Length);
+            for (int y = 0; y < SoilLayers; y++) lines[y] = new byte[Width];
+        }
+
+        public void Project(SectionGeometry view, TerrainHistory terrain, SectionMask destination,
             SectionRegion? region, int previous)
         {
-            if (++generation == 0)
+            var plane = new ProjectionPlane(view);
+            destination.StartRows(region);
+            int top = region?.Top ?? 0, bottom = region?.Bottom ?? SoilLayers - 1;
+            // Partition only complete reads. Interleave small groups to distribute
+            // dense chambers. The merge owns the shared near-floor calculation.
+            int count = region.HasValue ? 1 : lanes.Length;
+            void Fill(int i)
             {
+                var lane = lanes[i];
+                lane.Begin();
+                for (int start = top + i * 8; start <= bottom; start += 8 * count)
+                for (int y = start; y <= bottom && y < start + 8; y++)
+                {
+                    if (region.HasValue && terrain.RowRevision(y) <= previous) continue;
+                    bounds[y] = lane.Draw(plane, terrain.ReadRow(y), lines[y]);
+                }
+            }
+            if (count == 1) Fill(0);
+            else System.Threading.Tasks.Parallel.For(0, count, Fill);
+            for (int y = top; y <= bottom; y++)
+            {
+                if (region.HasValue && terrain.RowRevision(y) <= previous) continue;
+                var (left, right) = bounds[y];
+                destination.ReplaceRow(y, left, right, lines[y]);
+                if (left <= right) Array.Clear(lines[y], left, right - left + 1);
+            }
+        }
+
+        private sealed class Lane
+        {
+            private readonly Entry[] entries;
+            private readonly byte[] stamps;
+            private int generation;
+
+            public Lane(int capacity)
+            {
+                // Use a power of two for direct lookup.
+                int size = 1;
+                while (size * 2 <= capacity) size *= 2;
+                entries = new Entry[size];
+                stamps = new byte[size * Stride];
+            }
+
+            public void Begin()
+            {
+                if (++generation != 0) return;
                 Array.Clear(entries, 0, entries.Length);
                 generation = 1;
             }
-            var plane = new ProjectionPlane(view);
-            destination.StartRows(region);
-            for (int y = region?.Top ?? 0; y <= (region?.Bottom ?? SoilLayers - 1); y++)
+
+            public (int, int) Draw(ProjectionPlane plane, AirRow row, byte[] line)
             {
-                if (region.HasValue && session.Terrain.RowRevision(y) <= previous) continue;
-                var row = session.Terrain.ReadRow(y);
                 int left = Width, right = -1;
                 if (!row.Runs.IsEmpty && plane.Intersects(row))
                 {
                     foreach (var run in row.Runs)
                     {
-                        int slot = unchecked(run.x * 73856093 ^ run.first * 19349663 ^ run.last * 83492791) & (Slots - 1);
+                        int slot = unchecked(run.x * 73856093 ^ run.first * 19349663 ^ run.last * 83492791) & (entries.Length - 1);
                         int offset = slot * Stride;
                         ref var stamp = ref entries[slot];
                         if (stamp.Generation != generation || stamp.X != run.x ||
@@ -57,8 +104,7 @@ namespace Superorganism.Presentation
                         for (int x = stamp.Left; x <= stamp.Right; x++) line[x] |= stamps[offset++];
                     }
                 }
-                destination.ReplaceRow(y, left, right, line);
-                if (left <= right) Array.Clear(line, left, right - left + 1);
+                return (left, right);
             }
         }
     }

@@ -11,14 +11,15 @@ namespace Superorganism.Presentation
         private readonly SectionContour contour;
         private TerrainHistory history;
         private int day;
-        private readonly SoilAppearanceCache appearance = new();
+        private readonly SoilAppearanceCache appearance;
         public SectionGeometry Geometry { get; private set; }
         public int Revision { get; private set; } = -1;
 
-        public SectionUpdateService(ISectionProjection projection, ISectionSurface surface)
+        public SectionUpdateService(ISectionProjection projection, ISectionSurface surface, int samplingLanes = 1)
         {
             this.projection = projection;
             this.surface = surface;
+            appearance = new SoilAppearanceCache(samplingLanes);
             contour = new SectionContour(surface);
         }
 
@@ -27,7 +28,8 @@ namespace Superorganism.Presentation
         public SectionUpdatePlan Update(LiveColonySession session, SectionViewModel view)
         {
             var geometry = new SectionGeometry(view);
-            bool moved = history != session.Terrain || !Geometry.SamePlane(geometry);
+            bool sameWorld = history == session.Terrain;
+            bool moved = !sameWorld || !Geometry.SamePlane(geometry);
             var change = session.Terrain.Since(moved ? -1 : Revision);
             var plan = new SectionUpdatePlan(geometry, change, moved, day != session.Surface.Day);
             // A failed output may already have changed the local buffers. Force
@@ -37,8 +39,11 @@ namespace Superorganism.Presentation
             if (plan.Rebuild)
             {
                 var area = plan.AffectedRegion;
-                projection.Project(geometry, session, mask, area, Revision);
-                if (mask.HasChanges)
+                // Re-read the entire plane on rotation. Identical local geometry
+                // can move with the observer without rebuilding its triangles.
+                mask.ReuseParts = sameWorld && Geometry.Thickness == geometry.Thickness;
+                projection.Project(geometry, session.Terrain, mask, area, Revision);
+                if (mask.HasChanges || moved)
                 {
                     surface.Begin(geometry, mask, area);
                     contour.Build(mask, geometry.Thickness, area);

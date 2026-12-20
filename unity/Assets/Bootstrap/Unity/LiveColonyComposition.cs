@@ -11,7 +11,11 @@ internal static class LiveColonyComposition
         root.SetParent(parent, false);
         root.position = origin;
         var soil = new LiveNestMesh(root, sectionMaterial);
-        var sections = new SectionUpdateService(new IndexedSectionProjection(), soil);
+        int lanes = 1;
+#if UNITY_STANDALONE_LINUX
+        lanes = SystemInfo.processorCount;
+#endif
+        var sections = new SectionUpdateService(new IndexedSectionProjection(lanes), soil, lanes);
         return new LiveColonyView(root, camera, shell, joints, load, soilMaterial, sectionMaterial,
             soil, sections, new ExcavationExperiment(), new SimulationPlaybackService(),
             new SectionViewModel(), new PresentationClock());

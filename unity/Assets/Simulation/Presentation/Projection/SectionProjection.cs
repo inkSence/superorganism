@@ -11,20 +11,18 @@ namespace Superorganism.Presentation
     {
         private const int Width = SectionMask.Width;
 
-        public void Project(SectionGeometry view, LiveColonySession session, SectionMask destination,
+        public void Project(SectionGeometry view, TerrainHistory terrain, SectionMask destination,
             SectionRegion? region, int previous) =>
-            Project(view, session.AirRuns(region?.Top ?? 0, region?.Bottom ?? SoilLayers - 1), destination, region);
+            Project(view, terrain.AirRuns(), destination);
 
         public void Project(SectionGeometry view, IEnumerable<(int x, int row, int first, int last)> runs,
-            SectionMask destination, SectionRegion? region = null)
+            SectionMask destination)
         {
-            if (region is SectionRegion area) destination.ClearRows(area.Top, area.Bottom);
-            else destination.Clear();
+            destination.Clear();
             var plane = new ProjectionPlane(view);
             var pixels = new byte[Width];
             foreach (var run in runs)
             {
-                if (region.HasValue && (run.row < region.Value.Top || run.row > region.Value.Bottom)) continue;
                 plane.Project(run.x, run.first, run.last, pixels, 0, out int left, out int right);
                 for (int x = left; x <= right; x++) destination.Include(run.row, x, x, pixels[x - left]);
             }

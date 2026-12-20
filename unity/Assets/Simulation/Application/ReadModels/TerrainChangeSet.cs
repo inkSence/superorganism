@@ -31,6 +31,9 @@ namespace Superorganism.Application
         private readonly AirRow[] rows = new AirRow[FoundingNest.Layers];
         private readonly int initial;
 
+        public System.Collections.Generic.IEnumerable<(int x, int row, int first, int last)> AirRuns(
+            int top = 0, int bottom = FoundingNest.Layers - 1) => nest.AirRuns(top, bottom);
+
         public int RowRevision(int y) => rowRevision[y];
 
         public AirRow ReadRow(int y)

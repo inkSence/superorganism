@@ -257,7 +257,6 @@ internal sealed class LiveColonyView : IDisposable
         trialText = experiment.Trial.ToString();
         selecting = false;
         surveyedRevision = -1;
-        map.Invalidate();
         section.Reset();
         pauseOnRoot = pauseOnLeaf = pauseOnHaul = pauseOnSharing = pauseOnHoneydew = pauseOnSugar = pauseOnNectar = pauseOnDescent = false;
         interruptedBrood = 0;

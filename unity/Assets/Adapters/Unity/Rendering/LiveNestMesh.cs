@@ -17,6 +17,7 @@ internal sealed class LiveNestMesh : ISectionSurface
     public void Show(bool visible) => terrainFrame.gameObject.SetActive(visible);
     private const int Width = SectionMask.Width, Rows = LiveColonySession.SoilLayers;
     private readonly int[] left = new int[Rows], end = new int[Rows];
+    private bool uploaded;
     private readonly Texture2D openings = new(Width, Rows, TextureFormat.R8, true, true)
     {
         name = "Section openings", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear
@@ -60,6 +61,7 @@ internal sealed class LiveNestMesh : ISectionSurface
     {
         terrainFrame.localPosition = Convert(geometry.Origin);
         terrainFrame.localRotation = Quaternion.LookRotation(Convert(geometry.Forward));
+        bool changed = !uploaded;
         var pixels = openings.GetPixelData<byte>(0);
         for (int y = region?.Top ?? 0; y <= (region?.Bottom ?? Rows - 1); y++)
         {
@@ -67,11 +69,19 @@ internal sealed class LiveNestMesh : ISectionSurface
             int from = System.Math.Min(left[y], projection.FirstAir(y));
             int to = System.Math.Max(end[y], projection.LastAir(y));
             for (int x = from; x <= to; x++)
-                pixels[y * Width + x] = projection.IsAir(x, y) ? byte.MaxValue : (byte)0;
+            {
+                int i = y * Width + x;
+                byte value = projection.IsAir(x, y) ? byte.MaxValue : (byte)0;
+                if (pixels[i] == value) continue;
+                pixels[i] = value;
+                changed = true;
+            }
             left[y] = projection.FirstAir(y);
             end[y] = projection.LastAir(y);
         }
-        openings.Apply();
+        // Changes to the relief alone need no opening texture submission.
+        if (changed) openings.Apply();
+        uploaded = true;
     }
 
     public void BeginPart(int index)

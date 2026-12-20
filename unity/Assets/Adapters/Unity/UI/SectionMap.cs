@@ -6,37 +6,22 @@ using UnityEngine;
 internal sealed class SectionMap : System.IDisposable
 {
     private const int Size = 192;
-    private const float Step = LiveColonySession.SoilSpacing;
+    private readonly NestFootprint footprint = new(Size);
     private readonly Color32[] pixels = new Color32[Size * Size];
     private readonly Texture2D texture = new(Size, Size, TextureFormat.RGBA32, false)
         { name = "Nest plan", wrapMode = TextureWrapMode.Clamp };
-    private int revision = -1;
     private float scale;
     private Vector2 pivot;
     public bool Visible { get; set; }
-    public void Invalidate() => revision = -1;
     public void Dispose() => Object.Destroy(texture);
 
     private void Refresh(LiveColonySession colony)
     {
-        if (revision == colony.SoilRevision && pivot.x == colony.Chamber.X) return;
-        pivot = new Vector2(colony.Chamber.X, 0);
-        revision = colony.SoilRevision;
-        float reach = .85f;
-        foreach (var run in colony.AirRuns())
-        {
-            float x = (run.x - LiveColonySession.SoilWidth / 2) * Step - pivot.x;
-            reach = Mathf.Max(reach, Mathf.Max(Mathf.Abs(x), Step * Mathf.Max(-run.first, run.last)));
-        }
-        scale = (Size / 2 - 8) / reach;
-        System.Array.Fill(pixels, new Color32(33, 30, 26, 245));
-        foreach (var run in colony.AirRuns())
-        {
-            int x = Size / 2 + Mathf.RoundToInt(((run.x - LiveColonySession.SoilWidth / 2) * Step - pivot.x) * scale);
-            int last = Size / 2 + Mathf.RoundToInt(run.last * Step * scale);
-            for (int z = Size / 2 + Mathf.RoundToInt(run.first * Step * scale); z <= last; z++)
-                pixels[z * Size + x] = new Color32(173, 141, 98, 255);
-        }
+        if (!footprint.Refresh(colony)) return;
+        pivot = new Vector2(footprint.Center, 0);
+        scale = footprint.Scale;
+        for (int i = 0; i < pixels.Length; i++)
+            pixels[i] = footprint.IsOpen(i) ? new Color32(173, 141, 98, 255) : new Color32(33, 30, 26, 245);
         texture.SetPixels32(pixels);
         texture.Apply();
     }
