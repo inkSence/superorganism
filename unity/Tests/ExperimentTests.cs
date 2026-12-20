@@ -189,13 +189,13 @@ internal static class ExperimentTests
     private static void CheckExcavationTrials()
     {
         var experiment = new ExcavationExperiment();
-        Check(!experiment.CanChooseTrial && experiment.Trial == 79, "Founding starts with rule 79");
+        Check(!experiment.CanChooseTrial && experiment.Trial == 387, "Founding starts with rule 387");
         experiment.Prepare(ExperimentStart.Excavation, 42);
         experiment.Advance(60000);
-        Check(experiment.CanChooseTrial && experiment.Trial == 79, "Nestbau starts with rule 79");
+        Check(experiment.CanChooseTrial && experiment.Trial == 387, "Nestbau starts with rule 387");
         var initial = experiment.Session.Fork();
         var explicitDefault = initial.Fork();
-        explicitDefault.SetExcavationRules(ExcavationSettings.Rules(79));
+        explicitDefault.SetExcavationRules(ExcavationSettings.Rules(387));
         Check(!ExcavationSettings.Rules(ExcavationSettings.Control).LocalForks, "Keep the original control");
         for (int i = 0; i < 7500; i++)
         {
@@ -252,7 +252,7 @@ internal static class ExperimentTests
             }
             catch (InvalidOperationException) { }
             experiment.Restore();
-            Check(experiment.Trial == 79 && experiment.Widened == 0 && experiment.Session.ExcavationEffort == default, "Restore rule 79");
+            Check(experiment.Trial == 387 && experiment.Widened == 0 && experiment.Session.ExcavationEffort == default, "Restore rule 387");
             Compare(experiment.Session, initial);
         }
         experiment.ChooseTrial(387);

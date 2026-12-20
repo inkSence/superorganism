@@ -8,7 +8,7 @@ namespace Superorganism.Application
     {
         internal const int Control = -1, FirstPassageTrial = 108, FirstClearanceTrial = FirstPassageTrial + 256;
         internal const int FirstChamberTrial = FirstClearanceTrial + 18, LastTrial = FirstChamberTrial + 29;
-        internal const int DefaultTrial = 79;
+        internal const int DefaultTrial = 387;
         private static readonly ExcavationRules OriginalRules = new(4, .004, 2, 5, .84, 4, false);
         internal static readonly ExcavationRules Workers = Rules(DefaultTrial);
 

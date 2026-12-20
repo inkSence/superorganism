@@ -1,9 +1,15 @@
 # Entwicklungsstand
 
 ## Versuch · Unity 6 und URP
+### Grabregel 387 als Standard
+
+- Die Unity-Simulation startet mit [Regel 387](NEST_CHAMBERS.md). Neustart und Zurücksetzen des Experiments stellen 387 wieder her. 79 bleibt im Experiment Nestbau direkt wählbar. Die Grabregeln und bisherigen Messreihen selbst bleiben unverändert.
+- .NET 10 Release und `experiment` bestanden. Für Saatwert 42 wurden ab Nestbau nach 30.000 Schritten 61 Arbeiterinnen und 1.394,8 mm³ Abtrag gemessen. `colony` scheitert weiterhin an `Space and contact feedback`. Bei vier vorgegebenen Nachbarinnen ergab `front-study` für die ersten und letzten 60 Besuche 50 → 44 Ablagen bei 17, 50 → 49 bei 42 und 52 → 52 bei 73. Ohne Kontakte jeweils null. Der Test fordert für jeden Start einen Rückgang.
+- Linux-Player neu gebaut und seine Assembly unter Unity Mono ohne Grafik geprüft. Mit Saatwert 42 lief Nestbau zuerst ohne Regelauswahl, dann erneut nach Wechsel auf 79 und Zurücksetzen. Beide Male waren nach 30.000 Schritten mit Regel 387 die Königin am Leben, die Erdbilanz ausgeglichen und 57 Arbeiterinnen bei 1.463,63 mm³ Abtrag vorhanden.
+
 ### Kammern hinter Engpässen · Regeln 382–411
 
-- **Ausprobieren** · Experiment → Nestbau → Vorbereiten → 387 → Setzen → Start → M. Regel 79 bleibt Standard. [Versuch, Bild und Messwerte](NEST_CHAMBERS.md) umfassen 216 Kolonieläufe, 40 Vergleiche bei 700 mm³ und 60 Kontaktversuche.
+- **Ausprobieren** · Experiment → Nestbau → Vorbereiten → 387 → Setzen → Start → M. Zum Zeitpunkt dieser Messreihe war 79 der Standard. [Versuch, Bild und Messwerte](NEST_CHAMBERS.md) umfassen 216 Kolonieläufe, 40 Vergleiche bei 700 mm³ und 60 Kontaktversuche.
 - **Ergebnis** · Über 23 gemeinsame Starts erreicht 387 im Mittel 4,43 mm Kammerweite bei 2,35 mm Gangweite. Mit 79 sind es 4,09 und 2,35 mm. 394 liefert den geringsten mittleren Formabstand (0,2646), 410 einen kompakteren frühen Umriss. Der spätere Anstieg des Umfang-Fläche-Exponenten aus Toffins verzweigenden Nestern fehlt weiterhin im Mittel.
 - **Geprüft** · .NET 10 Release, `experiment`, zwölf Python-Tests und erneute Berechnung aller vier Ranglisten aus den Profilen bestanden. `colony` scheitert weiterhin für 79 an `Space and contact feedback`. Linux-Player gebaut, seine Assembly unter Unity Mono mit Startwert 42 je zweimal nach Rücksetzen über 30.000 Schritte geprüft. Bei lebender Königin und ausgeglichener Erdbilanz wiederholten sich die Aushubmengen für 387 (1.463,63 mm³), 394 (1.459,64 mm³) und 410 (1.349,26 mm³). Kein grafischer oder iPhone-Test.
 - **Nächster Versuch** · Die Verteilung der Arbeit auf neue und wiederholt besuchte Vertiefungen über die Zeit messen. Prüfen, ob lokale Konzentration an einzelnen Kerben den Übergang zur Verzweigung verbessert, ohne die breiteren Kammern zu verlieren.

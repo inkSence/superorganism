@@ -1,6 +1,6 @@
 # Wie entstehen getrennte Seitenkammern?
 
-**Zum Ausprobieren** im Linux-Player unter **Experiment → Nestbau → Vorbereiten** bei +0 Ticks die Regelnummer eingeben, **Setzen → Start** und mit **M** die Draufsicht öffnen. **387** zeigt den Unterschied zwischen Gang und Kammer am deutlichsten. **410** hält den frühen Umriss kompakter. **Zum Ausgangszustand** stellt den gleichen Start mit Regel **79** wieder her.
+**Zum Ausprobieren** im Linux-Player unter **Experiment → Nestbau → Vorbereiten** bei +0 Ticks die Regelnummer eingeben, **Setzen → Start** und mit **M** die Draufsicht öffnen. **387** zeigt den Unterschied zwischen Gang und Kammer am deutlichsten. **410** hält den frühen Umriss kompakter. **Zum Ausgangszustand** stellt den gleichen Start mit Regel **387** wieder her.
 
 ![Draufsicht desselben Anfangsnests, oben Regel 79 und unten 387, jeweils bis 30.000 Schritte](nest-chambers/comparison.png)
 
@@ -34,7 +34,7 @@ Pro Ausflug gibt es höchstens einen solchen Versuch am ersten Engpass mit bis z
 | 394 | 22 | 6 | 4,29 | 2,37 | 1,10 → 0,81 | 0,2646 |
 | 410 | 21 | 6 | 4,29 | 2,37 | 1,11 → 0,87 | 0,2648 |
 
-**387** trennt die Breiten am besten. Der mittlere Abtrag steigt gegenüber 79 nur von 1.139 auf 1.164 mm³. **394** erzielt den kleinsten mittleren Abstand, schneidet aber nur bei 9 von 23 paarweisen Vergleichen besser als 79 ab. **410** gewinnt 10 von 23. Schon zwischen den beiden Zehnergruppen wechselt die Rangfolge. Ein verlässlicher Gesamtsieger steht aus. **79 bleibt der Standard.**
+**387** trennt die Breiten am besten. Der mittlere Abtrag steigt gegenüber 79 nur von 1.139 auf 1.164 mm³. **394** erzielt den kleinsten mittleren Abstand, schneidet aber nur bei 9 von 23 paarweisen Vergleichen besser als 79 ab. **410** gewinnt 10 von 23. Schon zwischen den beiden Zehnergruppen wechselt die Rangfolge. Ein verlässlicher Gesamtsieger steht aus. **387 ist wegen der deutlicheren Kammerbildung als Standard gewählt.** 79 bleibt die Vergleichsregel.
 
 **Zeitlicher Verlauf.** Nach 7.500 Schritten beträgt der Umfang relativ zum flächengleichen Kreis bei 79 im Mittel 1,497, bei 394 dagegen 1,426 und bei 410 nur 1,362. Die Anteile des bis dahin an Wänden gelösten Materials betragen im Laufmittel 10,2 %, 18,9 % und 35,9 %. Die Zählung umfasst auch Boden, Decke und Umwege um Wurzeln. Sie zeigt die Arbeitsrichtung, keine sichere Zuordnung zu Kammern. Der frühe Umriss wird kompakter, aber der spätere Exponent bleibt bei allen fünf Varianten im Mittel unter dem frühen. Das Wachstum der Ausläufer weicht weiterhin von der verzweigenden Gruppe bei Toffin ab.
 

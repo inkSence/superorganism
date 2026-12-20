@@ -10,7 +10,7 @@
 **Neu** drücken. Das wählt Regel 108 und zeigt die acht Schalter. Ein Klick
 wechselt die jeweilige Stufe und aktualisiert die Regelnummer. Alternativ
 eine Nummer eintippen und **Setzen** drücken. Mit **Start** beginnen, mit
-**M** die Draufsicht öffnen. **Zum Ausgangszustand** stellt Regel 79 wieder
+**M** die Draufsicht öffnen. **Zum Ausgangszustand** stellt Regel 387 wieder
 her. **Kontrolle** wählt die ursprüngliche Regel −1. Die Regel kann nur vor dem ersten
 Schritt gewählt werden. Ein Lesezeichen merkt den Start ohne Versuchsregel.
 
