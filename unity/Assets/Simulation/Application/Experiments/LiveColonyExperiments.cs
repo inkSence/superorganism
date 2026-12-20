@@ -1317,7 +1317,7 @@ namespace Superorganism.Application
             Require(side == 1 ? steps > 10 : steps == 3, "Only detour around an obstructing body");
         }
 
-        private static bool CheckInterruptedTransport(int seed, bool skipFirst)
+        internal static bool CheckInterruptedTransport(int seed, bool skipFirst)
         {
             var colony = new LiveColonySession();
             colony.Reset(seed);
@@ -1366,7 +1366,7 @@ namespace Superorganism.Application
                     throw new InvalidOperationException("Lost interrupted brood");
                 }
             }
-            throw new InvalidOperationException("Expected a transport in the gallery");
+            throw new InvalidOperationException($"Expected gallery transport {(skipFirst ? 2 : 1)} at seed {seed} by tick {colony.Tick}");
         }
 
         private static void CheckCocoonShelf(LiveColonySession colony, LiveColonySession.BroodView young)

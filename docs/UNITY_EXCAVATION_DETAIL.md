@@ -102,3 +102,27 @@ Der [Player-Lasttest](UNITY_PERFORMANCE_RESULTS.md) mit Detail 2 in einer separa
 | 73 | 8,12 | 12,26 / 351,86 | 1062,1 / 869,7 | 53 / 55 | 281 / 231 |
 
 Der Spitzenwert des residenten Prozessspeichers betrug 132 bzw. 655 MiB im Lasttest über alle drei Saatwerte. Die im Laufe eines Einzelversuchs kumulierten Allokationen lagen bei 228–306 bzw. 1528–1979 MiB. Bei verdoppelter linearer Auflösung kosten diese Verläufe etwa das 29- bis 32-Fache. **Detail 2 bleibt Standard**. Die kleine Verbesserung der relativen Schachtbreite rechtfertigt diese Mehrkosten im Live-Spiel derzeit nicht. Die geänderte Körnung kann das spätere Verhalten verändern. Insbesondere gelten frühere Rangfolgen der Grabregeln nur für den jeweils vermessenen Stand.
+
+### Folgeprüfung · Wegerinnerung beim Ausbauen
+
+Mit dem geänderten Boden und der bisherigen Abzweigwahl blieb `colony` vor der Prüfung eines zweiten unterbrochenen Puppentransports stehen. Bei Saat 49 trugen die Arbeiterinnen bis Tick 60.000 dreizehn unterschiedliche Puppen, nur eine davon weiter als 0,58 Welteinheiten horizontal vom Kammermittelpunkt. Beim Ausgangsstand vor der Bodenänderung gelang der zweite Transport bei Tick 32.339.
+
+Im Kontrollversuch änderte eine neue Abzweigung zweimal die Auswahl gleich am ersten Wegpunkt. Die Trägerin erinnert sich jetzt an den tatsächlich begangenen Weg zu einer geeigneten Nische. Die Prüfung des Durchlasses einschließlich Ladung bleibt bei jedem Schritt aktiv. Die Reichweite des Gedächtnisses ist durch die Länge des Besuchs begrenzt. Bei Saat 49 kam die zweite Puppe bei Tick 51.678 in den Gang. Der gezielte Test `dotnet run -c Release --project unity/Tests -- gallery-transport 49` unterbricht genau diesen zweiten Transport. Die Trägerin fiel aus und die Puppe wurde geborgen. Die bisherige Distanz, das Zeitfenster und die Anforderungen an den Verbleib der Puppe sind gleich geblieben.
+
+Nach der Korrektur ergeben sich auf Detail 2 bei `soil-benchmark` folgende Werte. Die Laufzeiten der beiden Raster oben beziehen sich auf den vorherigen Paarvergleich. Im Vergleich mit der Ausgangsversion sind die zusätzlichen Kosten und der geänderte Verlauf zu berücksichtigen.
+
+| Saat | Arbeiterinnen | Aushub in mm³ | Ladungen |
+|---|---:|---:|---:|
+| 17 | 44 | 964,9 | 261 |
+| 42 | 64 | 1207,1 | 339 |
+| 73 | 57 | 1086,4 | 287 |
+
+Im zusätzlichen Schnittversuch bei Tick 36.000 mit Detail 4 vor der Wegkorrektur stimmten Referenz und indizierter Schnitt ebenfalls überein. Das früh gestartete Messprogramm verwendete noch die erste Zusammenführung der Tiefenwerte. Die indizierte Projektion brauchte bei Drehung 95,88 ms, im dünnen Schnitt 7,27 ms und im Wachstum 72,33 ms je Ansicht. Nach der Wegkorrektur und Optimierung des Tiefenprofils lag der Kontrolllauf mit Detail 2 bei 18,67 / 3,51 / 7,09 ms. Geometrie, Hintergrundlast und Änderungsumfang unterscheiden sich. Für den direkten Rastervergleich dient der oben ausgewiesene Versuch bei Tick 3.000.
+
+Der reguläre Player in `build/unity/linux/` wurde danach neu gebaut. Im abschließenden Lauf mit `--capture-section` bei Tick 36.000 ab Gründung hatte die Kolonie 54 Arbeiterinnen. Die Rückkehr zur Front weicht an zwei Pixeln um höchstens eine Farbstufe ab. Lokale Aufnahmen in `build/detail/memory-screens/`, Nahaufnahme der ersten Gründungsarbeiten in `build/detail/colony-screens/shaft.png`. Der Linux-Player nutzt Mono. Dessen Verläufe und die .NET-Versuche ab dem Einstieg Nestbau sind getrennt zu bewerten.
+
+### Regressionen und offene Punkte
+
+- Nach der Wegkorrektur bestanden das Bauen der fünf Assemblies und des Linux-Players, `experiment` mit fünf Einstiegen und drei Saatwerten, `section-benchmark`, `soil-benchmark` und `gallery-transport 49`. Bei Saat 42 zählte der Nestbauversuch zwei geschätzte Seitenkammern nach 30.000 Schritten. Der Schachttest setzt bei der Gründerin an. Der Einstieg **Nestbau** setzt nach der Gründung an. Die Verläufe sind getrennt zu vergleichen.
+- Im vollständigen Test `colony` bestanden nach der Korrektur beide Unterbrechungen für zwölf Saatwerte. Danach brach der Test bei `Space and contact feedback` ab. Spätere Prüfungen dieses Durchlaufs bleiben damit offen.
+- `front-study 17,42,73 387` reproduziert diesen Befund bereits mit dem Ausgangsstand. Bei vier vorgegebenen Kontakten betrugen die Ablagen bei den ersten und letzten 60 von 180 Besuchen vor der Änderung 47 → 54, 50 → 48 und 48 → 49. Jetzt sind es 48 → 51, 49 → 35 und 45 → 54. Ohne Kontakte entstanden in allen Fällen null Ablagen. Bei 17 und 73 erfüllt die Regel das Rückgangskriterium in beiden Ständen nicht. Insbesondere bei 73 wird die Abweichung größer. Ein separater Verhaltensversuch sollte tatsächliche lokale Begegnungen und freien Raum am Arbeitsort über die Zeit vergleichen. Die Bewertungsschwelle bleibt unverändert.

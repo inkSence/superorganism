@@ -334,7 +334,8 @@ begattete Königin startet bereits ausgefärbt.
 [Retrieval-Versuche an L. niger](https://www.dictionnaire-amoureux-des-fourmis.fr/Publications/1981-Lenoir-Sociobiol.pdf)
 belegen die Aufnahme und den Transport von Kokons. Unsere Ortswahl
 ist eine Hypothese. Eine Arbeiterin merkt sich bei einem Ruhegang die
-Richtung einer freien Nische. Ohne dringenden Fütterungsbedarf kann
+Abfolge ihrer Schritte zu einer freien Nische. Neue Abzweigungen auf
+diesem Weg ändern die Erinnerung nicht. Ohne dringenden Fütterungsbedarf kann
 sie eine nahe, noch junge Puppe aufnehmen. Sie prüft den Gang erneut,
 kehrt bei Platzmangel mit dem Kokon zurück und gibt ihn bei Ausfall
 am letzten Ort frei. Die junge Arbeiterin schlüpft dort, wo der Kokon

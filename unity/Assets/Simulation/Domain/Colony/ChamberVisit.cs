@@ -22,6 +22,9 @@ namespace Superorganism.Domain
         private Brood cocoon;
         private Vector3 pickupPoint, restingSite;
         private int knownRoute, lifting;
+        // A bounded, immutable snapshot in reverse order. Adding a new fork
+        // must not redirect a loaded nurse to a different branch.
+        private Cell[] nichePath;
         public bool KnowsNiche => knownRoute != 0;
 
         public bool Relocate(ColonyAnt ant, FoundingNest nest, Brood young)
@@ -105,10 +108,16 @@ namespace Superorganism.Domain
                 Cell shelf = default;
                 if (niche && cocoon != null) niche = nest.FindShelf(here, cocoon.Length, out shelf);
                 if (niche) niche = nest.Soil.SuitableForCocoon(cocoon == null ? here.Centre : shelf.Centre);
-                if (niche) knownRoute = choice;
+                if (niche)
+                {
+                    knownRoute = choice;
+                    nichePath = path.ToArray();
+                }
                 if (--remaining > 0 && !niche && nest.Options(here) > 0)
                 {
-                    var next = nest.Follow(here, choice);
+                    var next = cocoon != null && path.Count < nichePath.Length
+                        ? nichePath[nichePath.Length - path.Count - 1]
+                        : nest.Follow(here, choice);
                     if (!path.Contains(next) && SoilFace.Passage(nest, here, next, radius))
                     {
                         SetTangent(here, next);

@@ -9,6 +9,15 @@ static void Check(bool success, string message)
 {
     if (!success) throw new Exception(message);
 }
+if (args.Length > 0 && args[0] == "gallery-transport")
+{
+    // At seed 49 a new branch appears between scouting and the loaded trip.
+    int seed = args.Length > 1 ? int.Parse(args[1]) : 49;
+    bool recovered = LiveColonyExperiments.CheckInterruptedTransport(seed, true);
+    Console.WriteLine($"Seed {seed}: second gallery transport and interruption passed, recovered: {recovered}");
+    return;
+}
+
 if (args.Length > 0 && args[0] == "soil-benchmark")
 {
     foreach (int seed in new[] { 17, 42, 73 })
