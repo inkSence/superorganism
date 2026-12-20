@@ -28,6 +28,7 @@ namespace Superorganism.Presentation
             int lastBand = (area?.Bottom ?? (Rows - 1)) / BandHeight;
             for (int band = firstBand; band <= lastBand; band++)
             {
+                if (!projection.Touches(band * BandHeight, (band + 1) * BandHeight)) continue;
                 surface.BeginPart(band + 1);
                 BuildBand(projection, band * BandHeight, Math.Min(Rows, (band + 1) * BandHeight));
             }

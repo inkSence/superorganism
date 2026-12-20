@@ -63,6 +63,7 @@ internal sealed class LiveNestMesh : ISectionSurface
         var pixels = openings.GetPixelData<byte>(0);
         for (int y = region?.Top ?? 0; y <= (region?.Bottom ?? Rows - 1); y++)
         {
+            if (!projection.Changed(y)) continue;
             int from = System.Math.Min(left[y], projection.FirstAir(y));
             int to = System.Math.Max(end[y], projection.LastAir(y));
             for (int x = from; x <= to; x++)

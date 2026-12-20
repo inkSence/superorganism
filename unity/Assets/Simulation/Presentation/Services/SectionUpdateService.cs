@@ -30,15 +30,20 @@ namespace Superorganism.Presentation
             bool moved = history != session.Terrain || !Geometry.SamePlane(geometry);
             var change = session.Terrain.Since(moved ? -1 : Revision);
             var plan = new SectionUpdatePlan(geometry, change, moved, day != session.Surface.Day);
+            // A failed output may already have changed the local buffers. Force
+            // a complete retry before publishing a new observer cursor.
+            if (plan.RefreshAppearance || plan.Rebuild) history = null;
             if (plan.RefreshAppearance) surface.Paint(new SoilAppearanceRegion(session, geometry, appearance));
             if (plan.Rebuild)
             {
                 var area = plan.AffectedRegion;
-                var runs = area.HasValue ? session.AirRuns(area.Value.Top, area.Value.Bottom) : session.AirRuns();
-                projection.Project(geometry, runs, mask, area);
-                surface.Begin(geometry, mask, area);
-                contour.Build(mask, geometry.Thickness, area);
-                surface.End();
+                projection.Project(geometry, session, mask, area, Revision);
+                if (mask.HasChanges)
+                {
+                    surface.Begin(geometry, mask, area);
+                    contour.Build(mask, geometry.Thickness, area);
+                    surface.End();
+                }
             }
             history = session.Terrain;
             Revision = change.Revision;

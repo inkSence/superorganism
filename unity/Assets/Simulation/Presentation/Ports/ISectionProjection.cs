@@ -1,10 +1,10 @@
-using System.Collections.Generic;
+using Superorganism.Application;
 
 namespace Superorganism.Presentation
 {
     public interface ISectionProjection
     {
-        void Project(SectionGeometry section, IEnumerable<(int x, int row, int first, int last)> runs,
-            SectionMask destination, SectionRegion? region = null);
+        void Project(SectionGeometry section, LiveColonySession session,
+            SectionMask destination, SectionRegion? region, int previous);
     }
 }

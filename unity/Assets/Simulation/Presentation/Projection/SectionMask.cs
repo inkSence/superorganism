@@ -10,6 +10,52 @@ namespace Superorganism.Presentation
         private readonly byte[] mask = new byte[Width * SoilLayers];
         private readonly int[] first = new int[SoilLayers], last = new int[SoilLayers];
         private readonly int[] nearFloor = new int[Width];
+        private readonly bool[] changed = new bool[SoilLayers];
+        public bool HasChanges { get; private set; }
+        public bool Changed(int y) => changed[y];
+
+        internal bool Touches(int from, int to)
+        {
+            for (int y = Math.Max(0, from - 2); y < Math.Min(to + 2, SoilLayers); y++)
+                if (changed[y]) return true;
+            return false;
+        }
+
+        internal void StartRows(SectionRegion? region)
+        {
+            if (!region.HasValue) Clear();
+            else
+            {
+                HasChanges = false;
+                Array.Clear(changed, 0, SoilLayers);
+            }
+        }
+
+        internal void ReplaceRow(int y, int left, int right, byte[] pixels)
+        {
+            int from = Math.Min(left, first[y]), to = Math.Max(right, last[y]);
+            if (from > to) return;
+            int length = to - from + 1;
+            var target = mask.AsSpan(y * Width + from, length);
+            var source = pixels.AsSpan(from, length);
+            if (!changed[y] && source.SequenceEqual(target)) return;
+            HasChanges = changed[y] = true;
+            source.CopyTo(target);
+            first[y] = left;
+            last[y] = right;
+            for (int x = from; x <= to; x++)
+            {
+                if (nearFloor[x] > y + 1) continue;
+                if ((pixels[x] & 1) != 0) nearFloor[x] = y + 1;
+                else if (nearFloor[x] == y + 1)
+                {
+                    int above = y - 1;
+                    while (above >= 0 && !IsAir(x, above, -1)) above--;
+                    nearFloor[x] = above + 1;
+                }
+            }
+        }
+
         public int FirstAir(int row) => first[row];
         public int LastAir(int row) => last[row];
         public int NearFloor(int x) => nearFloor[x];
@@ -25,6 +71,8 @@ namespace Superorganism.Presentation
 
         public void Clear()
         {
+            Array.Fill(changed, true);
+            HasChanges = true;
             Array.Clear(mask, 0, mask.Length);
             Array.Clear(nearFloor, 0, Width);
             Array.Fill(first, Width);
@@ -35,6 +83,9 @@ namespace Superorganism.Presentation
         // Repair those columns from the unchanged rows above before restamping.
         internal void ClearRows(int top, int bottom)
         {
+            HasChanges = true;
+            Array.Clear(changed, 0, SoilLayers);
+            Array.Fill(changed, true, top, bottom - top + 1);
             for (int y = top; y <= bottom; y++)
             {
                 if (last[y] < 0) continue;

@@ -26,11 +26,25 @@ namespace Superorganism.Application
     public sealed class TerrainHistory
     {
         private readonly TerrainChange[] recent = new TerrainChange[64];
+        private readonly FoundingNest nest;
+        private readonly int[] rowRevision = new int[FoundingNest.Layers];
+        private readonly AirRow[] rows = new AirRow[FoundingNest.Layers];
         private readonly int initial;
+
+        public int RowRevision(int y) => rowRevision[y];
+
+        public AirRow ReadRow(int y)
+        {
+            var row = rows[y] ??= new AirRow();
+            row.Refresh(nest, y, rowRevision[y]);
+            return row;
+        }
+
         public int Revision { get; private set; }
 
         internal TerrainHistory(FoundingNest nest)
         {
+            this.nest = nest;
             initial = Revision = nest.Revision;
             nest.Changed += Record;
         }
@@ -38,6 +52,7 @@ namespace Superorganism.Application
         private void Record(TerrainChange change)
         {
             Revision = change.Revision;
+            for (int y = change.Region.Min.Layer; y <= change.Region.Max.Layer; y++) rowRevision[y] = Revision;
             recent[Revision % recent.Length] = change;
         }
 

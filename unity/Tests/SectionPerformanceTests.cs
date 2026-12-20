@@ -79,6 +79,83 @@ internal static class SectionPerformanceTests
         Console.WriteLine("Soil cache agrees with direct samples across day, plane, fork, world and sampling changes");
     }
 
+    public static void Benchmark()
+    {
+        var session = new LiveColonySession(42);
+        while (session.Tick < 36000) session.Step();
+        var reference = new SectionProjection();
+        var indexed = new IndexedSectionProjection();
+        var view = new SectionViewModel();
+        view.Focus(session.Chamber, 1);
+        var expected = new SectionMask();
+        var actual = new SectionMask();
+        var previous = new Parts();
+        var contour = new SectionContour(previous);
+        var watch = new System.Diagnostics.Stopwatch();
+        double direct = 0, cached = 0, indexing = 0;
+        int reads = 0;
+        var framing = new GalleryFraming();
+
+        void Verify(bool full, int revision = -1)
+        {
+            var plane = new SectionGeometry(view);
+            var change = session.Terrain.Since(revision);
+            SectionRegion? area = full ? null : plane.AffectedBy(change);
+            watch.Restart();
+            reference.Project(plane, session, expected, null, -1);
+            direct += watch.Elapsed.TotalMilliseconds;
+            watch.Restart();
+            for (int y = 0; y < LiveColonySession.SoilLayers; y++)
+                if (session.Terrain.RowRevision(y) > revision) session.Terrain.ReadRow(y);
+            indexing += watch.Elapsed.TotalMilliseconds;
+            watch.Restart();
+            if (full || area.HasValue) indexed.Project(plane, session, actual, area, revision);
+            cached += watch.Elapsed.TotalMilliseconds;
+            Compare(actual, expected);
+            var check = new Parts();
+            new SectionContour(check).Build(expected, plane.Thickness);
+            if (full || area.HasValue) contour.Build(actual, plane.Thickness, area);
+            Check(previous.SameAs(check), $"Contour at {view.Yaw} / {session.Tick}");
+            Check(framing.Fit(session, view.Right, view.Aspect) ==
+                new GalleryFraming().Fit(session, view.Right, view.Aspect), "Gallery camera bounds");
+            reads++;
+        }
+        void Report(string name)
+        {
+            Console.WriteLine($"{name}, {reads} views: reference {direct / reads:F3}, indexed {cached / reads:F3}, " +
+                $"index refresh {indexing / reads:F3} ms/view");
+            reads = 0;
+            direct = cached = indexing = 0;
+        }
+        Verify(true);
+        Report("Cold");
+        for (int i = 0; i < 48; i++)
+        {
+            view.Navigate(1, 0, 0, 1f / 6);
+            Verify(true);
+        }
+        Check(session.Tick == 36000, "Paused rotation");
+        Report("Rotation");
+        view.Navigate(.00001f, 0, -1, 1);
+        foreach (int drive in new[] { 1, -1 })
+        for (int i = 0; i < 6; i++)
+        {
+            view.Navigate(0, drive, 0, .125f);
+            Verify(true);
+        }
+        Report("Thin slab");
+        view.Navigate(1, 0, 1, .61f);
+        Verify(true);
+        for (int i = 0; i < 30; i++)
+        {
+            int revision = session.SoilRevision;
+            for (int j = 0; j < 8; j++) session.Step();
+            Check(session.MaterialBalanced && session.QueenAlive, "Growing colony");
+            Verify(session.Terrain.Since(revision).RequiresFullRead, revision);
+        }
+        Report("Growth");
+    }
+
     public static void Run()
     {
         CheckAppearance();

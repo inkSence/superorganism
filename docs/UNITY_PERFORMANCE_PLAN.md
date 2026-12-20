@@ -8,8 +8,8 @@ Dieser Plan hält für **Kolonie live** die vereinbarte Reihenfolge, die offenen
 |---|---|---|---|---|
 | 1 | Partielle Terrainaktualisierung  | Implementiert | `70284ce` | 4× von 13,27 auf 39,86 FPS, 158 Teilaufbauten à 10,18 ms, keine Vollaufbauten. Masken und Konturen geprüft. |
 | 2 | Simulationsgeschwindigkeit und Bildrate entkoppeln  | Implementiert | `8ba8fd3` | Unregelmäßige Bildzeiten auf allen fünf Stufen, Stopp am 7. Tick und 32 überzählige Schritte geprüft. 4× von 58,48 auf 79,82 Schritte/s. |
-| 3 | Bodeneigenschaften zwischenspeichern  | Implementiert | siehe Git-Stand | Zwei Ebenen bis 2,12 MiB Nutzdaten bei 384 × 120. 2/7 Treffer in der Invalidierungsprüfung, Werte exakt. |
-| 4 | CPU-Projektion des 3D-Schnitts beschleunigen | Offen | — | — |
+| 3 | Bodeneigenschaften zwischenspeichern  | Implementiert | `391fab7` | Zwei Ebenen bis 2,12 MiB Nutzdaten bei 384 × 120. 2/7 Treffer in der Invalidierungsprüfung, Werte exakt. 4× Textur von 37,43 auf 2,38 ms. |
+| 4 | CPU-Projektion des 3D-Schnitts beschleunigen  | Implementiert | siehe Git-Stand | Drehung mit Karte von 84,12 auf 18,45 ms Projektion und von 7,27 auf 13,33 FPS. 4× Teilaufbau 3,49 ms. |
 | 5 | GPU-Projektion bei weiterem Bedarf | Entscheidung nach 4 | — | — |
 
 **Fortschritt belegen** · Je Schritt den Stand auf „Implementiert“ und nach erfolgreicher Prüfung auf „Verifiziert“ setzen. Dazu Commit, Testfälle, Messaufbau, Vorher-Nachher-Werte und verbleibende Abweichungen direkt hier oder über einen verlinkten Messbericht festhalten. Die Zielerreichung separat ausweisen. Falls Schritt 5 entfällt, die Entscheidung mit Messwerten begründen.
@@ -53,8 +53,8 @@ Dieser Plan hält für **Kolonie live** die vereinbarte Reihenfolge, die offenen
 
 **Ausgangslage** · Beim Drehen wechselt die sichtbare Schicht. Die Projektion durchläuft dabei bisher alle Luftintervalle.
 
-- [ ] Räumlich eingrenzen, welche Bodenbereiche die endliche Schnittschicht treffen können. Auch dünne Schichten, Randberührungen und beinahe parallele Blickrichtungen berücksichtigen.
-- [ ] Die optimierte Projektion hinter `ISectionProjection` mit der Referenz vergleichen. Parallelisierung unabhängiger Bereiche über Unity Jobs und Burst nur bei messbarem Zusatznutzen prüfen.
+- [x] Räumlich eingrenzen, welche Bodenbereiche die endliche Schnittschicht treffen können. Auch dünne Schichten, Randberührungen und beinahe parallele Blickrichtungen berücksichtigen.
+- [x] Die optimierte Projektion hinter `ISectionProjection` mit der Referenz vergleichen. Parallelisierung unabhängiger Bereiche über Unity Jobs und Burst nur bei messbarem Zusatznutzen prüfen.
 
 **Prüfung** · Masken, Relief und Konturen über eine volle Drehung sowie bei Vor- und Rückfahrt vergleichen. Projektionszeit, gesamte Bildzeit und Kosten der Indexpflege bei wachsendem Nest getrennt messen.
 

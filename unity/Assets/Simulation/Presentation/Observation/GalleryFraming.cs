@@ -23,16 +23,20 @@ namespace Superorganism.Presentation
             {
                 int first = change.RequiresFullRead ? 0 : change.Min.row;
                 int last = change.RequiresFullRead ? SoilLayers - 1 : change.Max.row;
-                Array.Fill(min, float.PositiveInfinity, first, last - first + 1);
-                Array.Fill(max, float.NegativeInfinity, first, last - first + 1);
-                foreach (var run in session.AirRuns(first, last))
+                for (int y = first; y <= last; y++)
                 {
-                    float dx = (run.x - SoilWidth / 2) * SoilSpacing - pivot.X;
-                    if (Math.Abs(dx) <= .18f && run.first >= -10 && run.last <= 9) continue;
-                    float a = dx * right.X + run.first * SoilSpacing * right.Z;
-                    float b = dx * right.X + run.last * SoilSpacing * right.Z;
-                    min[run.row] = Math.Min(min[run.row], Math.Min(a, b));
-                    max[run.row] = Math.Max(max[run.row], Math.Max(a, b));
+                    if (!change.RequiresFullRead && session.Terrain.RowRevision(y) <= revision) continue;
+                    min[y] = float.PositiveInfinity;
+                    max[y] = float.NegativeInfinity;
+                    foreach (var run in session.Terrain.ReadRow(y).Runs)
+                    {
+                        float dx = (run.x - SoilWidth / 2) * SoilSpacing - pivot.X;
+                        if (Math.Abs(dx) <= .18f && run.first >= -10 && run.last <= 9) continue;
+                        float a = dx * right.X + run.first * SoilSpacing * right.Z;
+                        float b = dx * right.X + run.last * SoilSpacing * right.Z;
+                        min[y] = Math.Min(min[y], Math.Min(a, b));
+                        max[y] = Math.Max(max[y], Math.Max(a, b));
+                    }
                 }
                 (history, direction, chamber, revision) = (session.Terrain, right, pivot, change.Revision);
             }

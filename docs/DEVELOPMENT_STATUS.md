@@ -4,7 +4,7 @@
 
 ### Nächste Arbeiten zur Performance
 
-Der [Fünf-Schritte-Plan](UNITY_PERFORMANCE_PLAN.md) enthält den Prüfstand je Inkrement. Bodenprofile und zwei Ansichten je Beobachter nutzen die statischen Proben erneut. Direkte Vergleichsproben bestanden. Nächster Schritt ist die Schnittprojektion.
+Der [Fünf-Schritte-Plan](UNITY_PERFORMANCE_PLAN.md) enthält den Prüfstand je Inkrement. Index und Streifenprüfung bestehen den Vergleich bei 48 Winkeln und bei Fahrt im dünnen Schnitt. Nächster Schritt ist der Vergleich der Gesamtkosten beim Drehen.
 
 ### Modellgrenzen für Gelände, Schnitt und Wiedergabe · Unity
 

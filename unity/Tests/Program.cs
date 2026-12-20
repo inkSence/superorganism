@@ -50,6 +50,12 @@ if (args.Length > 0 && args[0] is "nest-study" or "passage-study" or "front-stud
     return;
 }
 
+if (Array.IndexOf(args, "section-benchmark") >= 0)
+{
+    SectionPerformanceTests.Benchmark();
+    return;
+}
+
 ArchitectureTests.Run();
 SectionPerformanceTests.Run();
 var fabric = new SoilFabric(42);
@@ -129,7 +135,7 @@ trail.Mark(Vector3.Zero, 640, 0);
 Check(trail.Sample(Vector3.UnitZ, 640) > 0 && trail.Sample(Vector3.UnitZ, 940) == 0, "Refreshed trail survives older marks");
 Console.WriteLine("Spatial trail passed");
 
-ISectionProjection projector = new SectionProjection();
+var projector = new SectionProjection();
 var slab = new SectionMask();
 var camera = new SectionViewModel();
 const int offset = 60 * FoundingNest.Detail;
