@@ -11,6 +11,7 @@ namespace Superorganism.Application
         public const int FirstMemoryTrial = FirstFineTrial + 8;
         public const int ColumnControl = FirstMemoryTrial + 255, LastTrial = ColumnControl + 26;
         public const int DefaultTrial = 415;
+        public const int JunctionTrial = 698, DeepGalleryTrial = 699, ChamberTrial = 700;
         internal static ExcavationRules Workers => Rules(DefaultTrial);
 
         // Independent of SOIL_DETAIL_4 and the behavioural comparison.

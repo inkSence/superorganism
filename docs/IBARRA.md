@@ -192,7 +192,9 @@ bis zu einer Entscheidung über den Standard unverändert.
 ## Selbst ansehen
 
 Starte `./build/unity/linux/Superorganism.x86_64`. Wähle **Experiment → Nestbau → Vorbereiten**.
-Trage beim Stand +0 die gewünschte Regel ein, drücke **Setzen** und **Start**.
+Wähle beim Stand +0 direkt **698 · Gabelungen**, **699 · Tiefe Gänge**
+oder **700 · Kammern** und drücke **Start**. Mit **Standard** wählst du
+415. Für andere Regeln gib die Nummer ein und drücke **Setzen**.
 Die Kamerataste **Nestbau** richtet den Blick auf die Gänge aus.
 Mit **Bild ↑** wächst die Schicht bis 50 mm. **← / →** drehen den Ausschnitt,
 **↑ / ↓** verschieben ihn. Der Player zeigt nur die gewählte Schicht. Die

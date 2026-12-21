@@ -73,7 +73,9 @@ internal sealed class LiveColonyView : IDisposable
     private int beanIndex = 1;
     private float rotation, tilt;
     private readonly Color sky;
-    public float PanelHeight => ControlsHeight + (selecting ? 176 : experiment.Start == ExperimentStart.Excavation ? (EditingRule && experiment.PassageTrial ? 144 : 90) : 61);
+    public float PanelHeight => ControlsHeight + (selecting ? 176 :
+        experiment.Start != ExperimentStart.Excavation ? 61 :
+        !EditingRule ? 90 : experiment.PassageTrial ? 171 : 117);
     private int ControlsHeight => watchingBean ? 292 : watchingGalleries || watchingRoots || watchingBrood || watchingAphids || watchingQueen ? 266 : 240;
     public const float PanelWidth = 504;
 
@@ -249,7 +251,7 @@ internal sealed class LiveColonyView : IDisposable
     public void ChooseTrial(int id)
     {
         experiment.ChooseTrial(id);
-        trialText = experiment.Trial.ToString();
+        trialText = id == ExcavationSettings.Control ? "" : id.ToString();
     }
 
     public void RestoreStart()
@@ -926,6 +928,13 @@ internal sealed class LiveColonyView : IDisposable
         GUI.enabled = enabled;
     }
 
+    private void DrawPreset(int x, int row, int id, string label)
+    {
+        bool selected = experiment.Trial == id;
+        if (GUI.Toggle(new Rect(x, row, 155, 23), selected, $"{id} · {label}", GUI.skin.button) && !selected)
+            ChooseTrial(id);
+    }
+
     private void DrawExperiment()
     {
         int y = ControlsHeight;
@@ -982,21 +991,19 @@ internal sealed class LiveColonyView : IDisposable
             GUI.Label(new Rect(16, row, 134, 23), $"Grabregel · {rule}");
             if (EditingRule)
             {
-                if (Button(152, row, 78, "Kontrolle")) experiment.ChooseTrial(ExcavationSettings.Control);
-                if (Button(234, row, 39, "Neu"))
-                {
-                    experiment.ChooseTrial(ExcavationSettings.FirstPassageTrial);
-                    trialText = experiment.Trial.ToString();
-                }
-                if (Button(276, row, 32, "25")) experiment.ChooseTrial(25);
-                if (Button(311, row, 32, "56")) experiment.ChooseTrial(56);
-                if (Button(346, row, 32, "79")) experiment.ChooseTrial(79);
+                if (Button(152, row, 78, "Kontrolle")) ChooseTrial(ExcavationSettings.Control);
+                if (Button(234, row, 65, "Neu")) ChooseTrial(ExcavationSettings.FirstPassageTrial);
+                if (Button(303, row, 74, "Standard")) ChooseTrial(ExcavationSettings.DefaultTrial);
                 trialText = GUI.TextField(new Rect(381, row, 42, 23), trialText, 3);
                 if (int.TryParse(trialText, out int id) && id >= 0 && id <= ExcavationSettings.LastTrial)
                 {
                     if (Button(427, row, 61, "Setzen")) ChooseTrial(id);
                 }
                 else GUI.Label(new Rect(427, row, 61, 23), $"0–{ExcavationSettings.LastTrial}");
+                row += 27;
+                DrawPreset(16, row, ExcavationSettings.JunctionTrial, "Gabelungen");
+                DrawPreset(175, row, ExcavationSettings.DeepGalleryTrial, "Tiefe Gänge");
+                DrawPreset(333, row, ExcavationSettings.ChamberTrial, "Kammern");
                 if (experiment.PassageTrial)
                     for (int bit = 0; bit < Responses.Length; bit++)
                     {

@@ -270,7 +270,9 @@ internal static class ExperimentTests
             Check(!experiment.HighResponse(bit) && experiment.Trial == 363 - (1 << bit), "Toggle exactly one response");
             experiment.ToggleResponse(bit);
         }
-        foreach (int id in new[] { -1, 25, 56, 79, 108, 363, 372, 376, 381, 387, 394, 410, 411, 415, 419, 420, 674, 675, 681, 686, 693, 695, 696, 697, 698, 701 })
+        foreach (int id in new[] { -1, 25, 56, 79, 108, 363, 372, 376, 381, 387, 394, 410, 411, 415, 419, 420,
+            674, 675, 681, 686, 693, 695, 696, 697, ExcavationSettings.JunctionTrial,
+            ExcavationSettings.DeepGalleryTrial, ExcavationSettings.ChamberTrial, 701 })
         {
             experiment.ChooseTrial(id);
             var expected = initial.Fork();
