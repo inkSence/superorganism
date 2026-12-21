@@ -4,8 +4,9 @@
 
 ### 3D-Vergleich und individuelles Grabstellengedächtnis
 
-- [Messung und Versuchsplan](NEST_RETURN.md). 69 alte Nester vermessen. 415 ist weiterhin Standard. Unter **Experiment → Nestbau → Vorbereiten** stehen in der neuen Version 420–674 zur Wahl. Mehrere erfolgreiche Besuche können eine individuelle Route festigen. Leere Seitenversuche können einmalig zur Abzweigung zurückführen.
-- 17 Python-Tests, fünf getrennte Assemblies und `excavation-trials` bestanden. Alle 33 Saatwerte erreichen Nestbau. Vierstufige Serie unter `build/return` mit Zeit-, Volumen- und Populationsmarken. Ergebnisvergleich nach Abschluss.
+- [Messung und Versuchsplan](NEST_RETURN.md). 69 alte Nester vermessen. 415 ist weiterhin Standard. Unter **Experiment → Nestbau → Vorbereiten** stehen in der neuen Version 420–674 zur Wahl. Ein erfolgreicher Griff erneuert die Erinnerung an den tatsächlich gelaufenen Weg. Leere Seitenversuche können einmalig zur Abzweigung zurückführen.
+- 1.053 Läufe auf 33 Saatwerten, 45.676.547 Schritte mit ausgeglichener Erdbilanz. 25 Ausfälle vor dem jeweiligen Ende. [Schlussprüfung](NEST_RETURN.md) mit 15 unabhängigen Starts pro Regel, jeweils zehn bis 150.000 Schritte. 464 erreicht bei 1.500 mm³ den größten mittleren Radius, 425 die meisten Seitenkammern. 75 Nachmessungen bestätigen die Reihenfolge der Kammerzahlen. Die alte und die erweiterte Wertung haben unterschiedliche knappe Sieger. Rohdaten lokal in `build/return/s1` bis `s4`, Auswertung unter [docs/nest-return](nest-return/).
+- 18 Python-Tests, .NET-Grundtests, fünf getrennte Assemblies, `excavation-trials` und isolierter Unity-Linux-Build bestanden. Im gebauten Player unter Unity Mono die Application-Assembly für 415, 420, 425, 464 und 674 jeweils zweimal über 7.500 Schritte mit gleichem Aushub pro Regel geprüft. Kein grafischer oder mobiler Gerätetest in dieser Serie. Als Nächstes späte Verluste von Arbeiterinnen und Königin sowie die Versorgung vor dem Ausfall untersuchen.
 
 ### Grabregel 415 als Standard
 

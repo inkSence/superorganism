@@ -5,6 +5,10 @@ Individuelle Wahrnehmung, Gedächtnis und physiologischer Zustand begrenzen
 seine Entscheidungen. Die Kolonie entwickelt sich aus den Handlungen ihrer
 Individuen und deren Wechselwirkungen mit der Umgebung.
 
+### Wiederkehr zur Grabstelle im Unity-Experiment
+
+Bei *Lasius niger* ist [individuelles Weglernen auf der Nahrungssuche](https://pubmed.ncbi.nlm.nih.gov/22972897/) untersucht. Ob die Tiere unterirdische Grabstellen auf vergleichbare Weise aufsuchen, ist damit offen. In den [Versuchsregeln 420–674](NEST_RETURN.md) nutzt eine Arbeiterin gelegentlich die Erinnerung an einen früheren erfolgreichen Abtrag. Sie prüft ihre Route erneut. Nach einem erfolglosen seitlichen Vorstoß kann sie je nach Regel einmal zum Abzweig zurückgehen. Eine Öffnung zur Seite kann nach einem engen Wegabschnitt ebenso wie eine höhere Decke erneute Wandarbeit auslösen. Diese Übertragung, die lokale Reaktion und alle Schwellen sind Modellannahmen. Die Gründung und die Standardregel 415 bleiben unverändert.
+
 ### Platz am Schachtausgang
 
 [Dussutour et al.](https://pubmed.ncbi.nlm.nih.gov/16043595/) beobachteten bei *Lasius niger* auf schmalen Brücken zeitlich gruppierten Gegenverkehr. Die Wahl eines seitlichen Ruheplatzes in einer Kammer ist eine Spielannahme. Nur eine wartende Jungarbeiterin im mittleren Bereich prüft bei engem Kontakt die beiden angrenzenden Tiefenschichten. Sie berücksichtigt Wandabstand, die eigene Breite und nahe Körper. Die Schwellen, Schrittlängen und die Seitenpräferenz bei Gleichstand sind Modellwerte. Die Regel organisiert weder den Verkehr der gesamten Kolonie noch legt sie von vornherein Ruheplätze fest.

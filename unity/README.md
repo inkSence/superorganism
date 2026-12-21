@@ -14,6 +14,12 @@ mit dem früheren Standard wähle im pausierten Versuch **Nestbau** bei +0 Ticks
 **387** über das Zahlenfeld und **Setzen**. **Kontrolle** wählt die ursprüngliche
 Regel −1. Die Auswahl gilt für diesen Durchlauf.
 
+Für den [Vergleich mit Grabstellengedächtnis](../docs/NEST_RETURN.md) probiere
+**464** für das Weiterarbeiten an längeren Wegen oder **425** für die frühe
+Kammerbildung. Mit **M** öffnest du die Draufsicht. Die Abbildungen im
+Versuchsbericht stammen aus dem .NET-Kern. Unity Mono kann bei demselben
+Saatwert einen anderen Verlauf zeigen.
+
 1. Öffne links **Experiment · Gründung**, wähle **Nestbau**, lass den
    Saatwert auf **42** und drücke **Vorbereiten**. Der Vorlauf endet pausiert
    mit Blick in den Bau. Die separate Kamerataste **Nestbau** ändert nur die Ansicht.

@@ -48,3 +48,15 @@ class FormTest(unittest.TestCase):
         self.assertEqual(rank([lost],[555],[1])[0]['completed'],0)
         with self.assertRaises(ValueError):
             rank([lost,lost],[555],[1,2])
+
+    def test_matched_comparison_uses_common_starts_only(self):
+        from nest_report import paired
+        def row(i, seed, radius):
+            return dict(id=i, seed=seed, checkpoint=-500, radius=radius, sides=1,
+                        arms=1, splits=0, ticks=20000, mm3=500, workers=25, loads=7,
+                        empty=2, energy=3, haul_mm=300, feeds=5, sugar=2)
+        results = list(paired([row('A',1,10), row('B',1,9), row('A',2,100)], ['A','B']))
+        a,b = [r for r in results if r['threshold']==500]
+        self.assertEqual((a['reached'], b['reached'], a['paired']), (2,1,1))
+        self.assertEqual(a['radius'],10)
+        self.assertEqual(results[-1]['radius'],'')
