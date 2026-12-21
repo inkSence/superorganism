@@ -186,7 +186,7 @@ Shader "Superorganism/Soil"
                     * (1 - smoothstep(0.04, 0.79, depth + 0.12 * warp.x));
                 if (_SectionScale.w > 0)
                 {
-                    float2 at = float2(.5,0) + float2(i.localX,depth) * _SectionScale.xy;
+                    float2 at = float2(.5,0) + float2(i.localX,depth) * _SectionScale.xw;
                     half3 substrate = SAMPLE_TEXTURE2D(_PoreWater, sampler_PoreWater, at).rgb;
                     wet = .66 * substrate.r;
                     earth *= 1 + .26 * (.5 - substrate.g) + .36 * (substrate.b - .5) * (grit - .5);

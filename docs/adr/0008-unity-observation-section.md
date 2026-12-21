@@ -8,7 +8,7 @@ Das bisherige Nest hatte fünf breite Tiefenschichten und eine feste Front. Eine
 
 ## Entscheidung
 
-Die Domäne speichert Luft in kubischen Bodenproben. X und Z dürfen sich in beide Richtungen ausdehnen. Oben liegt die Oberfläche, unten endet das Graben nach `320 × Detail` Proben. Bei Detail 2 entspricht das 640 Proben oder rund 53,3 mm. Ein 32-Bit-Wort fasst benachbarte Z-Proben derselben Spalte und Höhe zusammen. Unberührter Boden belegt keinen Eintrag. Griffe, Körperfreiheit und Transport verwenden dasselbe Volumen.
+Die Domäne speichert Luft in kubischen Bodenproben. X und Z dürfen sich in beide Richtungen ausdehnen. Oben liegt die Oberfläche, in der Standardwelt endet das Graben unten nach `320 × Detail` Proben. Bei Detail 2 entspricht das 640 Proben oder rund 53,3 mm. Für die [Versuche mit tiefem Boden](../IBARRA.md) ab Regel 675 stehen `1440 × Detail` Proben oder 240 mm zur Verfügung. Die Projektion legt volle Zeilen erst für angeschnittene Hohlräume an. Die Textur der Öffnungen wächst bei Bedarf. Ein 32-Bit-Wort fasst benachbarte Z-Proben derselben Spalte und Höhe zusammen. Unberührter Boden belegt keinen Eintrag. Griffe, Körperfreiheit und Transport verwenden dasselbe Volumen.
 
 Die Anwendung liefert zusammenhängende Luftintervalle, Positionen und Messwerte. Das engine-neutrale `SectionViewModel` der Präsentation besitzt die Lage und Größe des sichtbaren Ausschnitts. Der Unity-Adapter übersetzt Eingaben und baut das Gelände in den lokalen Achsen dieses Ausschnitts auf. Die optionale Karte nutzt dieselben Daten. Die Kamera kann bei eingefrorener Simulation navigieren. Kein Blickwechsel löst einen Simulationsschritt aus.
 

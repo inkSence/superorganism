@@ -2,6 +2,12 @@
 
 ## Versuch · Unity 6 und URP
 
+### Tiefenverteilung und Kammern nach García Ibarra
+
+- [Studie mit Bildtafeln, Rohmessungen und Startanleitung](IBARRA.md). 34 publizierte Ansichten von 17 Nestern vermessen. **Experiment → Nestbau → Vorbereiten → 698 → Setzen** für Gabelungen und Kammern, **699** für längere Schächte. 415 bleibt Standard. Die experimentellen Regeln 675–701 verwenden eine 240 mm tiefe Bodensäule.
+- 111 vollständige Läufe mit Materialprüfung in jedem der 4.770.000 Schritte. Bei gleicher Regel liefert mehr Boden in sieben Paaren denselben Bau. Nach 60.000 Schritten erreicht 698 in vier Starts im Mittel 73,3 mm Tiefe gegenüber 46,0 mm bei der Kontrolle. Die Detektion findet in drei Fällen Kammeranteile tiefer als 45 mm. 699 erreicht 99,0 mm, aber nur in einem Fall solche Kammeranteile. Die Nachversuche verwenden bereits gesichtete Starts. Die absoluten Labortiefen und die spätere Kammerverteilung bleiben offen.
+- 30 Python-Tests, .NET-Grundtests und `excavation-trials`, fünf Assembly-Prüfungen und isolierter Unity-Linux-Build bestanden. Zwei Blickwinkel bei 694 (+30.000) und 699 (+45.000) im Player geprüft. Keine Messung am iPhone. Lokale Rohdaten in `build/ibarra/a` bis `g`. Als Nächstes Kammerbildung an tieferen Ausweichstellen und Versorgung bei längeren Arbeitswegen mit neuen Starts prüfen.
+
 ### Vergleich mit den Laborversuchen
 
 - [Neue Bewertungsregeln und Ergebnisse](NEST_REFERENCE.md). Alle 1.053 archivierten Läufe neu vermessen. Neue Serien in `return_study.py` wählen anhand der getrennten Abstände zu Toffins Wachstumskurven und den mittleren 3D-Dicken bei García Ibarra aus. Die gestalterische Auswahl bleibt über `--legacy-design` reproduzierbar. Keine Änderung der Spielregeln oder des Standards 415.

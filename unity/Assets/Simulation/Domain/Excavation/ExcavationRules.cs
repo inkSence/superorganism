@@ -58,6 +58,45 @@ namespace Superorganism.Domain
         }
     }
 
+    // Gravity supplies a local reference even in an unlit passage. A steep
+    // shaft has a high ceiling, so use crosswise clearance to detect a recess.
+    internal sealed class DescentResponse
+    {
+        public readonly double Pitch, DepartureFork, Spread, JunctionProbe;
+        public readonly int SweepSteps;
+        private readonly int approachStrides;
+        public readonly bool Selective, FollowSlope;
+
+        public DescentResponse(double pitch, double departureFork, double spread, int sweepSteps, bool selective = false, bool followSlope = false, int approachStrides = 0, double junctionProbe = 0) =>
+            (Pitch, DepartureFork, Spread, SweepSteps, Selective, FollowSlope, this.approachStrides, JunctionProbe) =
+                (pitch, departureFork, spread, sweepSteps, selective, followSlope, approachStrides, junctionProbe);
+
+        // A worker passes familiar walls more readily on leaving the nursery.
+        // Estimate outbound effort from her own path, including horizontal runs.
+        public double SideReadiness(double strides)
+        {
+            if (approachStrides == 0) return 1;
+            double effort = strides / approachStrides;
+            return effort * effort / (1 + effort * effort);
+        }
+
+        // Probe the substrate next to the passage, not a colony-wide soil map.
+        public double LateralResponse(double resistance, double widthMm) =>
+            System.Math.Clamp((2.02 - resistance) * 2.5, 0, 1)
+            * System.Math.Clamp((6 - widthMm) / 2, 0, 1);
+
+        public double Inclination(double previous, double turn, bool branch)
+        {
+            double angle = System.Math.Atan(previous / 4);
+            // A lateral initiative starts near level and can descend again.
+            // A level foothold favours lateral extension. Steep steps
+            // retain the tendency to descend. No target depth is known.
+            double preferred = FollowSlope && angle < .52 ? .08 : Pitch;
+            angle = branch ? angle * .18 : angle + .22 * (preferred - angle);
+            return 4 * System.Math.Tan(System.Math.Clamp(angle + turn * .35, -.65, 1.36));
+        }
+    }
+
     // Local worker responses. No nest-wide measurement enters these decisions.
     internal sealed class ExcavationRules
     {
@@ -67,9 +106,10 @@ namespace Superorganism.Domain
         public readonly PassageResponse Passage;
         public readonly ChamberResponse Chamber;
         public readonly ReturnResponse Recall;
+        public readonly DescentResponse Descent;
         public readonly int RecessWidth;
         private readonly int clearanceCost, crowdRelief;
-        public readonly bool RequireOpenPath;
+        public readonly bool RequireOpenPath, DeepSoil;
         public readonly ExcavationGeometry Geometry;
 
         public ExcavationRules(ExcavationGeometry geometry, double forkPenalty, double budChance,
@@ -77,7 +117,7 @@ namespace Superorganism.Domain
             double recessResponse, int shoulderRise, bool localForks = true, int junctionCost = 0,
             PassageResponse passage = null, int recessWidth = 0, int clearanceCost = 0,
             int crowdRelief = 0, bool requireOpenPath = false, ChamberResponse chamber = null,
-            ReturnResponse recall = null)
+            ReturnResponse recall = null, DescentResponse descent = null, bool deepSoil = false)
         {
             Geometry = geometry ?? throw new System.ArgumentNullException(nameof(geometry));
             this.crowdRelief = crowdRelief;
@@ -85,6 +125,8 @@ namespace Superorganism.Domain
             Passage = passage;
             Chamber = chamber;
             Recall = recall;
+            Descent = descent;
+            DeepSoil = deepSoil || descent != null;
             RecessWidth = recessWidth;
             this.clearanceCost = clearanceCost;
             ForkPenalty = forkPenalty;

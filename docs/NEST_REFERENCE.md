@@ -1,5 +1,7 @@
 # Wie gut entsprechen die simulierten Nester den Laborversuchen?
 
+Der [anschließende Vergleich mit den Seitenansichten von García Ibarra](IBARRA.md) prüft zusätzlich die gesamte Form über die Tiefe. Die folgenden Resultate beziehen sich auf die ältere Versuchsserie.
+
 **Regel 415 bleibt die beste der drei geprüften Langzeitvarianten im Hauptvergleich.**
 Die deutlichste gemeinsame Abweichung erscheint schon früh. Bei gleichem Flächenzuwachs verlängert sich die Außenkontur stärker als in den flachen Versuchen von Toffin. Das spricht dafür, im nächsten Experiment die Verbreiterung der vorhandenen Kammer und den Beginn schmaler Ausläufer getrennt zu beobachten. Auch die Projektion eines 3D-Nests kann den Unterschied beeinflussen.
 

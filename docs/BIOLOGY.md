@@ -770,8 +770,9 @@ Grabreichweite noch Durchlassprüfung.
 
 **Befund bei Lasius niger.** In den Bodensäulen von
 [García Ibarra et al.](https://doi.org/10.1111/1365-2656.14040)
-hatten junge Kolonien beim ersten CT an Tag 7 bereits ihre maximale Tiefe
-erreicht. Später vergrößerten sie Kammern. Im CT unterschieden sich
+änderte sich die maximale Nesttiefe von Tag 7 bis Tag 88 im Gruppenvergleich
+nicht signifikant. Einzelne Bauten wuchsen noch in die Tiefe. Die Arbeiterinnen
+vergrößerten Kammern und verfüllten teils zuvor geöffnete Bereiche. Im CT unterschieden sich
 röhrenförmige Gänge und bauchige Kammern. Die Autoren berichten mittlere
 Dicken von 1,68–3,67 mm beziehungsweise 4,41–7,61 mm, bestimmt mit
 einbeschriebenen Kugeln. Die Grabaktivität sank nach
@@ -781,6 +782,18 @@ in flachen Versuchsanordnungen Übergänge von kompakten Hohlräumen zu
 verzweigten Strukturen. Die Dichte spielte im Modell eine wichtige Rolle.
 Zur Regulation der Nestgröße siehe auch
 [Rasse und Deneubourg](https://doi.org/10.1023/A:1011163804217).
+
+**Versuche mit tiefem Boden.** Die [Seitenansichten und Messungen](IBARRA.md)
+ergänzen die Dicken um Schachtverlauf, Tiefenverteilung und Breite. In der
+Simulation beeinflussen die Neigung des zuletzt benutzten Wegs, der lokale
+Widerstand der Seitenwand und die dortige Enge die Arbeit am nächsten
+Abschnitt. Weitere Versuche variieren die Bereitschaft zu Seitenarbeit mit dem
+zurückgelegten Weg und prüfen kurze Griffe an Verzweigungen. Diese Regeln sind
+Hypothesen über individuelles Verhalten. Aus den CT-Bildern lassen sich
+weder einzelne Grabentscheidungen noch Wahrscheinlichkeiten ableiten.
+Die Luftintervalle zeigen nur den Aushub. Der Versuch bildet das gezielte
+Wiederverfüllen oberer Kammern und den Temperaturvergleich der Studie nicht nach.
+Die Regeln sind ausschließlich im Nestbau-Experiment wählbar.
 
 **Gründung in der Simulation.** Für eine einzelne Königin leiten wir
 aus diesen Versuchen weder eine Sollform noch feste Maße ab. Die Königin

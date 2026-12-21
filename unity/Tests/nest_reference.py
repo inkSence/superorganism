@@ -40,7 +40,7 @@ def mean_thickness(mask, unit):
     return float((2*balls[mask].mean()-1)*unit)
 
 
-def thickness(air, unit, threshold=3.8):
+def chamber_mask(air, unit, threshold=3.8):
     # Reuse the neck criterion in nest_study. Include the founding chamber.
     # Grow the cores back to the wall before separating the remaining tunnels.
     edt = ndi.distance_transform_edt(air)
@@ -48,7 +48,11 @@ def thickness(air, unit, threshold=3.8):
     labels, count = ndi.label(diameter >= 3, np.ones((3,3,3)))
     peaks = ndi.maximum(diameter, labels, np.arange(1,count+1))
     centres = np.r_[False, peaks >= threshold][labels]
-    chamber = covering_spheres(np.where(centres, edt, 0)) > 0
+    return covering_spheres(np.where(centres, edt, 0)) > 0
+
+
+def thickness(air, unit, threshold=3.8):
+    chamber = chamber_mask(air, unit, threshold)
     return dict(chamber=mean_thickness(chamber, unit), tunnel=mean_thickness(air & ~chamber, unit))
 
 

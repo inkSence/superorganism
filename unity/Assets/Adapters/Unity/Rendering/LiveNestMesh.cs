@@ -18,12 +18,13 @@ internal sealed class LiveNestMesh : ISectionSurface
     private const int Width = SectionMask.Width, Rows = LiveColonySession.SoilLayers;
     private readonly int[] left = new int[Rows], end = new int[Rows];
     private bool uploaded;
-    private readonly Texture2D openings = new(Width, Rows, TextureFormat.RGBA32, true, true)
+    private Texture2D openings;
+    private static Texture2D Openings(int rows) => new(Width, rows, TextureFormat.RGBA32, true, true)
     {
         name = "Opening, back wall, cavity span and loose soil", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear
     };
 
-    private readonly Texture2D water = new(384, 120, TextureFormat.RGBA32, false, true)
+    private readonly Texture2D water = new(384, 540, TextureFormat.RGBA32, false, true)
     {
         name = "Moisture, density and grain", wrapMode = TextureWrapMode.Clamp
     };
@@ -33,12 +34,23 @@ internal sealed class LiveNestMesh : ISectionSurface
         this.material = material;
         System.Array.Fill(left, Width);
         System.Array.Fill(end, -1);
-        openings.GetPixelData<Color32>(0).CopyFrom(new Color32[Width * Rows]);
+
         terrainFrame = new GameObject("Live soil").transform;
         terrainFrame.SetParent(parent, false);
-        properties.SetTexture("_Openings", openings);
         properties.SetTexture("_PoreWater", water);
-        properties.SetVector("_SectionScale", new Vector4(1 / (Width * Step), 1 / (Rows * Step), Step, 1));
+        ResizeOpenings(320 * LiveColonySession.SoilDetail);
+    }
+
+    private void ResizeOpenings(int height)
+    {
+        if (openings != null) Object.Destroy(openings);
+        openings = Openings(height);
+        openings.GetPixelData<Color32>(0).CopyFrom(new Color32[Width * height]);
+        properties.SetTexture("_Openings", openings);
+        properties.SetVector("_SectionScale", new Vector4(1 / (Width * Step), 1 / (height * Step), Step, 1 / (Rows * Step)));
+        foreach (var renderer in terrainFrame.GetComponentsInChildren<MeshRenderer>(true))
+            renderer.SetPropertyBlock(properties);
+        uploaded = false;
     }
 
     public void Paint(SoilAppearanceRegion region)
@@ -61,11 +73,22 @@ internal sealed class LiveNestMesh : ISectionSurface
     {
         terrainFrame.localPosition = Convert(geometry.Origin);
         terrainFrame.localRotation = Quaternion.LookRotation(Convert(geometry.Forward));
+        // Grow the opening texture only when the observed section actually
+        // reaches a deeper stratum. Keep a margin for the edge of the relief.
+        int height = openings.height;
+        for (int y = region?.Bottom ?? Rows - 1; y >= height - 2; y--)
+            if (projection.LastSample(y) >= 0)
+            {
+                int next = System.Math.Min(Rows, System.Math.Max(y + 3, 2 * height));
+                if (next > height) ResizeOpenings(next);
+                break;
+            }
         bool changed = !uploaded;
         var pixels = openings.GetPixelData<Color32>(0);
-        for (int y = region?.Top ?? 0; y <= (region?.Bottom ?? Rows - 1); y++)
+        int limit = uploaded ? System.Math.Min(openings.height, (region?.Bottom ?? Rows - 1) + 1) : openings.height;
+        for (int y = uploaded ? region?.Top ?? 0 : 0; y < limit; y++)
         {
-            if (!projection.Changed(y)) continue;
+            if (uploaded && !projection.Changed(y)) continue;
             int from = System.Math.Min(left[y], projection.FirstSample(y));
             int to = System.Math.Max(end[y], projection.LastSample(y));
             for (int x = from; x <= to; x++)

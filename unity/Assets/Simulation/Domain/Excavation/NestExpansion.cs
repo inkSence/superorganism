@@ -20,6 +20,7 @@ namespace Superorganism.Domain
         private ExcavationMemory memory;
         private bool commuting, revisited, retried;
         private int turnStart, backTo;
+        private bool atFork;
 
         // Preserve the physical search range while probing three times per former stride.
         internal const int Probes = 3;
@@ -105,6 +106,7 @@ namespace Superorganism.Domain
                 random.NextDouble() < memory.Confidence(ant.Age, recall);
             revisited = retried = false;
             turnStart = backTo = 0;
+            atFork = false;
             nest.Depart(commuting);
             route.Push(nest.Nursery.Centre);
         }
@@ -191,7 +193,12 @@ namespace Superorganism.Domain
 
             ant.Act(AntAction.Explore);
             if (!ant.Move(route.Peek(), 0.046f)) return;
-            if (route.Count == 1) reach = Probes * Math.Min(56, nest.Rules.StepsPerContact * reach);
+            var descent = nest.Rules.Descent;
+            if (route.Count == 1)
+            {
+                reach = Probes * Math.Min(descent == null ? 56 : 240, nest.Rules.StepsPerContact * reach);
+                if (descent != null) inclination = 4 * Math.Tan(descent.Pitch);
+            }
             // The approach still costs time and movement. Recheck each segment
             // against the living worker's own clearance. Never jump to a face.
             if (commuting && FollowMemory(ant, nest, random, here)) return;
@@ -243,6 +250,12 @@ namespace Superorganism.Domain
             bool start = route.Count == 1;
             var rules = nest.Rules;
             int span = nest.Clearance(here, -1) + nest.Clearance(here, 1) + 1;
+            if (descent != null && !start)
+            {
+                int dx = (int)Math.Round(16 * Math.Cos(bearing)), dz = (int)Math.Round(16 * Math.Sin(bearing));
+                int width = 1 + nest.SideSpace(here, dx, dz, -1) + nest.SideSpace(here, dx, dz, 1);
+                span = Math.Min(span, width);
+            }
             // The open nursery alone says nothing about space beyond the passage.
             // After confinement, each roomy step reduces the urge to keep searching.
             if (clearanceCost > 0)
@@ -304,8 +317,9 @@ namespace Superorganism.Domain
             // A bud needs a run of close walls. Avoid forking again immediately
             // inside an existing chamber or at an occupied junction.
             bool canBud = rules.LocalForks ? confinedSteps >= 3 * Probes && span <= NarrowSpan : route.Count > 23 * Probes;
-            bool branch = options > 0 && (start ? random.NextDouble() < .32 / Math.Pow(options, rules.ForkPenalty)
-                : options == 1 && canBud && random.NextDouble() < rules.BudChance / Probes);
+            double readiness = descent?.SideReadiness((route.Count - 1) / (double)Probes) ?? 1;
+            bool branch = options > 0 && (start ? random.NextDouble() < (descent?.DepartureFork ?? .32) / Math.Pow(options, rules.ForkPenalty)
+                : options == 1 && canBud && random.NextDouble() < rules.BudChance * readiness / Probes);
             Cell next;
             Vector3 point;
             if (options > 0 && !branch)
@@ -319,18 +333,27 @@ namespace Superorganism.Domain
                 point = next.Centre;
                 inclination = Math.Clamp((next.Layer - here.Layer) * (double)Probes / Detail,
                     -rules.PitchLimit, rules.PitchLimit);
-                bearing = Math.Atan2(alongZ, alongX);
+                if (descent != null)
+                {
+                    double run = Math.Sqrt(alongX * alongX + alongZ * alongZ);
+                    inclination = Math.Clamp(4 * (next.Layer - here.Layer) / Math.Max(.5, run),
+                        -rules.PitchLimit, rules.PitchLimit);
+                    if (run > 0) bearing = Math.Atan2(alongZ, alongX);
+                }
+                else bearing = Math.Atan2(alongZ, alongX);
             }
             else
             {
                 if (branch && !start) bearing += (random.Next(2) == 0 ? -1 : 1) * 1.15;
-                bearing += (random.NextDouble() - .5) * (response?.AngularSpread ?? .55) / Math.Sqrt(Probes);
+                bearing += (random.NextDouble() - .5) * (descent?.Spread ?? response?.AngularSpread ?? .55) / Math.Sqrt(Probes);
                 double turn = (random.NextDouble() * 2 - 1) / Math.Sqrt(Probes);
                 if (rules.LocalForks && turn < 0 && nest.Soil.Water(here.Centre) < .42) turn = 0;
-                inclination = Math.Clamp(inclination + turn, -rules.PitchLimit, rules.PitchLimit);
+                inclination = descent?.Inclination(inclination, turn, branch) ??
+                    Math.Clamp(inclination + turn, -rules.PitchLimit, rules.PitchLimit);
                 // Only collision and material queries snap to samples. Retain the
                 // fractional displacement for the next turn and the return trip.
-                point = route.Peek() + Advance * new Vector3((float)Math.Cos(bearing),
+                float step = descent == null ? Advance : Advance / (float)Math.Sqrt(1 + inclination * inclination / 16);
+                point = route.Peek() + step * new Vector3((float)Math.Cos(bearing),
                     (float)(-inclination / 4), (float)Math.Sin(bearing));
                 next = GalleryCell(point);
                 alongX = next.X - here.X;
@@ -359,7 +382,48 @@ namespace Superorganism.Domain
                 int width = 1 + nest.SideSpace(here, alongX, alongZ, -1) + nest.SideSpace(here, alongX, alongZ, 1);
                 if (width >= rules.RecessWidth * Detail) opening = Math.Max(width, span);
             }
-            if (!resume && TurnsAside(opening, ant.Id, random, rules))
+            bool turnAside = !resume && TurnsAside(opening, ant.Id, random, rules);
+            if (descent?.Selective == true && !resume && !start && !Carrying)
+            {
+                // Where paths meet, test a short ray around the junction.
+                // Repeated visits can enlarge a turning space. Travelling the
+                // entire ray without touching soil ends the probe empty.
+                if (options > 1 && descent.JunctionProbe > 0 && route.Count > 10 * Probes &&
+                    random.NextDouble() < descent.JunctionProbe * readiness)
+                {
+                    atFork = true;
+                    wall = random.Next(2) == 0 ? -1 : 1;
+                    lateral = 1;
+                    sweeps = 5 * Probes;
+                    bearing = 2 * Math.PI * random.NextDouble();
+                    if (StartSideProbe(ant, nest, random, here)) return;
+                    atFork = false;
+                    wall = lateral = 0;
+                }
+                // Short repeated probes concentrate around workable patches.
+                // Exposed walls are sensed at head height, on the side selected for this visit.
+                int side = (choice & 1) == 0 ? -1 : 1;
+                var flank = new Vector3((float)-Math.Sin(bearing), 0, (float)Math.Cos(bearing)) * side;
+                int offset = 1 + nest.SideSpace(here, (int)Math.Round(16 * Math.Cos(bearing)),
+                    (int)Math.Round(16 * Math.Sin(bearing)), side);
+                double mm = offset * Spacing / WorldScale.Millimetre;
+                turnAside = false;
+                if (mm <= 3 && (confinedSteps >= 4 * Probes || stepsToTurn > 0) && random.NextDouble() < .08 * readiness)
+                {
+                    var face = here.Centre + offset * Spacing * flank;
+                    double stimulus = descent.LateralResponse(nest.Soil.Material(face).resistance, 2 * mm);
+                    if (random.NextDouble() < stimulus)
+                    {
+                        lateral = side;
+                        wall = random.Next(2) == 0 ? -1 : 1;
+                        sweeps = descent.SweepSteps * Probes;
+                        bearing += (random.NextDouble() - .5) * 1.3;
+                        if (StartSideProbe(ant, nest, random, here)) return;
+                        wall = lateral = 0;
+                    }
+                }
+            }
+            if (turnAside)
             {
                 wall = ChooseWall(nest, here, random);
                 // Near a tall recess, spread work across the flanks rather
@@ -369,6 +433,15 @@ namespace Superorganism.Domain
                 if (rules.Chamber != null && opening > NarrowSpan && rules.Chamber.FanAngle > 0)
                 {
                     bearing += (2 * random.NextDouble() - 1) * rules.Chamber.FanAngle;
+                }
+                if (descent != null)
+                {
+                    // Fan out from the side of a shaft, even where the ceiling
+                    // is out of reach. Each trip can clear only its own load.
+                    wall = random.Next(2) == 0 ? 1 : -1;
+                    lateral = random.Next(2) == 0 ? 1 : -1;
+                    bearing += (random.NextDouble() - .5) * 2.4;
+                    sweeps = descent.SweepSteps * Probes;
                 }
                 if (wall != 0 && StartSideProbe(ant, nest, random, here)) return;
                 wall = lateral = 0;
@@ -457,11 +530,15 @@ namespace Superorganism.Domain
 
         private bool ProbeWall(ColonyAnt ant, FoundingNest nest, Random random, Cell here)
         {
-            if (nest.Clearance(here, wall) > WallReach) return false;
-            if (lateral != 0 && sweeps-- <= 0) return false;
+            var descent = nest.Rules.Descent;
+            // Keep a root detour in contact with the wall, even in a steep shaft.
+            if ((descent == null || (lateral == 0 && descent.JunctionProbe > 0)) &&
+                nest.Clearance(here, wall) > WallReach) return false;
+            if ((lateral != 0 || descent?.JunctionProbe > 0) && sweeps-- <= 0) return false;
             int rise = lateral == 0 ? 4 : nest.Rules.ShoulderRise + random.Next(-1, 2);
             if (lateral != 0 && nest.Rules.LocalForks && sweeps < 2 * Probes)
                 rise = Math.Max(1, rise - 2);
+            if (atFork) rise = 1 + choice % 3;
             var point = route.Peek() + Advance * new Vector3((float)(-lateral * Math.Sin(bearing)),
                 -wall * rise / 4f, (float)(lateral * Math.Cos(bearing)));
             var next = GalleryCell(point);
@@ -499,6 +576,7 @@ namespace Superorganism.Domain
             obstruction = here;
             lastTurn = turn;
             forgetAt = ant.Age + 3200;
+            if (nest.Rules.Descent?.JunctionProbe > 0) sweeps = 2 * Probes;
             for (int i = 0; i < 2; i++, turn = -turn)
             {
                 var other = new Cell(here.X - alongX / 2, here.Layer + turn * 5 * Detail, here.Z - alongZ / 2);

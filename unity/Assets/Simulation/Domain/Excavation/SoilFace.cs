@@ -95,7 +95,10 @@ namespace Superorganism.Domain
                 int z = from.Z + (int)Math.Round((double)dz * i / Math.Max(1, steps));
                 // A rounded horizontal footprint gives a turn the same
                 // clearance in either direction, including oblique steps.
-                int breadth = radius == 0 || walking ? radius : radius + 3 * Detail;
+                // In the selective trials a worker tucks its legs in while
+                // advancing and gains passing space through separate wall work.
+                int extra = nest.Rules.Descent?.Selective == true ? Detail : 3 * Detail;
+                int breadth = radius == 0 || walking ? radius : radius + extra;
                 for (int v = -radius; v <= radius; v++)
                 for (int u = -breadth; u <= breadth; u++)
                 {

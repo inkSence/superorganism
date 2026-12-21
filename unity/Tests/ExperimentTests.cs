@@ -215,6 +215,24 @@ internal static class ExperimentTests
     internal static void CheckExcavationTrials()
     {
         CheckMemory();
+        var column = ExcavationSettings.Rules(675);
+        Check(column.DeepSoil && !ExcavationSettings.Workers.DeepSoil && column.Descent == null &&
+            Math.Abs(FoundingNest.Layers * FoundingNest.Spacing / SurfaceExperiment.Millimetre - 240) < .001,
+            "Column control changes only the available soil depth");
+        var gravity = ExcavationSettings.Rules(686).Descent;
+        var contour = ExcavationSettings.Rules(693).Descent;
+        Check(gravity.Inclination(0,0,false) > contour.Inclination(0,0,false) &&
+              contour.Inclination(8,0,false) > contour.Inclination(8,0,true) &&
+              gravity.LateralResponse(1.4,2) > gravity.LateralResponse(2.4,2) &&
+              gravity.LateralResponse(1.4,6) == 0, "Local slope, resistance and room affect a digger");
+        Check(Enumerable.Range(676,20).Select(ExcavationSettings.Rules)
+            .Select(r => (r.Descent.Pitch,r.Descent.DepartureFork,r.Descent.SweepSteps,r.Descent.FollowSlope,r.BudChance))
+            .Distinct().Count() == 20, "Twenty distinct shaft responses");
+        var shortWalk = ExcavationSettings.Rules(696).Descent;
+        var longWalk = ExcavationSettings.Rules(697).Descent;
+        Check(contour.SideReadiness(0) == 1 && shortWalk.SideReadiness(80) == .5 &&
+              longWalk.SideReadiness(80) < shortWalk.SideReadiness(80) &&
+              longWalk.SideReadiness(80) > longWalk.SideReadiness(40), "Individual outbound effort modulates lateral digging");
         var fine = Enumerable.Range(412, 8).Select(ExcavationSettings.Rules).ToArray();
         Check(fine.Select(r => (r.BudChance, r.Chamber.RimChance, r.SearchCost(4), r.JunctionCost))
             .Distinct().Count() == 8 && fine.All(r => r.Geometry == ExcavationSettings.Workers.Geometry &&
@@ -252,7 +270,7 @@ internal static class ExperimentTests
             Check(!experiment.HighResponse(bit) && experiment.Trial == 363 - (1 << bit), "Toggle exactly one response");
             experiment.ToggleResponse(bit);
         }
-        foreach (int id in new[] { -1, 25, 56, 79, 108, 363, 372, 376, 381, 387, 394, 410, 411, 415, 419, 420, 674 })
+        foreach (int id in new[] { -1, 25, 56, 79, 108, 363, 372, 376, 381, 387, 394, 410, 411, 415, 419, 420, 674, 675, 681, 686, 693, 695, 696, 697, 698, 701 })
         {
             experiment.ChooseTrial(id);
             var expected = initial.Fork();
@@ -271,7 +289,7 @@ internal static class ExperimentTests
                 Check(effort == expected.ExcavationEffort && effort.energy > 0 && effort.haul > 0 &&
                     experiment.Widened > 0 && experiment.Widened <= experiment.Excavated, $"Real flank cuts and loaded return at {id}, {effort}, {experiment.Excavated} mm³");
             }
-            if (id >= ExcavationSettings.FirstMemoryTrial)
+            if (id >= ExcavationSettings.FirstMemoryTrial && id < ExcavationSettings.ColumnControl)
             {
                 var trips = experiment.Session.WorkTrips;
                 Check(trips.recalls > 0 && trips.arrivals <= trips.recalls &&

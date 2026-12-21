@@ -8,7 +8,8 @@ namespace Superorganism.Application
     {
         public const int Control = -1, FirstPassageTrial = 108, FirstClearanceTrial = FirstPassageTrial + 256;
         public const int FirstChamberTrial = FirstClearanceTrial + 18, FirstFineTrial = FirstChamberTrial + 30;
-        public const int FirstMemoryTrial = FirstFineTrial + 8, LastTrial = FirstMemoryTrial + 254;
+        public const int FirstMemoryTrial = FirstFineTrial + 8;
+        public const int ColumnControl = FirstMemoryTrial + 255, LastTrial = ColumnControl + 26;
         public const int DefaultTrial = 415;
         internal static ExcavationRules Workers => Rules(DefaultTrial);
 
@@ -20,8 +21,45 @@ namespace Superorganism.Application
         internal static ExcavationRules Rules(int id)
         {
             if (id == Control) return new(Geometry, 4, .004, 2, 5, .84, 4, false);
+            // Rule 415 on deeper soil, followed by a factorial gravity / fork / recess comparison.
+            if (id == ColumnControl)
+                return new(Geometry, 4, .018, 2, 7, .96, 5, recessWidth: 22, clearanceCost: 3,
+                    crowdRelief: 1, chamber: new ChamberResponse(2, .45, .75, probeSteps: 4), deepSoil: true);
+            if (id > ColumnControl + 22 && id <= LastTrial)
+            {
+                int bits = id - ColumnControl - 23;
+                return new(Geometry, 5, .009, 19, 17, .70, 2, chamber: new ChamberResponse(0, .8),
+                    descent: new DescentResponse(1.16, .001, .58, 3, selective: true, followSlope: true,
+                        approachStrides: (bits & 1) == 0 ? 0 : 80, junctionProbe: (bits & 2) == 0 ? .35 : .8));
+            }
+            if (id > ColumnControl + 16 && id <= ColumnControl + 22)
+            {
+                // Paired follow-ups to 693. Length of the outbound walk modulates side probes.
+                int bits = id > ColumnControl + 20 ? 1 : id - ColumnControl - 17;
+                int approach = id <= ColumnControl + 20 ? 0 : id == ColumnControl + 21 ? 80 : 160;
+                return new(Geometry, 5, (bits & 1) == 0 ? .002 : .009, 19, 17, .70, 2,
+                    chamber: new ChamberResponse(0, .8),
+                    descent: new DescentResponse(1.16, .001, .58, (bits & 2) == 0 ? 3 : 6,
+                        selective: true, followSlope: true, approachStrides: approach));
+            }
+            if (id > ColumnControl + 8 && id <= ColumnControl + 16)
+            {
+                int bits = id - ColumnControl - 9;
+                return new(Geometry, 5, (bits & 2) == 0 ? .001 : .006, 19, 17, .70, 2,
+                    chamber: new ChamberResponse(0, .8),
+                    descent: new DescentResponse((bits & 1) == 0 ? .84 : 1.16,
+                        .001, .72, (bits & 4) == 0 ? 3 : 6, selective: true));
+            }
+            if (id > ColumnControl && id <= ColumnControl + 8)
+            {
+                int bits = id - ColumnControl - 1;
+                return new(Geometry, 4, .004, 19, 13, .78, 3,
+                    chamber: new ChamberResponse(0, 1.1),
+                    descent: new DescentResponse((bits & 1) == 0 ? .78 : 1.18,
+                        (bits & 2) == 0 ? .002 : .035, .85, (bits & 4) == 0 ? 2 : 5));
+            }
             // 255 paired alternatives plus the unchanged control 415.
-            if (id is >= FirstMemoryTrial and <= LastTrial)
+            if (id is >= FirstMemoryTrial and < ColumnControl)
             {
                 int bits = id - FirstMemoryTrial + 1;
                 bool High(int bit) => (bits & (1 << bit)) != 0;

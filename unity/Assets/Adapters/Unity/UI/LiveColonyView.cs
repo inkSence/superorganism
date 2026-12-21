@@ -246,6 +246,12 @@ internal sealed class LiveColonyView : IDisposable
         if (Prepared) ShowStart();
     }
 
+    public void ChooseTrial(int id)
+    {
+        experiment.ChooseTrial(id);
+        trialText = experiment.Trial.ToString();
+    }
+
     public void RestoreStart()
     {
         experiment.Restore();
@@ -988,7 +994,7 @@ internal sealed class LiveColonyView : IDisposable
                 trialText = GUI.TextField(new Rect(381, row, 42, 23), trialText, 3);
                 if (int.TryParse(trialText, out int id) && id >= 0 && id <= ExcavationSettings.LastTrial)
                 {
-                    if (Button(427, row, 61, "Setzen")) experiment.ChooseTrial(id);
+                    if (Button(427, row, 61, "Setzen")) ChooseTrial(id);
                 }
                 else GUI.Label(new Rect(427, row, 61, 23), $"0–{ExcavationSettings.LastTrial}");
                 if (experiment.PassageTrial)

@@ -7,7 +7,8 @@ namespace Superorganism.Presentation
     public sealed class SectionMask
     {
         public const int Width = 1024 * SoilDetail + 1;
-        private readonly CavityProfile[] mask = new CavityProfile[Width * SoilLayers];
+        // Unexcavated strata need no full-width projection buffer.
+        private readonly CavityProfile[][] mask = new CavityProfile[SoilLayers][];
         private readonly int[] first = new int[SoilLayers], last = new int[SoilLayers];
         private readonly int[] nearFloor = new int[Width];
         private readonly bool[] changed = new bool[SoilLayers], geometryChanged = new bool[SoilLayers];
@@ -38,7 +39,7 @@ namespace Superorganism.Presentation
             int from = Math.Min(left, first[y]), to = Math.Max(right, last[y]);
             if (from > to) return;
             int length = to - from + 1;
-            var target = mask.AsSpan(y * Width + from, length);
+            var target = (mask[y] ??= new CavityProfile[Width]).AsSpan(from, length);
             var source = pixels.AsSpan(from, length);
             if (!changed[y] && source.SequenceEqual(target)) return;
             for (int i = 0; i < length && !geometryChanged[y]; i++)
@@ -81,7 +82,7 @@ namespace Superorganism.Presentation
         public bool IsAir(int x, int row, int plane = 0)
         {
             if ((uint)x >= Width || (uint)row >= SoilLayers) return false;
-            byte hit = mask[row * Width + x].Layers;
+            byte hit = Profile(x, row).Layers;
             return plane == 0 ? hit != 0 : (hit & (plane < 0 ? 1 : 4)) != 0;
         }
 
@@ -90,13 +91,14 @@ namespace Superorganism.Presentation
             Array.Fill(changed, true);
             Array.Fill(geometryChanged, true);
             HasChanges = true;
-            Array.Clear(mask, 0, mask.Length);
+            foreach (var line in mask)
+                if (line != null) Array.Clear(line, 0, line.Length);
             Array.Clear(nearFloor, 0, Width);
             Array.Fill(first, Width);
             Array.Fill(last, -1);
         }
 
-        public CavityProfile Profile(int x, int row) => mask[row * Width + x];
+        public CavityProfile Profile(int x, int row) => mask[row] == null ? default : mask[row][x];
 
         internal void Include(int row, int left, int right, CavityProfile sample)
         {
@@ -104,10 +106,10 @@ namespace Superorganism.Presentation
                 throw new ArgumentOutOfRangeException();
             first[row] = Math.Min(first[row], left);
             last[row] = Math.Max(last[row], right);
+            var line = mask[row] ??= new CavityProfile[Width];
             for (int x = left; x <= right; x++)
             {
-                int i = row * Width + x;
-                mask[i] = mask[i].Union(sample);
+                line[x] = line[x].Union(sample);
                 if ((sample.Layers & 1) != 0) nearFloor[x] = Math.Max(nearFloor[x], row + 1);
             }
         }

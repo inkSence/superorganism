@@ -42,7 +42,7 @@ def outline(runs):
     return perimeter / np.sqrt(4 * np.pi * m.sum())
 
 
-def geometry(runs, mm, density=3):
+def geometry(runs, mm, density=3, *, top_mm=20):
     # Default to the historical ~0.33 mm measurement spacing. Crop only the
     # upper entrance shaft. Retain the entire horizontal extent of the nest.
     x, y, lo, hi = runs.T
@@ -51,7 +51,7 @@ def geometry(runs, mm, density=3):
     stride = max(1, round(1 / (density * mm)))
     if not np.isclose(stride * mm * density, 1):
         raise ValueError("Measurement grid must divide the soil grid")
-    take = (x % stride == 0) & (y % stride == 0) & (y * mm >= 20)
+    take = (x % stride == 0) & (y % stride == 0) & (y * mm >= top_mm)
     x, y, lo, hi = x[take] // stride, y[take] // stride, (lo[take] + stride - 1) // stride, hi[take] // stride
     unit = mm * stride
     origin = np.array([x.min(), y.min(), lo.min()]) - 1

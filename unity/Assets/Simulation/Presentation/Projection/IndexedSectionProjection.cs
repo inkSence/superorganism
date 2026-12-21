@@ -24,7 +24,6 @@ namespace Superorganism.Presentation
         {
             lanes = new Lane[Math.Clamp(concurrency, 1, 4)];
             for (int i = 0; i < lanes.Length; i++) lanes[i] = new Lane(Slots / lanes.Length);
-            for (int y = 0; y < SoilLayers; y++) lines[y] = new CavityProfile[Width];
         }
 
         public void Project(SectionGeometry view, TerrainHistory terrain, SectionMask destination,
@@ -44,7 +43,9 @@ namespace Superorganism.Presentation
                 for (int y = start; y <= bottom && y < start + 8; y++)
                 {
                     if (region.HasValue && terrain.RowRevision(y) <= previous) continue;
-                    bounds[y] = lane.Draw(plane, terrain.ReadRow(y), lines[y]);
+                    var row = terrain.ReadRow(y);
+                    bounds[y] = row.Runs.IsEmpty ? (Width, -1) :
+                        lane.Draw(plane, row, lines[y] ??= new CavityProfile[Width]);
                 }
             }
             if (count == 1) Fill(0);
@@ -54,6 +55,7 @@ namespace Superorganism.Presentation
                 if (p.row < top || p.row > bottom || region.HasValue && terrain.RowRevision(p.row) <= previous) continue;
                 plane.Project(p.x, p.z, p.z, partialStamp, 0, out int left, out int right);
                 if (left > right) continue;
+                lines[p.row] ??= new CavityProfile[Width];
                 var current = bounds[p.row];
                 bounds[p.row] = (Math.Min(current.left, left), Math.Max(current.right, right));
                 for (int x = left; x <= right; x++) lines[p.row][x] = lines[p.row][x].Score(p.detached);
