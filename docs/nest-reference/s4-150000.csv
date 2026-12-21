@@ -1,0 +1,4 @@
+id,ticks,planned,survived,paired,toffin,pivot_low,pivot_high,smooth,change,common_area,exponent,reached,paired_reached,tunnel_mm,tunnel_outside_mm,chamber_mm,chamber_outside_mm,both_inside,ibarra_mm,front
+415,150000,15,10,6,0.536,0.4976,0.536,0.5002,0.5621,1048.1168,0.9012,1,0,2.0527,0.0,4.4573,0.0193,4,0.0096,1
+425,150000,15,10,6,0.5782,0.5398,0.5782,0.5424,0.6044,1048.1168,0.8899,0,0,1.9746,0.0,4.3672,0.0792,2,0.0396,2
+464,150000,15,10,6,0.5568,0.5185,0.5568,0.521,0.583,1048.1168,0.9217,2,0,1.9936,0.0,4.2973,0.121,1,0.0605,2

@@ -2,6 +2,12 @@
 
 ## Versuch · Unity 6 und URP
 
+### Vergleich mit den Laborversuchen
+
+- [Neue Bewertungsregeln und Ergebnisse](NEST_REFERENCE.md). Alle 1.053 archivierten Läufe neu vermessen. Neue Serien in `return_study.py` wählen anhand der getrennten Abstände zu Toffins Wachstumskurven und den mittleren 3D-Dicken bei García Ibarra aus. Die gestalterische Auswahl bleibt über `--legacy-design` reproduzierbar. Keine Änderung der Spielregeln oder des Standards 415.
+- 415 liegt unter den drei Finalisten bei 60.000 und 150.000 Schritten vorn. Nach 150.000 Schritten bleiben sechs gemeinsame Starts. Der späte Formwechsel ist bei gleicher Fläche ungeprüft. 36 Kontrollmessungen und 21 Vergleiche mit je einem ausgelassenen Start bestätigen die erste Position. 25 Python-Tests und ein Durchlauf der neuen Auswahl mit drei vorhandenen Rohprofilen bestanden.
+- Nächster Vergleich mit unabhängigen Starts für 672 und 583 gegen 415. Ausreichende gemeinsame Projektionsfläche über 1.260 mm² anstreben und frühe Kammererweiterung getrennt von Ausläufern untersuchen.
+
 ### 3D-Vergleich und individuelles Grabstellengedächtnis
 
 - [Messung und Versuchsplan](NEST_RETURN.md). 69 alte Nester vermessen. 415 ist weiterhin Standard. Unter **Experiment → Nestbau → Vorbereiten** stehen in der neuen Version 420–674 zur Wahl. Ein erfolgreicher Griff erneuert die Erinnerung an den tatsächlich gelaufenen Weg. Leere Seitenversuche können einmalig zur Abzweigung zurückführen.

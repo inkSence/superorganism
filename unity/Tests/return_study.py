@@ -7,6 +7,7 @@ import time
 import numpy as np
 
 from nest_form import measure, records, read, survey, write_csv, outline
+import nest_reference
 
 STAGES = [
     (256, 30000, [17, 42, 73]),
@@ -73,7 +74,7 @@ def rank(rows, ids, seeds):
     return sorted(result, key=lambda r: (-r['completed'], r['loss'], r['id']))
 
 
-def process(path, seeds, ids, horizon, process):
+def process(path, seeds, ids, horizon, process, legacy):
     pending = {(s,i) for s in seeds for i in ids}
     results = []
     while pending:
@@ -100,12 +101,27 @@ def process(path, seeds, ids, horizon, process):
     results.sort(key=lambda r: (int(r['id']), int(r['seed'])))
     keys = list(max(results,key=len))
     write_csv(path/'runs.csv',[{k:r.get(k,'') for k in keys} for r in results])
-    ranking = rank(results,ids,seeds)
+    if legacy:
+        ranking = rank(results,ids,seeds)
+    else:
+        stage = int(path.name[1:])
+        out = path.parent/'reference'
+        nest_reference.extract(path.parent,out,[stage],2,3,3.8)
+        ranking = nest_reference.report(out,stage,horizon)
     write_csv(path/'rank.csv',ranking)
     return ranking
 
 
-def series(root, dll, follow):
+def series(root, dll, follow, legacy=False):
+    root.mkdir(exist_ok=True,parents=True)
+    mode = 'design' if legacy else 'reference'
+    marker = root/'selection.txt'
+    if marker.exists():
+        if marker.read_text().strip() != mode:
+            raise ValueError('Use separate directories for different selection criteria')
+    elif (root/'s1'/'rank.csv').exists() and not legacy:
+        raise ValueError('Use a new directory or --legacy-design for an archived study')
+    marker.write_text(mode)
     ids = [415,*range(420,675)]
     for stage,(size,horizon,seeds) in enumerate(STAGES,1):
         path = root/f's{stage}'
@@ -120,10 +136,15 @@ def series(root, dll, follow):
             else:
                 process_handle = subprocess.Popen(['dotnet',dll,'return-study',path,*args],
                                                   stdout=log,stderr=subprocess.STDOUT)
-            ranking = process(path,seeds,ids,horizon,process_handle)
-        print(f'Stage {stage}: {len(ids)*len(seeds)} trials, first {ranking[0]}',flush=True)
+            ranking = process(path,seeds,ids,horizon,process_handle,legacy)
+        leaders = [ranking[0]['id']] if legacy else [r['id'] for r in ranking if r.get('front')==1]
+        print(f'Stage {stage}: {len(ids)*len(seeds)} trials, leaders {leaders}',flush=True)
         if stage < len(STAGES):
-            ids = [415] + [r['id'] for r in ranking if r['id'] != 415][:STAGES[stage][0]-1]
+            size = STAGES[stage][0]
+            if legacy:
+                ids = [415] + [r['id'] for r in ranking if r['id'] != 415][:size-1]
+            else:
+                ids = nest_reference.shortlist(ranking,size)
 
 
 if __name__ == '__main__':
@@ -131,6 +152,7 @@ if __name__ == '__main__':
     parser.add_argument('root',type=Path)
     parser.add_argument('dll',type=Path)
     parser.add_argument('--follow', action='store_true',help='First stage is already running')
+    parser.add_argument('--legacy-design',action='store_true',help='Reproduce the original design-based selection')
     parser.add_argument('--crossings', action='store_true',help='Survey matched population and volume checkpoints')
     args = parser.parse_args()
     if args.crossings:
@@ -139,4 +161,4 @@ if __name__ == '__main__':
             rows = records(path/'runs.csv')
             write_csv(path/'matched.csv',[m for r in rows for m in compare(path,int(r['seed']),int(r['id']))])
     else:
-        series(args.root,args.dll,args.follow)
+        series(args.root,args.dll,args.follow,args.legacy_design)

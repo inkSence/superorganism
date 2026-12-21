@@ -1,5 +1,7 @@
 # Erreichen Arbeiterinnen ihre Grabfront erneut?
 
+**Historische Versuchsreihe.** Für den Vergleich mit den wissenschaftlichen Vorbildern gilt jetzt die [Neuvermessung mit zwei Referenzabständen](NEST_REFERENCE.md). Die damalige Rangfolge und die Empfehlungen auf dieser Seite dokumentieren die ursprüngliche gestalterische Auswahl.
+
 **Unity · Experiment → Nestbau → Vorbereiten**. Vor dem ersten Schritt die Regelnummer einsetzen. 415 bleibt Standard und Vergleichsregel. 420 bis 674 testen das Wiederfinden von Grabstellen. Die Nummer ist unabhängig vom Saatwert.
 
 ## Ergebnis der vier Stufen
@@ -130,7 +132,7 @@ Mit .NET 10, Python, NumPy und SciPy im Projektverzeichnis ausführen. Für Bild
 dotnet build unity/Tests -c Release -o build/return/study
 dotnet build/return/study/Section.dll excavation-trials
 python3 -m unittest discover -s unity/Tests -p 'test_*.py'
-python3 unity/Tests/return_study.py build/return build/return/study/Section.dll
+python3 unity/Tests/return_study.py build/return build/return/study/Section.dll --legacy-design
 python3 unity/Tests/return_study.py build/return build/return/study/Section.dll --crossings
 python3 unity/Tests/nest_report.py build/return build/return/report --dense
 ```
