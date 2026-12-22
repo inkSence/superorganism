@@ -30,10 +30,10 @@ Die bisherigen Messungen und Dokumente bleiben als Forschungsarchiv erhalten.
       Raster neu laufen lassen. Bodentiefe als Versuchsbedingung ausweisen.
 - [x] 7. Lokale Entscheidungen, Aktivierung, begrenzte Erinnerung, seitliche Arbeit
       und Vortrieb in ein Modell integrieren. Bestehende Invarianten prüfen.
-- [ ] 8. Einzelwirkungen, Vergessen, Freiraum, Erschöpfung und Materialbilanz testen.
-- [ ] 9. Mechanismen systematisch kombinieren und mit Kontrollen vergleichen.
-- [ ] 10. Vorausgewählte Kandidaten mit bislang unbenutzten Starts validieren.
-- [ ] 11. Spielstandard nach dokumentierten Kriterien auswählen. Grenzen offenlegen.
+- [x] 8. Einzelwirkungen, Vergessen, Freiraum, Erschöpfung und Materialbilanz testen.
+- [x] 9. Mechanismen systematisch kombinieren und mit Kontrollen vergleichen.
+- [x] 10. Vorausgewählte Kandidaten mit bislang unbenutzten Starts validieren.
+- [x] 11. Spielstandard nach dokumentierten Kriterien auswählen. Grenzen offenlegen.
 - [ ] 12. Nummernkatalog, Auswahl und tote Varianten aus dem Spiel entfernen.
       Start, Zurücksetzen, Tests, Unity-Build, Bedienung und Dokumentation prüfen.
 
@@ -93,3 +93,133 @@ mehr Nester mit tiefen Kammeranteilen, dann mehr Arbeiterinnen. An
 Standard dieselbe Regel zwischen den Finalisten, Versorgung und mögliche
 Rückschritte gegenüber den Referenzen gesondert berichten. Keine Behauptung
 statistischer Überlegenheit. Topologie und Arbeit bleiben eigene Diagnosen.
+
+## Ergebnis
+
+**Eine gemeinsame Artkonfiguration** in [ExcavationSettings.cs](../unity/Assets/Simulation/Application/Config/ExcavationSettings.cs).
+Sie gilt für die laufende Gründung und alle Experimente. Im Spiel unter
+**Experiment → Nestbau → Vorbereiten** beobachten. Die Anzeige nennt
+Wiederbesuche, Ausweichen und tatsächlich abgegrabenes Material für
+Engstellen. **Zum Ausgangszustand** wiederholt denselben Start.
+[Zuständigkeiten und Grenzen](adr/0010-unity-excavation-studies.md)
+
+![Vier unabhängige Kolonien mit früherem Standard, Gabelungsreferenz und beiden neuen Finalisten](excavation/profiles.png)
+
+### Befund nach 60.000 Schritten
+
+Jede Zeile fasst die vier neuen Starts zusammen. Kleine Abstände sind günstiger.
+Die Auswertung von [García Ibarra](IBARRA.md) vergleicht Breite/Höhe als
+Verteilung und die Fläche nach relativer Tiefe als kumuliertes Profil.
+Eine tief liegende Kammer bedeutet hier gemessenes Kammervolumen unterhalb
+von 45 mm. Ein kleiner Anteil kann genügen. Getrennte Kammern erfordern
+zusätzlich einen abgesetzten Kern außerhalb der Gründungskammer.
+
+| Modell | Tiefe mm | Breitenabstand | Profilabstand | Tiefe Kammern in | Getrennte Kammern Ø | Arbeiterinnen Ø |
+|---|---:|---:|---:|---:|---:|---:|
+| Referenz 3, bisheriger Standard | 46,1 | 0,1581 | 0,1236 | 3/4 | 3,5 | 51,0 |
+| Referenz 6, Gabelungen | 76,4 | 0,1711 | 0,0562 | 4/4 | 1,5 | 35,5 |
+| **Versuch 4, Spielstandard** | **69,1** | **0,2044** | **0,0255** | **3/4** | **1,0** | **28,0** |
+| Versuch 5, Rang 1 | 75,8 | 0,2328 | 0,0228 | 0/4 | 0,0 | 36,8 |
+
+**Abweichung vom Auswahlplan** · Versuch 5 gewann beide Rangvergleiche,
+in der Schlussprüfung mit 1,33 zu 1,67. Allerdings erkannte die Volumenmessung
+in keiner seiner acht Kolonien eine abgesetzte Kammer. Versuch 4 hatte
+in beiden Serien je drei Nester mit tiefen Kammeranteilen. Wegen des
+ausdrücklichen Spielziels erkennbarer Kammern verwenden wir Versuch 4.
+Diese Entscheidung fiel nach Datensichtung. Die Wertung bleibt unverändert.
+Eine unabhängige Bestätigung dieser zusätzlichen Bedingung steht aus.
+
+**Grenzen** · Die Verteilung entlang der Tiefe nähert sich der Vorlage,
+das Verhältnis Breite/Höhe verschlechtert sich gegenüber beiden Referenzen.
+Auch die Tiefe liegt noch deutlich unter dem milden Laborwert von 137 mm.
+Die Startpopulationen sind wesentlich kleiner als im Labor. Die Arbeiterinnenzahl
+am Ende und die Zahl der Verzweigungen bleiben hinter beiden Referenzen zurück.
+Verglichen mit dem früheren Standard sinkt die mittlere Zahl der Fütterungen
+von 264 auf 209, der Grabenergieverbrauch von 10,06 auf 6,18 und der Aushub
+von 2.029 auf 1.247 mm³. Weniger Energieverbrauch bei weniger Aushub belegt
+keine Effizienzsteigerung. Bei Saat 9067 endeten 933 von 1.233 begonnenen
+Ausflügen leer. Dieser Lauf blieb mit 427 mm³ unter dem Vergleichsziel.
+
+Bei 500 mm³ bleiben drei gemeinsame Paare der Finalisten. Versuch 4 erreicht
+die Marke im Mittel nach 27.960, Versuch 5 nach 37.860 Schritten. Bei
+zehn Arbeiterinnen lagen die Tiefen noch bei 46,8 und 45,8 mm, nach
+15.000 Schritten bei 55,8 und 59,3 mm. Kammern, Gangweiten und Verzweigungen
+messen wir am Ende. Frühere Messpunkte enthalten Projektion und Arbeit.
+Die Gangweite von 2,11 und Kammerweite von 4,93 mm für Versuch 4 liegen in
+den publizierten Bereichen der Mittelwerte. Die Kammerweite schließt
+die Gründungskammer ein. Die Segmentierung mit drei Messpunkten je mm ist
+eine Näherung. Die UI schätzt Kammern über eine gröbere Achsenprobe.
+
+### Wirkungen und Wechselwirkungen
+
+Die [acht Kombinationen](../unity/Tests/Experiments/Excavation/ExcavationStudy.cs)
+kreuzen Verkehrsempfindlichkeit 0,08/0,35, Treue 0,12/0,40 und Anlauf
+8/36 Schritte von jeweils etwa 0,67 mm. Bei dieser Weglänge liegt die
+Bereitschaft für Seitenarbeit auf halbem Weg vom Grundwert 0,15 zum Maximum 1.
+Die Werte sind Modellannahmen. In der Testreihe bedeuten die drei Bits von
+`id - 1` in dieser Reihenfolge die höhere Stufe, beginnend beim niedrigsten Bit.
+Null wiederholt nur den aktuellen Spielstandard. Die Kennungen existieren
+ausschließlich im Testtreiber.
+
+- Höhere Treue führte bei gleicher Verteilung der anderen Faktoren im
+  Durchschnitt zu 26,4 zusätzlichen Wiederbesuchen. Die Zahl der erreichten
+  Stellen zählt auch erneute vergebliche Versuche.
+- Längerer Anlauf brachte im Mittel 3,1 mm mehr Tiefe und 0,875 weniger
+  getrennte Kammern. Bei niedrigem Verkehrseinfluss sank die mittlere Zahl
+  der Kammern von 1,25 auf 0, bei höherem von 0,75 auf 0,25.
+- Höhere Verkehrsempfindlichkeit ging mit 17,3 weniger Arbeiterinnen
+  und 219 weniger Leerfahrten einher. Diese Wechselwirkungen im kleinen
+  Modellversuch erlauben keine Aussage über die Kausalität bei Wildkolonien.
+- Im [isolierten Kontaktversuch](excavation/contacts.csv) sanken die Ablagen
+  zwischen den ersten und letzten 60 Besuchen in allen 24 Fällen. Ohne
+  Nachbarinnen gab es keine. Je Besuch beginnt eine frische Arbeiterin.
+  Damit prüft der Versuch Raumrückkopplung, keine Wirkung des Weggedächtnisses.
+
+### Daten und Reproduktion
+
+| Serie | Einzelwerte | Gruppen |
+|---|---|---|
+| Referenzen | [32 Läufe](excavation/references/runs.csv) | [Vergleich](excavation/references/summary.csv) |
+| Varianten | [32 Läufe](excavation/factors/runs.csv) | [Vergleich](excavation/factors/summary.csv) |
+| Kontrollen | [8 Läufe](excavation/controls/runs.csv) | [Vergleich](excavation/controls/summary.csv) |
+| Validierung | [8 Läufe](excavation/validation/runs.csv) | [Vergleich](excavation/validation/summary.csv) |
+
+Alle 80 Läufe bis +60.000 mit 4.800.000 geprüften Materialbilanzen.
+`checkpoint` −500 steht für 500 mm³ Aushub, −10 für zehn Arbeiterinnen.
+Die 3D-Topologie verwendet die bestehenden radialen Arme und Verzweigungen
+aus [nest_study.py](../unity/Tests/nest_study.py). Sie erfasst vor allem
+horizontale Ausläufer, keinen vollständigen räumlichen Graphen.
+
+Pro Saat und Serie starten alle Regeln von Kopien desselben Zustands. Die
+Luftintervalle waren bei allen acht Saatwerten auch zwischen Alt und Neu gleich.
+Die neue Motivation kann den ersten Arbeitsausflug früher oder später auslösen.
+Bei 101 startet er mit drei statt fünf Arbeiterinnen, bei 211 um 27 Ticks
+früher, bei 9059 um drei Ticks später. Versionsübergreifend sind das gepaarte
+Gründungen mit gleichem Saatwert, keine identischen Momentaufnahmen.
+
+Der alte Treiber stammt aus `0f6c298`. Nur im folgenden Aufruf werden
+die Archivnummern benötigt. Die Auswertung nennt sie der Reihe nach
+Referenz 1 bis 8. Das neue Modell ist in `8bd1eb3` reproduzierbar.
+Lokale Rohstände des Versuchs liegen in `build/restart`. Zum Wiederholen
+mit .NET 10, NumPy, SciPy und Matplotlib einen frischen Ordner verwenden.
+
+```bash
+out=$(mktemp -d)
+git archive 0f6c298 unity/Assets/Simulation unity/Tests | tar -x -C "$out"
+dotnet build "$out/unity/Tests" -c Release -o "$out/old"
+dotnet build unity/Tests -c Release -o "$out/new"
+pilot=101,211,307,419
+check=9029,9041,9059,9067
+dotnet "$out/old/Section.dll" return-study "$out/references" "$pilot" 79,387,415,464,675,698,699,700 60000
+dotnet "$out/old/Section.dll" return-study "$out/controls" "$check" 415,698 60000
+dotnet "$out/new/Section.dll" return-study "$out/factors" "$pilot" 1,2,3,4,5,6,7,8 60000
+dotnet "$out/new/Section.dll" return-study "$out/validation" "$check" 5,4 60000
+dotnet "$out/new/Section.dll" front-study 17,42,73 1,2,3,4,5,6,7,8 > "$out/contacts.csv"
+for group in references controls; do
+  python3 unity/Tests/excavation_restart.py "$out/$group" "$out/$group" --archive
+done
+for group in factors validation; do
+  python3 unity/Tests/excavation_restart.py "$out/$group" "$out/$group"
+done
+python3 unity/Tests/excavation_profiles.py "$out/controls" "$out/validation" "$out/profiles.png"
+```

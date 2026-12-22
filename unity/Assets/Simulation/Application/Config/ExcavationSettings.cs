@@ -11,8 +11,8 @@ namespace Superorganism.Application
 
         internal static readonly ExcavationRules Workers = Create();
 
-        internal static ExcavationRules Create(double trafficSensitivity = .20, double siteFidelity = .35,
-            int approachStrides = 18) => new(Geometry,
+        internal static ExcavationRules Create(double trafficSensitivity = .35, double siteFidelity = .40,
+            int approachStrides = 8) => new(Geometry,
                 contactSensitivity: .55, activationHalfLife: 160, trafficSensitivity: trafficSensitivity,
                 siteFidelity: siteFidelity, memoryDuration: 2400, approachStrides: approachStrides,
                 gravityPitch: 1.16, stepsPerContact: 17, explorationTendency: .009,

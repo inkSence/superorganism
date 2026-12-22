@@ -8,7 +8,23 @@
 
 Lokale Aktivierung, Verkehr, Freiraum, Arbeit an Gabelungen, substratabhängige
 Seitenarbeit und vergängliches Gedächtnis arbeiten im selben Modell.
-32 Referenzläufe bei +60.000 abgeschlossen. Alle 32 Python-Tests bestanden.
+
+**Experiment → Nestbau → Vorbereiten** verwendet dieselben Regeln wie die
+Gründung. Die [Artkonfiguration](../unity/Assets/Simulation/Application/Config/ExcavationSettings.cs)
+entspricht Versuch 4 der neuen Studie. Nummern bleiben in den Tests.
+[Profile der vier Kontrollstarts](excavation/profiles.png) und
+[Einzelmessungen und Reproduktion](EXCAVATION_RESTART.md#daten-und-reproduktion).
+
+- 80 Läufe bis +60.000, 4,8 Millionen geprüfte Erdbilanzen, 24 Kontaktversuche.
+  32 Python-Tests und die .NET-Versuche für alle fünf Einstiege bestanden.
+- Gegenüber dem früheren Standard im Mittel 69,1 statt 46,1 mm Tiefe,
+  Profilabstand 0,0255 statt 0,1236. Breitenverhältnis, Verzweigungen und
+  Koloniewachstum bleiben zurück. Versuch 5 lag im Formvergleich vorn,
+  zeigte in acht Läufen aber keine getrennten Kammern. Entscheidung für
+  Versuch 4 nach Sichtung, kein unabhängiger Nachweis dieser Zusatzbedingung.
+- Als Nächstes Kammertrennung, Versorgung und leere Rückwege an weiteren
+  unbenutzten Starts gemeinsam prüfen. Neue Vergleiche vorab festlegen.
+
 Die folgende Chronik hält jeweils den damaligen Stand fest.
 
 ### Tiefenverteilung und Kammern nach García Ibarra
