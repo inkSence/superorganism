@@ -40,7 +40,7 @@ namespace Superorganism.Domain
 #else
         public const int Detail = 2;
 #endif
-        public const int Width = 540 * Detail + 1, LegacyLayers = 320 * Detail, Layers = 1440 * Detail, Slice = 0;
+        public const int Width = 540 * Detail + 1, Layers = 1440 * Detail, Slice = 0;
         public const int Stroke = 20 * Detail, PortionUnit = Stroke * Detail * Detail;
         public const float Spacing = 0.0125f / Detail, SliceDepth = 0.25f, Ground = 0.012f;
         public const int ChamberCentre = 220 * Detail;
@@ -455,9 +455,9 @@ namespace Superorganism.Domain
         public double Disturbance(Cell here, int tick, out Cell target)
         {
             target = default;
-            if (Rules.Passage == null || !freshSoil.TryGetValue(here, out var edge)) return 0;
+            if (!freshSoil.TryGetValue(here, out var edge)) return 0;
             target = edge.Target;
-            return Rules.Passage.Attraction(tick - edge.Tick);
+            return Rules.Attraction(tick - edge.Tick);
         }
 
         // Sample perpendicular to the horizontal travel direction, in soil units.
@@ -491,7 +491,7 @@ namespace Superorganism.Domain
             blocked = null;
             section = null;
             if (!OpenedByWorker || radius < 1 || radius > 8 * Detail ||
-                face.Layer < radius || face.Layer >= (Rules.DeepSoil ? Layers : LegacyLayers) - radius || Math.Abs(here.Z - face.Z) > 6 * Detail ||
+                face.Layer < radius || face.Layer >= Layers - radius || Math.Abs(here.Z - face.Z) > 6 * Detail ||
                 Math.Max(Math.Abs(here.X - face.X), Math.Abs(here.Layer - face.Layer)) > 6 * Detail ||
                 !SoilFace.Passage(this, here, here, radius)) return false;
             // Bound the swept volume, including the lateral clearance and rounding

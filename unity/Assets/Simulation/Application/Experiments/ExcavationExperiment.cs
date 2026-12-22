@@ -38,25 +38,9 @@ namespace Superorganism.Application
         public int PreparedTicks => candidate?.Tick ?? 0;
         public bool Failed { get; private set; }
         public int Elapsed => Session.Tick - baseline.Tick;
-        public int Trial { get; private set; }
-        public bool CanChooseTrial => !Preparing && !Failed && Start == ExperimentStart.Excavation && Elapsed == 0;
+        internal bool AtExcavationStart => !Preparing && !Failed && Start == ExperimentStart.Excavation && Elapsed == 0;
 
-        public void ChooseTrial(int id)
-        {
-            if (!CanChooseTrial) throw new InvalidOperationException("Choose a rule at the Nestbau baseline");
-            Session.SetExcavationRules(ExcavationSettings.Rules(id));
-            Trial = id;
-        }
-        public bool PassageTrial => Trial is >= ExcavationSettings.FirstPassageTrial and < ExcavationSettings.FirstClearanceTrial;
-        public bool HighResponse(int bit) => PassageTrial && ((Trial - ExcavationSettings.FirstPassageTrial) & (1 << bit)) != 0;
-
-        public void ToggleResponse(int bit)
-        {
-            if (!PassageTrial || bit is < 0 or > 7) throw new ArgumentOutOfRangeException(nameof(bit));
-            int flags = Trial - ExcavationSettings.FirstPassageTrial;
-            ChooseTrial(ExcavationSettings.FirstPassageTrial + (flags ^ (1 << bit)));
-        }
-
+        public int Revisits => Session.WorkTrips.arrivals;
         public double Widened => Volume(Session.ExcavationEffort.widened);
         public double Excavated => Volume(Session.RemovedSamples - baseline.RemovedSamples);
         public double NestVolume => Volume(Session.OpenSamples);
@@ -122,7 +106,6 @@ namespace Superorganism.Application
         {
             Cancel();
             Session = baseline.Fork();
-            Trial = ExcavationSettings.DefaultTrial;
         }
     }
 }

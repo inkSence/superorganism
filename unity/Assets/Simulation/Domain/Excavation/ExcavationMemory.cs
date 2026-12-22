@@ -3,17 +3,6 @@ using System.Numerics;
 
 namespace Superorganism.Domain
 {
-    internal sealed class ReturnResponse
-    {
-        public readonly double Fidelity;
-        public readonly int Lifetime, StepsPerProbe;
-        public readonly bool Retry, SenseWidth;
-
-        public ReturnResponse(double fidelity, int lifetime, int stepsPerProbe, bool retry, bool senseWidth) =>
-            (Fidelity, Lifetime, StepsPerProbe, Retry, SenseWidth) =
-            (fidelity, lifetime, stepsPerProbe, retry, senseWidth);
-    }
-
     // One worker's last productive approach. The array is immutable after capture,
     // so a fork can share it. A missed visit halves confidence, two erase the path.
     internal sealed class ExcavationMemory
@@ -31,9 +20,9 @@ namespace Superorganism.Domain
         private ExcavationMemory(Vector3[] visited, Vector3 target, int age, double fraction, int misses) =>
             (path, Target, learned, yieldFraction, failures) = (visited, target, age, fraction, misses);
 
-        public double Confidence(int age, ReturnResponse response) =>
-            response.Fidelity * (.5 + .5 * yieldFraction) * (failures == 0 ? 1 : .5) *
-            System.Math.Max(0, 1 - (age - learned) / (double)response.Lifetime);
+        public double Confidence(int age, ExcavationRules response) =>
+            response.SiteFidelity * (.5 + .5 * yieldFraction) * (failures == 0 ? 1 : .5) *
+            System.Math.Max(0, 1 - (age - learned) / (double)response.MemoryDuration);
 
         public ExcavationMemory Miss() => failures > 0 ? null :
             new ExcavationMemory(path, Target, learned, yieldFraction, 1);

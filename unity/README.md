@@ -6,19 +6,18 @@ Tempo bis 32× steuern denselben festen Takt. **Königin**, **Kammer** und
 **Oberfläche** setzen den Kameraausschnitt. Ziehen und Mausrad bewegen
 die Kamera frei.
 
-### Grabregeln unter gleichen Bedingungen testen
+### Nestbau beobachten und wiederholen
 
-Die Arbeiterinnen verwenden ab der Gründung **[Grabregel 415](../docs/NEST_FINE.md)**. Auch
-**Neustart** und **Zum Ausgangszustand** stellen 415 ein. Für einen Vergleich
-mit dem früheren Standard wähle im pausierten Versuch **Nestbau** bei +0 Ticks
-**387** über das Zahlenfeld und **Setzen**. **Kontrolle** wählt die ursprüngliche
-Regel −1. Die Auswahl gilt für diesen Durchlauf.
+Für die Schwarze Wegameise gilt eine [gemeinsame Artkonfiguration](Assets/Simulation/Application/Config/ExcavationSettings.cs).
+Die Zahlen im Experiment bezeichnen den Zufallsstart. Die frühere Regelauswahl
+entfällt. Am Verlauf siehst du die Zahl der Wiederbesuche an erinnerten Stellen,
+Umkehraktionen wegen Gedränge und den Aushub für engpassbedingte Verbreiterungen.
+Andere Seitenarbeit zählt zum Gesamtabtrag. Mit **M** öffnest du die Draufsicht.
 
-Für den [Vergleich mit Grabstellengedächtnis](../docs/NEST_RETURN.md) probiere
-**464** für das Weiterarbeiten an längeren Wegen oder **425** für die frühe
-Kammerbildung. Mit **M** öffnest du die Draufsicht. Die Abbildungen im
-Versuchsbericht stammen aus dem .NET-Kern. Unity Mono kann bei demselben
-Saatwert einen anderen Verlauf zeigen.
+[Messungen und Versuche](../docs/EXCAVATION_RESTART.md) laufen getrennt
+vom Spiel. Für zwei Ansichten desselben Zustands startet der Linux-Player
+mit `--capture-column VERZEICHNIS SAATWERT TICKS`. Der .NET-Kern und Unity Mono
+können trotz gleicher Saat unterschiedliche Verläufe zeigen.
 
 1. Öffne links **Experiment · Gründung**, wähle **Nestbau**, lass den
    Saatwert auf **42** und drücke **Vorbereiten**. Der Vorlauf endet pausiert

@@ -532,8 +532,8 @@ namespace Superorganism.Application
         }
 
 
-        // Reconstruct local vertical spans in all directions. Only count
-        // cavities separated from the nursery by a narrower stretch of air.
+        // Keep horizontal axis bias separate from 3D distance to the nursery.
+        // A deeper chamber can be directly underneath the queen.
         internal static int SideChamberDiameter(LiveColonySession colony, out double alignment)
         {
             int origin = FoundingNest.GalleryCell(colony.Chamber).X;
@@ -543,9 +543,13 @@ namespace Superorganism.Application
             for (int z = first; z <= last; z++)
             {
                 int dx = x - origin;
-                if (dx * dx + z * z <= 2500 * FoundingNest.Detail * FoundingNest.Detail) continue;
-                total++;
-                if (Math.Min(Math.Abs(dx), Math.Abs(z)) <= 10 * FoundingNest.Detail) axial++;
+                int dy = row - FoundingNest.ChamberCentre;
+                if (OutsideNursery(dx, 0, z))
+                {
+                    total++;
+                    if (Math.Min(Math.Abs(dx), Math.Abs(z)) <= 10 * FoundingNest.Detail) axial++;
+                }
+                if (!OutsideNursery(dx, dy, z)) continue;
                 int r = Math.Max(12 * FoundingNest.Detail, radius + 1);
                 if (!colony.IsAir(x, row - r, z) || !colony.IsAir(x, row + r, z) ||
                     !colony.IsAir(x - r, row, z) || !colony.IsAir(x + r, row, z) ||
@@ -559,30 +563,30 @@ namespace Superorganism.Application
 
             HashSet<(int, int, int)> WideRegion()
             {
-                // Flood the founding cavity through tall columns only.
+                // Reachable centres must fit in all three dimensions. A tall,
+                // narrow shaft no longer merges two otherwise separate rooms.
                 var seen = new HashSet<(int, int, int)>();
                 var pending = new Stack<(int, int, int)>();
                 pending.Push((origin, FoundingNest.ChamberCentre, 0));
                 while (pending.Count > 0)
                 {
                     var (u, y, v) = pending.Pop();
-                    if (seen.Contains((u, y, v)) || !colony.IsAir(u, y, v)) continue;
-                    int top = y, bottom = y;
-                    while (colony.IsAir(u, top - 1, v)) top--;
-                    while (colony.IsAir(u, bottom + 1, v)) bottom++;
-                    if (bottom - top < 21 * FoundingNest.Detail) continue;
-                    for (int h = top; h <= bottom; h++)
-                    {
-                        seen.Add((u, h, v));
-                        pending.Push((u + 1, h, v));
-                        pending.Push((u - 1, h, v));
-                        pending.Push((u, h, v + 1));
-                        pending.Push((u, h, v - 1));
-                    }
+                    if (seen.Contains((u, y, v)) || !ChamberSurvey.Clearance(colony,
+                        new FoundingNest.Cell(u, y, v), 9 * FoundingNest.Detail)) continue;
+                    seen.Add((u, y, v));
+                    pending.Push((u + 1, y, v));
+                    pending.Push((u - 1, y, v));
+                    pending.Push((u, y + 1, v));
+                    pending.Push((u, y - 1, v));
+                    pending.Push((u, y, v + 1));
+                    pending.Push((u, y, v - 1));
                 }
                 return seen;
             }
         }
+
+        internal static bool OutsideNursery(int dx, int dy, int dz) =>
+            dx * dx + dy * dy + dz * dz > 2500 * FoundingNest.Detail * FoundingNest.Detail;
 
         private static bool SphereFits(LiveColonySession colony, int x, int y, int z, int radius)
         {
@@ -1484,10 +1488,10 @@ namespace Superorganism.Application
         }
 
         internal static (int early, int late, int total) VisitFront(int seed, int contacts,
-            int rule = ExcavationSettings.DefaultTrial)
+            ExcavationRules rules = null)
         {
             var nest = OpenNest();
-            nest.SetExcavationRules(ExcavationSettings.Rules(rule));
+            if (rules != null) nest.SetExcavationRules(rules);
             var random = new Random(seed);
             int early = 0, middle = 0;
             for (int i = 0; i < 180; i++)

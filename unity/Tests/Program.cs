@@ -32,7 +32,7 @@ if (args.Length > 0 && args[0] == "soil-benchmark")
         var timer = System.Diagnostics.Stopwatch.StartNew();
         experiment.Prepare(ExperimentStart.Excavation, seed);
         experiment.Advance(60000);
-        Check(!experiment.Failed && experiment.CanChooseTrial, $"Nestbau warm-up {seed}");
+        Check(!experiment.Failed && experiment.AtExcavationStart, $"Nestbau warm-up {seed}");
         var session = experiment.Session;
         long warmup = timer.ElapsedMilliseconds, baseline = GC.GetAllocatedBytesForCurrentThread();
         timer.Restart();

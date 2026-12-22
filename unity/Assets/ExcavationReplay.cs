@@ -145,18 +145,16 @@ public sealed class ExcavationReplay : MonoBehaviour
         int column = Array.IndexOf(args, "--capture-column");
         if (column >= 0)
         {
-            if (column + 4 >= args.Length || !int.TryParse(args[column + 2], out int seed) ||
-                !int.TryParse(args[column + 3], out int trial) || trial < 0 ||
-                trial > Superorganism.Application.ExcavationSettings.LastTrial ||
-                !int.TryParse(args[column + 4], out int ticks) || ticks < 1 || ticks > 150000)
+            if (column + 3 >= args.Length || !int.TryParse(args[column + 2], out int seed) ||
+                !int.TryParse(args[column + 3], out int ticks) || ticks < 1 || ticks > 150000)
             {
-                Debug.LogError("Expected --capture-column DIRECTORY SEED RULE TICKS");
+                Debug.LogError("Expected --capture-column DIRECTORY SEED TICKS");
                 Application.Quit(1);
                 return;
             }
             Application.runInBackground = true;
             StartLive();
-            StartCoroutine(CaptureColumn(args[column + 1], seed, trial, ticks));
+            StartCoroutine(CaptureColumn(args[column + 1], seed, ticks));
             return;
         }
         int captureSection = Array.IndexOf(args, "--capture-section");
@@ -259,14 +257,13 @@ public sealed class ExcavationReplay : MonoBehaviour
         Application.Quit();
     }
 
-    private IEnumerator CaptureColumn(string directory, int seed, int trial, int ticks)
+    private IEnumerator CaptureColumn(string directory, int seed, int ticks)
     {
         Directory.CreateDirectory(directory);
         while (!SplashScreen.isFinished) yield return null;
         live.BeginExperiment(Superorganism.Application.ExperimentStart.Excavation, seed);
         while (live.Preparing) yield return null;
         if (!live.Prepared) { Application.Quit(1); yield break; }
-        live.ChooseTrial(trial);
         int target = live.Tick + ticks;
         while (live.Tick < target)
         {
@@ -275,9 +272,9 @@ public sealed class ExcavationReplay : MonoBehaviour
         }
         live.FocusGalleries();
         live.Navigate(0, 0, 1, 5);
-        yield return SaveCapture(directory, $"{seed}-{trial}-{ticks}-front");
+        yield return SaveCapture(directory, $"{seed}-{ticks}-front");
         live.Navigate(1, 0, 0, 2);
-        yield return SaveCapture(directory, $"{seed}-{trial}-{ticks}-side");
+        yield return SaveCapture(directory, $"{seed}-{ticks}-side");
         Application.Quit();
     }
 

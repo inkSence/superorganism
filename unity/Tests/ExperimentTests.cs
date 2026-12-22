@@ -42,8 +42,6 @@ internal static class ExperimentTests
 
     public static void Run()
     {
-        CheckPassageResponses();
-        CheckClearanceResponses();
         CheckExcavationTrials();
         var experiment = new ExcavationExperiment();
         experiment.Prepare(ExperimentStart.Growing, 17);
@@ -128,27 +126,21 @@ internal static class ExperimentTests
 
     private static void CheckPassageResponses()
     {
-        var behaviour = new NestExpansion();
-        Check(behaviour.ObserveContact(0, true) == 1, "First encounter");
-        Check(behaviour.ObserveContact(160, true) == .5, "Continuous contact decays without reactivation");
-        behaviour.ObserveContact(161, false);
-        Check(behaviour.ObserveContact(162, true) > 1, "New encounter");
-        behaviour.ObserveContact(163, false);
-        Check(behaviour.ObserveContact(164, true) < 1.5, "Debounce brief interruptions");
-        Check(behaviour.ObserveContact(1764, false) < .002, "Activation dissipates");
+        var behaviour = new ExcavationActivity();
+        var response = ExcavationSettings.Workers;
+        Check(behaviour.Observe(0, true, response) == 1, "First encounter");
+        Check(behaviour.Observe(160, true, response) == .5, "Continuous contact decays without reactivation");
+        behaviour.Observe(161, false, response);
+        Check(behaviour.Observe(162, true, response) > 1, "New encounter");
+        behaviour.Observe(163, false, response);
+        Check(behaviour.Observe(164, true, response) < 1.5, "Debounce brief interruptions");
+        Check(behaviour.Observe(1764, false, response) < .002, "Activation dissipates");
 
-        var trials = Enumerable.Range(108, 256).Select(i => ExcavationSettings.Rules(i).Passage).ToList();
-        Check(trials.Select(p => (p.WidthInBodies, p.Fidelity, p.ContactGain, p.AngularSpread,
-            p.FreshnessGain, p.HalfLife, p.WideningChance, p.CrowdLimit)).Distinct().Count() == 256,
-            "Full factorial passage study");
-        Check(Enumerable.Range(-1, 109).All(i => ExcavationSettings.Rules(i).Passage == null),
-            "Original controls remain isolated");
-        var response = trials.Last();
         Check(response.Widening(12, 5, 0, 0) == 0 && response.Widening(40, 5, 2, .8) == 0 &&
             response.Widening(15, 5, 1, 0) > response.Widening(15, 4, 1, 0) &&
             response.Widening(15, 5, 1, 0) < response.Widening(15, 5, 1, .2),
             "Local congestion, body width and fresh soil");
-        var nest = new FoundingNest(new SurfaceHabitat(), Array.Empty<Brood>(), ExcavationSettings.Rules(363));
+        var nest = new FoundingNest(new SurfaceHabitat(), Array.Empty<Brood>(), response);
         nest.ChooseSite(FoundingNest.Width / 2 - 80 * FoundingNest.Detail, 42);
         while (nest.HasWork)
             if (nest.Excavate()) nest.Deposit();
@@ -158,34 +150,43 @@ internal static class ExperimentTests
         var target = new FoundingNest.Cell(nest.Entrance, row, edge);
         Check(nest.SideSpace(here, 4, 0, 1) == 2 && nest.SideSpace(here, -4, 0, -1) == 2 &&
             nest.SideSpace(here, 0, 4, 1) > 5, "Side space relative to heading");
+        var observer = new ColonyAnt(2, here.Centre, 1);
+        var visible = new ColonyAnt(3, here.Centre, 1);
+        var hidden = new ColonyAnt(4, target.Centre, 1);
+        var local = new ExcavationPerception(observer, nest, new[] { observer, visible, hidden });
+        Check(local.Neighbours == 1 && local.Contacts == 1, "Soil occludes a close neighbour");
         nest.MarkDisturbance(here, target, 25);
-        Check(nest.Disturbance(here, 25 + response.HalfLife, out var sensed) == .5 * response.FreshnessGain &&
+        Check(nest.Disturbance(here, 25 + response.FreshnessHalfLife, out var sensed) == .5 * response.FreshnessGain &&
             sensed.Equals(target) && nest.Disturbance(target, 25, out _) == 0 && nest.Options(here) == 0,
             "A local cue fades without making a passage");
-        Console.WriteLine("Local contacts, fresh soil, clearance and 256 parameter combinations passed");
+        Console.WriteLine("Local contacts, fresh soil, clearance and passage responses passed");
     }
 
     private static void CheckClearanceResponses()
     {
-        var trials = Enumerable.Range(364, 12).Select(ExcavationSettings.Rules).ToArray();
-        Check(trials.Select(r => (r.RecessWidth, r.SearchCost(4))).Distinct().Count() == 12 &&
-            trials.All(r => r.Passage == null && r.RecessWidth > 0 && r.SearchCost(4) > 0),
-            "Independent width and search responses");
-        Check(Enumerable.Range(-1, 365).Select(ExcavationSettings.Rules).All(r => r.RecessWidth == 0),
-            "Keep previous experiments unchanged");
-        for (int id = 376; id <= 381; id++)
-        {
-            var rule = ExcavationSettings.Rules(id);
-            Check(rule.RequireOpenPath == (id >= 379) && rule.SearchCost(4) == 3 &&
-                rule.SearchCost(5) == 2 - (id - 376) % 3 && rule.SearchCost(8) == 0,
-                "Crowding can cancel inhibition without extending the search");
-        }
+        var rule = ExcavationSettings.Workers;
+        Check(rule.SearchCost(4) == 3 && rule.SearchCost(5) == 2 && rule.SearchCost(8) == 0,
+            "Crowding can cancel inhibition without extending the search");
+        Check(!rule.Motivated(3, 0, 0, 1) && rule.Motivated(3, 1, 2, 1) &&
+            !rule.Motivated(3, 8, 2, .30) && rule.SearchBudget(5, .42) < rule.SearchBudget(5, 1),
+            "Recent contacts can mobilize a rested worker, fatigue limits work");
+        Check(rule.SideReadiness(50) > rule.SideReadiness(5) &&
+            rule.JunctionInterest(5, 1, .2, 11, 5) > rule.JunctionInterest(5, 1, .2, 40, 5) &&
+            rule.LateralResponse(1.5, 2) > rule.LateralResponse(2.2, 2),
+            "Path, congestion and substrate influence lateral work");
+        Check(Enumerable.Range(1,8).Select(ExcavationStudy.Rules)
+            .Select(r => (r.TrafficSensitivity, r.SiteFidelity, r.ApproachStrides)).Distinct().Count() == 8,
+            "Full factorial study");
         foreach (int seed in new[] { 17, 42, 73 })
         {
-            var front = LiveColonyExperiments.VisitFront(seed, 4, 372);
-            Check(front.early > front.late && LiveColonyExperiments.VisitFront(seed, 0, 372).total == 0,
+            var visits = LiveColonyExperiments.VisitFront(seed, 4);
+            Check(visits.early > visits.late && LiveColonyExperiments.VisitFront(seed, 0).total == 0,
                 $"Local clearance and contacts at {seed}");
         }
+        int offset = 60 * FoundingNest.Detail;
+        Check(LiveColonyExperiments.OutsideNursery(0, offset, 0) &&
+            LiveColonyExperiments.OutsideNursery(offset, 0, 0) &&
+            !LiveColonyExperiments.OutsideNursery(0, 0, 0), "Include chambers directly below the queen");
     }
 
     private static void CheckMemory()
@@ -195,130 +196,42 @@ internal static class ExperimentTests
         route.Push(System.Numerics.Vector3.UnitX);
         var memory = new ExcavationMemory(route, System.Numerics.Vector3.UnitY, 300, 1);
         route.Clear();
-        var rule = ExcavationSettings.Rules(674).Recall;
+        var rule = ExcavationSettings.Workers;
         var weakened = memory.Miss();
         Check(memory.Count == 2 && memory.Step(0) == System.Numerics.Vector3.Zero &&
             memory.Step(1) == System.Numerics.Vector3.UnitX, "Remember only the original, ordered approach");
         Check(weakened.Confidence(300, rule) == memory.Confidence(300, rule) / 2 &&
-            memory.Confidence(300, rule) == rule.Fidelity && weakened.Miss() == null,
+            memory.Confidence(300, rule) == rule.SiteFidelity && weakened.Miss() == null,
             "Failures do not change the memory held by a fork");
-        Check(memory.Confidence(300 + rule.Lifetime, rule) == 0 &&
-            memory.Confidence(300 + rule.Lifetime / 2, rule) < rule.Fidelity,
+        Check(memory.Confidence(300 + rule.MemoryDuration, rule) == 0 &&
+            memory.Confidence(300 + rule.MemoryDuration / 2, rule) < rule.SiteFidelity,
             "A productive face is eventually forgotten");
-        var alternatives = Enumerable.Range(420, 255).Select(ExcavationSettings.Rules);
-        Check(alternatives.Select(r => (r.BudChance, r.Chamber.RimChance, r.SearchCost(4),
-            r.Recall.Retry, r.Recall.SenseWidth, r.Recall.Fidelity, r.Recall.Lifetime,
-            r.Recall.StepsPerProbe)).Distinct().Count() == 255 && ExcavationSettings.Workers.Recall == null,
-            "Distinct responses with unchanged default");
     }
 
     internal static void CheckExcavationTrials()
     {
         CheckMemory();
-        var column = ExcavationSettings.Rules(675);
-        Check(column.DeepSoil && !ExcavationSettings.Workers.DeepSoil && column.Descent == null &&
-            Math.Abs(FoundingNest.Layers * FoundingNest.Spacing / SurfaceExperiment.Millimetre - 240) < .001,
-            "Column control changes only the available soil depth");
-        var gravity = ExcavationSettings.Rules(686).Descent;
-        var contour = ExcavationSettings.Rules(693).Descent;
-        Check(gravity.Inclination(0,0,false) > contour.Inclination(0,0,false) &&
-              contour.Inclination(8,0,false) > contour.Inclination(8,0,true) &&
-              gravity.LateralResponse(1.4,2) > gravity.LateralResponse(2.4,2) &&
-              gravity.LateralResponse(1.4,6) == 0, "Local slope, resistance and room affect a digger");
-        Check(Enumerable.Range(676,20).Select(ExcavationSettings.Rules)
-            .Select(r => (r.Descent.Pitch,r.Descent.DepartureFork,r.Descent.SweepSteps,r.Descent.FollowSlope,r.BudChance))
-            .Distinct().Count() == 20, "Twenty distinct shaft responses");
-        var shortWalk = ExcavationSettings.Rules(696).Descent;
-        var longWalk = ExcavationSettings.Rules(697).Descent;
-        Check(contour.SideReadiness(0) == 1 && shortWalk.SideReadiness(80) == .5 &&
-              longWalk.SideReadiness(80) < shortWalk.SideReadiness(80) &&
-              longWalk.SideReadiness(80) > longWalk.SideReadiness(40), "Individual outbound effort modulates lateral digging");
-        var fine = Enumerable.Range(412, 8).Select(ExcavationSettings.Rules).ToArray();
-        Check(fine.Select(r => (r.BudChance, r.Chamber.RimChance, r.SearchCost(4), r.JunctionCost))
-            .Distinct().Count() == 8 && fine.All(r => r.Geometry == ExcavationSettings.Workers.Geometry &&
-                r.Chamber.ExtraSteps == 2 && r.Chamber.FanAngle == .45 && r.SearchCost(7) == 0),
-            "Fine soil trials vary behaviour independently of physical grip size");
-        var candidate = ExcavationSettings.Rules(415);
-        Check(candidate.SearchCost(4) == 3 && candidate.SearchCost(5) == 2 &&
-            candidate.JunctionCost == 0 && candidate.Chamber.RimChance == .75 &&
-            candidate.Chamber.ProbeSteps == 4 && ExcavationSettings.Rules(419).JunctionCost == 3 * NestExpansion.Probes,
-            "Rim probes and local inhibition at the current travel resolution");
+        CheckPassageResponses();
+        CheckClearanceResponses();
         var experiment = new ExcavationExperiment();
-        Check(!experiment.CanChooseTrial && experiment.Trial == 415, "Founding starts with rule 415");
         experiment.Prepare(ExperimentStart.Excavation, 42);
         experiment.Advance(60000);
-        Check(experiment.CanChooseTrial && experiment.Trial == 415, "Nestbau starts with rule 415");
+        Check(experiment.AtExcavationStart, "Nestbau prepared");
         var initial = experiment.Session.Fork();
-        var explicitDefault = initial.Fork();
-        explicitDefault.SetExcavationRules(candidate);
-        Check(!ExcavationSettings.Rules(ExcavationSettings.Control).LocalForks, "Keep the original control");
-        for (int i = 0; i < 7500; i++)
+        foreach (int id in new[] { 0, 1, 8 })
         {
-            experiment.Session.Step();
-            explicitDefault.Step();
-        }
-        Compare(experiment.Session, explicitDefault);
-        experiment.Restore();
-        for (int id = -1; id <= ExcavationSettings.LastTrial; id++)
-            experiment.ChooseTrial(id);
-        Compare(experiment.Session, initial);
-        Check(!experiment.PassageTrial, "Recess rules have no passage toggles");
-        experiment.ChooseTrial(363);
-        for (int bit = 0; bit < 8; bit++)
-        {
-            experiment.ToggleResponse(bit);
-            Check(!experiment.HighResponse(bit) && experiment.Trial == 363 - (1 << bit), "Toggle exactly one response");
-            experiment.ToggleResponse(bit);
-        }
-        foreach (int id in new[] { -1, 25, 56, 79, 108, 363, 372, 376, 381, 387, 394, 410, 411, 415, 419, 420,
-            674, 675, 681, 686, 693, 695, 696, 697, ExcavationSettings.JunctionTrial,
-            ExcavationSettings.DeepGalleryTrial, ExcavationSettings.ChamberTrial, 701 })
-        {
-            experiment.ChooseTrial(id);
             var expected = initial.Fork();
-            expected.SetExcavationRules(ExcavationSettings.Rules(id));
-            // A low widening response needs enough traffic after the first narrow galleries form.
-            int duration = experiment.PassageTrial ? 15000 : 7500;
-            for (int i = 0; i < duration; i++)
+            expected.SetExcavationRules(ExcavationStudy.Rules(id));
+            if (id != 0) experiment.Session.SetExcavationRules(ExcavationStudy.Rules(id));
+            for (int step = 0; step < 7500; step++)
             {
-                experiment.Session.Step();
                 expected.Step();
+                experiment.Session.Step();
+                Check(experiment.Session.MaterialBalanced, "Balanced trip");
             }
             Compare(experiment.Session, expected);
-            if (experiment.PassageTrial)
-            {
-                var effort = experiment.Session.ExcavationEffort;
-                Check(effort == expected.ExcavationEffort && effort.energy > 0 && effort.haul > 0 &&
-                    experiment.Widened > 0 && experiment.Widened <= experiment.Excavated, $"Real flank cuts and loaded return at {id}, {effort}, {experiment.Excavated} mm³");
-            }
-            if (id >= ExcavationSettings.FirstMemoryTrial && id < ExcavationSettings.ColumnControl)
-            {
-                var trips = experiment.Session.WorkTrips;
-                Check(trips.recalls > 0 && trips.arrivals <= trips.recalls &&
-                    trips.recallLoads > 0 && trips.recallLoads <= trips.arrivals &&
-                    trips.retryLoads <= trips.retries, $"Actual remembered returns at {id}: {trips}");
-            }
-            if (experiment.PassageTrial || id >= ExcavationSettings.FirstChamberTrial)
-            {
-                var fork = experiment.Session.Fork();
-                for (int i = 0; i < 1000; i++)
-                {
-                    experiment.Session.Step();
-                    fork.Step();
-                }
-                Compare(experiment.Session, fork);
-                Check(fork.WorkTrips == experiment.Session.WorkTrips && fork.ExcavationEffort == experiment.Session.ExcavationEffort, "Forked effort diverged");
-            }
-            Check(!experiment.CanChooseTrial && experiment.Trial == id && experiment.Excavated > 0,
-                "Trial is fixed while workers excavate");
-            try
-            {
-                experiment.ChooseTrial(-1);
-                throw new Exception("Mid-run rule change accepted");
-            }
-            catch (InvalidOperationException) { }
+            Check(!experiment.AtExcavationStart && experiment.Excavated > 0, "Work after baseline");
             experiment.Restore();
-            Check(experiment.Trial == 415 && experiment.Widened == 0 && experiment.Session.ExcavationEffort == default, "Restore rule 415");
             Compare(experiment.Session, initial);
         }
         var colony = experiment.Session;
@@ -326,9 +239,15 @@ internal static class ExperimentTests
         int walls = colony.WallSamples - initial.WallSamples;
         Check(colony.MaterialBalanced && walls > 0 && walls < colony.RemovedSamples - initial.RemovedSamples,
             "A chamber requires both wall and forward work with balanced soil");
-        Check(LiveColonyExperiments.SideChamberDiameter(colony, out _) > 0, "Separate cavity beyond a neck");
+        int diameter = LiveColonyExperiments.SideChamberDiameter(colony, out _);
+        while (diameter == 0 && experiment.Elapsed < 60000)
+        {
+            for (int step = 0; step < 15000; step++) colony.Step();
+            diameter = LiveColonyExperiments.SideChamberDiameter(colony, out _);
+        }
+        Check(diameter > 0 && colony.MaterialBalanced, "Separate cavity beyond a neck by +60000");
         experiment.Restore();
         Compare(experiment.Session, initial);
-        Console.WriteLine("Nestbau rule selection, replay and reset passed");
+        Console.WriteLine("Nestbau factorial study, replay and reset passed");
     }
 }

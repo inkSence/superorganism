@@ -1,5 +1,7 @@
 # Wie entstehen getrennte Seitenkammern?
 
+> Forschungsarchiv · Nummern und Bedienhinweise gelten für den damaligen Stand. Letzter gemeinsamer Code mit Nummernauswahl in Git unter `0f6c298`. [Aktuelles Modell](EXCAVATION_RESTART.md)
+
 **Zum Ausprobieren** im Linux-Player unter **Experiment → Nestbau → Vorbereiten** bei +0 Ticks die Regelnummer eingeben, **Setzen → Start** und mit **M** die Draufsicht öffnen. **415** ist voreingestellt. **Zum Ausgangszustand** stellt den gleichen Start mit Regel **415** wieder her.
 
 **Stand der Messreihe** · Die folgenden Bilder und Ranglisten stammen vom früheren Bodenmodell mit sechs Proben pro Millimeter. Das [neue Bodenfeld](BIOLOGY.md#erdportionen-und-gangprofil-in-unity) und die kürzeren Schritte verändern auch bei gleichem Saatwert den Verlauf. Die [Wiederholung mit zwölf Proben je Millimeter](NEST_FINE.md) umfasst die fünf Vergleichsregeln und acht neue Varianten.

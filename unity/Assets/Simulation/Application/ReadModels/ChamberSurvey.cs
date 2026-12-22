@@ -20,7 +20,7 @@ namespace Superorganism.Application
                 for (int z = (first + stride - 1) & -stride; z <= last; z += stride)
                 {
                     var p = new Cell(x, y, z);
-                    if (Fits(p, 9 * Detail)) wide.Add(p);
+                    if (Clearance(colony, p, 9 * Detail)) wide.Add(p);
                 }
             }
 
@@ -35,7 +35,7 @@ namespace Superorganism.Application
                 {
                     var p = pending.Pop();
                     main |= p.X == origin && p.Z == 0 && p.Layer == ChamberCentre;
-                    chamber |= !chamber && Fits(p, 12 * Detail);
+                    chamber |= !chamber && Clearance(colony, p, 12 * Detail);
                     Visit(new Cell(p.X + stride, p.Layer, p.Z));
                     Visit(new Cell(p.X - stride, p.Layer, p.Z));
                     Visit(new Cell(p.X, p.Layer + stride, p.Z));
@@ -51,15 +51,15 @@ namespace Superorganism.Application
             {
                 if (wide.Remove(cell)) pending.Push(cell);
             }
+        }
 
-            bool Fits(Cell p, int radius)
-            {
-                for (int i = radius; i > 0; i--)
-                    if (!colony.IsAir(p.X, p.Layer + i, p.Z) || !colony.IsAir(p.X, p.Layer - i, p.Z) ||
-                        !colony.IsAir(p.X + i, p.Layer, p.Z) || !colony.IsAir(p.X - i, p.Layer, p.Z) ||
-                        !colony.IsAir(p.X, p.Layer, p.Z + i) || !colony.IsAir(p.X, p.Layer, p.Z - i)) return false;
-                return true;
-            }
+        internal static bool Clearance(LiveColonySession colony, Cell p, int radius)
+        {
+            for (int i = radius; i > 0; i--)
+                if (!colony.IsAir(p.X, p.Layer + i, p.Z) || !colony.IsAir(p.X, p.Layer - i, p.Z) ||
+                    !colony.IsAir(p.X + i, p.Layer, p.Z) || !colony.IsAir(p.X - i, p.Layer, p.Z) ||
+                    !colony.IsAir(p.X, p.Layer, p.Z + i) || !colony.IsAir(p.X, p.Layer, p.Z - i)) return false;
+            return true;
         }
     }
 }

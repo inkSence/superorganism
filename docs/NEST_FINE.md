@@ -1,5 +1,7 @@
 # Nestbau mit zwölf Bodenproben je Millimeter
 
+> Forschungsarchiv · Nummern und Bedienhinweise gelten für den damaligen Stand. Letzter gemeinsamer Code mit Nummernauswahl in Git unter `0f6c298`. [Aktuelles Modell](EXCAVATION_RESTART.md)
+
 **Ausprobieren** · Im Linux-Player unter **Experiment → Nestbau → Vorbereiten** bei +0 Ticks die Nummer in das Feld rechts neben 79 eintragen. **Setzen → Start**, mit **M** die Draufsicht öffnen. **Zum Ausgangszustand** stellt 415 wieder her.
 
 ![Regel 387 oben und 415 unten bei Saatwert 42, Dunkelblau zeigt größere Tiefe](nest-fine/comparison.png)

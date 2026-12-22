@@ -2,6 +2,8 @@
 
 **Status** · Für „Kolonie live“ angenommen. Ergänzt [ADR 0007](0007-volumetric-nest.md). Die Entscheidung über die Engine des Hauptprojekts bleibt offen.
 
+**Fortschreibung** · Seit [ADR 0010](0010-unity-excavation-studies.md) gilt die 240 mm tiefe Bodensäule auch im Spiel. Die folgenden Grenzen dokumentieren den früheren Stand.
+
 ## Anlass
 
 Das bisherige Nest hatte fünf breite Tiefenschichten und eine feste Front. Eine Kameradrehung allein hätte das begrenzte Volumen und die auf eine Linie projizierten Duftmarken beibehalten.

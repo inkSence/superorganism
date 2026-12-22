@@ -1,5 +1,7 @@
 # Nestbau im Unity-Versuch · 108 Grabregeln
 
+> Forschungsarchiv · Nummern und Bedienhinweise gelten für den damaligen Stand. Letzter gemeinsamer Code mit Nummernauswahl in Git unter `0f6c298`. [Aktuelles Modell](EXCAVATION_RESTART.md)
+
 [Formenatlas](nest-study/atlas.png) · [Rangliste](nest-study/ranking.csv) · [Einzelmessungen](nest-study/runs.csv) · [Zusatzvergleich](nest-study/validation.csv) · [Zusatzläufe](nest-study/validation-runs.csv)
 
 Die [zweite Versuchsreihe](PASSAGE_STUDY.md) ergänzt 256 Varianten mit lokaler Reaktion auf Engstellen.

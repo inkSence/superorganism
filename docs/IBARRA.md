@@ -1,5 +1,7 @@
 # Wie sehen die Nester bei García Ibarra aus?
 
+> Forschungsarchiv · Nummern und Bedienhinweise gelten für den damaligen Stand. Letzter gemeinsamer Code mit Nummernauswahl in Git unter `0f6c298`. [Aktuelles Modell](EXCAVATION_RESTART.md)
+
 ## Die Vorlage
 
 In den [Seitenansichten S2–S4 der Dissertation, PDF-Seiten 94–96](https://www.dictionnaire-amoureux-des-fourmis.fr/Noms%20propres/G/Garcia%20Ibara/GARCIA_IBARRA_2024_these.pdf#page=94)

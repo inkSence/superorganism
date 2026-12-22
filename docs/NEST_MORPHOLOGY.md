@@ -1,5 +1,7 @@
 # Welche simulierten Nester ähneln den Versuchsnestern?
 
+> Forschungsarchiv · Nummern und Bedienhinweise gelten für den damaligen Stand. Letzter gemeinsamer Code mit Nummernauswahl in Git unter `0f6c298`. [Aktuelles Modell](EXCAVATION_RESTART.md)
+
 **Regel 105 mit Saatwert 17** liefert den kleinsten morphologischen Abstand im Einzellauf.
 **Regel 79** liegt bei zehn weiteren gemeinsamen Starts im Mittel vorn.
 Für den direkten Vergleich im Spiel lohnt sich **Regel 32 mit Saatwert 42**. Ihre Gang- und

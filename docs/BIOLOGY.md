@@ -5,9 +5,27 @@ Individuelle Wahrnehmung, Gedächtnis und physiologischer Zustand begrenzen
 seine Entscheidungen. Die Kolonie entwickelt sich aus den Handlungen ihrer
 Individuen und deren Wechselwirkungen mit der Umgebung.
 
-### Wiederkehr zur Grabstelle im Unity-Experiment
+### Lokale Grabentscheidungen in Unity
 
-Bei *Lasius niger* ist [individuelles Weglernen auf der Nahrungssuche](https://pubmed.ncbi.nlm.nih.gov/22972897/) untersucht. Ob die Tiere unterirdische Grabstellen auf vergleichbare Weise aufsuchen, ist damit offen. In den [Versuchsregeln 420–674](NEST_RETURN.md) nutzt eine Arbeiterin gelegentlich die Erinnerung an einen früheren erfolgreichen Abtrag. Sie prüft ihre Route erneut. Nach einem erfolglosen seitlichen Vorstoß kann sie je nach Regel einmal zum Abzweig zurückgehen. Eine Öffnung zur Seite kann nach einem engen Wegabschnitt ebenso wie eine höhere Decke erneute Wandarbeit auslösen. Diese Übertragung, die lokale Reaktion und alle Schwellen sind Modellannahmen. Die Gründung und die Standardregel 415 bleiben unverändert.
+Die Koloniegröße beeinflusst bei *Lasius niger* die [Grabaktivität](https://doi.org/10.1023/A:1011163804217).
+Unser [Modell](EXCAVATION_RESTART.md) lässt die einzelne Arbeiterin erreichbare
+Nachbarinnen und Körperkontakte wahrnehmen. Die Aktivierung zählt eine anhaltende
+Berührung einmal und halbiert sich in 160 Ticks. Das ist eine Übertragung aus
+einem [Modell für Feuerameisen](https://pmc.ncbi.nlm.nih.gov/articles/PMC10189599/).
+Bei Enge begünstigen Kontakte und frischer Boden das Ausweichen und Verbreitern.
+Ab vier engen Kontakten kehrt die Arbeiterin im schmalen Gang um. Nach einer
+Engstelle verkürzt viel Platz die Suche. Wenig Energie begrenzt die Reichweite.
+Mit dem zurückgelegten Weg steigt die Bereitschaft zu Seitenarbeit.
+Die Präferenz für absteigende steile Gänge, die Wirkung von Kreuzungen und
+sämtliche Schwellen sind Modellannahmen. Ein Zielvolumen kennt kein Tier.
+
+Bei *Lasius niger* ist [individuelles Weglernen auf der Nahrungssuche](https://pubmed.ncbi.nlm.nih.gov/22972897/)
+untersucht. Die Übertragung auf unterirdische Grabstellen bleibt eine Hypothese.
+Eine Arbeiterin kann sich einen erfolgreichen Anmarsch mit bis zu 256 Punkten
+merken. Sie prüft jeden Abschnitt erneut. Die Bindung sinkt innerhalb von 2.400
+Ticks auf null. Ein Fehlschlag halbiert das Vertrauen, zwei löschen die Route.
+Ein leerer Seitenversuch erlaubt einmaliges Zurückgehen bis zur Abzweigung.
+Die physische Wurzelgrenze gilt unabhängig von der Wahl der Grabstelle.
 
 ### Platz am Schachtausgang
 

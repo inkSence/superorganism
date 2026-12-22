@@ -1,5 +1,7 @@
 # Erreichen Arbeiterinnen ihre Grabfront erneut?
 
+> Forschungsarchiv · Nummern und Bedienhinweise gelten für den damaligen Stand. Letzter gemeinsamer Code mit Nummernauswahl in Git unter `0f6c298`. [Aktuelles Modell](EXCAVATION_RESTART.md)
+
 **Historische Versuchsreihe.** Für den Vergleich mit den wissenschaftlichen Vorbildern gilt jetzt die [Neuvermessung mit zwei Referenzabständen](NEST_REFERENCE.md). Die damalige Rangfolge und die Empfehlungen auf dieser Seite dokumentieren die ursprüngliche gestalterische Auswahl.
 
 **Unity · Experiment → Nestbau → Vorbereiten**. Vor dem ersten Schritt die Regelnummer einsetzen. 415 bleibt Standard und Vergleichsregel. 420 bis 674 testen das Wiederfinden von Grabstellen. Die Nummer ist unabhängig vom Saatwert.

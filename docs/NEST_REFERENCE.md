@@ -1,5 +1,7 @@
 # Wie gut entsprechen die simulierten Nester den Laborversuchen?
 
+> Forschungsarchiv · Nummern und Bedienhinweise gelten für den damaligen Stand. Letzter gemeinsamer Code mit Nummernauswahl in Git unter `0f6c298`. [Aktuelles Modell](EXCAVATION_RESTART.md)
+
 Der [anschließende Vergleich mit den Seitenansichten von García Ibarra](IBARRA.md) prüft zusätzlich die gesamte Form über die Tiefe. Die folgenden Resultate beziehen sich auf die ältere Versuchsserie.
 
 **Regel 415 bleibt die beste der drei geprüften Langzeitvarianten im Hauptvergleich.**

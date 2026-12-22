@@ -20,13 +20,13 @@ Kokontransport aus. Umgekehrt prüft das Nest beim Reservieren einer
 Grabfront, ob die geplanten Griffe ruhende Brut unterhöhlen würden.
 So begrenzt die tatsächliche Nutzung den weiteren Ausbau.
 
-Der Verlauf des Gründungsschachts und die erste Kammer sind geometrisch
-vorgegeben. Jede Öffnung erfordert Materialabtrag. Nach der Nestöffnung
-entstehen die Seitengänge durch individuelle Arbeit in der mittleren
-Schnittebene. Die Simulation hat fünf Tiefenscheiben. Der Abstand quer
-zur Ansicht ist wesentlich gröber als innerhalb der Ansicht. Ein optisch
-überlagerter Wurzelzweig belegt daher keinen Kontakt.
+Die Gründerin bearbeitet einen unregelmäßigen Schacht und die erste Kammer.
+Nach der Öffnung wachsen die Wege in allen drei Raumrichtungen durch
+individuelle Arbeit. Die 240 mm tiefe Bodensäule wird mit zwölf Proben je
+Millimeter abgetastet. Beim Drehen der Ansicht ändert sich nur der sichtbare
+Schnitt. Für Messungen verwenden wir das Luftvolumen des gesamten Baus.
 
+[Einheitliches Modell und Messung](EXCAVATION_RESTART.md) ·
 [Biologie und Annahmen](BIOLOGY.md#standort-und-boden-in-unity) ·
 [Zusammenspiel](UNITY_REALISM.md) · [Bedienung](../unity/README.md)
 

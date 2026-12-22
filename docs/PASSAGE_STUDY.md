@@ -1,5 +1,7 @@
 # Nestbau im Unity-Versuch · Begegnungsräume
 
+> Forschungsarchiv · Nummern und Bedienhinweise gelten für den damaligen Stand. Letzter gemeinsamer Code mit Nummernauswahl in Git unter `0f6c298`. [Aktuelles Modell](EXCAVATION_RESTART.md)
+
 [Rangliste der Hauptserie](passage-study/ranking.csv) · [Einzelmessungen](passage-study/runs.csv) · [Bei 700 mm³](passage-study/volume-700.csv) · [Effekt je Schalter](passage-study/effects.csv)
 
 [Gegenprobe](passage-study/validation-ranking.csv) · [Einzelmessungen](passage-study/validation-runs.csv) · [Bei 700 mm³](passage-study/validation-volume-700.csv) · [Bilder nach gleicher Zeit](passage-study/equal-time.png) · [Bilder bei gleichem Aushub](passage-study/equal-volume.png)

@@ -18,8 +18,8 @@ internal static class NestStudy
         Parallel.For(0, trials.Length, new ParallelOptions { MaxDegreeOfParallelism = 4 }, i =>
         {
             var (id, seed) = trials[i];
-            var front = LiveColonyExperiments.VisitFront(seed, 4, id);
-            int quiet = LiveColonyExperiments.VisitFront(seed, 0, id).total;
+            var front = LiveColonyExperiments.VisitFront(seed, 4, ExcavationStudy.Rules(id));
+            int quiet = LiveColonyExperiments.VisitFront(seed, 0, ExcavationStudy.Rules(id)).total;
             rows[i] = $"{id},{seed},{front.early},{front.late},{quiet}";
         });
         Console.WriteLine("id,seed,early,late,without_contacts");
@@ -38,16 +38,12 @@ internal static class NestStudy
         if ((passage || chambers) && Directory.EnumerateFileSystemEntries(path).Any())
             throw new ArgumentException("Use an empty directory for a new study");
         int[] seeds = args.Length > 2 ? args[2].Split(',').Select(int.Parse).ToArray() : passage ? new[] { 17, 42, 73, 40, 41 } : new[] { 17, 42, 73 };
-        int[] ids = args.Length > 3 ? args[3].Split(',').Select(int.Parse).ToArray() : chambers
-            ? new[] { 79, 372, 387, 394, 410 }
-            : passage
-            ? new[] { -1, 79 }.Concat(Enumerable.Range(ExcavationSettings.FirstPassageTrial, 256)).ToArray()
-            : Enumerable.Range(-1, ExcavationSettings.FirstPassageTrial + 1).ToArray();
+        int[] ids = args.Length > 3 ? args[3].Split(',').Select(int.Parse).ToArray() : new[] { 0 };
         int volume = args.Length > 4 ? int.Parse(args[4]) : 0;
-        if (passage && !ids.Contains(ExcavationSettings.Control))
-            throw new ArgumentException("Passage study requires the normal control (-1)");
+        if (passage && !ids.Contains(0))
+            throw new ArgumentException("Passage study requires the shipping control (0)");
         if (seeds.Distinct().Count() != seeds.Length) throw new ArgumentException("Duplicate seeds");
-        foreach (int id in ids) ExcavationSettings.Rules(id);
+        foreach (int id in ids) ExcavationStudy.Rules(id);
         if (volume < 0 || ids.Distinct().Count() != ids.Length) throw new ArgumentException("Invalid trial list or volume");
         double sampleVolume = Math.Pow(LiveColonySession.SoilSpacing / (double)SurfaceExperiment.Millimetre, 3);
         var starts = seeds.ToDictionary(seed => seed, seed =>
@@ -68,7 +64,7 @@ internal static class NestStudy
             var (id, seed) = trial;
             var start = starts[seed];
             var s = start.Fork();
-            s.SetExcavationRules(ExcavationSettings.Rules(id));
+            s.SetExcavationRules(ExcavationStudy.Rules(id));
             int checkpoint = 0;
             int[] targets = { 200, 400, 700, 1000 };
             using var log = passage ? new StreamWriter(Path.Combine(path, $"{seed}_{id}.csv")) : null;

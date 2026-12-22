@@ -6,6 +6,11 @@
 
 [Arbeitsplan und Abnahme](EXCAVATION_RESTART.md). Ausgangsstand `0f6c298`, Vergleichsreihen mit eigenen lokalen Nummern.
 
+Lokale Aktivierung, Verkehr, Freiraum, Arbeit an Gabelungen, substratabhängige
+Seitenarbeit und vergängliches Gedächtnis arbeiten im selben Modell.
+32 Referenzläufe bei +60.000 abgeschlossen. Alle 32 Python-Tests bestanden.
+Die folgende Chronik hält jeweils den damaligen Stand fest.
+
 ### Tiefenverteilung und Kammern nach García Ibarra
 
 - [Studie mit Bildtafeln, Rohmessungen und Startanleitung](IBARRA.md). 34 publizierte Ansichten von 17 Nestern vermessen. **Experiment → Nestbau → Vorbereiten** bietet bei +0 Ticks die Direktwahl **698 · Gabelungen**, **699 · Tiefe Gänge** und **700 · Kammern**. **Standard** wählt 415. Die früheren Favoriten 25, 56 und 79 bleiben über das Zahlenfeld erreichbar. Die experimentellen Regeln 675–701 verwenden eine 240 mm tiefe Bodensäule.

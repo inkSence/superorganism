@@ -1,5 +1,7 @@
 # Wie viel Freiraum bremst den Nestbau?
 
+> Forschungsarchiv · Nummern und Bedienhinweise gelten für den damaligen Stand. Letzter gemeinsamer Code mit Nummernauswahl in Git unter `0f6c298`. [Aktuelles Modell](EXCAVATION_RESTART.md)
+
 **Zum Ausprobieren** · Im Unity-Player **Experiment → Nestbau → Vorbereiten** wählen. Bei +0 Schritten **372** eingeben, **Setzen** und **Start** drücken. **M** öffnet die Draufsicht. **Zum Ausgangszustand** setzt die Regel wieder auf **415**.
 
 **Ergebnis** · 372 bildet das Abklingen der Grabaktivität bei konstantem Reiz verlässlicher ab. Für die Nestform bleibt 79 über alle gemeinsamen Starts die bessere Wahl. Beide lassen frühe Ausläufer entstehen und beide erzeugen zu selten das spät beschleunigte Wachstum des Umfangs aus den flachen Versuchen.

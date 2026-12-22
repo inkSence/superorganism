@@ -21,20 +21,25 @@ internal static class ReturnStudy
         if (end is not (30000 or 60000 or 90000 or 150000) ||
             seeds.Distinct().Count() != seeds.Length || ids.Distinct().Count() != ids.Length)
             throw new ArgumentException("Invalid horizon or duplicate jobs");
-        foreach (int id in ids) ExcavationSettings.Rules(id);
+        foreach (int id in ids) ExcavationStudy.Rules(id);
         Directory.CreateDirectory(path);
         string manifest = Path.Combine(path, "plan.txt");
         string plan = string.Join("\n", args.Skip(2));
-        if (File.Exists(manifest) && File.ReadAllText(manifest) != plan)
-            throw new ArgumentException("Different study in directory");
+        string model = Path.Combine(path, "model.txt");
+        string build = typeof(ReturnStudy).Module.ModuleVersionId.ToString();
+        if (Directory.EnumerateFileSystemEntries(path).Any() &&
+            (!File.Exists(manifest) || File.ReadAllText(manifest) != plan ||
+             !File.Exists(model) || File.ReadAllText(model) != build))
+            throw new ArgumentException("Use a fresh directory for a different build or study");
         File.WriteAllText(manifest, plan);
+        File.WriteAllText(model, build);
         var starts = seeds.ToDictionary(seed => seed, seed =>
         {
             var experiment = new ExcavationExperiment();
             experiment.Prepare(ExperimentStart.Excavation, seed);
             experiment.Advance(60000);
             var s = experiment.Session;
-            if (experiment.Failed || !experiment.CanChooseTrial || s.WorkerCount < 1)
+            if (experiment.Failed || !experiment.AtExcavationStart || s.WorkerCount < 1)
                 throw new InvalidOperationException($"Failed to reach Nestbau for {seed}");
             NestStudy.Save(s, path, seed, -1, 0);
             return s;
@@ -55,7 +60,7 @@ internal static class ReturnStudy
     private static void Simulate(LiveColonySession initial, int id, int end, string path, StreamWriter file)
     {
         var s = initial.Fork();
-        s.SetExcavationRules(ExcavationSettings.Rules(id));
+        s.SetExcavationRules(ExcavationStudy.Rules(id));
         double unit = Math.Pow(LiveColonySession.SoilSpacing / (double)SurfaceExperiment.Millimetre, 3);
         file.WriteLine("id,seed,ticks,checkpoint,workers,alive,mm3,loads,trips,empty,recalls,arrivals,recall_loads,retries,retry_loads,energy,haul_mm,feeds,sugar,brood");
         int volume = 0, count = 0;

@@ -453,18 +453,8 @@ namespace Superorganism.Domain
 
                 if (!worker.SeekProtein && worker.Age % 3 == 0)
                 {
-                    int neighbours = 0;
-                    bool contact = false;
-                    foreach (var other in workers)
-                        if (other != worker && Vector3.DistanceSquared(worker.Position, other.Position) < 0.20f &&
-                            (!Nest.Rules.RequireOpenPath || SoilFace.Passage(Nest, FoundingNest.GalleryCell(worker.Position),
-                                FoundingNest.GalleryCell(other.Position), 0)))
-                        {
-                            neighbours++;
-                            if (Nest.Rules.Passage != null && Vector3.DistanceSquared(worker.Position, other.Position) <= .0225f)
-                                contact = true;
-                        }
-                    worker.Expansion.Consider(worker, Nest, neighbours, random, contact);
+                    var local = new ExcavationPerception(worker, Nest, workers);
+                    worker.Expansion.Consider(worker, Nest, local.Neighbours, random, local.Touching);
                     if (worker.Expansion.Busy) return;
                 }
                 if (worker.WaitForForagers(workers, Nest, Queen)) return;
