@@ -34,7 +34,7 @@ Die bisherigen Messungen und Dokumente bleiben als Forschungsarchiv erhalten.
 - [x] 9. Mechanismen systematisch kombinieren und mit Kontrollen vergleichen.
 - [x] 10. Vorausgewählte Kandidaten mit bislang unbenutzten Starts validieren.
 - [x] 11. Spielstandard nach dokumentierten Kriterien auswählen. Grenzen offenlegen.
-- [ ] 12. Nummernkatalog, Auswahl und tote Varianten aus dem Spiel entfernen.
+- [x] 12. Nummernkatalog, Auswahl und tote Varianten aus dem Spiel entfernen.
       Start, Zurücksetzen, Tests, Unity-Build, Bedienung und Dokumentation prüfen.
 
 ## Bewertungsrahmen
@@ -263,3 +263,65 @@ dotnet "$out/new/Section.dll" return-study "$out/confirmation" 19013,19031,19051
 python3 unity/Tests/excavation_restart.py "$out/confirmation" "$out/confirmation"
 python3 unity/Tests/excavation_profiles.py "$out/confirmation" "$out/confirmation.png"
 ```
+
+## Abnahme im Spiel und Regressionen
+
+Die Vergleiche der Form beziehen sich auf den .NET-Treiber. Der Player
+muss dieselben Regeln und dieselbe Ausgangslage beim Zurücksetzen verwenden.
+Ein identischer Zufallsverlauf zwischen .NET und Unity Mono ist keine
+Voraussetzung. In der Testumgebung liefen die fünf Einstiege mit 17, 42
+und 73 unter .NET. Der Unity-Linux-Player wiederholte mit Saat 42 die
+vier vorbereiteten Einstiege und erreichte nach jeweils 1.200 weiteren
+Ticks exakt dieselbe Aushubmenge. Drei von vier Bildpaaren waren beim
+Zurücksetzen identisch. Bei der wachsenden Kolonie unterschieden sich
+zwei Pixel am oberen Bildrand.
+
+Die Schnittansichten bei 0° und 90° am selben Tick 20.656 zeigten
+26 Arbeiterinnen, 191,2 mm³ zusätzlichen Aushub, sechs Wiederbesuche,
+sieben Ausweichreaktionen und 26,7 mm³ Verbreiterung. Bei 90° verdeckt
+eine Wurzel einen Teil des Schachts. Beide Bilder stimmten im installierten
+Player mit dem isolierten Vergleich überein. Lokale Aufnahmen in
+`build/restart/installed/`. Der vorherige Linux-Build bleibt lokal in
+`build/restart/previous-linux/`. Keine Prüfung auf dem iPhone.
+
+```bash
+./build/unity/linux/Superorganism.x86_64 --capture-column "$PWD/build/restart/view" 42 15000
+dotnet "$out/new/Section.dll" experiment
+dotnet "$out/new/Section.dll" colony
+dotnet "$out/new/Section.dll" niches
+python3 -m unittest discover -s unity/Tests -p 'test_*.py'
+```
+
+Die Regression ab Gründung verwendet absolute Ticks, die Formstudie
+zählt ab dem Einstieg Nestbau. Der alte Test verlangte eine getrennte
+Kammer mit mindestens 25 Durchmessereinheiten in jedem der drei Nester
+bei Tick 36.000. Die Messung liefert 0, 25 und 0. Bei Tick 60.000 sind
+es 28, 30 und 0. Die geänderte Prüfung wertet den Median von mindestens
+27 bei Tick 60.000 und die gröbere Raumerkennung in jedem Nest aus.
+Das frühere Ziel wird verfehlt. Die [drei Messverfahren](BIOLOGY.md)
+sind daher getrennt zu interpretieren.
+
+Bei einer Unterbrechung wird der erste und zweite unabhängige Transport
+jeweils in einer eigenen Kopie derselben Kolonie geprüft. Bei den Tests
+zur Ablage zählen die tatsächlich in einer Nische abgelegten Kokons.
+Eine erfolglose Suche muss am ursprünglichen Abholort enden. Früher
+wurde pro Nest eine erfolgreiche Ablage gefordert. Bei beengten Gängen
+kann es vorkommen, dass alle Transporte zum Gelege zurückkehren.
+
+Der Test `niches` fand bei zwölf Kolonien bis Tick 60.000 insgesamt 37
+individuelle Kokons mit geprüfter Auflage in Nischen und 346 Rückgaben
+zum Abholort. Die Rückgaben zählen Vorgänge, auch bei erneutem Versuch
+mit demselben Kokon. Bei 73, 49 und 40 gelang keine Nischenablage. Die
+frühere Forderung wird also in drei Kolonien verfehlt. Als Nächstes lohnt
+es sich, die freie Breite für den beladenen Rückweg und die Gültigkeit
+des zuletzt entdeckten Ruheplatzes vor dem Abholen zu untersuchen.
+
+
+Im Test `colony` brachten andere Arbeiterinnen nach den gezielt ausgelösten
+Ausfällen in allen zwölf Kolonien sowohl den ersten als auch den zweiten
+Kokon zurück. Zwei Jungtiere schlüpften in den drei ungestörten Langläufen
+am beobachteten Ablageort einer Nische. Die Bergungsquote gilt nur für die
+gewählten Eingriffe. Die Lage eines verlorenen Kokons wird über diskrete
+Orientierungen geprüft. Falls in einem sehr engen Knick keine davon passt,
+bleibt die bisherige Querablage als Näherung. Eine Kollisionsfreiheit in
+beliebigen Geometrien ist damit nicht bewiesen.

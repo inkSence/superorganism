@@ -21,8 +21,10 @@ namespace Superorganism.Domain
         private ColonyAnt carrier;
         private FoundingNest.Cell[] passage;
         public int CarrierId => carrier?.Id ?? 0;
+        public bool InNiche => passage != null && carrier == null && !Displaced;
         public bool Displaced { get; private set; }
         public bool Crosswise { get; private set; }
+        public bool Upright { get; private set; }
         public Vector3 Position => carrier?.Position ?? position;
         public float Yaw => Crosswise ? MathF.PI / 2 : 29 * MathF.PI / 180 * MathF.Sin(13 * Id);
         // A curled larva presents its anterior end above the chamber floor.
@@ -64,21 +66,22 @@ namespace Superorganism.Domain
         private bool Attach(ColonyAnt ant)
         {
             carrier = ant;
-            Crosswise = Displaced = false;
+            Upright = Crosswise = Displaced = false;
             return true;
         }
 
         public void Drop(ColonyAnt ant, FoundingNest nest, FoundingNest.Cell[] corridor)
         {
-            Vector3 floor = nest.Landing(ant.Position, Length, out bool crosswise);
+            Vector3 floor = nest.Landing(ant.Position, Length, out bool crosswise, out bool upright);
             SetDown(ant, floor, corridor);
             Crosswise = crosswise;
+            Upright = upright;
             Displaced = true;
         }
 
         public void Settle(FoundingNest nest)
         {
-            if (Crosswise && Displaced) position = nest.SettleDropped(position, Length);
+            if (Crosswise || Upright) position = nest.SettleDropped(position, Length, Upright);
         }
 
         public void SetDown(ColonyAnt ant, Vector3 floor, FoundingNest.Cell[] corridor)

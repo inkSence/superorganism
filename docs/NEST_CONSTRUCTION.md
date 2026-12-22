@@ -12,6 +12,10 @@ Nutzung. Die Kolonie braucht dazu keine Instanz, die einen Bauplan verteilt.
 | `NestSoil` | Lokales Wasserprofil und Widerstand am Griffpunkt | Liest Standortfeuchte und Pfahlwurzelgeometrie der Ackerbohnen. |
 | `FoundingNest` | Freiraum, reservierte Arbeitsstellen, Pfropf, Aushub und Ablage | Das gleiche Raster bestimmt Begehbarkeit und sichtbare Öffnungen. |
 | `SoilFace` | Verbleibende Proben der Grabfront, Griffgröße und Widerstand | Eine Portion kann mehrere Griffe erfordern. |
+| `ExcavationActivity` | Individuelle Aktivierung | Ein anhaltender Kontakt löst nur einen Impuls aus. |
+| `ExcavationPerception` | Nachbarinnen und direkte Kontakte | Eine geschlossene Wand unterbricht die Wahrnehmung. |
+| `ExcavationRules` | Bereitschaft, Suchaufwand, Verbreiterung und Neigung | Dieselben Regeln gelten in Gründung und Versuch. |
+| `ExcavationMemory` | Ein erfolgreicher Weg und schwindendes Vertrauen | Die Arbeiterin prüft den Weg erneut. |
 | `NestExpansion` | Individuelle Suchrichtung, Weg, Ladung und Erholung | Nachbarschaft, Energie, Körpergröße und lokale Engstellen beeinflussen die Arbeit. |
 | `ChamberVisit` | Erkundete Richtung und Rückweg | Ruheplätze und Kokonablage nutzen tatsächlich entstandene Hohlräume. |
 

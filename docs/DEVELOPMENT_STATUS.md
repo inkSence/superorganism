@@ -24,8 +24,21 @@ entspricht Versuch 4 der neuen Studie. Nummern bleiben in den Tests.
   Versuch 4 nach Sichtung. Bei der [unabhängigen Nachprüfung](excavation/confirmation.png)
   zeigten 4/4 gegenüber 3/4 Nestern getrennte Kammern. Der Standard hatte
   in allen vier Paaren weniger Leerfahrten. Versuch 5 erreichte mehr Tiefe.
-- Als Nächstes Kammertrennung, Versorgung und leere Rückwege an weiteren
-  unbenutzten Starts gemeinsam prüfen. Neue Vergleiche vorab festlegen.
+- Fünf Assemblies, .NET `experiment`, `colony`, `niches`, Linux-Player,
+  vier Wiederholungen und zwei Ansichten desselben Zustands geprüft.
+  Start über `./build/unity/linux/Superorganism.x86_64`. Bei 90° kann eine
+  Wurzel den Schacht verdecken. Keine Messung am iPhone.
+- Die räumliche Messung erfasst Kammern unter dem Gründungsraum und
+  Kokontransporte in absteigenden Gängen. 24/24 gezielte Bergungen.
+  Das frühere Kammerziel bei 36.000 Ticks verfehlen zwei von drei Nestern.
+  Bei 60.000 Ticks erreicht der Median 28 Rastereinheiten. Die getrennte
+  Kugelprobe findet bei 73 weiterhin keine Kammer. Die Regression wurde
+  auf den späteren Median und die zusätzliche Achsenprobe umgestellt.
+- [Langzeittest](EXCAVATION_RESTART.md#abnahme-im-spiel-und-regressionen)
+  mit 37 Kokons in Nischen und 346 Rückgaben zum Abholort. Drei von zwölf
+  Kolonien ohne Nischenablage. Jetzt prüfen wir erfolgreiche und erfolglose
+  Transporte getrennt. Als Nächstes Eignung entdeckter Ruheplätze für
+  beladene Tiere und Wiederholungen nach Fehlversuchen untersuchen.
 
 Die folgende Chronik hält jeweils den damaligen Stand fest.
 

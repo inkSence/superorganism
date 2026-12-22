@@ -183,7 +183,7 @@ namespace Superorganism.Application
         {
             var young = world.Brood[index];
             return new BroodView(young.Id, young.Position, young.Stage, young.Length, young.CarrierId,
-                young.Progress, young.EmergenceEnergy, young.Displaced, young.Crosswise, young.Yaw, young.Visitor(Tick), young.Fullness);
+                young.Progress, young.EmergenceEnergy, young.Displaced, young.Crosswise, young.Upright, young.InNiche, young.Yaw, young.Visitor(Tick), young.Fullness);
         }
 
         private AntView ReadAnt(ColonyAnt ant) => new(ant.Id, ant.Position, ant.Heading, ant.Size,
@@ -230,12 +230,12 @@ namespace Superorganism.Application
             public readonly BroodStage Stage;
             public readonly float Length, Progress, Fullness;
             public readonly double Provisioning;
-            public readonly bool Displaced, Crosswise;
+            public readonly bool Displaced, Crosswise, Upright, InNiche;
             public readonly float Yaw;
             public BroodView(int id, Vector3 position, BroodStage stage, float length, int carrierId,
-                float progress, double provisioning, bool displaced, bool crosswise, float yaw, int visitor, float fullness) =>
-                (Id, Position, Stage, Length, CarrierId, Progress, Provisioning, Displaced, Crosswise, Yaw, Visitor, Fullness) =
-                (id, position, stage, length, carrierId, progress, provisioning, displaced, crosswise, yaw, visitor, fullness);
+                float progress, double provisioning, bool displaced, bool crosswise, bool upright, bool inNiche, float yaw, int visitor, float fullness) =>
+                (Id, Position, Stage, Length, CarrierId, Progress, Provisioning, Displaced, Crosswise, Upright, InNiche, Yaw, Visitor, Fullness) =
+                (id, position, stage, length, carrierId, progress, provisioning, displaced, crosswise, upright, inNiche, yaw, visitor, fullness);
         }
     }
 }

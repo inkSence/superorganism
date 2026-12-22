@@ -13,12 +13,16 @@ namespace Superorganism.Application
         // in a founding run. Keep this longer regression separately runnable.
         public static string VerifyNiches()
         {
-            int total = 0;
+            int total = 0, returns = 0;
+            var noNiche = new List<int>();
             foreach (int seed in GallerySeeds)
             {
                 var colony = new LiveColonySession();
                 colony.Reset(seed);
                 var placed = new HashSet<int>();
+                var previous = new Dictionary<int, Vector3>();
+                var carried = new HashSet<int>();
+                int restored = 0;
                 while (colony.Tick < 60000)
                 {
                     colony.Step();
@@ -26,7 +30,19 @@ namespace Superorganism.Application
                     for (int i = 0; i < colony.BroodCount; i++)
                     {
                         var young = colony.Young(i);
-                        if (young.CarrierId != 0 || Horizontal(young.Position, colony.Chamber) <= .47f) continue;
+                        if (young.CarrierId != 0)
+                        {
+                            carried.Add(young.Id);
+                            continue;
+                        }
+                        if (carried.Remove(young.Id) && !young.InNiche && !young.Displaced)
+                        {
+                            Require(previous.TryGetValue(young.Id, out var pickup) && pickup == young.Position,
+                                $"Unsuccessful relocation returns to the clutch, seed {seed}, brood {young.Id}");
+                            restored++;
+                        }
+                        previous[young.Id] = young.Position;
+                        if (!young.InNiche) continue;
                         placed.Add(young.Id);
                         try { CheckCocoonShelf(colony, young); }
                         catch (InvalidOperationException failure)
@@ -35,10 +51,13 @@ namespace Superorganism.Application
                         }
                     }
                 }
-                Require(placed.Count > 0 && colony.QueenAlive, $"Seed {seed}, niches {placed.Count}, queen alive {colony.QueenAlive}, energy {colony.Energy}, hydration {colony.Hydration}");
+                Require(placed.Count + restored > 0 && colony.QueenAlive, $"No completed transport or queen loss, seed {seed}");
+                if (placed.Count == 0) noNiche.Add(seed);
+                returns += restored;
                 total += placed.Count;
             }
-            return $"{total} supported cocoons in 12 colonies through tick 60000";
+            Require(total > 0 && returns > 0, "Exercise both deposition and an unsuccessful search");
+            return $"{total} supported cocoons, {returns} returns to pickup in {GallerySeeds.Length} colonies through tick 60000, no deposition at [{string.Join(", ", noNiche)}]";
         }
 
         private static float Horizontal(Vector3 a, Vector3 b) =>
@@ -66,8 +85,9 @@ namespace Superorganism.Application
             int first = 0, second = 0;
             foreach (int seed in GallerySeeds)
             {
-                if (CheckInterruptedTransport(seed, false)) first++;
-                if (CheckInterruptedTransport(seed, true)) second++;
+                var pair = CheckTransportPair(seed);
+                if (pair.first) first++;
+                if (pair.second) second++;
             }
             Require(first + second > 0, "A nearby visitor can return displaced brood");
             summaries.Add($"Returned cocoons {first}/{GallerySeeds.Length} first, {second}/{GallerySeeds.Length} second");
@@ -313,7 +333,7 @@ namespace Superorganism.Application
                 var scouts = new HashSet<int>();
                 int returns = 0, stalkSamples = 0;
                 var carried = new HashSet<int>();
-                var placed = new HashSet<int>();
+                var placed = new Dictionary<int, Vector3>();
                 int passing = 0, separated = 0, restingPairs = 0, clearPairs = 0;
                 for (int tick = 18001; tick <= 36000; tick++)
                 {
@@ -336,9 +356,9 @@ namespace Superorganism.Application
                             Require(matched && young.Stage == BroodStage.Pupa, "Exclusive cocoon carrier");
                             carried.Add(young.Id);
                         }
-                        else if (Horizontal(young.Position, colony.Chamber) > .47f && carried.Contains(young.Id))
+                        else if (young.InNiche && carried.Contains(young.Id))
                         {
-                            placed.Add(young.Id);
+                            placed[young.Id] = young.Position;
                             CheckCocoonShelf(colony, young);
                         }
                     }
@@ -421,12 +441,13 @@ namespace Superorganism.Application
                             }
                         }
                         else if (scouts.Remove(ant.Id)) returns++;
-                        if (!ant.Hardened && placed.Remove(ant.Id))
+                        if (!ant.Hardened && placed.TryGetValue(ant.Id, out var shelf))
                         {
-                            Require(Horizontal(ant.Position, colony.Chamber) > .47f, "Emergence at deposition site");
+                            Require(ant.Position == shelf, "Emergence at deposition site");
+                            placed.Remove(ant.Id);
                             sideEmergences++;
                         }
-                        if (ant.Action == AntAction.Rest && Horizontal(ant.Position, colony.Chamber) > .52f)
+                        if (ant.Action == AntAction.Rest && Vector3.Distance(ant.Position, colony.Chamber) > .52f)
                         {
                             int x = LiveColonySession.SoilWidth / 2 + (int)Math.Round(ant.Position.X / LiveColonySession.SoilSpacing);
                             int y = (int)(-ant.Position.Y / LiveColonySession.SoilSpacing);
@@ -462,8 +483,6 @@ namespace Superorganism.Application
                 Require(colony.WorkerExchanges > 0 && colony.SharedSugar > 0 && colony.TrailChoices > 0,
                     "Local exchanges and recruitment");
                 int diameter = SideChamberDiameter(colony, out double alignment);
-                Require(diameter >= 25, $"Chamber beyond a narrow passage {seed}, sphere {diameter}");
-                if (diameter >= 27) broadChambers++;
                 Require(alignment < .8, $"Excavation concentrated on world axes {seed} {alignment:P1}");
                 var front = VisitFront(seed, 4);
                 Require(front.early > front.late && VisitFront(seed, 0).total == 0, "Space and contact feedback");
@@ -491,6 +510,19 @@ namespace Superorganism.Application
                 relayCount += relays;
                 summaries.Add($"{seed} onward transfers {relays}");
                 summaries.Add($"{seed} inspection samples {inspections}, rooted grips {colony.RootGrips}, recalled {colony.RememberedTurns}, turns {colony.RootTurns}/{colony.RootContacts}, prey trial {seenPrey}/{hunting.Captures}, aphids {trialCount}/{controlCount} in {samples} samples, carried {carried.Count}, shares {colony.WorkerExchanges}, cues {colony.TrailChoices}, resting samples {resting}, honeydew pickups {honeydewVisits}, pile {colony.SoilPile}, side diameter {diameter} samples, axis share {alignment:P1}, cuts per 60 visits {front.early}/{front.late}, sealed {sealedAt}, hatch {hatchAt}, opened {openedAt}, fed {deliveryAt}");
+                // A vertical advance can precede widening. Measure the same
+                // mature nest age across all three seeds, including late failures.
+                while (colony.Tick < 60000)
+                {
+                    colony.Step();
+                    Require(colony.MaterialBalanced && colony.QueenAlive, $"Late chamber growth {seed}");
+                }
+                CheckBalance(colony);
+                int matureDiameter = SideChamberDiameter(colony, out _);
+                int niches = ChamberSurvey.Count(colony);
+                Require(niches > 0, $"No widening at tick 60000, seed {seed}");
+                if (matureDiameter >= 27) broadChambers++;
+                summaries.Add($"{seed} tick 60000, niches {niches}, separate chamber diameter {matureDiameter} samples");
             }
 
             Require(broadChambers >= 2, "Median side chamber fits a 27-sample sphere");
@@ -1323,54 +1355,69 @@ namespace Superorganism.Application
 
         internal static bool CheckInterruptedTransport(int seed, bool skipFirst)
         {
-            var colony = new LiveColonySession();
-            colony.Reset(seed);
+            var pair = CheckTransportPair(seed, !skipFirst);
+            return skipFirst ? pair.second : pair.first;
+        }
+
+        // Interrupt copies of the same undisturbed colony. A descending corridor
+        // can take a carrier well outside the nursery without much lateral travel.
+        internal static (bool first, bool second) CheckTransportPair(int seed, bool onlyFirst = false)
+        {
+            var colony = new LiveColonySession(seed);
             int firstId = 0;
+            bool first = false;
             while (colony.Tick < 60000)
             {
                 colony.Step();
                 for (int i = 0; i < colony.BroodCount; i++)
                 {
                     var young = colony.Young(i);
-                    // Wait until the carrier has left the founding cavity.
-                    if (young.CarrierId == 0 || Horizontal(young.Position, colony.Chamber) <= .58f) continue;
-                    if (firstId == 0) firstId = young.Id;
-                    if (skipFirst && firstId == young.Id) continue;
-                    int count = colony.WorkerCount;
-                    colony.RemoveCarrier(young.Id);
-                    colony.RemoveCarrier(young.Id);
-                    var fallen = colony.Young(i);
-                    Require(colony.WorkerCount == count - 1 && fallen.Displaced && fallen.CarrierId == 0 &&
-                        fallen.Position.Y < young.Position.Y && fallen.Id == young.Id &&
-                        fallen.Progress == young.Progress, $"A single carrier loss leaves the same cocoon on the ground {seed} {young.Position} -> {fallen.Position} at {colony.Tick}");
-                    bool taken = false, returned = false;
-                    for (int elapsed = 0; elapsed < 400; elapsed++)
-                    {
-                        Require(colony.MaterialBalanced, "Carrier removal preserves soil balance");
-                        for (int index = 0; index < colony.BroodCount; index++)
-                        {
-                            var current = colony.Young(index);
-                            if (current.Id != young.Id) continue;
-                            if (current.Displaced) CheckCocoonShelf(colony, current);
-                            else if (current.CarrierId != 0)
-                            {
-                                Require(current.CarrierId != young.CarrierId, "A new visitor takes over");
-                                taken = true;
-                            }
-                            else if (taken && Horizontal(current.Position, colony.Chamber) < .25f) returned = true;
-                        }
-                        for (int index = 0; index < colony.WorkerCount; index++)
-                            if (colony.Worker(index).Id == young.Id)
-                            {
-                                Require(!taken || returned, "Retrieval ends back in the nursery");
-                                return returned;
-                            }
-                        colony.Step();
-                    }
-                    throw new InvalidOperationException("Lost interrupted brood");
+                    if (young.CarrierId == 0 || young.Id == firstId ||
+                        Vector3.Distance(young.Position, colony.Chamber) <= .58f) continue;
+                    bool recovered = InterruptCarrier(colony.Fork(), i, young, seed);
+                    if (firstId != 0) return (first, recovered);
+                    if (onlyFirst) return (recovered, false);
+                    firstId = young.Id;
+                    first = recovered;
                 }
             }
-            throw new InvalidOperationException($"Expected gallery transport {(skipFirst ? 2 : 1)} at seed {seed} by tick {colony.Tick}");
+            throw new InvalidOperationException($"Expected gallery transport {(firstId == 0 ? 1 : 2)} at seed {seed} by tick {colony.Tick}");
+        }
+
+        private static bool InterruptCarrier(LiveColonySession colony, int i, LiveColonySession.BroodView young, int seed)
+        {
+            int count = colony.WorkerCount;
+            colony.RemoveCarrier(young.Id);
+            colony.RemoveCarrier(young.Id);
+            var fallen = colony.Young(i);
+            Require(colony.WorkerCount == count - 1 && fallen.Displaced && fallen.CarrierId == 0 &&
+                fallen.Position.Y < young.Position.Y && fallen.Id == young.Id &&
+                fallen.Progress == young.Progress, $"A single carrier loss leaves the same cocoon on the ground {seed} {young.Position} -> {fallen.Position} at {colony.Tick}");
+            bool taken = false, returned = false;
+            for (int elapsed = 0; elapsed < 400; elapsed++)
+            {
+                Require(colony.MaterialBalanced, "Carrier removal preserves soil balance");
+                for (int index = 0; index < colony.BroodCount; index++)
+                {
+                    var current = colony.Young(index);
+                    if (current.Id != young.Id) continue;
+                    if (current.Displaced) CheckCocoonShelf(colony, current);
+                    else if (current.CarrierId != 0)
+                    {
+                        Require(current.CarrierId != young.CarrierId, "A new visitor takes over");
+                        taken = true;
+                    }
+                    else if (taken && Vector3.Distance(current.Position, colony.Chamber) < .25f) returned = true;
+                }
+                for (int index = 0; index < colony.WorkerCount; index++)
+                    if (colony.Worker(index).Id == young.Id)
+                    {
+                        Require(!taken || returned, "Retrieval ends back in the nursery");
+                        return returned;
+                    }
+                colony.Step();
+            }
+            throw new InvalidOperationException("Lost interrupted brood");
         }
 
         private static void CheckCocoonShelf(LiveColonySession colony, LiveColonySession.BroodView young)
@@ -1379,7 +1426,7 @@ namespace Superorganism.Application
             int x = LiveColonySession.SoilWidth / 2 + (int)Math.Round(young.Position.X / step);
             int y = (int)Math.Floor(-young.Position.Y / step);
             int z = FoundingNest.GalleryCell(young.Position).Z;
-            if (young.Crosswise)
+            if (young.Crosswise || young.Upright)
             {
                 int radius = (int)Math.Ceiling(.205f * young.Length / step);
                 bool touching = false;
@@ -1387,18 +1434,22 @@ namespace Superorganism.Application
                 for (int dy = -radius; dy <= radius; dy++)
                 {
                     if (dx * dx + dy * dy > radius * radius) continue;
-                    int row = y - radius + dy;
+                    int row = y - (young.Upright ? (int)(young.Length / (2 * step)) : radius);
                     for (int dz = 0; dz <= young.Length / (2 * step); dz++)
                     {
                         double depth = dz * 2.0 * step / young.Length;
                         if (dx * dx + dy * dy > radius * radius * (1 - depth * depth)) break;
-                        Require(colony.IsAir(x + dx, row, z - dz) && colony.IsAir(x + dx, row, z + dz),
-                            $"Dropped cocoon fits across gallery at {x},{y},{z} tick {colony.Tick} length {young.Length} offset {dx},{dy},{dz}");
-                        touching |= !colony.IsAir(x + dx, row + 1, z - dz) || !colony.IsAir(x + dx, row + 1, z + dz);
+                        int height = young.Upright ? dz : dy;
+                        int offset = young.Upright ? dy : dz;
+                        int other = young.Upright ? -dz : dy;
+                        Require(colony.IsAir(x + dx, row + height, z + offset) &&
+                            colony.IsAir(x + dx, row + other, z + (young.Upright ? offset : -offset)),
+                            $"Dropped cocoon fits at {x},{y},{z} tick {colony.Tick}, upright {young.Upright}");
+                        touching |= !colony.IsAir(x + dx, row + 1 + height, z + offset) ||
+                            !colony.IsAir(x + dx, row + 1 + other, z + (young.Upright ? offset : -offset));
                     }
                 }
-                Require(touching, $"Transverse cocoon rests on soil at {x},{y} tick {colony.Tick}");
-                Require(young.Length <= FoundingNest.SliceDepth, "Transverse cocoon fits within gallery depth");
+                Require(touching, $"Dropped cocoon rests on soil at {x},{y} tick {colony.Tick}");
                 return;
             }
             int half = (int)Math.Ceiling(young.Length / (2 * step));

@@ -136,6 +136,7 @@ Check(control.Queen().Position == observed.Queen().Position && control.Energy ==
 Console.WriteLine("Section geometry and observer independence passed");
 FoundingShaftTests.Run(observed);
 if (Array.IndexOf(args, "colony") >= 0) Console.WriteLine(LiveColonyExperiments.Verify());
+if (Array.IndexOf(args, "niches") >= 0) Console.WriteLine(LiveColonyExperiments.VerifyNiches());
 if (Array.IndexOf(args, "experiment") >= 0) ExperimentTests.Run();
 
 var volume = new Superorganism.Domain.SoilVolume();

@@ -463,8 +463,9 @@ internal sealed class LiveColonyView : IDisposable
         for (int i = 0; i < session.BroodCount; i++)
         {
             var young = session.Young(i);
-            if (young.Stage == BroodStage.Pupa && (young.CarrierId != 0) == carried &&
-                Mathf.Abs(young.Position.X - session.Chamber.X) > .47f) return true;
+            if (young.Stage == BroodStage.Pupa && (carried
+                ? young.CarrierId != 0 && System.Numerics.Vector3.Distance(young.Position, session.Chamber) > .47f
+                : young.InNiche)) return true;
         }
         return false;
     }
@@ -478,9 +479,8 @@ internal sealed class LiveColonyView : IDisposable
             var young = colony.Young(i);
             if (restingOnly && young.CarrierId != 0) continue;
             int rank = young.Id == interruptedBrood ? 7 :
-                young.CarrierId != 0 ? Mathf.Abs(young.Position.X - colony.Chamber.X) > .47f ? 6 : 5 :
-                Mathf.Abs(young.Position.X - colony.Chamber.X) > .47f
-                ? 4 : young.Visitor > 1 || colony.AttendantOf(young.Id) > 0 ? 3 :
+                young.CarrierId != 0 ? System.Numerics.Vector3.Distance(young.Position, colony.Chamber) > .47f ? 6 : 5 :
+                young.InNiche ? 4 : young.Visitor > 1 || colony.AttendantOf(young.Id) > 0 ? 3 :
                 young.Visitor == 1 ? 2 : (int)young.Stage + 1;
             if (rank <= priority && !(rank == priority && young.Visitor != 0 && observedBrood.Visitor == 0)) continue;
             observedBrood = young;
@@ -650,7 +650,12 @@ internal sealed class LiveColonyView : IDisposable
             else
             {
                 body.localPosition = Convert(young.Position) - Vector3.up * (.5f * LiveColonySession.SoilSpacing);
-                body.localRotation = Quaternion.Euler(0, young.Yaw * Mathf.Rad2Deg, 0);
+                if (young.Upright)
+                {
+                    body.localRotation = Quaternion.Euler(0, 0, 90);
+                    body.localPosition += length * new Vector3(.205f, .5f, 0);
+                }
+                else body.localRotation = Quaternion.Euler(0, young.Yaw * Mathf.Rad2Deg, 0);
             }
             body.localScale = Vector3.one * length;
         }
@@ -1335,7 +1340,7 @@ internal sealed class LiveColonyView : IDisposable
             for (int i = 0; i < colony.WorkerCount; i++)
             {
                 var a = colony.Worker(i);
-                if (!a.InPassage || a.Action != AntAction.Rest || Mathf.Abs(a.Position.X - colony.Chamber.X) < .64f) continue;
+                if (!a.InPassage || a.Action != AntAction.Rest || System.Numerics.Vector3.Distance(a.Position, colony.Chamber) < .64f) continue;
                 for (int j = 0; j < colony.WorkerCount; j++)
                 {
                     var b = colony.Worker(j);

@@ -193,38 +193,67 @@ namespace Superorganism.Domain
             Vector3.DistanceSquared(origin, contact) <= .0225f &&
             SoilFace.Passage(this, GalleryCell(origin), GalleryCell(contact), 0);
 
-        public Vector3 Landing(Vector3 position, float length, out bool crosswise)
+        public Vector3 Landing(Vector3 position, float length, out bool crosswise) =>
+            Landing(position, length, out crosswise, out _);
+
+        public Vector3 Landing(Vector3 position, float length, out bool crosswise, out bool upright)
         {
             var here = GalleryCell(position);
-            // A dropped cocoon can turn into the depth of a narrow gallery.
-            // Sweep its circular cross-section down until the first contact.
+            upright = false;
             crosswise = !FitsAt(here, length, out var shelf) || shelf.Layer <= here.Layer;
             if (!crosswise) return shelf.Centre;
-            return SettleAcross(here, length);
+
+            // A narrow descending passage may fit the cocoon only lengthwise.
+            // Test the initial orientation before letting it fall onto a shoulder.
+            int radius = (int)Math.Ceiling(.205f * length / Spacing);
+            // Slide by at most one body radius at a bend. Every candidate
+            // must be connected to the release point through open soil.
+            for (int distance = 0; distance <= radius; distance++)
+            for (int dx = -distance; dx <= distance; dx++)
+            for (int dz = -distance; dz <= distance; dz++)
+            {
+                if (Math.Max(Math.Abs(dx), Math.Abs(dz)) != distance ||
+                    dx * dx + dz * dz > radius * radius) continue;
+                var centre = new Cell(here.X + dx, here.Layer, here.Z + dz);
+                if (distance > 0 && !SoilFace.Passage(this, here, centre, 0)) continue;
+                if (FitsDropped(centre, radius, length, false))
+                    return Settle(centre, radius, length, false);
+                if (FitsDropped(centre, radius, length, true))
+                {
+                    upright = true;
+                    crosswise = false;
+                    return Settle(centre, radius, length, true);
+                }
+            }
+            // In a steep bend the upper end may remain in the previous step.
+            for (int rise = 1; rise <= radius; rise++)
+            {
+                var centre = new Cell(here.X, here.Layer - rise, here.Z);
+                if (!FitsDropped(centre, radius, length, true)) continue;
+                upright = true;
+                crosswise = false;
+                return Settle(centre, radius, length, true);
+            }
+            return Settle(here, radius, length, false);
         }
 
-        public Vector3 SettleDropped(Vector3 bottom, float length)
+        public Vector3 SettleDropped(Vector3 bottom, float length, bool upright = false)
         {
             var floor = GalleryCell(bottom);
             int radius = (int)Math.Ceiling(.205f * length / Spacing);
-            return SettleAcross(new Cell(floor.X, floor.Layer - radius, floor.Z), length);
+            int offset = upright ? (int)(length / (2 * Spacing)) : radius;
+            return Settle(new Cell(floor.X, floor.Layer - offset, floor.Z), radius, length, upright);
         }
 
-        private Vector3 SettleAcross(Cell here, float length)
+        private Vector3 Settle(Cell here, int radius, float length, bool upright)
         {
-            int radius = (int)Math.Ceiling(.205f * length / Spacing);
             int layer = here.Layer;
-            while (true)
-            {
-                var below = new Cell(here.X, layer + 1, here.Z);
-                if (!FitsAcross(below, radius, length)) break;
-                layer++;
-            }
-            return new Cell(here.X, layer + radius, here.Z).Centre;
+            while (FitsDropped(new Cell(here.X, layer + 1, here.Z), radius, length, upright)) layer++;
+            int offset = upright ? (int)(length / (2 * Spacing)) : radius;
+            return new Cell(here.X, layer + offset, here.Z).Centre;
         }
 
-        // A fallen cocoon can rest on a shoulder away from its midplane.
-        private bool FitsAcross(Cell centre, int radius, float length)
+        private bool FitsDropped(Cell centre, int radius, float length, bool upright)
         {
             double half = length / (2 * Spacing);
             for (int dx = -radius; dx <= radius; dx++)
@@ -232,8 +261,14 @@ namespace Superorganism.Domain
             {
                 double square = 1 - (dx * dx + dy * dy) / (double)(radius * radius);
                 if (square < 0) continue;
-                int dz = (int)(half * Math.Sqrt(square));
-                if (!IsOpen(new Cell(centre.X + dx, centre.Layer + dy, centre.Z - dz), 2 * dz + 1)) return false;
+                int extent = (int)(half * Math.Sqrt(square));
+                if (upright)
+                {
+                    for (int h = -extent; h <= extent; h++)
+                        if (!IsOpen(new Cell(centre.X + dx, centre.Layer + h, centre.Z + dy))) return false;
+                }
+                else if (!IsOpen(new Cell(centre.X + dx, centre.Layer + dy, centre.Z - extent), 2 * extent + 1))
+                    return false;
             }
             return true;
         }
@@ -533,7 +568,7 @@ namespace Superorganism.Domain
             int amount = Scrape(section, section.SweepBudget(capacity, size), Rules.Geometry.WorkerGrip, size);
             // A dropped cocoon may rest on the edge of a cut already in progress.
             foreach (var young in brood)
-                if (young.Crosswise) young.Settle(this);
+                if (young.Displaced) young.Settle(this);
             inTransit += amount;
             return amount;
         }

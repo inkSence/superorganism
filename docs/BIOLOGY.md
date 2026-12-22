@@ -376,8 +376,11 @@ ist im ganzen Nest gleich.
 untersuchte das Eintragen außerhalb des Nests angebotener Brut. Die
 Übertragung auf einen unterwegs verlorenen Kokon im Nest ist unsere
 Hypothese. Bei Ausfall im Gang sinkt der Kokon auf eine Auflage. Fehlt
-Platz in Längsrichtung, rechnen wir mit einer Drehung in die Tiefe des
-Gangs. Der runde Querschnitt hat einen Radius von 20,5 % der Länge wie
+Platz in Längsrichtung, prüfen wir die Lage quer oder aufrecht im Schacht.
+Dafür kann der Kokon seitlich um bis zu einen Radius verrutschen. Die
+Momentaufnahme unterscheidet den abgelegten Kokon anhand seines tatsächlich
+zurückgelegten Transportwegs von einem Ei auf dem Boden der Gründungskammer.
+Der runde Querschnitt hat einen Radius von 20,5 % der Länge wie
 im sichtbaren Hüllenmodell. Das ist eine vereinfachte Kontaktrechnung
 ohne Dynamik der Seide. In der Gründungskammer bleibt beim Abbruch die
 Auflage am Gelege maßgeblich.
@@ -811,7 +814,8 @@ Hypothesen über individuelles Verhalten. Aus den CT-Bildern lassen sich
 weder einzelne Grabentscheidungen noch Wahrscheinlichkeiten ableiten.
 Die Luftintervalle zeigen nur den Aushub. Der Versuch bildet das gezielte
 Wiederverfüllen oberer Kammern und den Temperaturvergleich der Studie nicht nach.
-Die Regeln sind ausschließlich im Nestbau-Experiment wählbar.
+Gründung und Nestbau verwenden inzwischen dieselben Verhaltenswerte.
+Die früheren Vergleichsreihen bleiben über Git reproduzierbar.
 
 **Gründung in der Simulation.** Für eine einzelne Königin leiten wir
 aus diesen Versuchen weder eine Sollform noch feste Maße ab. Die Königin
@@ -847,8 +851,8 @@ Ein besonderes Grabpheromon wird nicht vorausgesetzt.
 [Toffin et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC2773997/) anfangs
 kompakten Aushub und in einem Teil der Versuche später wachsende Ausläufer.
 [García Ibarra et al.](https://doi.org/10.1111/1365-2656.14040) unterscheiden
-in CT-Daten breitere Kammern und schmalere Gänge. Die [Varianten 382–411](NEST_CHAMBERS.md)
-testen eine eigene Erklärung dafür. Eine Arbeiterin wendet nach einer
+in CT-Daten breitere Kammern und schmalere Gänge. Die [frühere Kammerstudie](NEST_CHAMBERS.md)
+testete eine eigene Erklärung dafür. Eine Arbeiterin wendet nach einer
 niedrigen Passage verzögert und trifft die Wand einer Öffnung aus wechselnden
 Winkeln. Zusätzlich kann sie den ersten Engpass pro Ausflug kurz seitlich
 sondieren, wenn beim Aufbruch wenig Verkehr herrschte oder Erde vorausliegt.
@@ -859,8 +863,8 @@ zeitliche Verlauf weicht weiterhin von den verzweigenden Labornestern ab.
 **Freiraum nach einem Engpass.** [Rasse und Deneubourg](https://doi.org/10.1023/A:1011163804217)
 beschreiben bei gleichbleibender Gruppengröße nachlassenden Aushub und
 erneutes Graben nach dem Hinzufügen von Arbeiterinnen. Wie ein einzelnes
-Tier das Platzangebot bewertet, bleibt offen. Die [Varianten 364–381](NEST_CLEARANCE.md)
-prüfen eine Hypothese. Eine Arbeiterin merkt sich für den laufenden Ausflug,
+Tier das Platzangebot bewertet, bleibt offen. Die [frühere Freiraumstudie](NEST_CLEARANCE.md)
+prüfte eine Hypothese. Eine Arbeiterin merkt sich für den laufenden Ausflug,
 ob sie eine niedrige Passage durchquert hat. Erst danach dämpfen zugleich
 hohe und breite Abschnitte ihren Suchantrieb. Die Breite wird quer zur
 Ankunftsrichtung geprüft. Die Gründungskammer allein löst den Effekt
@@ -868,27 +872,14 @@ beim Aufbruch nicht aus. Die Zahl naher Tiere bestimmt weiterhin die
 anfängliche Suchstrecke. Die Schwellen sind Versuchsparameter, keine
 empirisch bestimmten Wahrnehmungsgrenzen.
 
-**Experimentelle Grabregeln.** Im Einstieg Nestbau lassen sich vor dem
-ersten Abtrag die [ersten 108 Varianten](NEST_STUDY.md) und die
-[256 Varianten für Begegnungsräume](PASSAGE_STUDY.md) vergleichen. In der Kontrolle
-ist ein Abzweig im Gang erst bei mehr als 23 Wegpunkten möglich. Im
-Versuch genügen drei vorherige enge Schritte, eine weiterhin niedrige
-Öffnung und genau eine bekannte Fortsetzung. Dann kann die Arbeiterin
-seitlich ansetzen. An derselben Gabelung bevorzugt sie oft wieder denselben
-Weg. Die Präferenz ist an die Stelle und die Arbeiterin gebunden. In
-trockenem Boden entfällt beim Vorstoß die zufällige Korrektur nach oben.
-Die späteren seitlichen Griffe verlaufen flacher. In den Varianten 84 bis 107
-verringern mehrere lokale Wegoptionen zusätzlich die verbleibende Suche.
-Angearbeitete Wege können dabei noch zu eng zum Durchlaufen sein.
+**Frühere Experimente.** Die [ersten Versuche](NEST_STUDY.md) untersuchten
+unter anderem die Zahl vorheriger enger Schritte, die Neigung seitlicher
+Griffe und die Hemmung an einer Gabelung. Die [Versuche zu Begegnungen](PASSAGE_STUDY.md)
+ergänzten die Reaktion auf Verkehr. Die Parameter waren Hypothesen über
+individuelles Verhalten. Die Laborversuche kalibrieren weder die
+Wahrscheinlichkeiten noch die Suchweite oder die Reaktion auf Bodenwasser.
 
-Das sind Hypothesen über individuelles Verhalten. Empirische Anhaltspunkte
-sind der Übergang zu verzweigten Formen bei Toffin und der Unterschied
-von Gang- und Kammerweiten bei García Ibarra. Die Studien kalibrieren
-weder die gewählten Wahrscheinlichkeiten noch die Suchweite, die Reaktion
-auf Bodenwasser oder die Hemmung an einer Gabelung. Auch in den Versuchen
-entsteht Hohlraum ausschließlich durch den vorhandenen Materialabtrag.
-
-**Begegnungsräume im Versuch.** In den Regeln 108 bis 363 prüft die
+**Begegnungen im gemeinsamen Modell.** Heute prüft die
 Arbeiterin bei der Aufgabenwahl, ob die Verbindung zu nahen
 Nestgenossinnen frei ist. Enger Kontakt erhöht vorübergehend die
 Aktivierung. Die erste Beobachtung einer Kontaktphase zählt einmal,
@@ -940,15 +931,24 @@ Eiablage und Larvenfütterung bleiben in der Gründungskammer.
 Arbeiterinnen ruhen auch in Seitengängen und können Kokons in dort
 entdeckte Nischen tragen.
 
-**Messung im Volumen.** Nur die Auswertung sucht außerhalb von 50
-Rasterabständen (8,33 mm) um die Schachtachse nach einer freien Kugel.
-Sie schließt alle Punkte aus, die über zusammenhängende Luftsäulen von
-mindestens 22 Proben Höhe mit der Gründungskammer verbunden sind.
-Eine Erweiterung zählt damit erst hinter einer Engstelle. Gemessen wird
-der größte lokal passende Kugeldurchmesser in Rasterproben. Für die
-Regression nach 36.000 Schritten verlangen wir mindestens 25 Proben
-(rund 4,17 mm) pro Testnest und 27 Proben (4,5 mm) im Median der drei
-Startwerte. Das ist eine technische Prüfung gegen schmale Spalten.
+**Messung im Volumen.** Die Auswertung sucht außerhalb von 8,33 mm
+um die Mitte der Gründungskammer nach einer freien Kugel. Dabei zählen
+auch Erweiterungen direkt unter der Königin. Ausgeschlossen sind Zentren,
+die von der Gründungskammer durchgehend mit mindestens 1,5 mm Abstand
+in allen sechs Achsenrichtungen erreichbar sind. Die größte freie Kugel
+jenseits dieser Engstellen wird am feinen Raster geprüft und als Durchmesser
+in Einheiten des ursprünglichen Rasters (1/6 mm) ausgegeben.
+
+Die Regression erfasst die Breite nach 36.000 und 60.000 Schritten ab
+Gründung. Bei den Starts 17, 42 und 73 erreichte das neue Modell die
+frühere Mindestbreite von 25 Einheiten nach 36.000 Schritten nur einmal.
+Wir dokumentieren den Rückgang. Nach 60.000 Schritten soll der Median
+mindestens 27 Einheiten (etwa 4,5 mm) erreichen. Pro Nest muss die gröbere
+Achsenprobe der Anzeige eine Erweiterung erkennen. Sie kann auch bei
+unregelmäßigen Wänden anschlagen, in die keine vollständige Kugel passt.
+Die [Studienauswertung](EXCAVATION_RESTART.md) segmentiert unabhängig davon
+die gesamten Hohlräume bei drei Proben je Millimeter.
+
 Ein solches Maximum ist mit den mittleren Dicken der CT-Studie nur
 qualitativ vergleichbar. Als Kontrolle auf das frühere Kreuz messen wir zusätzlich,
 welcher Anteil des äußeren Hohlraums höchstens zehn Rasterabstände
