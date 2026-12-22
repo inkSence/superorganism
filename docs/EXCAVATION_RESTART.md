@@ -223,3 +223,13 @@ for group in factors validation; do
 done
 python3 unity/Tests/excavation_profiles.py "$out/controls" "$out/validation" "$out/profiles.png"
 ```
+
+### Nachprüfung der Zusatzbedingung
+
+Nach Festlegung des Standards in `d4ddf14` prüfen wir vorab folgende
+Erwartung an vier weiteren unabhängigen Starts 19013, 19031, 19051, 19069.
+Bei +60.000 hat der ausgelieferte Standard (0, entspricht Versuch 4)
+in mehr Nestern mindestens einen getrennten Kammerkern als Versuch 5.
+Bei Gleichstand gilt die Erwartung als unbestätigt. Zusätzlich die Zahl
+der Nester mit tiefem Kammeranteil, Profilabstand, Breite, Tiefe und
+Arbeiterinnenzahl berichten. Keine Anpassung der Parameter an diese Starts.
