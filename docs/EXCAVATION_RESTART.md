@@ -127,7 +127,7 @@ in keiner seiner acht Kolonien eine abgesetzte Kammer. Versuch 4 hatte
 in beiden Serien je drei Nester mit tiefen Kammeranteilen. Wegen des
 ausdrücklichen Spielziels erkennbarer Kammern verwenden wir Versuch 4.
 Diese Entscheidung fiel nach Datensichtung. Die Wertung bleibt unverändert.
-Eine unabhängige Bestätigung dieser zusätzlichen Bedingung steht aus.
+Die [Nachprüfung](#nachprüfung-der-zusatzbedingung) trennt diese Zusatzbedingung von der Formwertung.
 
 **Grenzen** · Die Verteilung entlang der Tiefe nähert sich der Vorlage,
 das Verhältnis Breite/Höhe verschlechtert sich gegenüber beiden Referenzen.
@@ -233,3 +233,33 @@ in mehr Nestern mindestens einen getrennten Kammerkern als Versuch 5.
 Bei Gleichstand gilt die Erwartung als unbestätigt. Zusätzlich die Zahl
 der Nester mit tiefem Kammeranteil, Profilabstand, Breite, Tiefe und
 Arbeiterinnenzahl berichten. Keine Anpassung der Parameter an diese Starts.
+
+**Ergebnis der vorab festgelegten Prüfung** (`fb5bce4`)
+
+| Modell | Nester mit getrennter Kammer | Tiefe Kammeranteile | Tiefe mm | Breitenabstand | Profilabstand | Arbeiterinnen Ø |
+|---|---:|---:|---:|---:|---:|---:|
+| Spielstandard | 4/4 | 4/4 | 68,4 | 0,1546 | 0,0404 | 32,75 |
+| Versuch 5 | 3/4 | 3/4 | 76,8 | 0,2263 | 0,0296 | 33,00 |
+
+Der Unterschied beruht allein auf 19051. Anders als in den ersten
+acht Nestern von Versuch 5 sind getrennte Kammern auch dort möglich.
+Die Zusatzbedingung ist in dieser kleinen Stichprobe knapp erfüllt.
+Versuch 5 liegt erneut im mittleren Rang der drei Formmaße vorn.
+Der Standard produziert weniger Leerfahrten in allen vier Paaren.
+Die Summe der Leerfahrten beträgt 1.129 bei 3.994 begonnenen Ausflügen
+gegenüber 2.398 bei 4.352. Laufende Wege am Stichtag bleiben im Nenner.
+Alle acht Kolonien erreichten +60.000 mit intakter Erdbilanz. Insgesamt
+sind damit 88 Läufe und 5.280.000 Schritte der fünf Reihen geprüft.
+
+[Einzelmessungen](excavation/confirmation/runs.csv) · [Gruppen](excavation/confirmation/summary.csv)
+
+![Je zwei Projektionen der vier zusätzlichen Paare](excavation/confirmation.png)
+
+Wiederholung mit dem oben gebauten Treiber für den gewählten Standard
+(ab `d4ddf14`). Die Null folgt immer den tatsächlich aktiven Spielwerten.
+
+```bash
+dotnet "$out/new/Section.dll" return-study "$out/confirmation" 19013,19031,19051,19069 0,5 60000
+python3 unity/Tests/excavation_restart.py "$out/confirmation" "$out/confirmation"
+python3 unity/Tests/excavation_profiles.py "$out/confirmation" "$out/confirmation.png"
+```

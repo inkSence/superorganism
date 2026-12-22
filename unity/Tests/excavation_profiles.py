@@ -10,12 +10,17 @@ from nest_study import read
 
 def plot(archive, validation, output):
     seeds, ids, end = (validation/'plan.txt').read_text().splitlines()
-    controls, _, horizon = (archive/'plan.txt').read_text().splitlines()
-    if seeds != controls or end != horizon or len(ids.split(',')) != 2:
-        raise ValueError('Expected paired controls and two finalists')
+    columns = []
+    if archive:
+        controls, variants, horizon = (archive/'plan.txt').read_text().splitlines()
+        if seeds != controls or end != horizon or set(variants.split(',')) != {'415', '698'}:
+            raise ValueError('Expected paired historical controls')
+        columns = [(archive, 415, 'Früherer Standard'), (archive, 698, 'Referenz 6')]
+    if len(set(ids.split(','))) != 2:
+        raise ValueError('Expected two finalists')
     seeds = list(map(int, seeds.split(',')))
-    columns = [(archive, 415, 'Früherer Standard'), (archive, 698, 'Referenz 6')]
-    columns.extend((validation, i, f'Versuch {i}') for i in sorted(map(int, ids.split(','))))
+    columns.extend((validation, i, f'Versuch {i}' if i else 'Spielstandard')
+                   for i in sorted(map(int, ids.split(','))))
     paper, ink = '#f9f8f3', '#12354a'
     fig, axes = plt.subplots(len(seeds), len(columns), figsize=(12, 3.2*len(seeds)+2.2),
                              facecolor=paper, sharex=True, sharey=True, squeeze=False)
@@ -59,7 +64,7 @@ def plot(archive, validation, output):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('controls', type=Path)
+    parser.add_argument('controls', type=Path, nargs='?')
     parser.add_argument('validation', type=Path)
     parser.add_argument('output', type=Path)
     args = parser.parse_args()
