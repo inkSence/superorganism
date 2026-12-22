@@ -2,6 +2,10 @@
 
 ## Versuch · Unity 6 und URP
 
+### Neustart Nestbau
+
+[Arbeitsplan und Abnahme](EXCAVATION_RESTART.md). Ausgangsstand `0f6c298`, Vergleichsreihen mit eigenen lokalen Nummern.
+
 ### Tiefenverteilung und Kammern nach García Ibarra
 
 - [Studie mit Bildtafeln, Rohmessungen und Startanleitung](IBARRA.md). 34 publizierte Ansichten von 17 Nestern vermessen. **Experiment → Nestbau → Vorbereiten** bietet bei +0 Ticks die Direktwahl **698 · Gabelungen**, **699 · Tiefe Gänge** und **700 · Kammern**. **Standard** wählt 415. Die früheren Favoriten 25, 56 und 79 bleiben über das Zahlenfeld erreichbar. Die experimentellen Regeln 675–701 verwenden eine 240 mm tiefe Bodensäule.
