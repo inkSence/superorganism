@@ -107,7 +107,7 @@ public sealed class ExcavationReplay : MonoBehaviour
         load.SetTextureScale("_BaseMap", new Vector2(0.14f, 0.09f));
         load.SetColor("_BaseColor", new Color(1.12f, 0.99f, 0.83f));
         load.SetFloat("_Smoothness", 0.02f);
-#if UNITY_STANDALONE_LINUX
+#if UNITY_STANDALONE_LINUX || UNITY_STANDALONE_WIN
         string[] args = Environment.GetCommandLineArgs();
         bool niches = Array.IndexOf(args, "--verify-niches") >= 0;
         if (niches || Array.IndexOf(args, "--verify-colony") >= 0)
@@ -217,7 +217,7 @@ public sealed class ExcavationReplay : MonoBehaviour
         ReplayAnt.ReleaseMeshes();
     }
 
-#if UNITY_STANDALONE_LINUX
+#if UNITY_STANDALONE_LINUX || UNITY_STANDALONE_WIN
     private IEnumerator CaptureExperiment(string directory)
     {
         Directory.CreateDirectory(directory);
