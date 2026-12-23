@@ -221,7 +221,8 @@ internal static class ExperimentTests
         foreach (int id in new[] { 0, 1, 8 })
         {
             var expected = initial.Fork();
-            expected.SetExcavationRules(ExcavationStudy.Rules(id));
+            // Compare the unmodified game session with the selected study treatment.
+            expected.SetExcavationRules(ExcavationStudy.Rules(id == 0 ? 5 : id));
             if (id != 0) experiment.Session.SetExcavationRules(ExcavationStudy.Rules(id));
             for (int step = 0; step < 7500; step++)
             {

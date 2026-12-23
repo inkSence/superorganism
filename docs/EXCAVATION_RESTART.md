@@ -1,5 +1,58 @@
 # Nestbau von Lasius niger · Neustart der Verhaltensmodellierung
 
+## Aktueller Spielstandard · Versuch 5
+
+Seit 23.12.2026 gilt der Sieger nach dem vorab definierten Formvergleich
+für Gründung und Experimente. In der [Artkonfiguration](../unity/Assets/Simulation/Application/Config/ExcavationSettings.cs)
+steht die Verkehrsempfindlichkeit auf 0,08, die Grabstellentreue auf 0,12
+und die Anlaufstrecke für Seitenarbeit auf 36 Schritte (zuvor 0,35, 0,40
+und 8). Der Anlauf beschreibt einen allmählichen Anstieg der Bereitschaft.
+
+Versuch 5 lag unter den acht Varianten beim mittleren Rang von Breite/Höhe,
+Tiefenprofil und Tiefendefizit vorn. In beiden unabhängigen Vierergruppen
+lag er bei der Tiefe und beim Tiefenprofil näher an der Vorlage, Versuch 4
+beim Breitenverhältnis. Der mittlere Rang betrug jeweils 1,33 gegenüber
+1,67. Die Wertung bezieht sich auf die Morphologie nach García Ibarra.
+Sie bewertet weder die gesamte Biologie noch die Übereinstimmung mit den
+flachen Versuchen von Toffin.
+
+**Zielkonflikt.** In den ersten acht Nestern von Versuch 5 fehlten
+abgesetzte Kammern, in der Nachprüfung waren sie in drei von vier Nestern
+vorhanden. Versuch 4 hatte in dieser Nachprüfung weniger Leerfahrten.
+Die nachfolgenden ursprünglichen Messergebnisse und Bildtafeln nennen
+Versuch 4 noch „Spielstandard“. Das war der Stand bis einschließlich
+`5f4f848`. Die Kennung 0 folgt im Testtreiber dem jeweiligen Spielstandard.
+
+**Prüfung nach der Umstellung.** Mit dem aktuellen Standard als Kennung 0
+wurden die vier Starts der [Nachprüfung](excavation/confirmation/runs.csv)
+wiederholt. Alle 281 protokollierten Messpunkte stimmen bis auf die
+Versuchsnummer mit Versuch 5 überein. Nach je 60.000 Schritten waren die
+entpackten 3D-Luftintervalle bytegleich. Die Materialbilanz wurde bei jedem
+Schritt geprüft. Die Wiederholung prüft die Konfiguration. Sie erweitert
+die Stichprobe nicht.
+
+### Regression mit Versuch 5
+
+`colony` bricht beim ersten Start wegen der Ausrichtung nach 36.000 Ticks
+ab (Grenze unter 80 %). Separat wurde für jede Saat eine neue
+`LiveColonySession` ab Gründung mit unveränderten Regeln gestartet.
+Bei Tick 36.000 und 60.000 ermittelt `SideChamberDiameter` die folgenden
+Werte. Der Achsenanteil misst die Nähe des äußeren Hohlraums zu mindestens
+einer der beiden Achsen in der Draufsicht. Er allein belegt kein Kreuz.
+
+| Saat | Achsenanteil 36.000 | Achsenanteil 60.000 | Kugeldurchmesser 60.000 in Rastereinheiten |
+|---|---:|---:|---:|
+| 17 | 87,0 % | 12,2 % | 25 |
+| 42 | 15,0 % | 12,0 % | 0 |
+| 73 | 38,7 % | 10,4 % | 0 |
+
+Damit wird auch der geforderte Median von 27 verfehlt. Null bedeutet,
+dass keine ausreichend große Kugel hinter einer Engstelle gefunden wurde.
+Diese Messung zählt ab Gründung. Die Vergleichsreihen zählen ab Nestöffnung
+und verwenden eine andere Segmentierung. Die bisherigen Prüfgrenzen bleiben
+erhalten. `experiment` prüft zusätzlich, dass die unveränderte Spielkonfiguration
+über 7.500 Schritte denselben Verlauf wie die explizite Variante 5 liefert.
+
 ## Auftrag und Wiedereinstieg
 
 Der Spielbetrieb verwendet am Ende eine Artkonfiguration. Ein gemeinsames Modell
@@ -94,7 +147,7 @@ Standard dieselbe Regel zwischen den Finalisten, Versorgung und mögliche
 Rückschritte gegenüber den Referenzen gesondert berichten. Keine Behauptung
 statistischer Überlegenheit. Topologie und Arbeit bleiben eigene Diagnosen.
 
-## Ergebnis
+## Ergebnis der ursprünglichen Auswahl · Versuch 4
 
 **Eine gemeinsame Artkonfiguration** in [ExcavationSettings.cs](../unity/Assets/Simulation/Application/Config/ExcavationSettings.cs).
 Sie gilt für die laufende Gründung und alle Experimente. Im Spiel unter
@@ -255,11 +308,13 @@ sind damit 88 Läufe und 5.280.000 Schritte der fünf Reihen geprüft.
 
 ![Je zwei Projektionen der vier zusätzlichen Paare](excavation/confirmation.png)
 
-Wiederholung mit dem oben gebauten Treiber für den gewählten Standard
-(ab `d4ddf14`). Die Null folgt immer den tatsächlich aktiven Spielwerten.
+Wiederholung mit den expliziten Versuchsnummern. Der archivierte
+Vergleich verwendete 0 für den damaligen Standard 4. Für eine exakte
+Wiederholung einschließlich der Kennungen den Treiber aus `5f4f848`
+mit 0 und 5 verwenden.
 
 ```bash
-dotnet "$out/new/Section.dll" return-study "$out/confirmation" 19013,19031,19051,19069 0,5 60000
+dotnet "$out/new/Section.dll" return-study "$out/confirmation" 19013,19031,19051,19069 4,5 60000
 python3 unity/Tests/excavation_restart.py "$out/confirmation" "$out/confirmation"
 python3 unity/Tests/excavation_profiles.py "$out/confirmation" "$out/confirmation.png"
 ```

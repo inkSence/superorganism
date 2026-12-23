@@ -2,7 +2,26 @@
 
 ## Versuch · Unity 6 und URP
 
-### Neustart Nestbau
+### Nestbau · Standard ab 23.12.2026
+
+**Versuch 5** gilt für neue Gründungen und den Einstieg Nestbau.
+[Auswahl und Einschränkungen](EXCAVATION_RESTART.md) ·
+[Artkonfiguration](../unity/Assets/Simulation/Application/Config/ExcavationSettings.cs).
+Der Formvergleich hat auf Wunsch Vorrang vor der Häufigkeit getrennter Kammern.
+Bei der früheren Nachprüfung erreichte Versuch 5 im Schnitt 76,8 mm Tiefe,
+Versuch 4 erreichte 68,4 mm. Die Kennung 0 im Testtreiber folgt jetzt Versuch 5.
+
+- .NET `experiment` mit fünf Einstiegen, 32 Python-Tests und Unity-Linux-Build
+  bestanden. Spieler über `./build/unity/linux/Superorganism.x86_64` bei
+  +15.000 aus zwei Richtungen geprüft. Vier Wiederholungen mit je 60.000
+  Schritten stimmen in Geometrie und Messwerten mit Versuch 5 überein.
+- **Offene Regression** · `colony` stoppt bei Saat 17 nach 36.000 Ticks
+  wegen 87,0 % Achsenanteil. Bei Tick 60.000 fällt er auf 12,2 %.
+  Die getrennte Nachmessung verfehlt auch das Kammerziel im Median.
+  Testgrenzen unverändert. [Messwerte und Einordnung](EXCAVATION_RESTART.md#regression-mit-versuch-5).
+  Als Nächstes zeitweilige Achsenbindung und Engstellen vor Kammern untersuchen.
+
+### Neustart Nestbau · historischer Stand mit Versuch 4
 
 [Arbeitsplan und Abnahme](EXCAVATION_RESTART.md). Ausgangsstand `0f6c298`, Vergleichsreihen mit eigenen lokalen Nummern.
 
