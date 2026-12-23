@@ -1,6 +1,18 @@
 # Entwicklungsstand
 
-## Versuch · Unity 6 und URP
+## Aktuelle Entwicklung · Unity 6 und URP
+
+### Einstieg in die Simulation · 23.12.2026
+
+Die [README](../README.md) beschreibt den Start der eingecheckten
+Unity-Szene und zeigt den Nestbau bei Saat 42 nach +15.000 Ticks.
+Die [Bedienungsanleitung](../unity/README.md) trennt die Live-Simulation
+vom historischen Vergleichsbuild. Nur dieser erzeugt die optionale
+Grabaufnahme mit Godot. Die Lauffähigkeit des früheren Godot-Prototyps
+ist ungeprüft. Der Editorstart aus einem frischen Klon steht noch aus.
+Der dokumentierte .NET-Aufruf `experiment` bestand mit den Saatwerten
+17, 42 und 73 für alle fünf Einstiege. Die 35 Links beider READMEs und
+die direkten Szenenreferenzen im Git-Stand wurden geprüft.
 
 ### Nestbau · Standard ab 23.12.2026
 
@@ -188,7 +200,7 @@ Die folgende Chronik hält jeweils den damaligen Stand fest.
 
 ### Reproduzierbare Startzustände für Grabversuche
 
-Im Linux-Player führt **Experiment · Gründung → Nestbau → Vorbereiten** mit Saatwert 42 bei Wechselwetter und gemäßigter Temperatur bis Tick 6593. Sechs Arbeiterinnen leben im geöffneten Nest. Der erste Ausbauversuch beginnt, die Wand ist noch unverändert. **Erste Generation** hält früher bei vier einsatzfähigen Tieren. [Bedienung der fünf Starts](../unity/README.md#grabregeln-unter-gleichen-bedingungen-testen)
+Im Linux-Player führt **Experiment · Gründung → Nestbau → Vorbereiten** mit Saatwert 42 bei Wechselwetter und gemäßigter Temperatur bis Tick 6593. Sechs Arbeiterinnen leben im geöffneten Nest. Der erste Ausbauversuch beginnt, die Wand ist noch unverändert. **Erste Generation** hält früher bei vier einsatzfähigen Tieren. [Bedienung der fünf Starts](../unity/README.md#nestbau-beobachten-und-wiederholen)
 
 - **Zum Ausgangszustand** kopiert den vollständigen Ausgangszustand im Speicher. Verknüpfungen zu Trägerinnen und Grabstellen bleiben intakt. Bei neuen veränderlichen Feldern die Kopierpfade und die Kontrollsimulation ergänzen. Die Zufallsfolgen werden anhand der bisherigen Einzelziehungen wiederhergestellt.
 - Lokal gemerkte Startbedingungen werden nach einem Neustart durch Vorlauf rekonstruiert. Tick, Arbeiterinnenzahl und freies Volumen dienen als Plausibilitätsprüfung. Ein dauerhafter vollständiger Spielstand oder identische Ergebnisse über Laufzeiten und Regeländerungen hinweg sind damit nicht garantiert. Beispiel für 50 Arbeiterinnen bei Saatwert 42 ist Tick 33921 in Unity und 33521 in .NET.

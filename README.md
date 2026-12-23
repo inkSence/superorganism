@@ -1,100 +1,111 @@
 # Superorganism
 
-Superorganism ist ein biologisch inspiriertes Simulations- und Strategiespiel
-über Ameisenkolonien. Der Spieler beobachtet seine Kolonie, erkennt Probleme
-und verändert Körpermerkmale oder Verhaltensregeln. Die Ameisen handeln
-selbstständig. [Spielvision](docs/VISION.md)
+Wie entsteht aus einer einzelnen Königin ein arbeitsteiliger Ameisenstaat?
+**Superorganism** ist eine 3D-Simulation der Schwarzen Wegameise (*Lasius niger*).
+Beobachte, wie die Königin eine Gründungskammer gräbt und die erste Brut
+aus eigenen Reserven aufzieht. Später öffnen Arbeiterinnen den Zugang,
+sammeln Honigtau bei Blattläusen und erweitern den Bau Stück für Stück.
 
-**Projektstand** · Ein neues Spiel beginnt mit einer einzelnen begatteten
-Königin der Schwarzen Wegameise. Sie sucht an der Oberfläche einen Platz,
-trägt Stück für Stück Erde ab und verschließt ihre erste Kammer. Aus ihren
-Reserven zieht sie die erste Brut auf. Die ersten Arbeiterinnen öffnen den
-Eingang wieder, pflegen Brut und bringen Futter zur Königin.
-Mit **Königin**, **Brut** und **Bau** wechselst du die Kameraperspektive.
-Ziehen verschiebt die Ansicht, Mausrad oder Pinch zoomt. Der Zeitraffer
-schaltet bei Schlupf, Nestöffnung und erster Futterübergabe auf Normaltempo.
-[Koloniegründung](docs/COLONY_FOUNDING.md)
+Die Ameisen handeln selbstständig. Du kannst einen Versuch wiederholen,
+etwa das Wetter ändern und beobachten, wie sich die Kolonie unter anderen
+Bedingungen entwickelt. Die aktuelle Entwicklung läuft mit **Unity 6, C# und
+der Universal Render Pipeline (URP)** auf Linux.
 
-Der ursprüngliche vorgegrabene Bau mit 22 Arbeiterinnen bleibt als
-Testszenario verfügbar. Aufruf unter Linux mit
-`godot --path . -- --test-nest`. Dort öffnet **Schacht graben** eine zweite
-Verbindung zwischen den Ebenen. Im normalen Spiel reagieren Arbeiterinnen
-nach der Nestöffnung auf lokale Enge und Kontakte. Sie tragen Erdportionen
-zur Oberfläche und können zu erfolgreichen Grabstellen zurückkehren.
-So wachsen Gänge durch individuelle Arbeit. **Nestbau** verfolgt die Arbeit in Nahansicht.
-Mit `godot --path . -- --earthworks-demo` springst du zur ersten geeigneten
-Grabung in Seitenansicht. **Grabdemo** öffnet dieselbe Szene auch im
-Webexport. **Einzeltick** pausiert und führt genau einen Simulationsschritt
-aus. Ein Klick oder Tap auf eine Arbeiterin öffnet ihre Beobachtungsdaten.
-**Zur Kolonie** kehrt aus der Demo zum vorherigen Lauf zurück.
-[Nestbau und Versuche](docs/NEST_CONSTRUCTION.md)
-Grabtempo und Grabtiefe stehen in [construction_settings.gd](src/application/config/construction_settings.gd).
-Rechts zeigt **Kolonieziel** den Stand der Gründung oder den Grabungsfortschritt.
-Unter **Verhalten** und **Körperbau** stehen die Einstellungen mit kurzen
-Beschreibungen. Änderungen am Körperbau gelten für neue Brut.
-Nach der Gründungsphase stehen über dem Querschnitt **Arbeiterinnen**, **Zuckervorrat**, **Brut**,
-**Eiweißvorrat**, **Futterweitergaben** und **Geschlüpft** in einer Reihe.
-Die Vorräte zeigen die aktuell im Nest gelagerten Einheiten.
-Die Farblegende für Nektar, Honigtau, Insekt und Pheromonspur steht unten
-links unter dem Querschnitt. Der Schalter neben **Pheromonspur** blendet
-die mintfarbene Duftspur ein oder aus. Daneben bietet die Ansichtenauswahl
-**Natur**, **Pheromonspuren**, **Aktivitäten**, **Sozialmagen** und **Nestbau**.
-**Futtersymbole** markiert bei Bedarf Arbeiterinnen auf dem Rückweg
-mit Nektar, Honigtau oder Insektennahrung.
-**Speichern** und **Laden** verwenden einen lokalen JSON-Spielstand.
-Frühere binäre 3D-Spielstände werden nicht übernommen.
-**Neustart** startet eine neue Gründung.
-2D-Spielstände lassen sich weiterhin mit dem Git-Stand `last-2d` öffnen.
-[Entwicklungsstand](docs/DEVELOPMENT_STATUS.md)
+![Unity-Simulation im Erdquerschnitt mit Gründungsschacht, Königinnenkammer und tieferem Gang zwischen den Wurzeln](docs/excavation/34d9da4-nestbau.png)
 
-Entwickelt wird auf Linux mit Godot 4 und typisiertem GDScript. Der technische
-Prototyp soll auf Linux und als Webexport in Safari auf dem iPhone SE 2020
-laufen. Der 3D-Benchmark ist über den Editor aufrufbar. Das vorläufige
-Leistungsziel sind 1.000 individuell simulierte Ameisen bei
-mindestens 30 FPS. [Roadmap und Abnahme](docs/ROADMAP.md)
+*Experiment Nestbau mit Saatwert 42, 15.000 Schritte nach dem ersten
+Ausbauversuch. Der Schnitt zeigt den Bau von der Erdoberfläche bis zur
+Grabfront.*
 
-Mit Godot 4.7.2 startest du im Projektverzeichnis mit `godot --path .`.
-Im Linux-Export liegt der Einstieg unter `build/linux/superorganism.x86_64`.
-[Builds und Tests](docs/TECHNOLOGY.md#prototyp-starten-und-prüfen)
+## Simulation starten
 
-Der Branch `experiment/unity-6` enthält eine laufende Koloniegründung in
-Unity und die aufgezeichnete Grabdemo zum Vergleich. Start, Versuche und
-Godot-Referenzbilder sind in der
-[Anleitung für den Vergleich](unity/README.md) beschrieben.
+### Nach dem Klonen
 
-## Architektur im Überblick
+1. Öffne in Unity Hub den Ordner [`unity/`](unity/) mit
+   [Unity 6000.7.0f1](unity/ProjectSettings/ProjectVersion.txt).
+2. Öffne im Projektfenster die Szene
+   [`Assets/Generated/Excavation.unity`](unity/Assets/Generated/Excavation.unity).
+3. Drücke im Editor **Play**. Die Ansicht **Kolonie live** beginnt pausiert.
+   Mit **Start** läuft die Gründung.
 
-- **Hexagonale Architektur.** Abhängigkeiten zeigen von den technischen
-  Adaptern über die Anwendung zur Domäne. Die Composition Root verdrahtet
-  die konkreten Adapter über Ports. [ADR 0003](docs/adr/0003-hexagonal-architecture.md)
-- **Rich Domain Model.** Domänenobjekte führen biologische Regeln aus und
-  schützen ihre Invarianten unabhängig vom Godot-Szenenbaum. Application
-  Services koordinieren die Anwendungsfälle. [ADR 0004](docs/adr/0004-rich-domain-model.md)
-- **Modelltrennung.** Die Domäne besitzt den Simulationszustand. Speicherstände,
-  Abfragen und Darstellung haben eigene Repräsentationen. [ADR 0005](docs/adr/0005-model-boundaries.md)
-- **Simulation und Performance.** Das Domänenmodell ermöglicht individuelle
-  Entwicklung und hat zunächst Vorrang vor einem generischen ECS. Datenorientierte
-  Optimierungen werden mit reproduzierbaren Benchmarks geprüft. [ADR 0006](docs/adr/0006-simulation-performance.md)
+Die Szene liegt im Repository. Für die Live-Simulation brauchst du weder
+Godot noch eine Grabaufnahme. Zum Erstellen eines eigenen Linux-Players
+wählst du im Editor unter **File → Build Profiles** das Ziel **Linux** und
+baust die eingetragene Szene mit **Build**.
 
-## Projektdokumentation
+### Mit vorhandenem Linux-Player
 
-| Dokument | Inhalt |
+Wenn der Player bereits lokal gebaut wurde, kannst du ihn aus dem
+Repository-Stammverzeichnis direkt starten. Das Verzeichnis `build/` ist
+nicht im Repository enthalten.
+
+```bash
+./build/unity/linux/Superorganism.x86_64
+```
+
+## Den Nestbau beobachten
+
+1. Öffne **Experiment · Gründung**, wähle **Nestbau** und lasse den
+   Saatwert auf **42**. Klicke **Vorbereiten**. Die Simulation läuft bis zum
+   ersten Ausbauversuch der Arbeiterinnen und hält vor dem ersten Abtrag an.
+2. Verfolge mit **Einzeltick** einen Griff ins Erdreich oder beschleunige
+   mit **Start** und der Tempoanzeige den Ausbau. Die separate Kamerataste
+   **Nestbau** bringt den Schacht wieder ins Bild.
+3. Pausiere und drehe den Schnitt. So erkennst du, ob zwei Gänge verbunden
+   sind oder nur in der aktuellen Blickrichtung übereinanderliegen.
+4. Mit **Zum Ausgangszustand** kehrst du zur vorbereiteten Kolonie zurück.
+   Vergleiche zum Beispiel **Wechselwetter** und **Trockenheit** nach
+   derselben Zahl zusätzlicher Schritte.
+
+| Bedienung | Wirkung |
 | --- | --- |
-| [Vision](docs/VISION.md) | Spielerlebnis, Alleinstellungsmerkmal und Designprioritäten |
-| [Spieldesign](docs/GAME_DESIGN.md) | Spielschleife, Verhaltensregeln, Körpergestaltung und Bedienung |
-| [Architektur](docs/ARCHITECTURE.md) | Schichten, Zustandsbesitz, Datenmodell und technische Risiken |
-| [Nestbau](docs/NEST_CONSTRUCTION.md) | Lokale Grabregeln, Materialfluss und Darstellung |
-| [Formicarium · Technischer Entwurf](docs/FORMICARIUM_TECHNICAL_DESIGN.md) | Erdreich, Animation, Beobachtung, Parameter und Abnahme |
-| [Biologie](docs/BIOLOGY.md) | Abstraktion von Körper, Entwicklung und Umwelt |
-| [Technologie](docs/TECHNOLOGY.md) | Plattformen, Toolchain und lokale Umgebungsprüfung |
-| [Anforderungen](docs/REQUIREMENTS.md) | Verbindliche Vorgaben, Zielwerte und Abnahmegrundlagen |
-| [Roadmap](docs/ROADMAP.md) | Entwicklungsschritte und minimaler technischer Prototyp |
-| [Unity-Vergleich](docs/UNITY_MIGRATION.md) | Grafikversuch, Geräteprüfung und mögliche Migration |
-| [Unity-Performanceplan](docs/UNITY_PERFORMANCE_PLAN.md) | Fünf Schritte, Abnahmekriterien, Messziele und Umsetzungsstand |
-| [Entwicklungsstand](docs/DEVELOPMENT_STATUS.md) | Verifizierte Funktionen, offene Prüfungen und nächster Schritt |
-| [Offene Fragen](docs/OPEN_QUESTIONS.md) | Freigaben und offene Architektur- und Designentscheidungen |
-| [ADR](docs/adr/) | Wesentliche Architekturentscheidungen und ihre Begründung |
+| Ziehen / Mausrad | Ansicht verschieben / zoomen |
+| ← / → | Schnitt durch den Bau drehen |
+| ↑ / ↓ | In Blickrichtung vorwärts / rückwärts gehen |
+| Bild ↑ / Bild ↓ | Sichtbare Schicht dicker / dünner machen |
+| M | Draufsicht mit Position und Richtung des Schnitts einblenden |
+| Esc | Linux-Player beenden |
 
-Die [AGENTS.md](AGENTS.md) enthält die Arbeitsregeln für Codex. Projektstart,
-Build und Tests sind unter [Prototyp starten und prüfen](docs/TECHNOLOGY.md#prototyp-starten-und-prüfen)
-beschrieben.
+Die [ausführliche Anleitung](unity/README.md) beschreibt alle fünf
+Einstiege, die Kameras und Beobachtungsstopps für Bruttransport,
+Honigtauaufnahme und Nahrungsaustausch.
+
+## Modell und Tests
+
+Die Form des Nestes entsteht aus lokalen Entscheidungen der Arbeiterinnen.
+Begegnungen, Platz, Bodenbeschaffenheit und Erinnerungen an frühere
+Grabstellen beeinflussen ihre Arbeit. Die [Artkonfiguration](unity/Assets/Simulation/Application/Config/ExcavationSettings.cs)
+entspricht Versuch 5 der [aktuellen Nestbaustudie](docs/EXCAVATION_RESTART.md).
+Die Form der Seitenkammern und die zeitweise Ausrichtung der Gänge an den
+Weltachsen bleiben offene Probleme.
+
+Der C#-Kern lässt sich mit dem **.NET 10 SDK** unabhängig vom Unity-Editor
+prüfen. Dieser Aufruf testet unter anderem die fünf Versuchseinstiege und
+das Zurücksetzen der Kolonie mit drei Saatwerten.
+
+```bash
+dotnet run --project unity/Tests -c Release -- experiment
+```
+
+Falls `dotnet` unter Linux fehlt, kannst du bei einer Standardinstallation
+über Unity Hub das mitgelieferte SDK für das aktuelle Terminal verwenden.
+Führe vor dem Test folgenden Befehl aus.
+
+```bash
+export PATH="$HOME/Unity/Hub/Editor/6000.7.0f1/Editor/Data/DotNetSdk:$PATH"
+```
+
+| Bereich | Einstieg |
+| --- | --- |
+| Biologie und Grenzen des Modells | [Biologische Grundlagen](docs/BIOLOGY.md) · [Realitätsprüfung](docs/UNITY_REALISM.md) |
+| Simulationskern | [Domäne](unity/Assets/Simulation/Domain/) · [Anwendung](unity/Assets/Simulation/Application/) · [Darstellungsmodelle](unity/Assets/Simulation/Presentation/) |
+| 3D-Ansicht | [Räumlicher Schnitt](docs/UNITY_SECTION.md) · [Unity-Adapter](unity/Assets/Adapters/Unity/) · [Performance](docs/UNITY_PERFORMANCE_RESULTS.md) |
+| Projektstand | [Entwicklungsstand und offene Tests](docs/DEVELOPMENT_STATUS.md) · [Architekturentscheidungen](docs/adr/) · [Spielvision](docs/VISION.md) |
+
+## Früherer Godot-Prototyp
+
+`project.godot`, `src/` und `tests/` gehören zum früheren Prototyp.
+Seine aktuelle Lauffähigkeit ist ungeprüft. Das
+[Vergleichsskript](scripts/build-unity-comparison.sh) verwendet Godot
+weiterhin, um die historische **Grabaufnahme** für Unity zu erzeugen.
+Diese Funktion benötigt die [separat erzeugte Aufnahme](unity/README.md#historischer-vergleichsbuild).

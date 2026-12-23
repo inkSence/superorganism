@@ -1,4 +1,9 @@
-# Unity-Vergleich für Superorganism
+# Superorganism in Unity 6
+
+[Installation und Start](../README.md#simulation-starten) ·
+[Nestbau](#nestbau-beobachten-und-wiederholen) ·
+[Kameras und Beobachtungsstopps](#weitere-ansichten) ·
+[Linux-Player](#linux-player-prüfen)
 
 Der Linux-Player startet im Modus **Kolonie live** mit einer einzelnen
 Königin. Mit **Start** läuft die Simulation. Pause, Einzeltick und das
@@ -6,7 +11,7 @@ Tempo bis 32× steuern denselben festen Takt. **Königin**, **Kammer** und
 **Oberfläche** setzen den Kameraausschnitt. Ziehen und Mausrad bewegen
 die Kamera frei.
 
-### Nestbau beobachten und wiederholen
+## Nestbau beobachten und wiederholen
 
 Für die Schwarze Wegameise gilt eine [gemeinsame Artkonfiguration](Assets/Simulation/Application/Config/ExcavationSettings.cs).
 Die Zahlen im Experiment bezeichnen den Zufallsstart. Die frühere Regelauswahl
@@ -56,7 +61,7 @@ aus zusammenhängenden weiten Innenräumen ohne Gründungskammer. Breite
 Verbindungen können zwei Kammern zusammenfassen. Die Messung erfolgt im
 laufenden Versuch höchstens alle 120 Ticks und beim Pausieren.
 
-### Weitere Ansichten
+## Weitere Ansichten
 
 **Räumlicher Schnitt** · Wähle **Nestbau** und später **Pause**. Mit **← / →**
 drehst du den Schnitt in der Startansicht und bei **Nestbau** um den
@@ -81,8 +86,9 @@ Gründung siehst du die Zahl der geprüften Stellen und die Tiefe der
 Königin. Die Kamera passt sich dem Fortschritt an,
 bis du selbst zoomst oder die Ansicht verschiebst. Zum Vergleich mit
 **Kammer** bei Saatwert 42 und Wechselwetter auf 32× beschleunigen.
-Um Tick 18000 sind die Gänge gut erkennbar. Zwischen Tick 24000 und
-36000 erweitert sich der Bau stellenweise zu Seitenkammern. Mit **Pause** und
+Beobachte ab etwa Tick 18000, wo sich Gänge verbreitern. Ob und wann
+abgegrenzte Seitenkammern entstehen, hängt vom Verlauf ab.
+Mit **Pause** und
 **Einzeltick** kannst du die Griffbewegungen bei einer Grabung verfolgen.
 `--capture-colony` speichert den späteren Überblick als `galleries.png`.
 [Grabverhalten und Messung](../docs/BIOLOGY.md#nestausbau-nach-der-gründung-in-unity)
@@ -193,10 +199,33 @@ zeigt die Zeile der Arbeiterinnen die bisherigen Hitzeverluste an.
 Vergleiche bei gleichem Saatwert den ersten Schlupf und die Verluste
 bis Tick 18000. [Realitätsprüfung und Modellgrenzen](../docs/UNITY_REALISM.md)
 
-**Grabaufnahme** öffnet die frühere Referenzsequenz. **Zur Kolonie live**
-beginnt eine neue Gründung.
+## Linux-Player prüfen
+
+**Esc** beendet den Linux-Player auch bei pausierter Wiedergabe.
+Die folgenden Aufrufe gehen vom Repository-Stammverzeichnis und einem
+[vorhandenen Build](../README.md#mit-vorhandenem-linux-player) aus.
+Der erste erzeugt zwei Ansichten desselben Baus mit Saatwert 42 nach
+15.000 zusätzlichen Schritten ab dem Einstieg **Nestbau**.
+
+```bash
+./build/unity/linux/Superorganism.x86_64 --capture-column "$PWD/build/unity/reference/column" 42 15000
+./build/unity/linux/Superorganism.x86_64 --capture-colony "$PWD/build/unity/reference/live"
+```
+
+Diese beiden Langzeittests laufen ohne Fenster. Bekannte Abweichungen
+beim aktuellen Grabverhalten stehen im [Entwicklungsstand](../docs/DEVELOPMENT_STATUS.md).
+
+```bash
+./build/unity/linux/Superorganism.x86_64 -batchmode -nographics -logFile - --verify-colony
+./build/unity/linux/Superorganism.x86_64 -batchmode -nographics -logFile - --verify-niches
+```
 
 ## Grabaufnahme
+
+**Grabaufnahme** benötigt die Datei `Assets/Resources/Excavation.json`.
+Sie fehlt nach dem Klonen. Verwende die Schaltfläche nur mit einer
+[erzeugten Aufnahme](#historischer-vergleichsbuild). **Zur Kolonie live**
+beginnt eine neue Gründung.
 
 Die Szene spielt die Godot-Grabdemo als räumlichen Querschnitt ab.
 Die Aufzeichnung enthält Seed 42, Ticks, Posen der Arbeiterinnen, die
@@ -217,31 +246,22 @@ Mit **Oberfläche** öffnest du den Wetterversuch. **Trockener Tag** und
 Blattläuse und die Mengen an Nektar, Honigtau und Insektenresten reagieren
 auf den Versuch. **Zum Bau** führt zurück zur Grabaufzeichnung.
 
-## Start auf Linux
+## Historischer Vergleichsbuild
 
-**Esc** beendet den Linux-Player auch bei pausierter Wiedergabe.
-
-Vom Repository-Stammverzeichnis mit Godot 4.7.2 und Unity 6000.7.0f1 ausführen.
+Nur für die frühere Vergleichsaufnahme erforderlich. Das Skript ruft
+zuerst Godot 4.7.2 auf und baut anschließend mit Unity 6000.7.0f1.
+Dieser Weg ist aktuell ungeprüft. Vom Repository-Stammverzeichnis ausführen.
 
 ```bash
 ./scripts/build-unity-comparison.sh linux
 ./build/unity/linux/Superorganism.x86_64
 ```
 
-Die Experimente und Momentaufnahmen der Live-Kolonie lassen sich
-reproduzieren.
-
-```bash
-./build/unity/linux/Superorganism.x86_64 -batchmode -nographics -logFile - --verify-colony
-./build/unity/linux/Superorganism.x86_64 -batchmode -nographics -logFile - --verify-niches
-./build/unity/linux/Superorganism.x86_64 --capture-colony "$PWD/build/unity/reference/live"
-```
-
 Der Build erzeugt eine neue Aufnahme (Format v2 mit Schnitt und Wandrelief) und prüft Ticks, Grabphasen,
 Geländerevision und Ablage. Liegen die Programme an anderen Orten,
 `GODOT_BIN` und `UNITY_EDITOR` setzen. Das Buildlog liegt unter
-`build/unity/linux.log`. Nach einem Build kann die generierte Szene
-`Assets/Generated/Excavation.unity` im Editor geöffnet werden.
+`build/unity/linux.log`. Der Build erzeugt die bereits eingecheckte Szene
+`Assets/Generated/Excavation.unity` neu.
 
 Der Linux-Player kann die Phasen auch einzeln rendern und speichern.
 
@@ -249,7 +269,7 @@ Der Linux-Player kann die Phasen auch einzeln rendern und speichern.
 ./build/unity/linux/Superorganism.x86_64 --capture-excavation "$PWD/build/unity/reference/urp"
 ```
 
-## Webexport
+### Webexport des Vergleichsprojekts
 
 ```bash
 ./scripts/build-unity-comparison.sh web
@@ -263,7 +283,7 @@ Webdateien, damit der einfache Testserver ohne besondere Header genügt.
 
 [Versuchs- und Migrationsplan](../docs/UNITY_MIGRATION.md)
 
-## Godot-Referenzbilder
+### Godot-Referenzbilder
 
 Mit demselben Seed und Fensterformat lassen sich die sechs Grabphasen
 aus dem normalen Godot-Einstieg aufnehmen. Beide Referenzbilder enthalten
