@@ -27,6 +27,11 @@ Ticks auf null. Ein Fehlschlag halbiert das Vertrauen, zwei löschen die Route.
 Ein leerer Seitenversuch erlaubt einmaliges Zurückgehen bis zur Abzweigung.
 Die physische Wurzelgrenze gilt unabhängig von der Wahl der Grabstelle.
 
+**Naturnahe Varianten.** Zwei wählbare Parametersätze lassen Kammern aus Nischen
+wachsen und bevorzugen an Gabelungen den Weg nach unten. Beides sind
+Modellannahmen, angepasst an CT-Ansichten von 17 Kolonien.
+[Quellen, Messung und Grenzen](NEST_MATCH.md)
+
 ### Platz am Schachtausgang
 
 [Dussutour et al.](https://pubmed.ncbi.nlm.nih.gov/16043595/) beobachteten bei *Lasius niger* auf schmalen Brücken zeitlich gruppierten Gegenverkehr. Die Wahl eines seitlichen Ruheplatzes in einer Kammer ist eine Spielannahme. Nur eine wartende Jungarbeiterin im mittleren Bereich prüft bei engem Kontakt die beiden angrenzenden Tiefenschichten. Sie berücksichtigt Wandabstand, die eigene Breite und nahe Körper. Die Schwellen, Schrittlängen und die Seitenpräferenz bei Gleichstand sind Modellwerte. Die Regel organisiert weder den Verkehr der gesamten Kolonie noch legt sie von vornherein Ruheplätze fest.

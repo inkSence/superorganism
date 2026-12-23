@@ -40,11 +40,19 @@ internal sealed class LiveColonyView : IDisposable
     private readonly ExcavationExperiment experiment;
     private LiveColonySession colony => experiment.Session;
     private static readonly string[] Starts = { "Gründung", "Erste Generation", "Nestbau", "Kleine Kolonie", "Wachsende Kolonie" };
+    private static readonly string[] Behaviors = { "Bisher", "Naturnah A", "Naturnah B" };
+    private static readonly string[] BehaviorHints =
+    {
+        "Kurze, verzweigte Gänge nahe der Brutkammer",
+        "An CT-Nester angepasst · gestreckte Seitenkammern",
+        "An CT-Nester angepasst · steilere Gänge, rundere Kammern"
+    };
     private bool selecting;
     private ExperimentBookmark? saved = ExperimentPreferences.Read();
     private string bookmarkStatus = "";
     private string seedText = "42";
     private ExperimentStart selection;
+    private DiggingBehavior digging;
     private int surveyedRevision = -1, surveyedTick, chambers;
     public bool Preparing => experiment.Preparing;
     public bool Prepared => !Preparing && !experiment.Failed;
@@ -69,7 +77,7 @@ internal sealed class LiveColonyView : IDisposable
     private int beanIndex = 1;
     private float rotation, tilt;
     private readonly Color sky;
-    public float PanelHeight => ControlsHeight + (selecting ? 176 :
+    public float PanelHeight => ControlsHeight + (selecting ? 232 :
         experiment.Start == ExperimentStart.Excavation ? 90 : 61);
     private int ControlsHeight => watchingBean ? 292 : watchingGalleries || watchingRoots || watchingBrood || watchingAphids || watchingQueen ? 266 : 240;
     public const float PanelWidth = 504;
@@ -218,10 +226,12 @@ internal sealed class LiveColonyView : IDisposable
         BeginExperiment(ExperimentStart.Founding, seed);
     }
 
-    public void BeginExperiment(ExperimentStart stage, int seed)
+    public void BeginExperiment(ExperimentStart stage, int seed) => BeginExperiment(stage, seed, colony.Digging);
+
+    public void BeginExperiment(ExperimentStart stage, int seed, DiggingBehavior behavior)
     {
         running = selecting = false;
-        experiment.Prepare(stage, seed);
+        experiment.Prepare(stage, seed, behavior);
         if (Prepared) ShowStart();
     }
 
@@ -231,6 +241,7 @@ internal sealed class LiveColonyView : IDisposable
         running = false;
         seedText = colony.Seed.ToString();
         selection = experiment.Start;
+        digging = colony.Digging;
         bookmarkStatus = "";
     }
 
@@ -950,10 +961,14 @@ internal sealed class LiveColonyView : IDisposable
                 ExperimentStart.Small => "20 Arbeiterinnen",
                 _ => "50 Arbeiterinnen"
             };
+            GUI.Label(new Rect(16, y + 107, 90, 22), "Grabverhalten");
+            digging = (DiggingBehavior)GUI.SelectionGrid(new Rect(110, y + 107, 378, 24),
+                (int)digging, Behaviors, Behaviors.Length);
+            GUI.Label(new Rect(16, y + 133, 472, 22), BehaviorHints[(int)digging]);
             bool valid = int.TryParse(seedText, out int seed);
-            GUI.Label(new Rect(16, y + 106, 325, 22), valid ? hint : "Ganze Zahl als Saatwert eingeben");
-            if (valid && Button(348, y + 106, 140, "Vorbereiten")) BeginExperiment(selection, seed);
-            if (Button(16, y + 138, 197, bookmarkStatus.Length == 0 ? "Aktuellen Start merken" : bookmarkStatus))
+            GUI.Label(new Rect(16, y + 162, 325, 22), valid ? hint : "Ganze Zahl als Saatwert eingeben");
+            if (valid && Button(348, y + 162, 140, "Vorbereiten")) BeginExperiment(selection, seed, digging);
+            if (Button(16, y + 194, 197, bookmarkStatus.Length == 0 ? "Aktuellen Start merken" : bookmarkStatus))
             {
                 if (ExperimentPreferences.Save(Bookmark))
                 {
@@ -962,7 +977,8 @@ internal sealed class LiveColonyView : IDisposable
                 }
                 else bookmarkStatus = "Speichern fehlgeschlagen";
             }
-            if (saved is { } mark && Button(218, y + 138, 270, $"Laden · {Starts[(int)mark.Start]} · {mark.Seed}"))
+            if (saved is { } mark && Button(218, y + 194, 270,
+                $"Laden · {Starts[(int)mark.Start]} · {Behaviors[(int)mark.Digging]} · {mark.Seed}"))
                 Recreate(mark);
             return;
         }
@@ -973,7 +989,7 @@ internal sealed class LiveColonyView : IDisposable
         if (experiment.Start == ExperimentStart.Excavation)
         {
             GUI.Label(new Rect(16, y + 53, 472, 23),
-                $"Lasius niger  ·  Wiederbesuche {experiment.Revisits}  ·  Ausgewichen {colony.ExcavationEffort.yields}×  ·  Verbreitert {experiment.Widened:F1} mm³");
+                $"{Behaviors[(int)colony.Digging]}  ·  Wiederbesuche {experiment.Revisits}  ·  Ausgewichen {colony.ExcavationEffort.yields}×  ·  Verbreitert {experiment.Widened:F1} mm³");
         }
         if (Event.current.type != EventType.Repaint) return;
         if (surveyedRevision != colony.SoilRevision && (surveyedRevision < 0 || !running || colony.Tick - surveyedTick >= 120))

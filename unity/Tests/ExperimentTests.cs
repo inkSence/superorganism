@@ -42,6 +42,7 @@ internal static class ExperimentTests
 
     public static void Run()
     {
+        CheckDiggingBehaviors();
         CheckExcavationTrials();
         var experiment = new ExcavationExperiment();
         experiment.Prepare(ExperimentStart.Growing, 17);
@@ -206,6 +207,52 @@ internal static class ExperimentTests
         Check(memory.Confidence(300 + rule.MemoryDuration, rule) == 0 &&
             memory.Confidence(300 + rule.MemoryDuration / 2, rule) < rule.SiteFidelity,
             "A productive face is eventually forgotten");
+    }
+
+    // A chosen behaviour must survive the warm-up, a reset, a restart and a bookmark.
+    internal static void CheckDiggingBehaviors()
+    {
+        var response = new ChamberResponse(initiation: .1, growth: .5, interval: 10, span: 20, pitch: .5,
+            elongation: .5, crowding: .5, outbound: .1, roomCost: 0);
+        Check(response.Interest(4, 4, 9, 1) == 0 && response.Interest(4, 4, 10, 1) == .1,
+            "A niche starts only after a long narrow stretch");
+        Check(response.Interest(8, 4, 0, 1) > response.Interest(5, 4, 0, 1) && response.Interest(20, 4, 10, 1) == 0,
+            "A niche attracts work until it is roomy");
+        Check(response.Interest(8, 4, 0, 0) == .5 * response.Interest(8, 4, 0, 1), "Encounters release chamber work");
+        Check(!ChamberResponse.None.Active && ChamberResponse.None.Interest(4, 4, 99, 1) == 0 &&
+            !ExcavationSettings.Workers.Chambers.Active, "Established rules open no niches");
+        Check(new LiveColonySession(7).Digging == DiggingBehavior.Established, "Default behaviour");
+
+        var removed = new System.Collections.Generic.HashSet<int>();
+        foreach (var behavior in Enum.GetValues<DiggingBehavior>())
+        {
+            var experiment = new ExcavationExperiment();
+            experiment.Prepare(ExperimentStart.Excavation, 42, behavior);
+            experiment.Advance(60000);
+            Check(experiment.AtExcavationStart && experiment.Session.Digging == behavior &&
+                experiment.Bookmark.Digging == behavior, $"Prepare {behavior}");
+            var initial = experiment.Session.Fork();
+            for (int i = 0; i < 4000; i++)
+            {
+                experiment.Session.Step();
+                Check(experiment.Session.MaterialBalanced, $"Balanced soil with {behavior}");
+            }
+            var first = experiment.Session;
+            Check(experiment.Excavated > 0 && removed.Add(first.RemovedSamples), $"{behavior} digs in its own way");
+            var reopened = new ExcavationExperiment();
+            reopened.Recreate(experiment.Bookmark);
+            reopened.Advance(60000);
+            Check(!reopened.Failed && reopened.Session.Digging == behavior, $"Reopen {behavior}");
+            Compare(reopened.Session, initial);
+            experiment.Restore();
+            Compare(experiment.Session, initial);
+            for (int i = 0; i < 4000; i++) experiment.Session.Step();
+            Compare(experiment.Session, first);
+            first.Reset(43);
+            Check(first.Digging == behavior, $"Reset keeps {behavior}");
+            experiment.Prepare(ExperimentStart.Founding, 43);
+            Check(experiment.Session.Digging == behavior, $"The next start keeps {behavior}");
+        }
     }
 
     internal static void CheckExcavationTrials()

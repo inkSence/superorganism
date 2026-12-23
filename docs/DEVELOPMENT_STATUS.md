@@ -2,6 +2,27 @@
 
 ## Aktuelle Entwicklung · Unity 6 und URP
 
+### Wählbares Grabverhalten nach CT-Nestern · 23.12.2026
+
+Im Experimentmenü stehen **Bisher**, **Naturnah A** und **Naturnah B** zur Wahl.
+[Kennzahlen, Vergleichsmaß, Suche und Grenzen](NEST_MATCH.md) ·
+[Entscheidung](adr/0011-selectable-digging-behaviors.md).
+
+- Auf zehn unbenutzten Starts sinkt der Abstand zu echten Nestern von 1,36 auf
+  0,98, die Tiefe steigt von 71 auf 119 und 114 mm (Vorbild 148 mm).
+- **Zielkonflikt** · Nach 60.000 Ticks leben im Mittel 18 und 19 statt 47
+  Arbeiterinnen. Standard bleibt deshalb das bisherige Verhalten.
+- Die bisherigen Verläufe sind unverändert. Geprüft über 60.000 Ticks mit den
+  Saatwerten 101 und 211 gegen den Stand vor der Änderung.
+- `digging-behaviors`, `niches`, `gallery-transport 49` und 37 Python-Tests bestanden.
+  Windows-Build über Unity, Auswahl, Zurücksetzen und Lesezeichen im Spieler geprüft.
+- **Offene Regressionen** · Unter Windows mit .NET 10 brechen `experiment`
+  (Saat 42, getrennte Kammer bis +60.000) und `colony` (Saat 17, 99,4 %
+  Achsenanteil) ab. Beide Meldungen treten auch ohne diese Änderung auf. Die
+  Prüfungen in `experiment` nach der Abbruchstelle bestehen einzeln.
+- Als Nächstes den Rückgang der Kolonien untersuchen, danach breitere Nester
+  und größere Kammern.
+
 ### Einstieg in die Simulation · 23.12.2026
 
 Die [README](../README.md) beschreibt den Start der eingecheckten

@@ -14,6 +14,8 @@ namespace Superorganism.Application
         internal const int TicksPerSurfaceDay = SimulationClock.TicksPerSurfaceDay;
         private FoundingColony world;
         public int Seed { get; private set; } = 42;
+        // Fixed for a colony's lifetime. A reset keeps it.
+        public DiggingBehavior Digging { get; }
         public Climate Climate { get; set; }
         public ThermalRegime Temperature { get; set; }
         public int HeatDeaths => world.HeatDeaths;
@@ -97,7 +99,11 @@ namespace Superorganism.Application
         public Vector3 PilePosition => world.Nest.Spoil;
         public Vector3 Chamber => world.Nest.Chamber;
 
-        public LiveColonySession(int seed = 42) => Reset(seed);
+        public LiveColonySession(int seed = 42, DiggingBehavior digging = DiggingBehavior.Established)
+        {
+            Digging = digging;
+            Reset(seed);
+        }
 
         internal LiveColonySession Fork()
         {
@@ -133,7 +139,7 @@ namespace Superorganism.Application
         public void Reset(int seed)
         {
             Seed = seed;
-            world = new FoundingColony(seed, ExcavationSettings.Workers) { AphidPredation = world?.AphidPredation ?? false };
+            world = new FoundingColony(seed, ExcavationSettings.For(Digging)) { AphidPredation = world?.AphidPredation ?? false };
             Terrain = new TerrainHistory(world.Nest);
             Surface = new SurfaceExperiment(world);
         }
