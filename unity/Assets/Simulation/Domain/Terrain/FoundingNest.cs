@@ -496,13 +496,13 @@ namespace Superorganism.Domain
         }
 
         // Sample perpendicular to the horizontal travel direction, in soil units.
-        internal int SideSpace(Cell here, int dx, int dz, int side)
+        internal int SideSpace(Cell here, int dx, int dz, int side, int limit = 25 * Detail)
         {
             double scale = side / Math.Sqrt(dx * dx + dz * dz);
-            for (int i = 1; i <= 25 * Detail; i++)
+            for (int i = 1; i <= limit; i++)
                 if (!IsOpen(new Cell(here.X - (int)Math.Round(dz * i * scale),
                     here.Layer, here.Z + (int)Math.Round(dx * i * scale)))) return i - 1;
-            return 25 * Detail;
+            return limit;
         }
 
         public void Trace(Cell here, Cell next)

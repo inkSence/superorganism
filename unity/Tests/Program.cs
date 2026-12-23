@@ -15,6 +15,13 @@ if (args.Length > 0 && args[0] == "excavation-trials")
     return;
 }
 
+if (args.Length > 0 && args[0] == "digging-behaviors")
+{
+    ExperimentTests.CheckDiggingBehaviors();
+    Console.WriteLine("Digging behaviours: selection, reset, restart and bookmark passed");
+    return;
+}
+
 if (args.Length > 0 && args[0] == "gallery-transport")
 {
     // At seed 49 a new branch appears between scouting and the loaded trip.

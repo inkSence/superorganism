@@ -148,13 +148,15 @@ public sealed class ExcavationReplay : MonoBehaviour
             if (column + 3 >= args.Length || !int.TryParse(args[column + 2], out int seed) ||
                 !int.TryParse(args[column + 3], out int ticks) || ticks < 1 || ticks > 150000)
             {
-                Debug.LogError("Expected --capture-column DIRECTORY SEED TICKS");
+                Debug.LogError("Expected --capture-column DIRECTORY SEED TICKS [Established|Lobed|Steep]");
                 Application.Quit(1);
                 return;
             }
+            var behavior = Superorganism.Application.DiggingBehavior.Established;
+            if (column + 4 < args.Length) Enum.TryParse(args[column + 4], out behavior);
             Application.runInBackground = true;
             StartLive();
-            StartCoroutine(CaptureColumn(args[column + 1], seed, ticks));
+            StartCoroutine(CaptureColumn(args[column + 1], seed, ticks, behavior));
             return;
         }
         int captureSection = Array.IndexOf(args, "--capture-section");
@@ -224,6 +226,24 @@ public sealed class ExcavationReplay : MonoBehaviour
         while (!SplashScreen.isFinished) yield return null;
         live.SelectExperiment();
         yield return SaveCapture(directory, "Selection");
+        foreach (Superorganism.Application.DiggingBehavior behavior in
+            Enum.GetValues(typeof(Superorganism.Application.DiggingBehavior)))
+        {
+            live.BeginExperiment(Superorganism.Application.ExperimentStart.Excavation, 42, behavior);
+            while (live.Preparing) yield return null;
+            string entry = ExperimentPreferences.Encode(live.Bookmark);
+            // Entries saved before the choice existed belong to the established behaviour.
+            string older = entry.Replace($",\"digging\":{(int)behavior}", "");
+            if (!live.Prepared || ExperimentPreferences.Decode(entry)?.Digging != behavior || older == entry ||
+                ExperimentPreferences.Decode(older)?.Digging != Superorganism.Application.DiggingBehavior.Established)
+            {
+                Application.Quit(1);
+                yield break;
+            }
+            yield return SaveCapture(directory, behavior.ToString());
+        }
+        live.BeginExperiment(Superorganism.Application.ExperimentStart.Founding, 42,
+            Superorganism.Application.DiggingBehavior.Established);
         foreach (var stage in new[] { Superorganism.Application.ExperimentStart.FirstGeneration,
             Superorganism.Application.ExperimentStart.Excavation, Superorganism.Application.ExperimentStart.Small,
             Superorganism.Application.ExperimentStart.Growing })
@@ -257,11 +277,12 @@ public sealed class ExcavationReplay : MonoBehaviour
         Application.Quit();
     }
 
-    private IEnumerator CaptureColumn(string directory, int seed, int ticks)
+    private IEnumerator CaptureColumn(string directory, int seed, int ticks,
+        Superorganism.Application.DiggingBehavior behavior)
     {
         Directory.CreateDirectory(directory);
         while (!SplashScreen.isFinished) yield return null;
-        live.BeginExperiment(Superorganism.Application.ExperimentStart.Excavation, seed);
+        live.BeginExperiment(Superorganism.Application.ExperimentStart.Excavation, seed, behavior);
         while (live.Preparing) yield return null;
         if (!live.Prepared) { Application.Quit(1); yield break; }
         int target = live.Tick + ticks;
@@ -272,9 +293,9 @@ public sealed class ExcavationReplay : MonoBehaviour
         }
         live.FocusGalleries();
         live.Navigate(0, 0, 1, 5);
-        yield return SaveCapture(directory, $"{seed}-{ticks}-front");
+        yield return SaveCapture(directory, $"{seed}-{ticks}-{behavior}-front");
         live.Navigate(1, 0, 0, 2);
-        yield return SaveCapture(directory, $"{seed}-{ticks}-side");
+        yield return SaveCapture(directory, $"{seed}-{ticks}-{behavior}-side");
         Application.Quit();
     }
 

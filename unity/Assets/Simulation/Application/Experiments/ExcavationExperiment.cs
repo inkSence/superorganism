@@ -12,10 +12,13 @@ namespace Superorganism.Application
         public readonly Climate Climate;
         public readonly Domain.ThermalRegime Temperature;
         public readonly bool AphidPredation;
+        public readonly DiggingBehavior Digging;
 
         public ExperimentBookmark(ExperimentStart start, int seed, Climate climate, Domain.ThermalRegime temperature,
-            bool aphidPredation, int tick, int workers, int openSamples)
+            bool aphidPredation, int tick, int workers, int openSamples,
+            DiggingBehavior digging = DiggingBehavior.Established)
         {
+            Digging = digging;
             (Start, Seed, Climate, Temperature, AphidPredation) = (start, seed, climate, temperature, aphidPredation);
             (Tick, Workers, OpenSamples) = (tick, workers, openSamples);
         }
@@ -33,7 +36,7 @@ namespace Superorganism.Application
         public ExperimentStart Target { get; private set; }
         private ExperimentBookmark? expected;
         public ExperimentBookmark Bookmark => new(Start, baseline.Seed, baseline.Climate, baseline.Temperature,
-            baseline.AphidPredation, baseline.Tick, baseline.WorkerCount, baseline.OpenSamples);
+            baseline.AphidPredation, baseline.Tick, baseline.WorkerCount, baseline.OpenSamples, baseline.Digging);
         public bool Preparing => candidate != null;
         public int PreparedTicks => candidate?.Tick ?? 0;
         public bool Failed { get; private set; }
@@ -54,16 +57,18 @@ namespace Superorganism.Application
             Restore();
         }
 
-        public void Prepare(ExperimentStart start, int seed) => Prepare(start, seed, null);
+        public void Prepare(ExperimentStart start, int seed) => Prepare(start, seed, Session.Digging, null);
 
-        public void Recreate(ExperimentBookmark bookmark) => Prepare(bookmark.Start, bookmark.Seed, bookmark);
+        public void Prepare(ExperimentStart start, int seed, DiggingBehavior digging) => Prepare(start, seed, digging, null);
 
-        private void Prepare(ExperimentStart start, int seed, ExperimentBookmark? saved)
+        public void Recreate(ExperimentBookmark bookmark) => Prepare(bookmark.Start, bookmark.Seed, bookmark.Digging, bookmark);
+
+        private void Prepare(ExperimentStart start, int seed, DiggingBehavior digging, ExperimentBookmark? saved)
         {
             expected = saved;
             Target = start;
             Failed = false;
-            candidate = new LiveColonySession(seed)
+            candidate = new LiveColonySession(seed, digging)
             {
                 Temperature = saved?.Temperature ?? Session.Temperature,
                 Climate = saved?.Climate ?? Session.Climate,

@@ -14,14 +14,18 @@ die Kamera frei.
 ## Nestbau beobachten und wiederholen
 
 Für die Schwarze Wegameise gilt eine [gemeinsame Artkonfiguration](Assets/Simulation/Application/Config/ExcavationSettings.cs).
-Die Zahlen im Experiment bezeichnen den Zufallsstart. Die frühere Regelauswahl
-entfällt. Am Verlauf siehst du die Zahl der Wiederbesuche an erinnerten Stellen,
+Die Zahlen im Experiment bezeichnen den Zufallsstart. Unter **Grabverhalten**
+wählst du den Parametersatz für die nächste Kolonie. **Bisher** ist der Standard,
+**Naturnah A** und **Naturnah B** sind an CT-Aufnahmen echter Nester angepasst.
+Ihre Nester werden tiefer, die Kolonien schrumpfen später stärker.
+[Vergleich und Parameter](../docs/NEST_MATCH.md). Am Verlauf siehst du die Zahl der Wiederbesuche an erinnerten Stellen,
 Umkehraktionen wegen Gedränge und den Aushub für engpassbedingte Verbreiterungen.
 Andere Seitenarbeit zählt zum Gesamtabtrag. Mit **M** öffnest du die Draufsicht.
 
 [Messungen und Versuche](../docs/EXCAVATION_RESTART.md) laufen getrennt
-vom Spiel. Für zwei Ansichten desselben Zustands startet der Linux-Player
-mit `--capture-column VERZEICHNIS SAATWERT TICKS`. Der .NET-Kern und Unity Mono
+vom Spiel. Für zwei Ansichten desselben Zustands startet der Linux- oder
+Windows-Player mit `--capture-column VERZEICHNIS SAATWERT TICKS [VERHALTEN]`.
+Verhalten ist `Established`, `Lobed` (Naturnah A) oder `Steep` (Naturnah B). Der .NET-Kern und Unity Mono
 können trotz gleicher Saat unterschiedliche Verläufe zeigen.
 
 1. Öffne links **Experiment · Gründung**, wähle **Nestbau**, lass den
@@ -48,7 +52,7 @@ neu. Abbruch, Tod der Königin oder ein unerreichtes Ziel nach 60.000 Ticks
 lassen den bisherigen Versuch pausiert erhalten.
 
 Im Experimentmenü merkt **Aktuellen Start merken** den bereits vorbereiteten
-Start auf diesem Gerät. Es gibt einen Speicherplatz. **Laden** wiederholt
+Start samt Grabverhalten auf diesem Gerät. Es gibt einen Speicherplatz. **Laden** wiederholt
 den Vorlauf mit den gemerkten Einstellungen und prüft Tick, Arbeiterinnenzahl
 und offenes Bodenvolumen. Bei einer Abweichung bleibt der bisherige Lauf
 erhalten. Der vollständige Zustand für das schnelle Zurücksetzen liegt nur

@@ -21,6 +21,9 @@ namespace Superorganism.Domain
         private bool commuting, revisited, retried;
         private int turnStart, backTo;
         private bool atFork;
+        // Direction of work inside a niche, and strides since the last roomy place.
+        private Vector3? ray;
+        private int sinceRoom;
 
         // Preserve the physical search range while probing three times per former stride.
         internal const int Probes = 3;
@@ -75,6 +78,8 @@ namespace Superorganism.Domain
             revisited = retried = false;
             turnStart = backTo = 0;
             atFork = false;
+            ray = null;
+            sinceRoom = 0;
             nest.Depart(commuting);
             route.Push(nest.Nursery.Centre);
         }
@@ -87,7 +92,9 @@ namespace Superorganism.Domain
                 if (route.Count > 0)
                 {
                     float travel = ant.Travel;
-                    if (ant.Move(route.Peek(), Carrying ? 0.031f : 0.046f)) route.Pop();
+                    bool arrived = ant.Move(route.Peek(), Carrying ? 0.031f : 0.046f);
+                    if (arrived && !Carrying && nest.Rules.Chambers.Active && TurnToNiche(ant, nest, random, traffic)) return;
+                    if (arrived) route.Pop();
                     if (Carrying) nest.RecordHaul(ant.Travel - travel);
                     return;
                 }
@@ -185,6 +192,7 @@ namespace Superorganism.Domain
                     backTo = turnStart;
                     retried = true;
                     wall = lateral = 0;
+                    ray = null;
                     nest.Retry();
                     route.Pop();
                 }
@@ -272,6 +280,9 @@ namespace Superorganism.Domain
                 if (options > 1 && attraction > .01 && random.NextDouble() < attraction)
                     for (int i = 0; i < options; i++)
                         if (nest.Follow(here, i).Equals(fresh)) { next = fresh; break; }
+                if (options > 1 && rules.Descent > 0 && random.NextDouble() < rules.Descent)
+                    for (int i = 0; i < options; i++)
+                        if (nest.Follow(here, i).Layer > next.Layer) next = nest.Follow(here, i);
                 point = next.Centre;
                 FaceStep(here, next);
             }
@@ -302,6 +313,8 @@ namespace Superorganism.Domain
             if (stepsToTurn > 0) stepsToTurn--;
             if (!resume && !start && !Carrying)
             {
+                if (rules.Chambers.Active &&
+                    OpenNiche(ant, nest, random, here, activation, rules.Chambers.Outbound)) return;
                 // Where paths meet, test a short ray around the junction.
                 // Repeated visits can enlarge a turning space. Travelling the
                 // entire ray without touching soil ends the probe empty.
@@ -397,8 +410,75 @@ namespace Superorganism.Domain
             return true;
         }
 
+        // A worker who found no room at the front turns to the walls on the way home.
+        private bool TurnToNiche(ColonyAnt ant, FoundingNest nest, Random random, IReadOnlyList<ColonyAnt> traffic)
+        {
+            if (route.Count < 2 || ant.Energy < .30) return false;
+            var point = route.Pop();
+            var ahead = route.Peek() - point;
+            route.Push(point);
+            if (ahead.X != 0 || ahead.Z != 0) bearing = Math.Atan2(ahead.Z, ahead.X);
+            double activation = activity.Observe(ant.Age,
+                new ExcavationPerception(ant, nest, traffic, contactsOnly: true).Touching, nest.Rules);
+            lateral = 0;
+            retried = true;
+            returning = false;
+            if (OpenNiche(ant, nest, random, GalleryCell(point), activation, 1))
+            {
+                reach = Math.Max(reach, sweeps + 2 * Probes);
+                return true;
+            }
+            returning = true;
+            return false;
+        }
+
+        // Feel both side walls, then work outwards in a random direction. Every
+        // visit ends at the first wall, so repeated visits round out a chamber.
+        private bool OpenNiche(ColonyAnt ant, FoundingNest nest, Random random, Cell here,
+            double activation, double share)
+        {
+            var response = nest.Rules.Chambers;
+            const double unit = Spacing / WorldScale.Millimetre;
+            int limit = (int)Math.Ceiling(response.Span / unit);
+            int dx = (int)Math.Round(16 * Math.Cos(bearing)), dz = (int)Math.Round(16 * Math.Sin(bearing));
+            double width = (1 + nest.SideSpace(here, dx, dz, -1, limit) + nest.SideSpace(here, dx, dz, 1, limit)) * unit;
+            double passage = 2.5 * (2 * radius + 1) * unit;
+            if (width >= 1.2 * passage) sinceRoom = 0;
+            else sinceRoom++;
+            // The surroundings of the nursery keep their shape.
+            if (route.Count <= response.Interval * Probes) return false;
+            double interest = share * response.Interest(width, passage, sinceRoom / (double)Probes, activation);
+            if (random.NextDouble() >= interest / Probes) return false;
+            // One place tends to be extended in one direction, which draws out a lobe.
+            bool lobe = random.NextDouble() < response.Elongation;
+            double around = 2 * Math.PI * (lobe
+                ? Heading(here, nest.Rules) + .12 * (random.NextDouble() - .5) : random.NextDouble());
+            double pitch = (2 * random.NextDouble() - 1) * response.Pitch;
+            ray = new Vector3((float)(Math.Cos(around) * Math.Cos(pitch)), (float)Math.Sin(pitch),
+                (float)(Math.Sin(around) * Math.Cos(pitch)));
+            wall = 1;
+            sweeps = 1 + (int)((lobe ? 1 : .5) * response.Span * WorldScale.Millimetre / Advance);
+            if (StartSideProbe(ant, nest, random, here)) return true;
+            ray = null;
+            wall = 0;
+            return false;
+        }
+
+        // Fraction of a turn, shared by all workers within the same 6 mm of depth.
+        private static double Heading(Cell here, ExcavationRules rules) =>
+            rules.Preference(0x2545f49, new Cell(0, here.Layer / (36 * Detail), 0)) / (double)int.MaxValue;
+
         private bool ProbeWall(ColonyAnt ant, FoundingNest nest, Random random, Cell here)
         {
+            if (ray is Vector3 outward)
+            {
+                if (sweeps-- <= 0) return false;
+                var ahead = route.Peek() + Advance * outward;
+                var cell = GalleryCell(ahead);
+                if (!SoilFace.Passage(nest, here, cell, radius)) return TryCut(ant, nest, random, here, cell, ahead);
+                route.Push(ahead);
+                return true;
+            }
             if (lateral == 0 && nest.Clearance(here, wall) > WallReach) return false;
             if (sweeps-- <= 0) return false;
             int rise = lateral == 0 ? 4 : 2 + random.Next(-1, 2);
