@@ -76,6 +76,7 @@ Die Form des Nestes entsteht aus lokalen Entscheidungen der Arbeiterinnen.
 Begegnungen, Platz, Bodenbeschaffenheit und Erinnerungen an frühere
 Grabstellen beeinflussen ihre Arbeit. Die [Artkonfiguration](unity/Assets/Simulation/Application/Config/ExcavationSettings.cs)
 entspricht Versuch 5 der [aktuellen Nestbaustudie](docs/EXCAVATION_RESTART.md).
+Im Experimentmenü sind zwei weitere Sätze wählbar, die [echten Nestern näher kommen](docs/NEST_MATCH.md).
 Die Form der Seitenkammern und die zeitweise Ausrichtung der Gänge an den
 Weltachsen bleiben offene Probleme.
 
