@@ -609,6 +609,13 @@ public sealed class ExcavationReplay : MonoBehaviour
 
     private void Update()
     {
+#if UNITY_STANDALONE && !UNITY_EDITOR
+        if (Keyboard.current?.escapeKey.wasPressedThisFrame == true)
+        {
+            Application.Quit();
+            return;
+        }
+#endif
         HandleCamera();
         if (live != null) { live.Update(Time.unscaledDeltaTime); return; }
         if (recording == null || !playing) return;

@@ -219,6 +219,8 @@ auf den Versuch. **Zum Bau** führt zurück zur Grabaufzeichnung.
 
 ## Start auf Linux
 
+**Esc** beendet den Linux-Player auch bei pausierter Wiedergabe.
+
 Vom Repository-Stammverzeichnis mit Godot 4.7.2 und Unity 6000.7.0f1 ausführen.
 
 ```bash

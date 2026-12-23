@@ -29,16 +29,29 @@ Shader "Superorganism/Meadow"
                 return frac(sin(x * 13.41 + 2.71) * 4375.32);
             }
 
-            half Grass(float2 coordinates, float scale, float offset)
+            // Cross cell boundaries so blades can overlap and lean into gaps.
+            half3 Blades(half3 field, float2 p, float scale, float seed, float blur)
             {
-                float x = coordinates.x * scale + offset;
-                float y = max(coordinates.y, 0) * scale;
-                float blade = floor(x);
-                float height = 0.6 + 4.5 * Hash(blade);
-                float t = saturate(y / height);
-                float curve = 0.5 + (Hash(blade + 24) - 0.5) * t * t;
-                float width = 0.31 * (1 - t);
-                return (1 - smoothstep(width, width + 0.12, abs(frac(x) - curve))) * (1 - t * t);
+                float x = p.x * scale + seed;
+                float y = max(0, p.y) * scale;
+                if (y > 5.2) return field;
+                float softness = max(blur, fwidth(x) * .65);
+                [unroll] for (int j = -2; j <= 2; j++)
+                {
+                    float id = floor(x) + j;
+                    float a = Hash(id), b = Hash(id + 26), c = Hash(id + 73);
+                    float cluster = .65 + .35 * sin(id * .82 + seed);
+                    float height = .6 + (1.3 + 3.2 * a) * cluster;
+                    float t = saturate(y / height);
+                    float curve = (b - .5) * (1.8 + 1.6*t) * t;
+                    float d = x - id - .5 - (c - .5) * .65 - curve;
+                    float width = (.16 + .22 * c) * (1 - t*t);
+                    float mask = 1 - smoothstep(width - softness, width + softness, abs(d));
+                    float light = saturate(.15 + .35*a + .33*t + .17*d / (width + softness));
+                    half3 blade = lerp(half3(.048,.097,.063), half3(.61,.67,.23), light * light);
+                    field = lerp(field, blade, mask * saturate(width / softness) * (.42 + .54*cluster));
+                }
+                return field;
             }
 
             half4 Frag(Varyings i) : SV_Target
@@ -53,8 +66,9 @@ Shader "Superorganism/Meadow"
                 sky = lerp(canopy,sky,smoothstep(1.0,11.0,p.y + 2.4*haze));
                 float ridge = 0.21 + 0.08 * sin(p.x * 2.9) + 0.045 * sin(p.x * 7.6);
                 half3 field = lerp(half3(0.33,0.43,0.28), sky, smoothstep(ridge - 0.12, ridge + 0.12, p.y));
-                field = lerp(field, half3(0.21,0.31,0.16), Grass(p, 18, 19));
-                field = lerp(field, half3(0.12,0.21,0.075), Grass(p, 27, 73));
+                field = Blades(field, p, 6.2, 19, .40);
+                field = Blades(field, p, 12, 73, .21);
+                field = Blades(field, p, 23, 33, .13);
                 return half4(field, 1);
             }
             ENDHLSL
